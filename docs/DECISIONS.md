@@ -269,3 +269,20 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     - Nova camada `backFront.<estilo>` (parte da frente da capa, sobre o tronco).
     - Mesmas 11 categorias, tamanho e paleta de antes; inimigos herdam o estilo.
     - **Regra:** nenhuma troca de arte em massa sem protótipo aprovado.
+54. **Arte dos personagens: vista lateral 3/4 de 64 px** (substitui a #53;
+    aprovada pelo usuário a partir do trio guerreiro/bruxa/carniçal):
+    - Todos olham para a direita (inimigos são espelhados), postura relaxada,
+      contorno preto, 5 tons por material, dithering.
+    - **Fonte de verdade:** `tool/art/forge/`. Rodar
+      `python3 tool/art/forge/build.py` (`--preview DIR` gera galerias PNG).
+      Nunca editar os `.g.dart`.
+    - Herói: camadas pintadas com (material, tom); o app aplica as cores do
+      jogador. Ordem das camadas: `HeroPaperDoll.compose` = `compose()` do gerador.
+    - Criaturas: sprite inteiro com cores fixas, 64–84 px de largura.
+    - Novo oponente = desenho em `creatures.py` (ou uma aparência) + uma linha em
+      `OpponentSprites.looks`.
+    - Continua valendo: nenhuma troca de arte em massa sem protótipo aprovado.
+55. **Os 18 chefes são os Flagelos** (nomes, história, títulos e cosméticos
+    originais; atualiza os nomes da #50): cada um encarna um vício que afasta a
+    pessoa do treino. Mecânicas e números não mudaram. Os ids internos
+    (`boss_satorion`…) ficam, porque o progresso salvo aponta para eles.

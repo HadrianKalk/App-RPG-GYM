@@ -3,6 +3,30 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-23 — Claude Code — Arte nova no app inteiro (lateral 3/4, 64 px) + Flagelos
+- Usuário aprovou o trio ("Pode fazer para tudo já"). A arte chibi foi
+  substituída em todas as telas (decisão #54).
+- `tool/art/forge/`: gerador novo. `doll.py` = herói em 166 camadas
+  recoloríveis (11 categorias, 7 arquétipos, 9 poses); `creatures.py` = 22
+  criaturas com corpo próprio (18 chefes, 3 chefões da Arena, carniçal), cada
+  uma parada e atacando; `build.py` gera `lib/app/ui/paper_doll/*.g.dart`.
+- `pixel_sprite.dart` reescrito: paleta de 5 tons derivada das rampas do motor,
+  cache das composições, pixels alinhados à tela, catálogo `OpponentSprites.looks`
+  (aparência + tipo de ataque por oponente) e `OpponentPortrait` para listas.
+- Palco (`combat_stage_widget.dart`): 200 px de altura, constantes de geometria,
+  clarão curto e sincronizado com o impacto (`_impactOf`).
+- Cartão de duelo reorganizado; abas do combate não quebram mais a palavra
+  (`PixelButton.singleLine`).
+- Chefes: textos trocados pelos 18 Flagelos em pt/en (decisão #55), em commit
+  próprio (e472ccb). Ids iguais, sem migração. Arquétipo "Espadachim Negro"
+  virou "Espadachim Errante".
+- Teste novo `test/app/ui/sprites_test.dart`. Um teste do Modo História dependia
+  da altura da lista e agora rola até o banner. Protótipos e gerador chibi removidos.
+- Verificado no navegador: onboarding, ficha, aparência, listas e palco; os 9
+  golpes quadro a quadro. Não conferido visualmente: "Treino Concluído" e o
+  cartão do chefe no Modo História.
+- Pendência: o carniçal (`ghoul`) tem sprite, mas nenhum oponente o usa ainda.
+
 ## 2026-12-23 — Claude Code — Protótipo de herói detalhado (vista lateral 3/4)
 - O usuário não gostou da arte chibi 28×36 e enviou duas referências (arqueiro
   e mago): vista lateral 3/4, contorno preto grosso, 4–6 tons por cor, dithering.

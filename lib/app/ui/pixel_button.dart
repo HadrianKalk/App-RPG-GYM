@@ -11,6 +11,7 @@ class PixelButton extends StatelessWidget {
   const PixelButton({
     super.key,
     required this.label,
+    this.singleLine = false,
     required this.onPressed,
     this.variant = PixelButtonVariant.primary,
     this.icon,
@@ -19,6 +20,9 @@ class PixelButton extends StatelessWidget {
   });
 
   final String label;
+
+  /// Shrinks the label to one line instead of wrapping it (narrow tabs).
+  final bool singleLine;
   final VoidCallback? onPressed;
   final PixelButtonVariant variant;
   final Widget? icon;
@@ -35,9 +39,15 @@ class PixelButton extends StatelessWidget {
     };
     final display = DisplayFont.from(context);
 
+    final text = Text(
+      label,
+      textAlign: TextAlign.center,
+      style: display.style(22, color: enabled ? fg : AppTheme.darkAsh),
+    );
+
     final child = Container(
       constraints: const BoxConstraints(minHeight: 48),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: EdgeInsets.symmetric(horizontal: singleLine ? 4 : 16, vertical: 8),
       decoration: BoxDecoration(
         border: Border(
           top: BorderSide(color: enabled ? light : AppTheme.ironBorder, width: 3),
@@ -58,11 +68,9 @@ class PixelButton extends StatelessWidget {
               const SizedBox(width: 8),
             ],
             Flexible(
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: display.style(22, color: enabled ? fg : AppTheme.darkAsh),
-              ),
+              child: singleLine
+                  ? FittedBox(fit: BoxFit.scaleDown, child: text)
+                  : text,
             ),
           ],
         ],

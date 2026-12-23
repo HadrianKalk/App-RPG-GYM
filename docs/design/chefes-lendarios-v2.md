@@ -1,6 +1,7 @@
-# Chefes Lendários v2 — Os 18 Flagelos de Grindheim (PROPOSTA)
+# Chefes Lendários v2 — Os 18 Flagelos de Grindheim (APLICADA)
 
-> Status: **aguardando aprovação do usuário.** Nada disso foi aplicado ao código.
+> Status: **textos e sprites aplicados em 2026-12-23** (decisão #55). Os ids
+> internos antigos foram mantidos.
 
 ## Por que mudar
 Os 18 chefes atuais são homenagens diretas a personagens de outras franquias

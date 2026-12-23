@@ -1092,6 +1092,7 @@ class _ArenaRosterView extends StatelessWidget {
             Expanded(
               child: PixelButton(
                 key: const Key('arena_tab_duels'),
+                singleLine: true,
                 label: l10n.arenaTabDuels,
                 variant: selectedMode == CombatHubMode.duels
                     ? PixelButtonVariant.primary
@@ -1103,6 +1104,7 @@ class _ArenaRosterView extends StatelessWidget {
             Expanded(
               child: PixelButton(
                 key: const Key('arena_tab_tournaments'),
+                singleLine: true,
                 label: l10n.arenaTabTournaments,
                 variant: selectedMode == CombatHubMode.tournaments
                     ? PixelButtonVariant.primary
@@ -1114,6 +1116,7 @@ class _ArenaRosterView extends StatelessWidget {
             Expanded(
               child: PixelButton(
                 key: const Key('arena_tab_dungeons'),
+                singleLine: true,
                 label: 'Dungeons',
                 variant: selectedMode == CombatHubMode.dungeons
                     ? PixelButtonVariant.primary
@@ -1125,6 +1128,7 @@ class _ArenaRosterView extends StatelessWidget {
             Expanded(
               child: PixelButton(
                 key: const Key('arena_tab_legendary'),
+                singleLine: true,
                 label: 'Bosses',
                 variant: selectedMode == CombatHubMode.legendary
                     ? PixelButtonVariant.primary
@@ -1248,7 +1252,7 @@ class _OpponentCard extends StatelessWidget {
                     width: 2,
                   ),
                 ),
-                child: OpponentAvatar(opponentId: npc.id, pixelSize: 1.2),
+                child: OpponentPortrait(opponentId: npc.id),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -1262,35 +1266,32 @@ class _OpponentCard extends StatelessWidget {
                         color: defeated ? AppTheme.emberGold : AppTheme.ashWhite,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      game.arenaNpcLore(npc.id),
-                      style: const TextStyle(
-                        color: AppTheme.dullSilver,
-                        fontSize: 12,
-                      ),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        PixelTag(
+                          text: l10n.arenaRecommendedLevel(npc.recommendedLevel),
+                          color: AppTheme.emberGold,
+                        ),
+                        PixelTag(
+                          text: l10n.arenaVictoriesCount(victories),
+                          color: defeated
+                              ? AppTheme.attributeColor(Attribute.constitution)
+                              : AppTheme.darkAsh,
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  PixelTag(
-                    text: l10n.arenaRecommendedLevel(npc.recommendedLevel),
-                    color: AppTheme.emberGold,
-                  ),
-                  const SizedBox(height: 4),
-                  PixelTag(
-                    text: l10n.arenaVictoriesCount(victories),
-                    color: defeated
-                        ? AppTheme.attributeColor(Attribute.constitution)
-                        : AppTheme.darkAsh,
-                  ),
-                ],
-              ),
             ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            game.arenaNpcLore(npc.id),
+            style: const TextStyle(color: AppTheme.dullSilver, fontSize: 12),
           ),
           const SizedBox(height: 8),
           Text(
@@ -2301,7 +2302,7 @@ class _LegendaryBossCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              OpponentAvatar(opponentId: boss.id, pixelSize: 1.2),
+              OpponentPortrait(opponentId: boss.id),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

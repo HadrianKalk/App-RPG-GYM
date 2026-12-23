@@ -449,6 +449,28 @@ class OpponentAvatar extends StatelessWidget {
   }
 }
 
+/// Idle [OpponentAvatar] standing in a fixed-size box, so lists stay aligned
+/// although each creature has its own canvas size.
+class OpponentPortrait extends StatelessWidget {
+  const OpponentPortrait({super.key, required this.opponentId});
+
+  final String opponentId;
+
+  static const Size boxSize = Size(78, 72);
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.fromSize(
+      size: boxSize,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.bottomCenter,
+        child: OpponentAvatar(opponentId: opponentId, pixelSize: 1.2),
+      ),
+    );
+  }
+}
+
 /// How one opponent looks and attacks.
 ///
 /// Opponents either have their own body (a generated creature sprite whose id

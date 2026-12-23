@@ -41,7 +41,21 @@ const double _feetBottom = 16;
 
 /// Height of the fighters' torso, where hits land.
 const double _hitHeight = 78;
-const double _popupBottom = 138;
+/// Popups float over the heads but stay under the status chips at the top.
+const double _popupBottom = 120;
+
+/// Share of an attack phase during which the target flashes when hit.
+const double _flashLength = 0.2;
+
+/// Moment of an attack phase (0..1) at which the blow reaches its target.
+double _impactOf(AttackAnimationKind kind) => switch (kind) {
+      AttackAnimationKind.staffArcaneCast ||
+      AttackAnimationKind.bowPiercingShot ||
+      AttackAnimationKind.primalSongWave =>
+        0.68,
+      _ => 0.32,
+    };
+
 
 class _CombatStageWidgetState extends State<CombatStageWidget>
     with TickerProviderStateMixin {
@@ -187,6 +201,8 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
             var heroDx = 0.0;
             var heroDy = -idleBob;
             Color? heroFlash;
+            final heroImpact = _impactOf(heroAttackKind);
+            final enemyImpact = _impactOf(enemyAttackKind);
 
             if (widget.encounter.status == CombatStatus.victory) {
               heroPose = HeroPose.flex;
@@ -215,12 +231,14 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
               if (heroDefended) {
                 heroPose = HeroPose.guard;
               }
-              if (enemyPhaseT > 0.30 && enemyPhaseT < 0.85) {
+              if (enemyPhaseT > enemyImpact && enemyPhaseT < 0.95) {
                 if (heroDodged) {
                   heroDx = -18.0 * math.sin(enemyPhaseT * math.pi);
                 } else if (enemyAttackEntry != null &&
                     enemyAttackEntry.damage > 0) {
-                  heroFlash = AppTheme.bloodCrimson;
+                  if (enemyPhaseT < enemyImpact + _flashLength) {
+                    heroFlash = AppTheme.bloodCrimson;
+                  }
                   heroDx = math.sin(enemyPhaseT * math.pi * 12) * 5.0;
                 }
               }
@@ -235,15 +253,17 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
             if (inHeroPhase &&
                 !heroDefended &&
                 !heroFumbled &&
-                heroPhaseT > 0.28 &&
-                heroPhaseT < 0.90) {
+                heroPhaseT > heroImpact &&
+                heroPhaseT < 0.95) {
               if (enemyDodged) {
                 enemyDx = 18.0 * math.sin(heroPhaseT * math.pi);
               } else if (heroAttackEntry != null &&
                   heroAttackEntry.damage > 0) {
-                enemyFlash = heroAttackEntry.isCritical
-                    ? AppTheme.emberGold
-                    : AppTheme.ashWhite;
+                if (heroPhaseT < heroImpact + _flashLength) {
+                  enemyFlash = heroAttackEntry.isCritical
+                      ? AppTheme.emberGold
+                      : AppTheme.ashWhite;
+                }
                 enemyDx = math.sin(heroPhaseT * math.pi * 14) * 6.0;
               }
             } else if (inEnemyPhase) {
@@ -395,7 +415,7 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
                   ),
 
                 // 5. Floating Damage / Crit / Heal / Dodge Popups
-                if (inHeroPhase && heroPhaseT > 0.25) ...[
+                if (inHeroPhase && heroPhaseT > heroImpact) ...[
                   if (heroFumbled && heroAttackEntry != null)
                     _FloatingBattlePopup(
                       left: 20,
@@ -443,7 +463,7 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
                       display: display,
                     ),
                 ],
-                if (inEnemyPhase && enemyPhaseT > 0.25) ...[
+                if (inEnemyPhase && enemyPhaseT > enemyImpact) ...[
                   if (heroDodged)
                     _FloatingBattlePopup(
                       left: 20,

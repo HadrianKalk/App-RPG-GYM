@@ -525,10 +525,7 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      OpponentAvatar(
-                        opponentId: boss.id,
-                        pixelSize: 1.2,
-                      ),
+                      OpponentPortrait(opponentId: boss.id),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(

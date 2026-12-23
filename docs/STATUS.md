@@ -2,7 +2,7 @@
 
 _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
 
-**Última atualização:** 2026-11-16 (Gemini / Antigravity) — Fase 2 concluída! (Etapa 7C: Bíblia do Mundo `WorldLorePrompt`, `GeminiStoryNarrator` BYOK com fallback offline & config local nas Configurações)
+**Última atualização:** 2026-12-23 (Claude Code) — arte lateral 3/4 de 64 px em todo o app e 18 chefes originais (Flagelos).
 
 ## Fase atual
 **Fase 2 (Mundo Vivo, 18 Chefes Lendários & Narrador IA) concluída!** Pronto para testes de campanha com IA ao vivo ou iniciar a **Fase 3**.
@@ -50,14 +50,14 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
 - **Modo Tester / Sandbox (`TesterPanelSheet`):** edição ao vivo dos 6 atributos
   (8–30), presets rápidos, fichas infinitas e forçar rolagem `20` ou `1` no d20
   sem tocar no `xp_ledger`.
-- **Etapa 6A, 6B & 6C — Sistema Paper-Doll 16-bit (`28×36 px`) + Palco de Batalha + Mini-Janela do d20 + Sons Offline:**
+- **Etapa 6A, 6B & 6C — Sistema Paper-Doll (lateral 3/4, 64 px) + Palco de Batalha + Mini-Janela do d20 + Sons Offline:**
   customização modular em camadas + 7 arquétipos pré-prontos + sprites 16-bit
   para os oponentes (`OpponentAvatar`) + poses de arma em mãos + 9 animações de
   ataque/VFX por arma e classe + mini-janela interativa central do dado d20
   (`D20RollDialog`: toque para rolar, queda quicando, giro e revelação) +
   síntese procedural WAV offline (`WavSynth` + `SoundService`) com toggle nas
   Configurações.
-- 119 testes passando; `flutter analyze` limpo.
+- 151 testes passando; `flutter analyze` limpo.
 
 ## Fechamento da Fase 1 (concluído)
 - [x] Criação do herói (onboarding).
@@ -107,13 +107,12 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
       treino e subir de nível + toggle em Configurações.
 
 ## Pré-lançamento (prioridade atual)
-- [ ] **Chefes Lendários originais** — proposta "Os 18 Flagelos" em
-      `docs/design/chefes-lendarios-v2.md`, aguardando aprovação do usuário.
-- [x] **Revamp da arte dos personagens** — estilo chibi 28×36 aplicado a
-      todas as peças (decisão #53).
-- [ ] **Nova direção de arte** — usuário não gostou do chibi; protótipo lateral
-      em `tool/art/prototypes/trio.py` (pose B escolhida), trio aguardando aprovação.
-- [ ] Polir peças com feedback; sprites únicos dos chefes (Flagelos).
+- [x] **Chefes Lendários originais** — os 18 Flagelos: textos pt/en e sprites
+      próprios (decisão #55). Ids internos antigos mantidos.
+- [x] **Revamp da arte dos personagens** — vista lateral 3/4, 64 px, herói em
+      camadas e criaturas com corpo próprio (decisão #54).
+- [ ] Polir peças com feedback do usuário; usar o carniçal como oponente.
+- [ ] Fundos do palco e ícones no mesmo nível de detalhe dos personagens.
 - [ ] README do projeto.
 - [ ] Upgrade de dependências (Riverpod 3, go_router 18, …) em tarefa própria.
 - [ ] Servidor intermediário da IA (proxy) — adiado: por enquanto o app é de
