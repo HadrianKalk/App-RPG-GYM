@@ -118,8 +118,8 @@ São duas medidas separadas: a **estrela** diz quanto o chefe bate e aguenta; o
 
 | Estrela | Onde | Semana esperada | Vence às cegas | Vence com estudo e aliado | Vida do chefe | Vida do herói |
 |---|---|---|---|---|---|---|
-| ★ | Portão, Ponte e Acampamento | 2 | cerca de 70% | 90% | 66 a 71 | 60 |
-| ★★ | Primeiros chefes das outras regiões | 5 | 50 a 55% | 80% | 88 a 108 | 82 |
+| ★ | Portão e Acampamento | 2 | cerca de 70% | 90% | 66 a 71 | 60 |
+| ★★ | Primeiros chefes das outras regiões (Lúdrigo tem menos vida e compensa nos dados) | 5 | 50 a 55% | 80% | 88 a 108 | 82 |
 | ★★★ | Os mais duros da fronteira | 9 | 30 a 35% | 70 a 75% | 127 a 145 | 92 |
 | ★★★★ | Cripta, Santuário e Altar | 13 | 15 a 35% | 65 a 75% | 132 a 173 | 106 |
 | ★★★★★ | Altar, o coração da Coroa | 17 | 20 a 35% | 60 a 65% | 162 a 173 | 108 |
@@ -233,7 +233,7 @@ nunca fica disponível só depois dele:
 | Portão | **Brannoc** | ★ | | Promessas quebradas | Falado | Todos têm uma versão da mesma noite, e elas não batem |
 | Portão | **Morgrave** | ★★ | | Sedentarismo | Falado | Suga a vida de quem assina, e deixa um rastro de ferrugem e doença |
 | Portão | **Ferrhold** | ★★★ | Sim | Medo | Reservado | Quem mora atrás da muralha dele não quer que ela caia |
-| Ponte | **Lúdrigo** | ★ | | Jogo e telas | Falado | Todos falam, mas ele paga para que mintam. Dá para vencê-lo nos dados |
+| Ponte | **Lúdrigo** | ★★ | | Jogo e telas | Falado | Todos falam, mas ele paga para que mintam. Dá para vencê-lo nos dados |
 | Ponte | **Grothmaw** | ★★ | | Gula | Falado | Impossível não ver. Difícil é chegar perto da mesa dele |
 | Ponte | **Gorhul** | ★★★ | | Dor sem propósito | Reservado | As fontes são os presos dele, e tirá-los de lá tem preço |
 | Acampamento | **Dubhan** | ★ | | Dúvida | Reservado | Cada testemunha jura ter visto outra coisa, e duvida de si |
@@ -502,7 +502,7 @@ Brannoc e de Ferrhold mais fáceis.
 ## 8. Ficha 4: Lúdrigo, o Crupiê do Abismo
 > Escrita depois de fechado o Portão. Falta o usuário aprovar.
 
-**Força:** ★ · **Trava:** não · **Sigilo:** Falado · **Atributo:** Inteligência ·
+**Força:** ★★, por causa dos dados · **Trava:** não · **Sigilo:** Falado · **Atributo:** Inteligência ·
 **Região:** Ponte de Escória
 
 **O mal que ele faz.** A casa de jogo dele deixa todo mundo ganhar na primeira noite.
@@ -530,7 +530,7 @@ jogo de dados pode pesar na classificação de idade das lojas: conferir antes d
 | Descoberta | Verdade | Onde aparece | Na luta ou na conversa |
 |---|---|---|---|
 | **Golpe** | Ele decora o que o outro repete | Quem perdeu várias noites e contou as jogadas | Avisa quando ele já leu o próximo ataque: é hora de variar |
-| **Fraqueza** | Os Três Dados Viciados são a força dele no fim da luta | Olavo, que fez os dados | Trocados, o ataque final dele falha |
+| **Fraqueza** | A força dele vem dos Três Dados Viciados | Olavo, que fez os dados | Trocados, passam a falhar com ele também |
 | **Território** | O salão se sustenta por correntes da Casa do Sal | Rasgo, que passa gente por ali | Entrar por baixo, ou tirar as pessoas antes |
 | **Motivo** | Quer a Fornalha de volta, e nunca vai ganhar: a Casa do Sal também usa dados viciados com ele | O livro de contas de Dona Perpétua | Abre a aliança |
 
@@ -577,7 +577,31 @@ rolando de novo o que sai até 3, e o seis dos dados viciados saindo cinco vezes
   cena futura. Dá para tentar de novo, na mesa ou na luta.
 - **Virar a mesa:** a qualquer momento o jogador pode largar os dados e lutar. Ele já
   espera por isso, então a troca dos dados não ajuda mais.
-- **Lutar é mais fácil que jogar**, para quem tem força. A mesa dá o melhor final.
+
+**A luta (pedido do usuário: viável, e mais difícil por causa dos dados).** A cada turno
+Lúdrigo joga um dado à vista, e o resultado muda a luta:
+
+| Dado | Efeito |
+|---|---|
+| 1 ou 2 | **Azar:** abre a guarda, e o golpe do herói dá metade a mais |
+| 3 ou 4 | Nada |
+| 5 | **Banca:** ele recupera um pouco de vida (8%) |
+| 6 | **A casa vence:** um segundo golpe, com metade da força. Defender corta pela metade |
+
+Com os dados viciados, o seis sai em metade dos turnos. Com os de Olavo, sai como em
+qualquer dado, e o azar pesa contra ele também.
+
+| Chance de vencer a luta | Semana 2 | Semana 4 | Semana 6 |
+|---|---|---|---|
+| Às cegas | 30% | 60% | 88% |
+| Conhecendo o Golpe, dados viciados | 44% | 75% | 95% |
+| Conhecendo o Golpe, dados de Olavo | 64% | 91% | 99% |
+
+*Simulação* com 71 de vida e 10 de ataque contra um herói de nível 2, crescendo com o
+nível dele, e sem aliado. Mesmas condições da seção 2.
+
+**Qual escolher.** A mesa não depende da força do herói: é a mesma chance em qualquer
+semana, e termina sem sangue. A luta é difícil no começo e melhora com o treino.
 
 **Sem aliado e sem fera.** Olavo não luta. O que compensa são os dados trocados, que
 servem nos dois caminhos.

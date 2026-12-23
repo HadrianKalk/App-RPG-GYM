@@ -420,7 +420,8 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
       sabido e em que passo está. Com Morgrave, é Noêmia, que recusou o contrato.
     - **Confronto próprio** (ideia do usuário): Lúdrigo pode ser vencido numa partida de
       dados no lugar do combate, com os dados honestos de Olavo. Não é garantido. Sem
-      dinheiro, moeda, XP nem item em jogo.
+      dinheiro, moeda, XP nem item em jogo. Lutar continua viável, e mais difícil: os
+      dados viciados dão efeitos a ele em cada turno.
     - A recompensa do chefe semanal fica separada da história. Qual será, em aberto.
     - Ainda não implementado.
 71. **Estrelas e Travas dos chefes da história** (pedido do usuário):
