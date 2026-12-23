@@ -411,6 +411,8 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     - **Aliado na luta** (ideia do usuário): investigar bem pode render uma pessoa que
       luta ao lado do herói contra aquele chefe. Ela age sozinha e dá um dano pequeno.
       A primeira é Iria, escudeira de Brannoc. Só na história.
+    - **Caminho escondido** (ideia do usuário): quem explora pode vencer sem matar. A
+      filha de Ferrhold está viva; levá-la até ele conquista a amizade dele.
     - A recompensa do chefe semanal fica separada da história. Qual será, em aberto.
     - Ainda não implementado.
 71. **Estrelas e Travas dos chefes da história** (pedido do usuário):

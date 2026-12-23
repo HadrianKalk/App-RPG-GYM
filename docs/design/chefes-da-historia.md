@@ -71,6 +71,14 @@ encontro.
 No app: o motor de combate hoje é de um contra um e precisa de um terceiro
 participante, e o palco, de mais um boneco ao lado do herói.
 
+### O caminho escondido (ideia do usuário, a partir de Ferrhold)
+Explorar pode revelar um jeito de vencer um chefe **sem luta**, resolvendo a dor que o
+fez assim. Sugestão para usar em outros:
+- Nem todo chefe tem. Se todos tivessem, viraria receita.
+- O jogo não avisa que existe; as pistas estão em mais de um lugar.
+- Vale o mesmo que vencer lutando, e o laço que nasce dali é o mais forte.
+- Pede o mesmo Preparo.
+
 ## 2. Estrelas: a força de cada chefe
 **Pedido do usuário:** níveis de estrela, com os chefes das cidades iniciais e longe da
 Coroa mais fracos em vida e dano, para o primeiro não ser absurdo nem demorado.
@@ -300,7 +308,7 @@ medo de sair obedece sem precisar de guarda.
 | **Golpe** | Só ataca pesado quando a muralha está inteira | Jonas, o pedreiro que o ajudou a construir | Mostra em que turno vem o golpe forte |
 | **Fraqueza** | A pedra aguenta lâmina, mas racha com pancada | Marcas na face norte do muro | Impacto dá mais dano |
 | **Território** | A água entra por uma vala que ninguém vigia | Amparo, a parteira, que já tirou gente por ali | Entrar sem passar pelos guardas |
-| **Motivo** | Ele não sabe o que houve com a filha e nunca teve coragem de perguntar | O nome dela está na lista que Brannoc lê toda noite | Abre a aliança |
+| **Motivo** | Ele acha que a filha, Alda, morreu, e nunca teve coragem de perguntar | O nome dela está na lista que Brannoc lê toda noite | Abre a aliança, e a busca por ela |
 
 **O que torna o estudo dele único: os medos.** Os moradores não são prisioneiros; eles
 querem ficar. Cada um tem um medo próprio, e ninguém ajuda por ordem ou dinheiro. O
@@ -326,19 +334,52 @@ levar alguém até o lado de fora e de volta, provar que a estrada está segura.
 - *Ajudar:* reabrir o caminho da água. Ele vai embora e deixa uma presa partida cravada
   no muro. Quem conta isso aos moradores responde ao medo de todos de uma vez.
 
+**Alda, a filha (ideia do usuário).** Ela está **viva**. Quem explora, a encontra e a
+leva até o pai vence sem matar e ganha a amizade dele.
+
+*O que aconteceu:* Iria travou o portão com a lança por um instante, e Alda correu para
+a trilha. Eldon, o ferreiro, a acolheu no Acampamento dos Cinzentos. Anos depois ela
+voltou e chamou pelo pai, mas o muro já não tinha porta. Lá dentro ouviram uma voz do
+lado de fora, e Ferrhold disse que eram os monstros. Ela acha que ele a ouviu e não
+abriu. Hoje tem vinte e seis anos e constrói pontes.
+
+*Como descobrir* (nada disso é avisado; é prêmio de quem explora):
+1. No Cemitério das Lanças há uma lança para cada nome da lista, **menos um**. Iria viu
+   Alda correr e nunca contou a ninguém.
+2. No Recinto, Amparo lembra de uma voz que chamou "pai" do lado de fora, anos atrás.
+3. No Acampamento, a uma cena do Portão por trilha escondida, uma ponte nova tem a
+   mesma marca de pedreiro que está em toda a muralha.
+
+Uma pista só já permite achá-la; as outras tornam a conversa mais fácil.
+
+*Convencê-la:* ela não quer ir. Precisa saber que o pai não ouviu, e a lembrança de
+Amparo é a prova. Mentir para ela funciona até os dois se encontrarem.
+
+*O encontro:* com o Preparo completo, o herói chega com ela ao muro. Ferrhold não
+acredita, e acha que é um truque para fazê-lo abrir. Alda bate na pedra o sinal que os
+dois usavam na obra. Ele responde. **Não há luta:** a muralha se abre pela mão dele.
+
+- Vale como vitória completa: resolve o chefe, abre a decisão da Fornalha e deixa uma
+  lembrança no quarto do herói (a marca de pedreiro dos dois).
+- Ferrhold vira **amigo**, o laço mais forte que um chefe pode ter: não trai, abriga
+  quem o herói mandar e ajuda contra outro chefe quando for pedido.
+- Se o herói feriu ou ameaçou os moradores, ele abre para a filha, não para o herói.
+- **Quem o mata sem saber dela** pode encontrá-la depois, entre as pedras do muro,
+  procurando o pai. Quem sabia e matou assim mesmo carrega isso como feito grave.
+
 **Mirela, a aliada.** Entrou no Recinto com oito anos e hoje tem vinte. Quer ver a
 estrada, mas não quer que ninguém ali se machuque. Luta com uma marreta de pedreiro. O
 momento dela: chama Ferrhold pelo nome de antes, e ele perde um turno. Só aceita ir se
 o herói prometer que os moradores poderão escolher entre sair e ficar.
 
 **Os três destinos**
-- **Aliado:** ouve o que houve com a filha e abre a primeira porta com as próprias
-  mãos. O Recinto continua de pé, agora com saída. Se Brannoc ainda vive, os dois
+- **Aliado:** pela filha, ou por quem lhe conta que ela escapou e o convence a abrir a
+  primeira porta com as próprias mãos. O Recinto continua de pé, agora com saída. Se Brannoc ainda vive, os dois
   precisam se encarar.
 - **Submetido:** a muralha passa a servir ao herói. É o lugar mais seguro do reino, e
   a chave está com ele. Mirela não perdoa.
 - **Morto:** o muro cai de uma vez. Uns saem e descobrem a estrada; outros não estavam
-  prontos, e nem todos sobrevivem ao primeiro inverno. **Jonas** pode erguer outro muro,
+  prontos, e nem todos sobrevivem ao primeiro inverno. Alda fica sabendo. **Jonas** pode erguer outro muro,
   mais alto, e virar o herdeiro.
 
 **Ligação com o primeiro chefe.** Quem poupou Brannoc consegue a lista de nomes e o
