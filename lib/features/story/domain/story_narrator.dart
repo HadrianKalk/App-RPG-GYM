@@ -49,6 +49,7 @@ final class StorySceneResponse {
     this.memorySummary,
     this.isAiGenerated = false,
     this.fallbackReason,
+    this.aiRefused = false,
   });
 
   final String narration;
@@ -67,6 +68,10 @@ final class StorySceneResponse {
   /// Sanitized diagnostic note when AI narration failed and fell back to offline.
   final String? fallbackReason;
 
+  /// True when the AI refused this turn and the scene is the offline one. The
+  /// UI must tell the player (`showAiRefusalDialog`).
+  final bool aiRefused;
+
   /// Returns a copy carrying [reason] (used when annotating offline fallbacks).
   StorySceneResponse withFallbackReason(String reason) => StorySceneResponse(
         narration: narration,
@@ -80,6 +85,21 @@ final class StorySceneResponse {
         memorySummary: memorySummary,
         isAiGenerated: isAiGenerated,
         fallbackReason: reason,
+      );
+
+  /// Returns a copy marked as refused by the AI.
+  StorySceneResponse asRefused() => StorySceneResponse(
+        narration: narration,
+        locationName: locationName,
+        triggerType: triggerType,
+        choices: choices,
+        skillCheck: skillCheck,
+        combatTrigger: combatTrigger,
+        placeVisited: placeVisited,
+        npcUpdate: npcUpdate,
+        memorySummary: memorySummary,
+        isAiGenerated: isAiGenerated,
+        aiRefused: true,
       );
 }
 

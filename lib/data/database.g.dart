@@ -4252,6 +4252,321 @@ class StoryChaptersCompanion extends UpdateCompanion<StoryChapterRow> {
   }
 }
 
+class $WorldRecordsTable extends WorldRecords
+    with TableInfo<$WorldRecordsTable, WorldRecordRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WorldRecordsTable(this.attachedDatabase, [this._alias]);
+  @override
+  late final GeneratedColumnWithTypeConverter<WorldRecordKind, String> kind =
+      GeneratedColumn<String>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<WorldRecordKind>($WorldRecordsTable.$converterkind);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dataJsonMeta = const VerificationMeta(
+    'dataJson',
+  );
+  @override
+  late final GeneratedColumn<String> dataJson = GeneratedColumn<String>(
+    'data_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [kind, id, dataJson, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'world_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WorldRecordRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('data_json')) {
+      context.handle(
+        _dataJsonMeta,
+        dataJson.isAcceptableOrUnknown(data['data_json']!, _dataJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dataJsonMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {kind, id};
+  @override
+  WorldRecordRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WorldRecordRow(
+      kind: $WorldRecordsTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      dataJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}data_json'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $WorldRecordsTable createAlias(String alias) {
+    return $WorldRecordsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<WorldRecordKind, String, String> $converterkind =
+      const EnumNameConverter<WorldRecordKind>(WorldRecordKind.values);
+}
+
+class WorldRecordRow extends DataClass implements Insertable<WorldRecordRow> {
+  final WorldRecordKind kind;
+  final String id;
+  final String dataJson;
+  final DateTime updatedAt;
+  const WorldRecordRow({
+    required this.kind,
+    required this.id,
+    required this.dataJson,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    {
+      map['kind'] = Variable<String>(
+        $WorldRecordsTable.$converterkind.toSql(kind),
+      );
+    }
+    map['id'] = Variable<String>(id);
+    map['data_json'] = Variable<String>(dataJson);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  WorldRecordsCompanion toCompanion(bool nullToAbsent) {
+    return WorldRecordsCompanion(
+      kind: Value(kind),
+      id: Value(id),
+      dataJson: Value(dataJson),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory WorldRecordRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WorldRecordRow(
+      kind: $WorldRecordsTable.$converterkind.fromJson(
+        serializer.fromJson<String>(json['kind']),
+      ),
+      id: serializer.fromJson<String>(json['id']),
+      dataJson: serializer.fromJson<String>(json['dataJson']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'kind': serializer.toJson<String>(
+        $WorldRecordsTable.$converterkind.toJson(kind),
+      ),
+      'id': serializer.toJson<String>(id),
+      'dataJson': serializer.toJson<String>(dataJson),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  WorldRecordRow copyWith({
+    WorldRecordKind? kind,
+    String? id,
+    String? dataJson,
+    DateTime? updatedAt,
+  }) => WorldRecordRow(
+    kind: kind ?? this.kind,
+    id: id ?? this.id,
+    dataJson: dataJson ?? this.dataJson,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  WorldRecordRow copyWithCompanion(WorldRecordsCompanion data) {
+    return WorldRecordRow(
+      kind: data.kind.present ? data.kind.value : this.kind,
+      id: data.id.present ? data.id.value : this.id,
+      dataJson: data.dataJson.present ? data.dataJson.value : this.dataJson,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorldRecordRow(')
+          ..write('kind: $kind, ')
+          ..write('id: $id, ')
+          ..write('dataJson: $dataJson, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(kind, id, dataJson, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WorldRecordRow &&
+          other.kind == this.kind &&
+          other.id == this.id &&
+          other.dataJson == this.dataJson &&
+          other.updatedAt == this.updatedAt);
+}
+
+class WorldRecordsCompanion extends UpdateCompanion<WorldRecordRow> {
+  final Value<WorldRecordKind> kind;
+  final Value<String> id;
+  final Value<String> dataJson;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const WorldRecordsCompanion({
+    this.kind = const Value.absent(),
+    this.id = const Value.absent(),
+    this.dataJson = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WorldRecordsCompanion.insert({
+    required WorldRecordKind kind,
+    required String id,
+    required String dataJson,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : kind = Value(kind),
+       id = Value(id),
+       dataJson = Value(dataJson),
+       updatedAt = Value(updatedAt);
+  static Insertable<WorldRecordRow> custom({
+    Expression<String>? kind,
+    Expression<String>? id,
+    Expression<String>? dataJson,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (kind != null) 'kind': kind,
+      if (id != null) 'id': id,
+      if (dataJson != null) 'data_json': dataJson,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WorldRecordsCompanion copyWith({
+    Value<WorldRecordKind>? kind,
+    Value<String>? id,
+    Value<String>? dataJson,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return WorldRecordsCompanion(
+      kind: kind ?? this.kind,
+      id: id ?? this.id,
+      dataJson: dataJson ?? this.dataJson,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (kind.present) {
+      map['kind'] = Variable<String>(
+        $WorldRecordsTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (dataJson.present) {
+      map['data_json'] = Variable<String>(dataJson.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WorldRecordsCompanion(')
+          ..write('kind: $kind, ')
+          ..write('id: $id, ')
+          ..write('dataJson: $dataJson, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $WorkoutSessionsTable extends WorkoutSessions
     with TableInfo<$WorkoutSessionsTable, WorkoutSession> {
   @override
@@ -7293,6 +7608,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $DailyArenaLogsTable dailyArenaLogs = $DailyArenaLogsTable(this);
   late final $StoryRunsTable storyRuns = $StoryRunsTable(this);
   late final $StoryChaptersTable storyChapters = $StoryChaptersTable(this);
+  late final $WorldRecordsTable worldRecords = $WorldRecordsTable(this);
   late final $WorkoutSessionsTable workoutSessions = $WorkoutSessionsTable(
     this,
   );
@@ -7319,6 +7635,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     dailyArenaLogs,
     storyRuns,
     storyChapters,
+    worldRecords,
     workoutSessions,
     workoutSets,
     personalRecords,
@@ -10167,6 +10484,197 @@ typedef $$StoryChaptersTableProcessedTableManager =
       StoryChapterRow,
       PrefetchHooks Function()
     >;
+typedef $$WorldRecordsTableCreateCompanionBuilder =
+    WorldRecordsCompanion Function({
+      required WorldRecordKind kind,
+      required String id,
+      required String dataJson,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$WorldRecordsTableUpdateCompanionBuilder =
+    WorldRecordsCompanion Function({
+      Value<WorldRecordKind> kind,
+      Value<String> id,
+      Value<String> dataJson,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$WorldRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $WorldRecordsTable> {
+  $$WorldRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnWithTypeConverterFilters<WorldRecordKind, WorldRecordKind, String>
+  get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get dataJson => $composableBuilder(
+    column: $table.dataJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$WorldRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $WorldRecordsTable> {
+  $$WorldRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get dataJson => $composableBuilder(
+    column: $table.dataJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$WorldRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WorldRecordsTable> {
+  $$WorldRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumnWithTypeConverter<WorldRecordKind, String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get dataJson =>
+      $composableBuilder(column: $table.dataJson, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$WorldRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WorldRecordsTable,
+          WorldRecordRow,
+          $$WorldRecordsTableFilterComposer,
+          $$WorldRecordsTableOrderingComposer,
+          $$WorldRecordsTableAnnotationComposer,
+          $$WorldRecordsTableCreateCompanionBuilder,
+          $$WorldRecordsTableUpdateCompanionBuilder,
+          (
+            WorldRecordRow,
+            BaseReferences<_$AppDatabase, $WorldRecordsTable, WorldRecordRow>,
+          ),
+          WorldRecordRow,
+          PrefetchHooks Function()
+        > {
+  $$WorldRecordsTableTableManager(_$AppDatabase db, $WorldRecordsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WorldRecordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WorldRecordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WorldRecordsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<WorldRecordKind> kind = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> dataJson = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WorldRecordsCompanion(
+                kind: kind,
+                id: id,
+                dataJson: dataJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required WorldRecordKind kind,
+                required String id,
+                required String dataJson,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => WorldRecordsCompanion.insert(
+                kind: kind,
+                id: id,
+                dataJson: dataJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$WorldRecordsTable, WorldRecordRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $WorldRecordsTable,
+                    WorldRecordRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$WorldRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WorldRecordsTable,
+      WorldRecordRow,
+      $$WorldRecordsTableFilterComposer,
+      $$WorldRecordsTableOrderingComposer,
+      $$WorldRecordsTableAnnotationComposer,
+      $$WorldRecordsTableCreateCompanionBuilder,
+      $$WorldRecordsTableUpdateCompanionBuilder,
+      (
+        WorldRecordRow,
+        BaseReferences<_$AppDatabase, $WorldRecordsTable, WorldRecordRow>,
+      ),
+      WorldRecordRow,
+      PrefetchHooks Function()
+    >;
 typedef $$WorkoutSessionsTableCreateCompanionBuilder =
     WorkoutSessionsCompanion Function({
       required String id,
@@ -12171,6 +12679,8 @@ class $AppDatabaseManager {
       $$StoryRunsTableTableManager(_db, _db.storyRuns);
   $$StoryChaptersTableTableManager get storyChapters =>
       $$StoryChaptersTableTableManager(_db, _db.storyChapters);
+  $$WorldRecordsTableTableManager get worldRecords =>
+      $$WorldRecordsTableTableManager(_db, _db.worldRecords);
   $$WorkoutSessionsTableTableManager get workoutSessions =>
       $$WorkoutSessionsTableTableManager(_db, _db.workoutSessions);
   $$WorkoutSetsTableTableManager get workoutSets =>

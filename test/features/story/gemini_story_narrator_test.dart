@@ -363,4 +363,57 @@ void main() {
       'gemini-4-hydrogen': {'thinkingLevel': 'low'},
     });
   });
+
+  group('AI refusals', () {
+    final refusals = <String, Map<String, dynamic>>{
+      'blocked prompt': {
+        'promptFeedback': {'blockReason': 'PROHIBITED_CONTENT'},
+      },
+      'blocked reply': {
+        'candidates': [
+          {'finishReason': 'SAFETY'},
+        ],
+      },
+      'the model itself': {
+        'candidates': [
+          {
+            'content': {
+              'parts': [
+                {'text': '{"refused": true}'},
+              ],
+            },
+          },
+        ],
+      },
+    };
+
+    refusals.forEach((name, reply) {
+      test('$name is reported at once, without trying other models', () async {
+        var calls = 0;
+        final narrator = GeminiStoryNarrator(
+          apiKey: 'AIza-test',
+          poster: ({required url, required body, timeout = const Duration(seconds: 18)}) async {
+            calls++;
+            return jsonEncode(reply);
+          },
+        );
+        final response = await narrator.advanceScene(sampleContext(input: 'x'));
+        expect(response.aiRefused, isTrue);
+        expect(response.isAiGenerated, isFalse);
+        expect(response.fallbackReason, isNull);
+        expect(calls, 1);
+      });
+    });
+
+    test('a plain failure is not a refusal', () async {
+      final narrator = GeminiStoryNarrator(
+        apiKey: 'AIza-test',
+        poster: ({required url, required body, timeout = const Duration(seconds: 18)}) async =>
+            throw StateError('AI HTTP 500: {}'),
+      );
+      final response = await narrator.advanceScene(sampleContext());
+      expect(response.aiRefused, isFalse);
+      expect(response.fallbackReason, isNotNull);
+    });
+  });
 }

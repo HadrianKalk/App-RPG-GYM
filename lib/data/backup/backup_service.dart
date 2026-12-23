@@ -56,6 +56,11 @@ class BackupService {
     final storyRunsRows = await _db.select(_db.storyRuns).get();
     final storyChaptersRows = await _db.select(_db.storyChapters).get();
 
+    // Creation order matters when the world is rebuilt.
+    final worldRows = await (_db.select(_db.worldRecords)
+          ..orderBy([(t) => OrderingTerm.asc(t.rowId)]))
+        .get();
+
     final payload = <String, dynamic>{
       'formatVersion': currentFormatVersion,
       'schemaVersion': _db.schemaVersion,
@@ -82,6 +87,7 @@ class BackupService {
         'daily_arena_logs': [for (final r in arenaLogRows) r.toJson()],
         'story_runs': [for (final r in storyRunsRows) r.toJson()],
         'story_chapters': [for (final r in storyChaptersRows) r.toJson()],
+        'world_records': [for (final r in worldRows) r.toJson()],
       },
     };
 
@@ -164,6 +170,8 @@ class BackupService {
     final storyChapterRows = _readList(tables, 'story_chapters')
         .map(StoryChapterRow.fromJson)
         .toList();
+    final worldRows =
+        _readList(tables, 'world_records').map(WorldRecordRow.fromJson).toList();
 
     await _db.transaction(() async {
       // Clear tables in reverse foreign-key order.
@@ -180,6 +188,7 @@ class BackupService {
       await _db.delete(_db.dailyArenaLogs).go();
       await _db.delete(_db.storyChapters).go();
       await _db.delete(_db.storyRuns).go();
+      await _db.delete(_db.worldRecords).go();
       await _db.delete(_db.heroes).go();
       await _db.delete(_db.exercises).go();
 
@@ -233,6 +242,7 @@ class BackupService {
         if (storyChapterRows.isNotEmpty) {
           b.insertAll(_db.storyChapters, storyChapterRows);
         }
+        if (worldRows.isNotEmpty) b.insertAll(_db.worldRecords, worldRows);
       });
     });
 

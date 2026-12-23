@@ -1363,5 +1363,10 @@
   "activitySectionTraining": "Treino",
   "activitySectionHealth": "Saúde",
   "activitySectionFocus": "Foco",
-  "activitySectionHabits": "Hábitos"
+  "activitySectionHabits": "Hábitos",
+  "aiRefusedCommandTitle": "A IA recusou este comando",
+  "aiRefusedCommandBody": "O narrador não aceitou continuar com essa ação. Nada mudou na história e nenhum dado foi rolado. Escreva de outro jeito ou escolha outra ação.",
+  "aiRefusedSceneTitle": "A IA recusou esta cena",
+  "aiRefusedSceneBody": "A IA não quis narrar este trecho. O resultado do dado ou da luta continua valendo, e o narrador offline contou a cena no lugar dela.",
+  "aiRefusedConfirm": "Entendi"
 }

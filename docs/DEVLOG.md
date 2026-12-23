@@ -3,6 +3,22 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-23 — Claude Code — Mundo do jogador (etapa 1) e aviso de recusa da IA
+- Escopo aprovado pelo usuário: decisões #58 e #59 e
+  `docs/design/mundo-do-jogador.md`.
+- Motor em `lib/core/game/world/`: catálogos (`world_catalog.dart`), registros
+  (`world_state.dart`) e regras (`world_engine.dart`). Números em `xp_rules.dart`.
+- `WorldRepository.update((w) => WorldEngine.…)` é a única porta de gravação:
+  vira a semana, cura Feridas e grava só o que mudou. Schema **v11**, no backup.
+- **Ainda não ligado ao jogo.** Nada na tela usa Marcas, Feridas ou regiões. Isso
+  é a etapa 2 (contrato novo da IA) e a 3 (telas).
+- Pop-up quando a IA recusa um comando ou uma cena (`ai_refusal_dialog.dart`);
+  o prompt manda responder `{"refused": true}`.
+- 193 testes. No navegador: dados da versão anterior abriram na v11 e o pop-up
+  foi conferido com uma resposta simulada do Gemini, não com uma recusa real.
+- Não testado: Android, iOS e Windows.
+- Para a etapa 2: o d20 da tela rola um dado só; vantagem precisa de dois.
+
 ## 2026-12-23 — Claude Code — Treino dentro de Atividades e aba História
 - Barra: Herói · Atividades · História · Missões · Combate (decisão #57).
 - Atividades agora tem grupos (`ActivitySection`): Treino, Saúde, Foco e

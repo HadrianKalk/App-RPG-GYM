@@ -2742,6 +2742,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Hábitos'**
   String get activitySectionHabits;
+
+  /// No description provided for @aiRefusedCommandTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'A IA recusou este comando'**
+  String get aiRefusedCommandTitle;
+
+  /// No description provided for @aiRefusedCommandBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'O narrador não aceitou continuar com essa ação. Nada mudou na história e nenhum dado foi rolado. Escreva de outro jeito ou escolha outra ação.'**
+  String get aiRefusedCommandBody;
+
+  /// No description provided for @aiRefusedSceneTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'A IA recusou esta cena'**
+  String get aiRefusedSceneTitle;
+
+  /// No description provided for @aiRefusedSceneBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'A IA não quis narrar este trecho. O resultado do dado ou da luta continua valendo, e o narrador offline contou a cena no lugar dela.'**
+  String get aiRefusedSceneBody;
+
+  /// No description provided for @aiRefusedConfirm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entendi'**
+  String get aiRefusedConfirm;
 }
 
 class _AppLocalizationsDelegate

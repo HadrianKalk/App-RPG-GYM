@@ -99,6 +99,46 @@ abstract final class XpRules {
   static const double dungeonCheckTrapDamageFraction = 0.12;
   static const double dungeonBypassHpFraction = 0.05;
 
+  // --- Player's world (see world/) ---
+  /// Marks, fame, faction reputation and NPC trust all run from -100 to 100.
+  static const int worldScaleMax = 100;
+
+  /// Points on a Mark axis needed for grades 1, 2 and 3.
+  static const List<int> markGradeThresholds = [20, 50, 80];
+
+  /// Points moved on a Mark axis by a minor, serious or grave deed.
+  static const int deedMinorPoints = 8;
+  static const int deedSeriousPoints = 20;
+  static const int deedGravePoints = 35;
+
+  /// Missing the target by up to this much still succeeds, at a price.
+  static const int storyNearMissMargin = 3;
+
+  /// Bonus (or penalty) of grade 1 and grade 3 Marks; grade 2 and above also
+  /// give advantage (or disadvantage).
+  static const int markMinorBonus = 1;
+  static const int markMajorBonus = 2;
+
+  /// Trust and fear limits that change how an NPC treats the hero.
+  static const int npcFriendlyTrust = 30;
+  static const int npcDevotedTrust = 70;
+  static const int npcWaryTrust = -10;
+  static const int npcHostileTrust = -40;
+  static const int npcTerrifiedFear = 60;
+
+  /// How many due consequences may come back in a single scene.
+  static const int worldMaxSeedsPerScene = 2;
+
+  /// Scenes before a "some scenes later" consequence returns.
+  static const int worldSeedSceneDelay = 6;
+
+  /// Wound: penalty in Story checks and fights after the hero falls. It heals
+  /// with real activities of that attribute or with time, whichever is first.
+  static const int woundAttributePenalty = 2;
+  static const int woundActivitiesToHeal = 3;
+  static const int woundDaysToHeal = 7;
+  static const int woundMaxActive = 3;
+
   // --- Weekly consistency (see weekly_progress.dart) ---
   /// Default weekly goal: training days per week.
   static const int weeklyGoalDefault = 3;

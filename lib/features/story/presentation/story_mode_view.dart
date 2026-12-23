@@ -19,6 +19,7 @@ import '../../arena/presentation/d20_roll_dialog.dart';
 import '../../arena/presentation/d20_roller_widget.dart';
 import '../domain/gemini_story_narrator.dart';
 import '../domain/story_narrator.dart';
+import 'ai_refusal_dialog.dart';
 
 /// Interactive Dark Fantasy Story Mode screen driven by [StoryEngine] and
 /// [StoryNarrator] (Offline Template in 7B; Remote AI in 7C).
@@ -130,6 +131,7 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
       _sceneSourceFingerprint = fp;
       _loading = false;
     });
+    if (response.aiRefused) await showAiRefusalDialog(context, isCommand: false);
   }
 
   /// Plays [spec] and has the narrator tell its aftermath.
@@ -164,6 +166,9 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
         _lastSkillCheck = null;
         _lastSkillRoll = null;
       });
+      if (outcomeScene.aiRefused) {
+        await showAiRefusalDialog(context, isCommand: false);
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -192,6 +197,12 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
         ),
       );
       if (!mounted) return;
+      if (response.aiRefused) {
+        // Nothing happens in the story, and the text stays to be rewritten.
+        setState(() => _loading = false);
+        await showAiRefusalDialog(context, isCommand: true);
+        return;
+      }
       _inputController.clear();
 
       if (response.triggerType == StoryTriggerType.skillCheck &&
@@ -332,6 +343,10 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
       _rollSeed++;
       _loading = false;
     });
+    if (afterCheck.aiRefused) {
+      await showAiRefusalDialog(context, isCommand: false);
+      if (!mounted) return;
+    }
 
     if (afterCheck.triggerType == StoryTriggerType.combatTrigger &&
         afterCheck.combatTrigger != null) {

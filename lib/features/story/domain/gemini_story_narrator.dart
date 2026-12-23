@@ -19,6 +19,17 @@ typedef AiJsonPoster = Future<String> Function({
   Duration timeout,
 });
 
+/// The AI declined to write the scene (safety filter or its own refusal).
+/// Different from a failure: trying another model is pointless.
+final class AiRefusalException implements Exception {
+  const AiRefusalException(this.reason);
+
+  final String reason;
+
+  @override
+  String toString() => 'AI refused: $reason';
+}
+
 /// Live Gemini Game Master implementing [StoryNarrator] behind BYOK
 /// configuration, strict JSON validation, and automatic offline fallback.
 class GeminiStoryNarrator implements StoryNarrator {
@@ -158,6 +169,8 @@ class GeminiStoryNarrator implements StoryNarrator {
         parse: (raw) => _parseGeminiResponse(raw, context),
       );
       return result.value;
+    } on AiRefusalException {
+      return (await onFallback()).asRefused();
     } catch (error) {
       final fallbackResponse = await onFallback();
       return fallbackResponse.withFallbackReason(
@@ -325,11 +338,32 @@ class GeminiStoryNarrator implements StoryNarrator {
     return '${compact.substring(0, maxLen - 3)}...';
   }
 
+  /// Gemini reasons that mean "I will not write this".
+  static const Set<String> _refusalReasons = {
+    'SAFETY',
+    'PROHIBITED_CONTENT',
+    'BLOCKLIST',
+    'RECITATION',
+    'SPII',
+  };
+
+  /// Throws [AiRefusalException] when Gemini blocked the prompt or its reply.
+  static void _checkRefusal(Map<String, dynamic> decoded) {
+    final feedback = decoded['promptFeedback'];
+    final blocked = feedback is Map ? feedback['blockReason'] : null;
+    if (blocked is String) throw AiRefusalException(blocked);
+    final candidates = decoded['candidates'];
+    final first = candidates is List && candidates.isNotEmpty ? candidates.first : null;
+    final finish = first is Map ? first['finishReason'] : null;
+    if (_refusalReasons.contains(finish)) throw AiRefusalException('$finish');
+  }
+
   StorySceneResponse _parseGeminiResponse(
     String rawBody,
     StoryNarrationContext context,
   ) {
     final decoded = jsonDecode(rawBody) as Map<String, dynamic>;
+    _checkRefusal(decoded);
     final candidates = decoded['candidates'] as List<dynamic>?;
     if (candidates == null || candidates.isEmpty) {
       throw const FormatException('Missing Gemini candidates.');
@@ -351,6 +385,7 @@ class GeminiStoryNarrator implements StoryNarrator {
 
     final cleanJson = _stripMarkdownFences(text);
     final payload = jsonDecode(cleanJson) as Map<String, dynamic>;
+    if (payload['refused'] == true) throw const AiRefusalException('model');
     final narration = (payload['narration'] as String?)?.trim() ?? '';
     if (narration.isEmpty) {
       throw const FormatException('Empty narration field.');

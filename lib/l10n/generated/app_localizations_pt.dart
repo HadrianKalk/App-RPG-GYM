@@ -1670,4 +1670,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get activitySectionHabits => 'Hábitos';
+
+  @override
+  String get aiRefusedCommandTitle => 'A IA recusou este comando';
+
+  @override
+  String get aiRefusedCommandBody =>
+      'O narrador não aceitou continuar com essa ação. Nada mudou na história e nenhum dado foi rolado. Escreva de outro jeito ou escolha outra ação.';
+
+  @override
+  String get aiRefusedSceneTitle => 'A IA recusou esta cena';
+
+  @override
+  String get aiRefusedSceneBody =>
+      'A IA não quis narrar este trecho. O resultado do dado ou da luta continua valendo, e o narrador offline contou a cena no lugar dela.';
+
+  @override
+  String get aiRefusedConfirm => 'Entendi';
 }

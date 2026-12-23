@@ -1,8 +1,8 @@
 # O mundo do jogador — proposta de escopo
 
-> **Status: proposta (2026-12-23). Nada disto está implementado.** Das cinco
-> decisões do final, duas estão fechadas e três esperam a confirmação do usuário.
-> Quando todas fecharem, viram item em `DECISIONS.md`.
+> **Status: escopo aprovado pelo usuário em 2026-12-23** (decisões #58 e #59).
+> Etapa 1 (motor e salvamento) pronta em `lib/core/game/world/`. Ela ainda não
+> aparece no jogo: a etapa 2 liga o motor à IA.
 
 ## 1. O que o usuário pediu
 - Mundo sombrio, adulto, como história principal do jogo.
@@ -84,6 +84,14 @@ Cada lado tem três graus. Exemplo em Sangue: *Mão Pesada → Carrasco → Mons
 A Marca muda o teste (o Carrasco intimida com vantagem e pede confiança com
 desvantagem), abre escolhas próprias e muda como o NPC recebe o herói. Ela não
 some com o tempo: só feitos contrários a desfazem.
+
+| Grau | Pontos no eixo | Efeito no teste ligado à Marca |
+|---|---|---|
+| 1 | 20 | +1 ou −1 |
+| 2 | 50 | Vantagem ou desvantagem (dois dados) |
+| 3 | 80 | Vantagem ou desvantagem, e +2 ou −2 |
+
+Só muda o teste a Marca que as pessoas conhecem; ato secreto não conta.
 
 ### 4.2 Testemunhas
 Um feito só vira fama se alguém viu e sobreviveu. Sem testemunha, vira
@@ -170,9 +178,10 @@ problema do momento, sempre ligado a uma região:
 - **Fica fora:** sexo explícito, violência sexual mostrada em cena, qualquer
   conteúdo sexual com menores, e incentivo a automutilação, suicídio ou transtorno
   alimentar (o app cuida de treino e dieta).
-- **Limite externo:** o Gemini permite afrouxar os filtros, mas ainda pode recusar
-  uma cena. Nesse caso, a cena é pedida de novo em tom mais contido, sem perder o
-  resultado do dado.
+- **Quando a IA recusa:** o jogador sempre vê um pop-up. Se o comando dele foi
+  recusado, nada acontece na história e o texto fica no campo para ser reescrito.
+  Se a recusa foi só para narrar um resultado, o dado ou a luta vale e o narrador
+  offline conta a cena.
 - **Lojas:** esse tom pede classificação adulta. Sugiro um ajuste de intensidade
   (*Sombrio* / *Brutal*) nas configurações.
 
@@ -186,7 +195,7 @@ problema do momento, sempre ligado a uma região:
 - Sem internet, o narrador offline usa o mesmo estado, com textos mais simples.
 
 ## 10. Etapas
-1. **Motor:** Marcas, feitos, pessoas, fatos, sementes e o dado em cinco
+1. **(Pronta) Motor:** Marcas, feitos, pessoas, fatos, sementes e o dado em cinco
    resultados, em Dart puro e com testes. Banco v11, backup incluído.
 2. **IA:** novo contrato de resposta, bíblia do mundo, filtros e recusa.
 3. **Telas:** ficha de Marcas, pessoas conhecidas, regiões e crônica contínua.
@@ -196,10 +205,11 @@ problema do momento, sempre ligado a uma região:
 As etapas 1 e 2 já entregam o que foi pedido; as outras dão profundidade.
 
 ## 11. Decisões
-| # | Pergunta | Situação |
+| # | Pergunta | Decisão do usuário |
 |---|---|---|
-| 1 | Qual contexto? | **Fechada:** A Última Fornalha |
-| 2 | Campanha contínua ou recomeço semanal? | **A confirmar:** contínua, com a tabela "A semana dentro da campanha" (seção 7) |
-| 3 | O herói pode morrer? | Não morre fora do Hardcore e perde status (**pedido do usuário**). **A confirmar:** a perda é a Ferida que cura (seção 5) |
-| 4 | Toda ação rola dado? | **Fechada:** toda ação com intenção; olhar e conversar à toa, não |
-| 5 | Até onde vai o tom? | Violência, horror e crueldade entram. **A confirmar:** sexo só com corte de cena (seção 8) |
+| 1 | Qual contexto? | A Última Fornalha |
+| 2 | Campanha contínua ou recomeço semanal? | Contínua, com a tabela "A semana dentro da campanha" (seção 7) |
+| 3 | O herói pode morrer? | Não, fora do Hardcore. Cair abre uma Ferida que cura e vira cicatriz (seção 5) |
+| 4 | Toda ação rola dado? | Toda ação com intenção; olhar e conversar à toa, não |
+| 5 | Até onde vai o tom? | Violência, horror e crueldade; sexo só com corte de cena (seção 8) |
+| 6 | E quando a IA recusa? | Sempre avisar o jogador com um pop-up (seção 8) |

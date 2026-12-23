@@ -2,10 +2,10 @@
 
 _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
 
-**Última atualização:** 2026-12-23 (Claude Code) — Treino dentro de Atividades, aba História e proposta do mundo do jogador.
+**Última atualização:** 2026-12-23 (Claude Code) — motor do mundo do jogador (etapa 1) e aviso de recusa da IA.
 
 ## Fase atual
-**Fase 2 (Mundo Vivo, 18 Chefes Lendários & Narrador IA) concluída!** Próximo passo: fechar o escopo do **mundo do jogador** (`docs/design/mundo-do-jogador.md`, proposta: contexto e dado fechados, três pontos a confirmar) e implementar a etapa 1.
+**Fase 2 (Mundo Vivo, 18 Chefes Lendários & Narrador IA) concluída!** Em andamento: **mundo do jogador** (`docs/design/mundo-do-jogador.md`). Etapa 1 (motor e salvamento) pronta, ainda sem efeito no jogo. **Próximo passo: etapa 2**, ligar o motor à IA.
 
 ## Fase 2 — Mundo Vivo, Inimigos Lendários & Narrador IA
 - [x] **Etapa 7A — Backup JSON + 18 Chefes Lendários + Motor de História & `StoryNarrator` Offline:**
@@ -33,7 +33,7 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
   - 6 NPCs da Arena (`ArenaCatalog`), **4 Torneios (`TournamentCatalog`)** e
     **3 Masmorras multi-salas (`DungeonCatalog`)** testando os 6 atributos
     (zero XP; recompensas de títulos e cosméticos).
-- Persistência Drift/SQLite (schema v9): exercícios (seed 71 pt-BR + en com guia
+- Persistência Drift/SQLite (schema v11): exercícios (seed 71 pt-BR + en com guia
   passo a passo), treinos, séries, PRs (1RM Epley), atividades, saúde diária
   (água, dieta, sono), progresso de Arena, Torneios e Dungeons (`arena_progress`),
   fichas diárias (`daily_arena_logs`), classe selecionada (`heroes.selected_class`),
@@ -58,7 +58,7 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
   (`D20RollDialog`: toque para rolar, queda quicando, giro e revelação) +
   síntese procedural WAV offline (`WavSynth` + `SoundService`) com toggle nas
   Configurações.
-- 159 testes passando; `flutter analyze` limpo.
+- 193 testes passando; `flutter analyze` limpo.
 
 ## Fechamento da Fase 1 (concluído)
 - [x] Criação do herói (onboarding).

@@ -1,12 +1,16 @@
 import 'package:app/core/game/attributes.dart';
+import 'package:app/core/game/combat.dart';
 import 'package:app/core/game/hero_profile.dart';
 import 'package:app/core/game/legendary_bosses.dart';
+import 'package:app/core/game/story.dart';
 import 'package:app/core/game/xp_event.dart';
 import 'package:app/data/database.dart';
 import 'package:app/data/repositories/character_repository.dart';
 import 'package:app/data/repositories/hero_repository.dart';
 import 'package:app/data/repositories/providers.dart';
 import 'package:app/features/arena/presentation/arena_screen.dart';
+import 'package:app/features/story/domain/story_narrator.dart';
+import 'package:app/features/story/domain/template_story_narrator.dart';
 import 'package:app/features/story/presentation/story_screen.dart';
 import 'package:app/l10n/l10n.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -258,6 +262,74 @@ void main() {
   );
 
   testWidgets(
+    'a refused command warns the player and changes nothing',
+    (tester) async {
+      final db = await seedHeroDb(tester);
+      final narrator = _RefusingNarrator();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            databaseProvider.overrideWithValue(db),
+            storyNarratorProvider.overrideWithValue(narrator),
+          ],
+          child: const MaterialApp(
+            locale: Locale('pt'),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: StoryScreen(),
+          ),
+        ),
+      );
+      await settle(tester);
+      String narration() =>
+          tester.widget<Text>(find.byKey(const Key('story_narration_text'))).data!;
+      final before = narration();
+
+      Future<void> send() async {
+        final btn = find.byKey(const Key('story_send_action_btn'));
+        await tester.ensureVisible(btn);
+        await settle(tester);
+        await tester.tap(btn);
+        await settle(tester);
+      }
+
+      final input = find.byKey(const Key('story_free_input'));
+      await tester.scrollUntilVisible(input, 200, scrollable: find.byType(Scrollable).first);
+      narrator.refuse = true;
+      await tester.enterText(input, 'algo proibido');
+      await send();
+
+      expect(find.text('A IA recusou este comando'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('ai_refusal_ok_btn')));
+      await settle(tester);
+
+      // Same scene, text kept to be rewritten, nothing in the chronicle.
+      expect(find.byKey(const Key('ai_refusal_dialog')), findsNothing);
+      expect(narration(), before);
+      expect(tester.widget<TextField>(input).controller!.text, 'algo proibido');
+      expect(await tester.runAsync(() => db.select(db.storyChapters).get()), isEmpty);
+
+      // If only the result is refused, the roll stands and is still told.
+      narrator.refuse = false;
+      narrator.refuseOutcome = true;
+      await tester.enterText(input, 'Vou persuadir o guarda');
+      await send();
+      await tester.tap(find.byKey(const Key('d20_dialog_tap_area')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('d20_dialog_continue_hint')));
+      await settle(tester);
+      expect(find.text('A IA recusou esta cena'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('ai_refusal_ok_btn')));
+      await settle(tester);
+      expect(await tester.runAsync(() => db.select(db.storyChapters).get()), hasLength(1));
+
+      await disposeApp(tester, db);
+    },
+  );
+
+  testWidgets(
     'Legendary Bosses mode lets Tester challenge the first boss (18-boss catalog)',
     (tester) async {
       final db = await seedHeroDb(tester);
@@ -313,4 +385,50 @@ void main() {
       await disposeApp(tester, db);
     },
   );
+}
+
+/// Offline narrator that refuses on demand, like the AI would.
+class _RefusingNarrator implements StoryNarrator {
+  final _offline = const TemplateStoryNarrator();
+  bool refuse = false;
+  bool refuseOutcome = false;
+
+  Future<StorySceneResponse> _maybe(Future<StorySceneResponse> scene, bool refused) async =>
+      refused ? (await scene).asRefused() : scene;
+
+  @override
+  Future<StorySceneResponse> advanceScene(StoryNarrationContext context) =>
+      _maybe(_offline.advanceScene(context), refuse);
+
+  @override
+  Future<StorySceneResponse> narrateSkillCheckOutcome({
+    required StoryNarrationContext context,
+    required StorySkillCheckSpec check,
+    required D20RollResult roll,
+    required bool usedInspirationReroll,
+  }) =>
+      _maybe(
+        _offline.narrateSkillCheckOutcome(
+          context: context,
+          check: check,
+          roll: roll,
+          usedInspirationReroll: usedInspirationReroll,
+        ),
+        refuseOutcome,
+      );
+
+  @override
+  Future<StorySceneResponse> narrateCombatOutcome({
+    required StoryNarrationContext context,
+    required StoryCombatSpec combat,
+    required CombatEncounter finishedEncounter,
+  }) =>
+      _maybe(
+        _offline.narrateCombatOutcome(
+          context: context,
+          combat: combat,
+          finishedEncounter: finishedEncounter,
+        ),
+        refuseOutcome,
+      );
 }

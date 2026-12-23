@@ -5,6 +5,7 @@ import '../backup/backup_service.dart';
 import '../database.dart';
 import 'character_repository.dart';
 import 'workout_repository.dart';
+import 'world_repository.dart';
 import 'activity_repository.dart';
 import 'quest_repository.dart';
 import 'hero_repository.dart';
@@ -277,6 +278,14 @@ final arenaStateStreamProvider = StreamProvider<ArenaState>((ref) async* {
 
 final storyRepositoryProvider = Provider<StoryRepository>((ref) {
   return StoryRepository(ref.watch(databaseProvider));
+});
+
+/// Persistent player's world (Marks, people, regions, consequences, wounds).
+final worldRepositoryProvider = Provider<WorldRepository>((ref) {
+  return WorldRepository(
+    ref.watch(databaseProvider),
+    ref.watch(storyRepositoryProvider),
+  );
 });
 
 /// Active Weekly Story Arc plus today/week real-world habit digest.

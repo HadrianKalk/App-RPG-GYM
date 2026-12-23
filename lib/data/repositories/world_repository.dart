@@ -1,0 +1,137 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+
+import '../../core/game/attributes.dart';
+import '../../core/game/story.dart';
+import '../../core/game/world/world_engine.dart';
+import '../../core/game/world/world_state.dart';
+import '../database.dart';
+import 'story_repository.dart';
+
+/// Loads and saves the player's world. The rules live in [WorldEngine].
+class WorldRepository {
+  WorldRepository(this._db, this._story);
+
+  final AppDatabase _db;
+  final StoryRepository _story;
+
+  /// Current world, already moved to this week and with wounds healed.
+  Future<WorldState> load({DateTime? now}) => update((world) => world, now: now);
+
+  /// Applies [change] and saves only the records it touched.
+  Future<WorldState> update(
+    WorldState Function(WorldState world) change, {
+    DateTime? now,
+  }) async {
+    final current = now ?? DateTime.now();
+    final (:arc, habits: _) = await _story.getOrSyncWeeklyArc(now: current);
+    return _db.transaction(() async {
+      final saved = await _read();
+      var world = saved == null
+          ? _fromCampaignMemory(arc.memory)
+          : WorldState.fromRecords(saved.values);
+      world = WorldEngine.syncWeek(world, arc);
+      world = await _healWounds(world, current);
+      world = change(world);
+      await _write(saved ?? const {}, world, current);
+      return world;
+    });
+  }
+
+  /// Saved records in creation order, or `null` before the first save.
+  Future<Map<WorldRecordKey, (WorldRecordKind, Map<String, dynamic>)>?> _read() async {
+    final rows = await (_db.select(_db.worldRecords)
+          ..orderBy([(t) => OrderingTerm.asc(t.rowId)]))
+        .get();
+    if (rows.isEmpty) return null;
+    return {
+      for (final r in rows)
+        (kind: r.kind, id: r.id): (r.kind, jsonDecode(r.dataJson) as Map<String, dynamic>),
+    };
+  }
+
+  Future<void> _write(
+    Map<WorldRecordKey, (WorldRecordKind, Map<String, dynamic>)> saved,
+    WorldState world,
+    DateTime now,
+  ) async {
+    final changed = [
+      for (final MapEntry(:key, :value) in world.toRecords().entries)
+        if (jsonEncode(value) case final json when json != jsonEncode(saved[key]?.$2))
+          WorldRecordsCompanion.insert(
+            kind: key.kind,
+            id: key.id,
+            dataJson: json,
+            updatedAt: now,
+          ),
+    ];
+    if (changed.isEmpty) return;
+    // Updates in place: replacing the row would lose the creation order.
+    await _db.batch((b) => b.insertAllOnConflictUpdate(_db.worldRecords, changed));
+  }
+
+  /// First run: people met before the world existed keep their attitude.
+  static WorldState _fromCampaignMemory(CampaignMemory memory) => WorldState(
+        npcs: {
+          for (final n in memory.npcs)
+            if (n.id.isNotEmpty)
+              n.id: WorldNpc(
+                id: n.id,
+                name: n.name,
+                trust: switch (n.attitude) { 'ally' => 40, 'hostile' => -50, _ => 0 },
+                lastNote: n.lastNote,
+              ),
+        },
+      );
+
+  Future<WorldState> _healWounds(WorldState world, DateTime now) async {
+    if (world.activeWounds.isEmpty) return world;
+    final done = {
+      for (final w in world.activeWounds)
+        w.id: await _realActivities(w.attribute, w.takenAt, now),
+    };
+    return WorldEngine.healWounds(
+      world,
+      now: now,
+      activitiesSince: (w) => done[w.id]!,
+    );
+  }
+
+  /// When each finished workout and logged activity of [attribute] happened.
+  /// A whole workout counts once, however many sets it has.
+  Future<List<DateTime>> _realActivities(
+    Attribute attribute,
+    DateTime from,
+    DateTime to,
+  ) async {
+    final sessions = _db.workoutSessions;
+    final workouts = await (_db.selectOnly(sessions, distinct: true)
+          ..addColumns([sessions.id, sessions.completedAt])
+          ..join([
+            innerJoin(
+              _db.workoutSets,
+              _db.workoutSets.sessionId.equalsExp(sessions.id),
+              useColumns: false,
+            ),
+            innerJoin(
+              _db.exercises,
+              _db.exercises.id.equalsExp(_db.workoutSets.exerciseId),
+              useColumns: false,
+            ),
+          ])
+          ..where(sessions.completedAt.isBetweenValues(from, to) &
+              _db.workoutSets.isCompleted.equals(true) &
+              _db.exercises.attribute.equalsValue(attribute)))
+        .get();
+    final activities = await (_db.select(_db.activities)
+          ..where((t) =>
+              t.timestamp.isBetweenValues(from, to) &
+              t.attribute.equalsValue(attribute)))
+        .get();
+    return [
+      for (final r in workouts) r.read(sessions.completedAt)!,
+      for (final a in activities) a.timestamp,
+    ]..sort();
+  }
+}

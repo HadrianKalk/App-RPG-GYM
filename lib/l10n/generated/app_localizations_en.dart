@@ -1664,4 +1664,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get activitySectionHabits => 'Habits';
+
+  @override
+  String get aiRefusedCommandTitle => 'The AI refused this command';
+
+  @override
+  String get aiRefusedCommandBody =>
+      'The narrator would not go on with that action. Nothing changed in the story and no dice were rolled. Write it another way or pick a different action.';
+
+  @override
+  String get aiRefusedSceneTitle => 'The AI refused this scene';
+
+  @override
+  String get aiRefusedSceneBody =>
+      'The AI would not tell this part. The result of the roll or fight still stands, and the offline narrator told the scene instead.';
+
+  @override
+  String get aiRefusedConfirm => 'Got it';
 }

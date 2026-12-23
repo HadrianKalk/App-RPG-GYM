@@ -301,3 +301,24 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
       atributo evolui.
     - A Central de Combate fica só com batalhas avulsas. Lutas da história são
       abertas e narradas pela aba História.
+58. **O mundo do jogador é persistente e pertence ao motor** (escopo completo em
+    `docs/design/mundo-do-jogador.md`, aprovado pelo usuário):
+    - Contexto **A Última Fornalha**; uma campanha só, sem recomeço semanal. O
+      Flagelo da semana ameaça uma região fixa (`WorldRegion.forBoss`).
+    - A IA só diz *o que* aconteceu, com nomes de listas fechadas (`DeedKind`,
+      `Faction`, `WorldRegion`). Pontos, confiança, medo, fama e sementes são
+      calculados em `WorldEngine`. Nome fora da lista é ignorado.
+    - Marcas (quem o herói é) e fama (o que sabem dele) são separadas: ato sem
+      testemunha viva é segredo.
+    - **Ferida:** −2 no atributo só na História, até 3 abertas. Cura com 3
+      atividades reais do atributo (um treino conta uma vez) ou 7 dias, e vira
+      cicatriz. O atributo real e o `xp_ledger` nunca mudam.
+    - Salvamento em `world_records` (schema v11): um registro JSON por pessoa,
+      feito, fato, semente e ferida. Tipo ou campo novo não exige migração. Os
+      nomes dos enums são gravados: nunca renomear nem remover.
+59. **Recusa da IA sempre avisa o jogador com pop-up** (pedido do usuário; vale
+    para qualquer IA do jogo, atual ou futura):
+    - Comando recusado: nada muda, nenhum dado rola, o texto fica no campo.
+    - Resultado recusado: o dado ou a luta vale e o narrador offline conta.
+    - Recusa não é falha: não tenta outro modelo. O narrador devolve
+      `aiRefused` e a tela chama `showAiRefusalDialog`.

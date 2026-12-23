@@ -58,6 +58,7 @@ Sangue Carmesim `#9E2A2B`.
 - Constantes de balanceamento ficam em `xp_rules.dart`, não espalhadas.
 - O nome do app vive **só** em `lib/app/brand.dart`. Nunca escrever "Grindheim"
   ou "RPGym" literal em outro lugar. Pacote Dart é `package:app/...`.
+- **Toda recusa da IA abre um pop-up** para o jogador (decisão #59).
 - Offline-first: o app deve funcionar sem rede. Rede (IA, sync) é opcional.
 - Provedores externos (IA etc.) ficam atrás de uma interface, trocáveis.
 - **Flexibilidade e modularidade acima de velocidade.** Preferir a solução
@@ -81,6 +82,7 @@ lib/app/            brand, theme (+ DisplayFont), router (GoRouter)
 lib/app/ui/         kit pixel: PixelFrame, PixelButton, SegmentedBar, PixelTag,
                     PixelIcon(s), PixelSprite, PixelNavBar, GameAppBar
 lib/core/game/      motor de jogo (Dart puro, só ids — sem textos)
+lib/core/game/world/ mundo do jogador: Marcas, pessoas, regiões, Feridas (#58)
 lib/data/           Drift (SQLite), seed/catálogo de exercícios, repositories, providers
 lib/features/<x>/   telas e lógica de cada feature (character, activities,
                     workout [grupo de activities], story, quests, arena,

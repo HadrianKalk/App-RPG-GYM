@@ -6,6 +6,7 @@ import '../core/game/attributes.dart';
 import '../core/game/class_resolver.dart';
 import '../core/game/exercise_taxonomy.dart';
 import '../core/game/hero_profile.dart';
+import '../core/game/world/world_state.dart';
 import '../core/game/xp_event.dart';
 
 part 'database.g.dart';
@@ -237,6 +238,19 @@ class StoryChapters extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// The player's world, one JSON record per person, deed, fact, consequence and
+/// wound (schema v11). New kinds or fields need no migration.
+@DataClassName('WorldRecordRow')
+class WorldRecords extends Table {
+  TextColumn get kind => textEnum<WorldRecordKind>()();
+  TextColumn get id => text()();
+  TextColumn get dataJson => text()();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {kind, id};
+}
+
 @DriftDatabase(tables: [
   Routines,
   RoutineExercises,
@@ -246,6 +260,7 @@ class StoryChapters extends Table {
   DailyArenaLogs,
   StoryRuns,
   StoryChapters,
+  WorldRecords,
   Exercises,
   WorkoutSessions,
   WorkoutSets,
@@ -258,7 +273,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -332,6 +347,10 @@ class AppDatabase extends _$AppDatabase {
           if (from < 10) {
             await m.createTable(storyRuns);
             await m.createTable(storyChapters);
+          }
+          // v11: persistent player's world (Decision #58).
+          if (from < 11) {
+            await m.createTable(worldRecords);
           }
         },
         // SQLite needs this to honor ON DELETE CASCADE (routine exercises).
