@@ -47,36 +47,76 @@ passa a abrir uma decisão, e ela é **permanente**:
 Um chefe pode oferecer apoio **antes** da luta. Aceitar resolve a semana sem combate.
 Recusar e matá-lo é possível, e os outros chefes ficam sabendo.
 
-## 5. E a semana de um chefe que já morreu? (aprovado por enquanto)
-**Como é hoje:** o chefe sai do calendário, numa lista fixa de 18. Quem foi vencido
-volta vivo 18 semanas depois, e dá para enfrentá-lo de novo na mesma semana como se
-nada tivesse acontecido. Isso contradiz um mundo que lembra.
+## 5. Dois modos, um treino só
+**Ideia do usuário** (separação aprovada; o jeito de ligar é sugestão): o chefe semanal
+fica só no modo Combate, igual para todo mundo. A história é individual, e a luta da
+semana não mexe mais nela.
 
-**Regra:** a semana traz um problema do reino, não um nome da lista.
+| | Chefe semanal (Combate) | História |
+|---|---|---|
+| Para quem | Quem só quer um chefe diferente por semana | Quem quer viver a campanha |
+| Quem escolhe o chefe | O calendário, igual para todos | O jogador, andando pelo mapa |
+| Vencer | Título e visual exclusivos | Uma decisão permanente: aliar, submeter ou matar |
+| Chefe vencido | Volta quando a vez dele chega de novo | Morto nunca volta |
+| Ritmo | Vira na segunda-feira | O do jogador, sem prazo |
 
-| Situação | O que acontece |
-|---|---|
-| Venceu nesta semana | A semana está resolvida. Dá para repetir a luta como **lembrança**, sem efeito no mundo |
-| Semanas seguintes | O jogo escolhe só entre os chefes ainda **soltos**. Morto nunca volta |
-| O chefe morreu | O lugar dele tem consequências nas cenas: herdeiro, vingança, disputa ou gente aliviada |
-| O chefe é aliado ou submetido | Pode aparecer numa semana pedindo ajuda ou se revoltando |
-| Não lutou | Nada se perde: a região fica tensa, e ele segue solto |
-| Todos resolvidos | Começa o final. O que vem depois está na seção 6 |
+O modo semanal **já existe** na aba Combate, com o mesmo calendário e os Selos.
+Se o jogador matou alguém na história, enfrentá-lo no Combate é só uma lembrança.
 
-Assim há dois tipos de semana: a **decisiva**, com um chefe solto, que muda o mundo; e
-a **de lembrança ou crise menor**, em que os treinos ainda contam e nada importante é
-desfeito.
+### O que liga os dois: o treino (sugestão)
+Um mesmo treino vale nos dois lugares, sem registrar nada duas vezes:
 
-Consequência técnica: a ordem dos chefes passa a ser de cada campanha, e não igual
-para todos na mesma data.
+| O treino real dá | No Combate | Na história |
+|---|---|---|
+| Atributos | Força do herói | O bônus dos dados e das lutas |
+| Hábitos da semana | Selos contra o chefe semanal | — |
+| Dias de treino | — | **Preparo** contra o chefe escolhido |
+| Meta semanal | — | Mantém as Fornalhas acesas (já existe) |
+
+### Preparo (sugestão)
+Sem o calendário, algo precisa impedir que se resolvam 18 chefes numa tarde. Esse
+algo é o treino:
+
+1. No mapa, o jogador **escolhe um chefe solto** como alvo. A história passa a
+   mostrar o caminho até ele: rumores, aliados, gente que ele feriu.
+2. **Cada dia com treino vale um ponto de Preparo.** O total necessário é a meta
+   semanal do próprio jogador; quem tem meta 3 precisa de 3 dias.
+3. Com o Preparo completo, o confronto abre: lutar, negociar ou aceitar apoio. O
+   caminho pacífico pede o mesmo preparo.
+4. Treinar o atributo principal do chefe abre uma vantagem na luta. É bônus, nunca
+   exigência.
+5. Perder abre uma Ferida, como hoje, e gasta metade do Preparo.
+
+Cuidados:
+- O Preparo **não vence**. Uma semana parada não tira nada.
+- Conta no máximo um ponto por dia: treinar duas vezes no mesmo dia não adianta.
+- A meta é escolhida pelo jogador, então o ritmo é parecido para todos: cerca de um
+  chefe por semana de meta cumprida.
+- Trocar de alvo não perde pontos. Os que sobram não passam do total.
+- Explorar, viajar, conversar e lutar com gente comum continuam livres, sem treino.
+
+### Chefe resolvido (aprovado por enquanto)
+- Morto nunca volta. O lugar dele deixa consequências: herdeiro, vingança, disputa ou
+  gente aliviada.
+- Aliado ou submetido pode pedir ajuda, trair ou se revoltar.
+- Com todos resolvidos, começa o final. O que vem depois está na seção 6.
+
+### O que muda no app
+- Sai o grupo **Chefe** da aba História; o chefe semanal fica na aba Combate.
+- Os chefes da história aparecem no **mapa**, no lugar deles, com o Preparo.
+- A IA deixa de receber o "Flagelo da semana" e passa a receber o alvo escolhido.
+- As regiões deixam de ficar tensas porque uma semana passou sem luta.
+- Ranking ou recompensa para todos no modo semanal precisa de servidor. Fica para
+  depois; hoje o app funciona sem rede.
 
 ## 6. Um jogo quase infinito
 **Pedido do usuário:** o jogo deve ser praticamente infinito e bem difícil de zerar.
 Podem ser criados mais chefes, e os herdeiros fazem parte disso.
 
-**A conta:** 18 chefes, um por semana e sem perder nenhuma, dão 18 semanas, pouco mais
-de 4 meses. É o mínimo. Se cada chefe render mais uma semana depois (herdeiro,
-revolta ou traição), passa a cerca de 8 meses. O resto vem das Eras.
+**A conta:** 18 chefes, no ritmo de um por semana de meta cumprida e sem perder
+nenhuma luta, dão 18 semanas, pouco mais de 4 meses. É o mínimo. Se cada um render
+mais um confronto depois (herdeiro, revolta ou traição), passa a cerca de 8 meses. O
+resto vem das Eras.
 
 ### Herdeiros (sugestão)
 O herdeiro nasce do **jeito** como o chefe caiu, e não de um sorteio:
@@ -88,14 +128,14 @@ O herdeiro nasce do **jeito** como o chefe caiu, e não de um sorteio:
 | Matou e deixou o lugar vazio | Quem tomou o poder à força |
 | Matou, mas cuidou da região | Um herdeiro que aceita conversar |
 
-- Vem algumas semanas depois, nunca na seguinte, e a história dá sinais antes.
+- Nunca vem logo em seguida: só depois de outros chefes, e a história dá sinais antes.
 - Luta com **uma mecânica do antigo chefe e uma nova**, e mais forte.
 - Pode ser alguém que o jogador já conhece da aba Pessoas.
 - Também recebe um destino: aliado, submetido ou morto.
 - **Poupar rende tanto jogo quanto matar:** aliado pode ser traído ou trair, e
   submetido pode se revoltar. Ninguém ganha menos conteúdo pela escolha moral.
-- Chefes originais têm prioridade: os herdeiros não tomam mais de uma em cada três
-  semanas enquanto houver original solto.
+- Herdeiro aparece no mapa como os outros. Enquanto houver chefe original solto, há no
+  máximo um herdeiro à espera.
 
 ### Eras (sugestão)
 Resolver todos não encerra o jogo: fecha uma **Era**, com o final que o jogador
@@ -134,7 +174,8 @@ os dois livros, as carroças e as listas passam a esconder para onde vai o fogo.
 ## 8. Em aberto
 1. O segredo novo substitui o antigo?
 2. O final fecha uma Era e o mundo continua (seção 6)?
-3. Quais chefes eram da corte? Sugestão: um por região, o que fundou o poder rival
+3. O Preparo é um bom jeito de ligar o treino à história (seção 5)?
+4. Quais chefes eram da corte? Sugestão: um por região, o que fundou o poder rival
    dali. Brannoc (Portão), Velkor (Acampamento), Solenne (Cripta), Lúdrigo (Ponte),
    Hrimvald (Santuário) e Valdrak (Altar). Os outros doze têm origens próprias.
-4. Quem é a Coroa? Falta um rosto: rei, rainha, conselho ou trono vazio.
+5. Quem é a Coroa? Falta um rosto: rei, rainha, conselho ou trono vazio.

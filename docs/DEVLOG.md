@@ -13,6 +13,8 @@ ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 - Só documentos; nenhum código mudou.
 - O usuário aprovou por enquanto a regra do chefe morto e pediu um jogo quase
   infinito, com herdeiros e mais chefes (decisão #68, seção 6 da proposta).
+- Ideia do usuário: chefe semanal só no Combate, sem impacto na história (decisão
+  #69). Proposta de ligação pelo treino na seção 5.
 - Aviso: não implementar antes de o usuário fechar a seção 8. O segredo e as pistas
   que estão no jogo ainda são os antigos.
 
