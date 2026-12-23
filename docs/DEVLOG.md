@@ -3,6 +3,13 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-23 — Claude Code — Conferência visual das telas restantes
+- Treino Concluído e cartão do chefe no Modo História conferidos no navegador:
+  sem problemas de layout. Nada mudou no código.
+- Observações: a pose `flex` na vista lateral parece mais um punho erguido que
+  uma flexão; no Chrome sem GPU, abrir/finalizar um treino levou alguns
+  segundos (conferir num celular real).
+
 ## 2026-12-23 — Claude Code — Carniçal como chefe da Cripta
 - `DungeonMonsterCatalog` (em `combat.dart`): criaturas só de masmorra, fora
   dos duelos (o contador de Campeões não muda). `npc_crypt_ghoul` virou o
