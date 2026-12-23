@@ -152,18 +152,40 @@ O jogador não vai atrás só de chefes: monstros épicos vivem no mundo, e o it
 deles larga permite enfrentar certo chefe. Anotado para desenvolver. Sugestão, com uma
 fera para cada Trava:
 
-| Fera | Onde vive | Relíquia | Contra quem |
-|---|---|---|---|
-| **A Coruja das Três Horas** | Torres da Última Lenha | Pena Parada: mostra o turno em que o golpe vale | Vel'Morrow |
-| **O Javali de Cerco** | Estrada de Vigia Torta | Presa de Cerco: impacto que quebra placas | Ferrhold |
-| **A Serpente Surda** | Brejo do Sino Afundado | Pele Surda: o primeiro golpe não é devolvido | Ossoryn |
-| **O Cervo Sem Reflexo** | Bosque do Alto Brasão | Espelho Cego: não guarda o rosto do herói | Envyra |
-| **O Urso de Cinza** | Minas da Bigorna Fria | Coração Morno: mantém o Foco aceso | Hrimvald |
-| **A Lince Torta** | Trilhas do Acampamento | Garra Torta: um golpe que Rhazz nunca viu | Rhazz |
-| **O Cão de Três Reis** | Subida da Pena Quebrada | Coleira Partida: cala a plateia uma vez | Valdrak |
+| Fera | Onde vive | Até o chefe | Relíquia | Contra quem |
+|---|---|---|---|---|
+| **A Coruja das Três Horas** | Torres da Última Lenha | 3 cenas | Pena Parada: mostra o turno em que o golpe vale | Vel'Morrow (Cripta) |
+| **O Javali de Cerco** | Estrada de Vigia Torta | 1 cena | Presa de Cerco: impacto que quebra placas | Ferrhold (Portão) |
+| **A Serpente Surda** | Brejo do Sino Afundado | 2 cenas | Pele Surda: o primeiro golpe não é devolvido | Ossoryn (Acampamento) |
+| **O Cervo Sem Reflexo** | Margem da Ponte de Escória | 2 cenas | Espelho Cego: não guarda o rosto do herói | Envyra (Santuário) |
+| **O Urso de Cinza** | Minas da Bigorna Fria | 3 cenas | Coração Morno: mantém o Foco aceso | Hrimvald (Santuário) |
+| **A Lince Torta** | Bosque do Alto Brasão | 4 cenas | Garra Torta: um golpe que Rhazz nunca viu | Rhazz (Altar) |
+| **O Cão de Três Reis** | Subida da Pena Quebrada | 2 cenas | Coleira Partida: cala a plateia uma vez | Valdrak (Altar) |
 
-- A fera quase sempre vive **longe** do chefe: caçar faz o jogador explorar o mapa.
-- Acha-se por rastros, rumores e cenas de caçada. Também têm estrelas.
+**O item vem antes do chefe (regra do usuário).** O que é preciso para vencer um chefe
+nunca fica disponível só depois dele:
+- A fera vive **no caminho**, a no máximo 3 cenas de estrada (4 para chefe de cinco
+  estrelas), e nunca na mesma região. Distâncias conferidas no mapa do jogo.
+- Chefe não bloqueia estrada: dá para atravessar a região dele e voltar com o item. É o
+  caso de quem começa em Pena Quebrada, que passa pelo Santuário para sair.
+- A fera tem no máximo a mesma quantidade de estrelas do chefe.
+- Ao implementar, um teste automático confere a regra para toda fera nova.
+
+**Os aldeões contam (ideia do usuário).** A caça começa por gente comum falando:
+1. **Rumor:** alguém reclama do que está acontecendo. *"Não mando mais o menino buscar
+   água. Tem um javali na estrada que derrubou a carroça com o ferreiro dentro."*
+2. **No mapa:** aparece uma marca de rastro no lugar, ainda sem nome.
+3. **Rastro:** cenas no local mostram o que é, quantas estrelas tem e como caçá-la.
+4. **Ligação:** no estudo do chefe, alguém junta as pontas. *"Só vi uma coisa quebrar
+   pedra daquele jeito, e tinha presas."*
+
+- O rumor corre nas cidades vizinhas da fera, e surge **antes** de o herói conhecer o
+  chefe. Quem escolhe o chefe como alvo ouve de novo, para não depender de sorte.
+- Rumor e lugar vêm do motor. A IA dá voz ao aldeão, mas não inventa fera nem item.
+- Quem já caçou a fera antes de saber para que servia guarda a relíquia do mesmo jeito.
+- Depois da caça, os mesmos aldeões mudam a conversa, a favor ou contra o herói.
+
+**Outras regras (sugestão):**
 - **Não pedem Preparo.** São o que fazer entre um chefe e outro, no ritmo do jogador.
 - Cada uma existe uma vez. Morta, não volta, e o lugar sente a falta dela.
 - Nem toda fera é má: algumas entregam a relíquia a quem as ajuda em vez de matar.

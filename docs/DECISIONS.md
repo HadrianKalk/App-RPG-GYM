@@ -427,4 +427,5 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     inimigos largam itens que, equipados, deixam certo chefe vulnerável; alguns chefes
     são fracos a um tipo de ataque. Regras sugeridas em `chefes-da-historia.md`, seção 3.
     A força continua vindo do treino. Inclui **feras lendárias**: monstros épicos no
-    mundo cujo item permite enfrentar certo chefe.
+    mundo cujo item permite enfrentar certo chefe. Os aldeões falam delas, elas
+    aparecem no mapa, e o item necessário nunca fica disponível só depois do chefe.
