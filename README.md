@@ -10,7 +10,7 @@ do D&D 5e. Disponível em português (pt-BR) e inglês.
 
 ## O que tem hoje
 
-- **Treino:** 64 exercícios com passo a passo, rotinas prontas e próprias, timer
+- **Treino:** 71 exercícios com passo a passo, rotinas prontas e próprias, timer
   de descanso, recordes, histórico, calendário e sequência semanal.
 - **Atividades e saúde:** Pomodoro, água, alimentação, sono e atividades
   personalizadas.
