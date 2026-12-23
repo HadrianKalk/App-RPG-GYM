@@ -3,6 +3,28 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-23 — Claude Code — Mundo do jogador (etapa 3): as telas
+- A aba História ganhou grupos (`StorySection`, dados como em Atividades):
+  **Cena, Marcas, Pessoas, Reino e Crônica**, com `/story?section=…`. A cena
+  continua viva atrás dos outros grupos (texto digitado e chamada à IA não se
+  perdem).
+- **Marcas:** barra por eixo, com a parte secreta apagada; o que muda nos testes
+  (só o que as pessoas sabem); feridas com progresso de cura, cicatrizes e
+  segredos. **Pessoas:** perto, longe e mortos; tocar mostra do que lembram.
+  **Reino:** regiões, ameaça da semana, poderes e fatos. **Crônica:** todas as
+  semanas, carregada aos poucos (`watchChronicle`).
+- Tocar numa mudança sob a cena abre o grupo que a explica. A ficha do herói
+  mostra o atributo ferido ("10 · 8 ferido").
+- `WorldRepository.watch()` + `playerWorldProvider`: as telas só leem.
+  `FactionStanding`, `threatenedRegion` e `markWeight` ficaram no motor, e o
+  prompt da IA usa os mesmos limites que a tela.
+- Três ícones novos no gerador (`brand`, `people`, `map`) e a cor
+  `AppTheme.dangerRed` para texto (o carmesim era escuro demais para ler).
+- 217 testes passando; `flutter analyze` limpo; telas conferidas no navegador
+  em pt e en (390 px, e Marcas em 330 px) com um mundo de exemplo
+  (`test/helpers/lived_world.dart`), sem erro no console.
+- Não testado: Android, iOS, Windows.
+
 ## 2026-12-23 — Claude Code — Mundo do jogador (etapa 2): a IA ligada ao motor
 - Os turnos saíram da tela: `StoryTurnService`
   (`features/story/application/`) junta os fatos, chama o narrador, aplica a

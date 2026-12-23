@@ -454,6 +454,17 @@ abstract final class WorldEngine {
 
   // --- Checks ----------------------------------------------------------------
 
+  /// What a Mark of [grade] adds to the checks it helps, and takes from the
+  /// ones it hinders.
+  static ({int bonus, bool extraDie}) markWeight(int grade) => (
+        bonus: switch (grade) {
+          1 => XpRules.markMinorBonus,
+          >= 3 => XpRules.markMajorBonus,
+          _ => 0,
+        },
+        extraDie: grade >= 2,
+      );
+
   /// How the hero's known Marks help or hinder [intent].
   static CheckModifier modifierFor(WorldState world, CheckIntent intent) {
     var bonus = 0;
@@ -461,9 +472,9 @@ abstract final class WorldEngine {
     for (final (:trait, :grade) in world.knownMarks) {
       final sign = trait.helps == intent ? 1 : (trait.hinders == intent ? -1 : 0);
       if (sign == 0 || intent == CheckIntent.other) continue;
-      if (grade == 1) bonus += sign * XpRules.markMinorBonus;
-      if (grade >= 2) edge += sign;
-      if (grade >= 3) bonus += sign * XpRules.markMajorBonus;
+      final weight = markWeight(grade);
+      bonus += sign * weight.bonus;
+      if (weight.extraDie) edge += sign;
     }
     return (
       bonus: bonus,

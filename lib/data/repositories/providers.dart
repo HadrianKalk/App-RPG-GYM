@@ -294,11 +294,29 @@ final weeklyStoryArcProvider =
   return ref.watch(storyRepositoryProvider).watchWeeklyArc();
 });
 
-/// Chronicle log rows for a given ISO week key (`YYYY-Www`).
-final weeklyStoryChaptersProvider =
-    StreamProvider.family<List<StoryChapterRow>, String>((ref, weekKey) {
-  return ref.watch(storyRepositoryProvider).watchChapters(weekKey);
-});
+/// The player's world, kept up to date while a screen shows it.
+final playerWorldProvider = StreamProvider<WorldView>(
+  (ref) => ref.watch(worldRepositoryProvider).watch(),
+);
+
+/// How many Chronicle entries are loaded; grows as the player scrolls back.
+final chronicleLimitProvider =
+    NotifierProvider.autoDispose<ChronicleLimit, int>(ChronicleLimit.new);
+
+class ChronicleLimit extends Notifier<int> {
+  static const int pageSize = 40;
+
+  @override
+  int build() => pageSize;
+
+  void showMore() => state += pageSize;
+}
+
+final chronicleProvider = StreamProvider.autoDispose<List<ChronicleEntry>>(
+  (ref) => ref
+      .watch(storyRepositoryProvider)
+      .watchChronicle(limit: ref.watch(chronicleLimitProvider)),
+);
 
 /// Swappable Story Narrator: live Gemini BYOK when configured, with automatic
 /// fallback to [TemplateStoryNarrator] when offline or unconfigured.

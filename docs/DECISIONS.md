@@ -334,3 +334,10 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     - Semente vencida só é gasta quando a IA narra; offline ela espera.
     - Perder para o Flagelo fere o atributo dele; para outro oponente, o atributo
       com que o herói ataca.
+61. **O que o jogador vê do próprio mundo** (etapa 3 da #58):
+    - A aba História usa grupos definidos como dados (`StorySection`), no mesmo
+      padrão de Atividades (#57).
+    - O jogador vê os próprios segredos e quanto falta para o próximo grau de uma
+      Marca. De pessoas e poderes vê só palavras ("desconfia de você"), nunca os
+      pontos de confiança, medo ou reputação.
+    - Sementes não aparecem: a consequência deve surpreender.

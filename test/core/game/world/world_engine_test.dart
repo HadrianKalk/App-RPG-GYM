@@ -330,4 +330,27 @@ void main() {
       expect(again.activeWounds.first.takenAt, later);
     });
   });
+
+  test('faction standing follows the reputation limits', () {
+    expect(
+      [-50, -49, -15, -14, 14, 15, 49, 50].map(FactionStanding.of),
+      const [
+        FactionStanding.hunted,
+        FactionStanding.resented,
+        FactionStanding.resented,
+        FactionStanding.unknown,
+        FactionStanding.unknown,
+        FactionStanding.useful,
+        FactionStanding.useful,
+        FactionStanding.trusted,
+      ],
+    );
+  });
+
+  test('a region is threatened only until the Scourge is faced', () {
+    const world = WorldState(weekBossId: 'boss_x');
+    expect(const WorldState().threatenedRegion, isNull);
+    expect(world.threatenedRegion, WorldRegion.forBoss('boss_x'));
+    expect(world.copyWith(foughtWeekBoss: true).threatenedRegion, isNull);
+  });
 }

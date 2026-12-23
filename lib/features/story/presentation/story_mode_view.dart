@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme.dart';
 import '../../../app/ui/pixel_button.dart';
 import '../../../app/ui/pixel_frame.dart';
-import '../../../app/ui/pixel_icon.dart';
 import '../../../app/ui/pixel_sprite.dart';
 import '../../../app/ui/pixel_tag.dart';
 import '../../../app/ui/segmented_bar.dart';
@@ -23,6 +22,7 @@ import '../application/story_turn_service.dart';
 import '../domain/gemini_story_narrator.dart';
 import '../domain/story_narrator.dart';
 import 'ai_refusal_dialog.dart';
+import 'story_section.dart';
 import 'world_changes_list.dart';
 
 /// Shows the campaign and collects what the player does. Each turn is conducted
@@ -34,6 +34,7 @@ class StoryModeView extends ConsumerStatefulWidget {
     required this.hero,
     required this.testerEnabled,
     required this.onStoryCombat,
+    required this.onOpenSection,
   });
 
   final CharacterState char;
@@ -45,6 +46,9 @@ class StoryModeView extends ConsumerStatefulWidget {
     StoryCombatSpec spec,
     CombatStats fighter,
   ) onStoryCombat;
+
+  /// Opens the group that explains a change of the world.
+  final ValueChanged<StorySection> onOpenSection;
 
   @override
   ConsumerState<StoryModeView> createState() => _StoryModeViewState();
@@ -181,105 +185,6 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
     await _show(turn, check: rolled.result);
   }
 
-  void _openChronicleSheet(BuildContext context, String weekKey) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: AppTheme.castIron,
-      isScrollControlled: true,
-      builder: (ctx) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.72,
-          maxChildSize: 0.92,
-          minChildSize: 0.4,
-          expand: false,
-          builder: (_, scrollCtrl) {
-            return Consumer(
-              builder: (context, ref, _) {
-                final chaptersAsync =
-                    ref.watch(weeklyStoryChaptersProvider(weekKey));
-                final l10n = context.l10n;
-                final display = DisplayFont.from(context);
-                return Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${l10n.storyChronicleTitle} · $weekKey',
-                        style: display.style(24, color: AppTheme.emberGold),
-                      ),
-                      const SizedBox(height: 10),
-                      Expanded(
-                        child: chaptersAsync.when(
-                          loading: () =>
-                              const Center(child: CircularProgressIndicator()),
-                          error: (e, _) => Text('$e'),
-                          data: (chapters) {
-                            if (chapters.isEmpty) {
-                              return Center(
-                                child: Text(
-                                  l10n.storyChronicleEmpty,
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: AppTheme.dullSilver,
-                                  ),
-                                ),
-                              );
-                            }
-                            return ListView.separated(
-                              controller: scrollCtrl,
-                              itemCount: chapters.length,
-                              separatorBuilder: (_, _) =>
-                                  const SizedBox(height: 8),
-                              itemBuilder: (_, i) {
-                                final c = chapters[i];
-                                return PixelFrame(
-                                  color: AppTheme.obsidianBlack,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      PixelTag(
-                                        text: c.locationName,
-                                        color: AppTheme.emberGold,
-                                      ),
-                                      const SizedBox(height: 6),
-                                      Text(
-                                        '▶ ${c.playerAction}',
-                                        style: const TextStyle(
-                                          color: AppTheme.dullSilver,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        c.narration,
-                                        style: const TextStyle(
-                                          color: AppTheme.ashWhite,
-                                          fontSize: 12,
-                                          height: 1.35,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            );
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            );
-          },
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -295,9 +200,6 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
     }
     final arc = bundle.arc;
     final narrator = ref.watch(storyNarratorProvider);
-    final chaptersCount =
-        ref.watch(weeklyStoryChaptersProvider(arc.weekKey)).value?.length ??
-            0;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _ensureOpeningScene();
@@ -308,37 +210,6 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
           scrollCacheExtent: const ScrollCacheExtent.pixels(1800),
           padding: const EdgeInsets.all(12),
           children: [
-            // --- Top Navigation & Chronicle Log -----------------------------
-            Row(
-              children: [
-                const Spacer(),
-                PixelFrame(
-                  key: const Key('story_chronicle_btn'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  onTap: () => _openChronicleSheet(context, arc.weekKey),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const PixelIcon(
-                        PixelIcons.scroll,
-                        size: 16,
-                        color: AppTheme.emberGold,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        l10n.storyChronicleButton(chaptersCount),
-                        style: display.style(16, color: AppTheme.emberGold),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-
             // --- Weekly Legendary Boss & Weakness Seals Card ----------------
             PixelFrame(
               color: AppTheme.darkBlood,
@@ -528,7 +399,10 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
                         ),
                         if (_changes.isNotEmpty) ...[
                           const SizedBox(height: 12),
-                          WorldChangesList(changes: _changes),
+                          WorldChangesList(
+                            changes: _changes,
+                            onTap: (c) => widget.onOpenSection(StorySection.forChange(c)),
+                          ),
                         ],
                         const SizedBox(height: 14),
                         if (_scene!.pendingFight case final fight?)

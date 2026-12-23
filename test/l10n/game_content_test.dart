@@ -75,6 +75,12 @@ void main() {
       for (final f in Faction.values) ...['faction.${f.name}.name', 'faction.${f.name}.creed'],
       for (final s in RegionStatus.values) 'regionStatus.${s.name}',
       for (final d in NpcDisposition.values) 'npcMood.${d.name}',
+      for (final a in MarkAxis.values) 'markAxis.${a.name}',
+      for (final t in MarkTrait.values) 'markTrait.${t.name}',
+      for (final i in CheckIntent.values) 'checkIntent.${i.name}',
+      for (final n in NpcTemper.values) 'npcTemper.${n.name}',
+      for (final s in FactionStanding.values) 'factionStanding.${s.name}',
+      for (final d in DeedKind.values) 'deed.${d.name}',
     ];
     for (final lang in GameText.supportedLanguages) {
       final text = GameText(lang);

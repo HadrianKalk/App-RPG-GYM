@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:app/core/game/attributes.dart';
@@ -8,6 +9,9 @@ import 'package:app/core/game/world/world_engine.dart';
 import 'package:app/core/game/world/world_state.dart';
 import 'package:app/data/backup/backup_service.dart';
 import 'package:app/data/database.dart';
+import 'package:app/data/repositories/activity_repository.dart';
+import 'package:app/data/repositories/character_repository.dart';
+import 'package:app/data/repositories/quest_repository.dart';
 import 'package:app/data/repositories/story_repository.dart';
 import 'package:app/data/repositories/world_repository.dart';
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
@@ -182,5 +186,51 @@ void main() {
     final world = await WorldRepository(upgraded, story).load(now: now);
     expect(world.weekKey, arc.weekKey);
     await upgraded.close();
+  });
+
+  test('watch follows scenes and counts activities that heal a Wound', () async {
+    final views = StreamIterator(repo.watch());
+    addTearDown(views.cancel);
+    Future<WorldView> next() async {
+      await views.moveNext();
+      return views.current;
+    }
+
+    expect((await next()).world.activeWounds, isEmpty);
+
+    final takenAt = DateTime.now().subtract(const Duration(hours: 2));
+    await repo.update(
+      (w) => WorldEngine.wound(w, attribute: Attribute.constitution, cause: 'npc_ash_recruit', now: takenAt),
+    );
+    var view = await next();
+    expect(view.healing.values, [0]);
+
+    await ActivityRepository(db, CharacterRepository(db), QuestRepository(db, CharacterRepository(db)))
+        .completeSleep(hoursSlept: 8);
+    while (view.healing.values.single == 0) {
+      view = await next();
+    }
+    expect(view.healing.values, [1]);
+  });
+
+  test('the chronicle crosses weeks, newest first, and stops at the limit', () async {
+    final story = StoryRepository(db);
+    for (final (i, day) in [1, 2, 9, 16].indexed) {
+      final at = DateTime(2026, 12, day, 12);
+      final (:arc, habits: _) = await story.getOrSyncWeeklyArc(now: at);
+      await story.recordChapterBeat(
+        currentArc: arc,
+        locationName: 'Forja',
+        playerAction: 'a$i',
+        narration: 'n$i',
+        triggerType: StoryTriggerType.narrative,
+        now: at,
+      );
+    }
+    final all = await story.watchChronicle(limit: 10).first;
+    expect(all.map((e) => e.chapter.playerAction), ['a3', 'a2', 'a1', 'a0']);
+    expect(all.map((e) => e.chapter.weekKey).toSet(), hasLength(3));
+    expect(all.every((e) => e.bossId != null), isTrue);
+    expect(await story.watchChronicle(limit: 2).first, hasLength(2));
   });
 }

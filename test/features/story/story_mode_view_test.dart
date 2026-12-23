@@ -156,16 +156,8 @@ void main() {
       );
 
       // Open Chronicle Log and confirm the beat + Inspiration crit were persisted.
-      final chronicleBtn = find.byKey(const Key('story_chronicle_btn'));
-      await tester.scrollUntilVisible(
-        chronicleBtn,
-        -250,
-        scrollable: find.byType(Scrollable).first,
-      );
+      await tester.tap(find.byKey(const Key('section_chronicle')));
       await settle(tester);
-      await tester.tap(chronicleBtn);
-      await settle(tester);
-      expect(find.textContaining('Diário de Crônicas'), findsOneWidget);
       expect(find.textContaining('persuadir o guarda'), findsWidgets);
 
       await disposeApp(tester, db);

@@ -13,6 +13,7 @@ import '../features/quests/presentation/quests_screen.dart';
 import '../features/settings/presentation/credits_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/story/presentation/story_screen.dart';
+import '../features/story/presentation/story_section.dart';
 import '../l10n/l10n.dart';
 import 'ui/pixel_icon.dart';
 import 'ui/pixel_nav_bar.dart';
@@ -79,7 +80,19 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
-          _tab('/story', const StoryScreen()),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: StorySection.path,
+                pageBuilder: (context, state) => NoTransitionPage(
+                  child: StoryScreen(
+                    section: StorySection.fromName(state.uri.queryParameters['section']),
+                    onSectionChanged: (section) => context.go(section.location),
+                  ),
+                ),
+              ),
+            ],
+          ),
           _tab('/quests', const QuestsScreen()),
           _tab('/combat', const ArenaScreen()),
         ],

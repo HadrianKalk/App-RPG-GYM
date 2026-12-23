@@ -18,6 +18,8 @@ abstract final class AppTheme {
   static const Color emberGoldLight = Color(0xFFF3CF9F);
   static const Color emberOrange = Color(0xFFD4733A);
   static const Color bloodCrimson = Color(0xFF9E2A2B);
+  /// Crimson light enough to be read as text on dark panels.
+  static const Color dangerRed = Color(0xFFE0625A);
   static const Color darkBlood = Color(0xFF5E1718);
   static const Color doneGreen = Color(0xFF1D2A1F);
 

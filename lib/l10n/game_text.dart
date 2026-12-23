@@ -142,6 +142,14 @@ class GameText {
   String regionLore(WorldRegion r) => t('region.${r.name}.lore');
   String regionStatus(RegionStatus s) => t('regionStatus.${s.name}');
   String factionName(Faction f) => t('faction.${f.name}.name');
+  String markAxis(MarkAxis a) => t('markAxis.${a.name}');
+  String markTrait(MarkTrait trait) => t('markTrait.${trait.name}');
+  String checkIntent(CheckIntent i) => t('checkIntent.${i.name}');
+  String npcTemper(NpcTemper n) => t('npcTemper.${n.name}');
+  String deedName(DeedKind d) => t('deed.${d.name}');
+
+  /// How a faction sees the hero.
+  String factionStanding(FactionStanding s) => t('factionStanding.${s.name}');
   String factionCreed(Faction f) => t('faction.${f.name}.creed');
 
   /// Completes "NAME ..." with how they treat the hero.

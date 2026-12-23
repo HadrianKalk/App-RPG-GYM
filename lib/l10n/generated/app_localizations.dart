@@ -2497,22 +2497,10 @@ abstract class AppLocalizations {
   /// **'Desafiar Chefe Semanal'**
   String get storyChallengeWeeklyBoss;
 
-  /// No description provided for @storyChronicleButton.
-  ///
-  /// In pt, this message translates to:
-  /// **'Diário ({count})'**
-  String storyChronicleButton(int count);
-
-  /// No description provided for @storyChronicleTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Diário de Crônicas'**
-  String get storyChronicleTitle;
-
   /// No description provided for @storyChronicleEmpty.
   ///
   /// In pt, this message translates to:
-  /// **'Nenhuma cena registrada nesta semana ainda. Escolha um caminho ou escreva sua ação!'**
+  /// **'Nenhuma cena registrada ainda. Escolha um caminho ou escreva sua ação!'**
   String get storyChronicleEmpty;
 
   /// No description provided for @storyInputHint.
@@ -2904,6 +2892,258 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Brutal: violência e horror descritos sem filtro'**
   String get intensityBrutal;
+
+  /// No description provided for @storySectionScene.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cena'**
+  String get storySectionScene;
+
+  /// No description provided for @storySectionMarks.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marcas'**
+  String get storySectionMarks;
+
+  /// No description provided for @storySectionPeople.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pessoas'**
+  String get storySectionPeople;
+
+  /// No description provided for @storySectionRealm.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reino'**
+  String get storySectionRealm;
+
+  /// No description provided for @storySectionChronicle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Crônica'**
+  String get storySectionChronicle;
+
+  /// No description provided for @marksIntro.
+  ///
+  /// In pt, this message translates to:
+  /// **'Suas ações na história escrevem isto. O tempo não apaga uma Marca, só atos contrários.'**
+  String get marksIntro;
+
+  /// No description provided for @marksNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem Marca'**
+  String get marksNone;
+
+  /// No description provided for @marksNext.
+  ///
+  /// In pt, this message translates to:
+  /// **'{points} pts para {name}'**
+  String marksNext(int points, String name);
+
+  /// No description provided for @marksSecret.
+  ///
+  /// In pt, this message translates to:
+  /// **'SEGREDO'**
+  String get marksSecret;
+
+  /// No description provided for @marksSecretHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'A parte apagada da barra só você sabe. Ela não muda os testes.'**
+  String get marksSecretHint;
+
+  /// No description provided for @marksEffect.
+  ///
+  /// In pt, this message translates to:
+  /// **'{intent}: {effect}'**
+  String marksEffect(String intent, String effect);
+
+  /// No description provided for @checkAdvantageShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'vantagem'**
+  String get checkAdvantageShort;
+
+  /// No description provided for @checkDisadvantageShort.
+  ///
+  /// In pt, this message translates to:
+  /// **'desvantagem'**
+  String get checkDisadvantageShort;
+
+  /// No description provided for @woundsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Feridas e cicatrizes'**
+  String get woundsTitle;
+
+  /// No description provided for @woundsNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu corpo ainda não guarda nada desta história.'**
+  String get woundsNone;
+
+  /// No description provided for @woundOpen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ferida: −{penalty} em {attribute}'**
+  String woundOpen(int penalty, String attribute);
+
+  /// No description provided for @woundHealing.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cura com {done}/{total} atividades de {attribute}, ou sozinha em {date}'**
+  String woundHealing(int done, int total, String attribute, String date);
+
+  /// No description provided for @woundCause.
+  ///
+  /// In pt, this message translates to:
+  /// **'Causada por {name}'**
+  String woundCause(String name);
+
+  /// No description provided for @scarTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cicatriz: {attribute}'**
+  String scarTitle(String attribute);
+
+  /// No description provided for @attributeWounded.
+  ///
+  /// In pt, this message translates to:
+  /// **'{score} ferido'**
+  String attributeWounded(int score);
+
+  /// No description provided for @secretsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que ninguém sabe'**
+  String get secretsTitle;
+
+  /// No description provided for @peopleHere.
+  ///
+  /// In pt, this message translates to:
+  /// **'Por perto'**
+  String get peopleHere;
+
+  /// No description provided for @peopleAway.
+  ///
+  /// In pt, this message translates to:
+  /// **'Longe daqui'**
+  String get peopleAway;
+
+  /// No description provided for @peopleDead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mortos'**
+  String get peopleDead;
+
+  /// No description provided for @peopleEmpty.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém cruzou o seu caminho ainda. As pessoas da história aparecem aqui.'**
+  String get peopleEmpty;
+
+  /// No description provided for @peopleRemembers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lembra de você'**
+  String get peopleRemembers;
+
+  /// No description provided for @peopleNoMemory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda não viu nada que você fez.'**
+  String get peopleNoMemory;
+
+  /// No description provided for @bondHeroPromised.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você prometeu: {note}'**
+  String bondHeroPromised(String note);
+
+  /// No description provided for @bondHeroOwes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você deve: {note}'**
+  String bondHeroOwes(String note);
+
+  /// No description provided for @bondNpcOwes.
+  ///
+  /// In pt, this message translates to:
+  /// **'Deve a você: {note}'**
+  String bondNpcOwes(String note);
+
+  /// No description provided for @realmRegions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Regiões'**
+  String get realmRegions;
+
+  /// No description provided for @realmPowers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Poderes'**
+  String get realmPowers;
+
+  /// No description provided for @realmFacts.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que todos sabem'**
+  String get realmFacts;
+
+  /// No description provided for @realmYouAreHere.
+  ///
+  /// In pt, this message translates to:
+  /// **'VOCÊ ESTÁ AQUI'**
+  String get realmYouAreHere;
+
+  /// No description provided for @realmHolder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Domínio: {name}'**
+  String realmHolder(String name);
+
+  /// No description provided for @realmNoHolder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sem dono'**
+  String get realmNoHolder;
+
+  /// No description provided for @realmHeldBy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nas mãos de {name}'**
+  String realmHeldBy(String name);
+
+  /// No description provided for @realmThreat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ameaçada nesta semana por {name}'**
+  String realmThreat(String name);
+
+  /// No description provided for @chronicleWeek.
+  ///
+  /// In pt, this message translates to:
+  /// **'Semana {week} de {year}'**
+  String chronicleWeek(String week, String year);
+
+  /// No description provided for @chronicleBossDefeated.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name}, derrotado'**
+  String chronicleBossDefeated(String name);
+
+  /// No description provided for @chronicleMore.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mostrar mais antigas'**
+  String get chronicleMore;
+
+  /// No description provided for @marksKnownAs.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para os outros: {name}'**
+  String marksKnownAs(String name);
 }
 
 class _AppLocalizationsDelegate

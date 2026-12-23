@@ -13,6 +13,8 @@ import '../../../core/game/attributes.dart';
 import '../../../core/game/hero_appearance.dart';
 import '../../../core/game/hero_profile.dart';
 import '../../../core/game/progression.dart';
+import '../../../core/game/world/world_engine.dart';
+import '../../../core/game/world/world_state.dart';
 import '../../../data/repositories/character_repository.dart';
 import '../../../data/repositories/providers.dart';
 import '../../../l10n/l10n.dart';
@@ -37,6 +39,7 @@ class CharacterScreen extends ConsumerWidget {
           char: char,
           hero: hero,
           testerEnabled: tester.enabled,
+          world: ref.watch(playerWorldProvider).value?.world,
         ),
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (err, _) => Center(child: Text(context.l10n.loadError('$err'))),
@@ -50,11 +53,15 @@ class _HeroSheet extends StatelessWidget {
     required this.char,
     required this.hero,
     required this.testerEnabled,
+    this.world,
   });
 
   final CharacterState char;
   final HeroProfile? hero;
   final bool testerEnabled;
+
+  /// `null` while it loads.
+  final WorldState? world;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +71,14 @@ class _HeroSheet extends StatelessWidget {
     final level = char.levelInfo;
     final equippedTitle = hero?.equippedTitleId;
     final equippedCosmetic = hero?.equippedCosmeticId;
+    // Lower scores that count in the story, only for wounded attributes.
+    final wounded = switch (world) {
+      null => const <Attribute, int>{},
+      final world => WorldEngine.woundedScores(world, {
+          for (final w in world.activeWounds)
+            w.attribute: char.attributeProgressions[w.attribute]!.score,
+        }),
+    };
 
     return ListView(
       padding: const EdgeInsets.all(12),
@@ -192,7 +207,10 @@ class _HeroSheet extends StatelessWidget {
               runSpacing: 8,
               children: [
                 for (final attr in Attribute.values)
-                  SizedBox(width: cellWidth, child: _AttributeCell(prog: char.attributeProgressions[attr]!)),
+                  SizedBox(width: cellWidth, child: _AttributeCell(
+                      prog: char.attributeProgressions[attr]!,
+                      woundedScore: wounded[attr],
+                    )),
               ],
             );
           },
@@ -224,9 +242,12 @@ class _HeroSheet extends StatelessWidget {
 
 /// One attribute: name, modifier, score and progress to the next point.
 class _AttributeCell extends StatelessWidget {
-  const _AttributeCell({required this.prog});
+  const _AttributeCell({required this.prog, this.woundedScore});
 
   final AttributeProgression prog;
+
+  /// Score that counts in the story while a Wound is open.
+  final int? woundedScore;
 
   @override
   Widget build(BuildContext context) {
@@ -264,6 +285,13 @@ class _AttributeCell extends StatelessWidget {
                 Text('${prog.score}', style: display.style(40, height: 1.1)),
                 const SizedBox(width: 6),
                 Text(game.attributeCode(prog.attribute), style: display.style(16, color: AppTheme.darkAsh)),
+                if (woundedScore case final score?) ...[
+                  const Spacer(),
+                  Text(
+                    context.l10n.attributeWounded(score),
+                    style: display.style(16, color: AppTheme.dangerRed),
+                  ),
+                ],
               ],
             ),
             SegmentedBar(value: prog.progressPercent, segments: 10, color: color, height: 7),

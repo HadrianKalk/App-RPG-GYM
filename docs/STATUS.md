@@ -2,10 +2,10 @@
 
 _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
 
-**Última atualização:** 2026-12-23 (Claude Code) — mundo do jogador, etapa 2: a IA ligada ao motor.
+**Última atualização:** 2026-12-23 (Claude Code) — mundo do jogador, etapa 3: as telas.
 
 ## Fase atual
-**Fase 2 (Mundo Vivo, 18 Chefes Lendários & Narrador IA) concluída!** Em andamento: **mundo do jogador** (`docs/design/mundo-do-jogador.md`). Etapas 1 (motor) e 2 (IA ligada ao motor) prontas: atos geram Marcas, pessoas lembram e consequências voltam. **Próximo passo: etapa 3**, as telas de Marcas, pessoas e regiões.
+**Fase 2 (Mundo Vivo, 18 Chefes Lendários & Narrador IA) concluída!** Em andamento: **mundo do jogador** (`docs/design/mundo-do-jogador.md`). Etapas 1 (motor), 2 (IA ligada ao motor) e 3 (telas) prontas: atos geram Marcas, pessoas lembram, consequências voltam e o jogador vê tudo isso. **Próximo passo: etapa 4**, o conteúdo (pessoas fixas, abertura e o segredo aos poucos).
 
 ## Fase 2 — Mundo Vivo, Inimigos Lendários & Narrador IA
 - [x] **Etapa 7A — Backup JSON + 18 Chefes Lendários + Motor de História & `StoryNarrator` Offline:**
@@ -44,7 +44,9 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
   2. **Atividades** em grupos: **Treino** (estilo Hevy, timer de descanso, botão
      "?" de execução), **Saúde** (hidratação, nutrição, sono), **Foco** (Pomodoro)
      e **Hábitos** (catálogo e atividade personalizada);
-  3. **História** (`StoryScreen`: campanha narrada pelo `StoryTurnService`, d20 com cinco resultados, mudanças do mundo sob a cena, Diário de Crônicas);
+  3. **História** em grupos: **Cena** (campanha narrada pelo `StoryTurnService`, d20
+     com cinco resultados, mudanças do mundo), **Marcas** (com feridas e segredos),
+     **Pessoas**, **Reino** e **Crônica**;
   4. **Missões** (3 missões diárias determinísticas + Inspiração);
   5. **Combate** (`ArenaScreen`: **Arena 1v1**, **Torneios**, **Masmorras**,
      **Chefes Semanais**, **dado d20 animado** e **Painel de Tester**).
@@ -58,7 +60,7 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
   (`D20RollDialog`: toque para rolar, queda quicando, giro e revelação) +
   síntese procedural WAV offline (`WavSynth` + `SoundService`) com toggle nas
   Configurações.
-- 193 testes passando; `flutter analyze` limpo.
+- 217 testes passando; `flutter analyze` limpo.
 
 ## Fechamento da Fase 1 (concluído)
 - [x] Criação do herói (onboarding).

@@ -1534,16 +1534,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storyChallengeWeeklyBoss => 'Desafiar Chefe Semanal';
 
   @override
-  String storyChronicleButton(int count) {
-    return 'Diário ($count)';
-  }
-
-  @override
-  String get storyChronicleTitle => 'Diário de Crônicas';
-
-  @override
   String get storyChronicleEmpty =>
-      'Nenhuma cena registrada nesta semana ainda. Escolha um caminho ou escreva sua ação!';
+      'Nenhuma cena registrada ainda. Escolha um caminho ou escreva sua ação!';
 
   @override
   String get storyInputHint => 'O que seu herói faz agora? (texto livre...)';
@@ -1771,4 +1763,165 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get intensityBrutal =>
       'Brutal: violência e horror descritos sem filtro';
+
+  @override
+  String get storySectionScene => 'Cena';
+
+  @override
+  String get storySectionMarks => 'Marcas';
+
+  @override
+  String get storySectionPeople => 'Pessoas';
+
+  @override
+  String get storySectionRealm => 'Reino';
+
+  @override
+  String get storySectionChronicle => 'Crônica';
+
+  @override
+  String get marksIntro =>
+      'Suas ações na história escrevem isto. O tempo não apaga uma Marca, só atos contrários.';
+
+  @override
+  String get marksNone => 'Sem Marca';
+
+  @override
+  String marksNext(int points, String name) {
+    return '$points pts para $name';
+  }
+
+  @override
+  String get marksSecret => 'SEGREDO';
+
+  @override
+  String get marksSecretHint =>
+      'A parte apagada da barra só você sabe. Ela não muda os testes.';
+
+  @override
+  String marksEffect(String intent, String effect) {
+    return '$intent: $effect';
+  }
+
+  @override
+  String get checkAdvantageShort => 'vantagem';
+
+  @override
+  String get checkDisadvantageShort => 'desvantagem';
+
+  @override
+  String get woundsTitle => 'Feridas e cicatrizes';
+
+  @override
+  String get woundsNone => 'Seu corpo ainda não guarda nada desta história.';
+
+  @override
+  String woundOpen(int penalty, String attribute) {
+    return 'Ferida: −$penalty em $attribute';
+  }
+
+  @override
+  String woundHealing(int done, int total, String attribute, String date) {
+    return 'Cura com $done/$total atividades de $attribute, ou sozinha em $date';
+  }
+
+  @override
+  String woundCause(String name) {
+    return 'Causada por $name';
+  }
+
+  @override
+  String scarTitle(String attribute) {
+    return 'Cicatriz: $attribute';
+  }
+
+  @override
+  String attributeWounded(int score) {
+    return '$score ferido';
+  }
+
+  @override
+  String get secretsTitle => 'O que ninguém sabe';
+
+  @override
+  String get peopleHere => 'Por perto';
+
+  @override
+  String get peopleAway => 'Longe daqui';
+
+  @override
+  String get peopleDead => 'Mortos';
+
+  @override
+  String get peopleEmpty =>
+      'Ninguém cruzou o seu caminho ainda. As pessoas da história aparecem aqui.';
+
+  @override
+  String get peopleRemembers => 'Lembra de você';
+
+  @override
+  String get peopleNoMemory => 'Ainda não viu nada que você fez.';
+
+  @override
+  String bondHeroPromised(String note) {
+    return 'Você prometeu: $note';
+  }
+
+  @override
+  String bondHeroOwes(String note) {
+    return 'Você deve: $note';
+  }
+
+  @override
+  String bondNpcOwes(String note) {
+    return 'Deve a você: $note';
+  }
+
+  @override
+  String get realmRegions => 'Regiões';
+
+  @override
+  String get realmPowers => 'Poderes';
+
+  @override
+  String get realmFacts => 'O que todos sabem';
+
+  @override
+  String get realmYouAreHere => 'VOCÊ ESTÁ AQUI';
+
+  @override
+  String realmHolder(String name) {
+    return 'Domínio: $name';
+  }
+
+  @override
+  String get realmNoHolder => 'Sem dono';
+
+  @override
+  String realmHeldBy(String name) {
+    return 'Nas mãos de $name';
+  }
+
+  @override
+  String realmThreat(String name) {
+    return 'Ameaçada nesta semana por $name';
+  }
+
+  @override
+  String chronicleWeek(String week, String year) {
+    return 'Semana $week de $year';
+  }
+
+  @override
+  String chronicleBossDefeated(String name) {
+    return '$name, derrotado';
+  }
+
+  @override
+  String get chronicleMore => 'Mostrar mais antigas';
+
+  @override
+  String marksKnownAs(String name) {
+    return 'Para os outros: $name';
+  }
 }

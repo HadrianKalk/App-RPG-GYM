@@ -135,6 +135,13 @@ abstract final class XpRules {
   /// The same deed on the same person this soon is the narrator repeating it.
   static const int worldDeedRepeatScenes = 2;
 
+  /// Reputation from which a faction hates, resents, values or relies on the
+  /// hero.
+  static const int factionHuntedReputation = -50;
+  static const int factionResentedReputation = -15;
+  static const int factionUsefulReputation = 15;
+  static const int factionTrustedReputation = 50;
+
   /// People and facts of each kind described to the AI in one scene.
   static const int briefingPeople = 6;
   static const int briefingFacts = 5;

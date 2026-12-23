@@ -9,6 +9,10 @@ import '../../core/game/world/world_state.dart';
 import '../database.dart';
 import 'story_repository.dart';
 
+/// The world as the screens show it. [healing] counts the real activities done
+/// for each open Wound, by its id.
+typedef WorldView = ({WorldState world, Map<String, int> healing});
+
 /// Loads and saves the player's world. The rules live in [WorldEngine].
 class WorldRepository {
   WorldRepository(this._db, this._story);
@@ -18,6 +22,31 @@ class WorldRepository {
 
   /// Current world, already moved to this week and with wounds healed.
   Future<WorldState> load({DateTime? now}) => update((world) => world, now: now);
+
+  /// The world, again after every scene and every real activity (which may heal
+  /// a Wound), with how many activities each open Wound already has.
+  Stream<WorldView> watch() => _db
+      .customSelect(
+        'SELECT 1',
+        readsFrom: {
+          _db.worldRecords,
+          _db.workoutSessions,
+          _db.workoutSets,
+          _db.activities,
+        },
+      )
+      .watch()
+      .asyncMap((_) async {
+        final now = DateTime.now();
+        final world = await load(now: now);
+        return (
+          world: world,
+          healing: {
+            for (final w in world.activeWounds)
+              w.id: (await _realActivities(w.attribute, w.takenAt, now)).length,
+          },
+        );
+      });
 
   /// Applies [change] and saves only the records it touched.
   Future<WorldState> update(

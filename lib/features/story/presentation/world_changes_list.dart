@@ -4,15 +4,18 @@ import '../../../app/theme.dart';
 import '../../../app/ui/pixel_icon.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_change.dart';
-import '../../../core/game/world/world_state.dart';
 import '../../../core/game/xp_rules.dart';
 import '../../../l10n/l10n.dart';
+import 'world_section_view.dart';
 
 /// Tells the player, under the scene, what the turn changed in the world.
 class WorldChangesList extends StatelessWidget {
-  const WorldChangesList({super.key, required this.changes});
+  const WorldChangesList({super.key, required this.changes, required this.onTap});
 
   final List<WorldChange> changes;
+
+  /// Opens the details of one change.
+  final ValueChanged<WorldChange> onTap;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -20,9 +23,12 @@ class WorldChangesList extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (final change in changes)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: _line(context, change),
+            InkWell(
+              onTap: () => onTap(change),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: _line(context, change),
+              ),
             ),
         ],
       );
@@ -31,7 +37,7 @@ class WorldChangesList extends StatelessWidget {
     final l10n = context.l10n;
     final game = context.game;
     const good = AppTheme.emberGold;
-    const bad = AppTheme.bloodCrimson;
+    const bad = AppTheme.dangerRed;
     final (icon, color, text) = switch (change) {
       MarkEarned(:final mark) => (
           PixelIcons.star,
@@ -40,18 +46,14 @@ class WorldChangesList extends StatelessWidget {
         ),
       NpcMoodChanged(:final npc) => (
           PixelIcons.heart,
-          switch (npc.disposition) {
-            NpcDisposition.devoted || NpcDisposition.friendly => good,
-            NpcDisposition.neutral => AppTheme.dullSilver,
-            _ => bad,
-          },
+          moodColor(npc.disposition),
           l10n.storyChangeMood(npc.name, game.npcMood(npc.disposition)),
         ),
       NpcDied(:final npc) => (PixelIcons.swords, bad, l10n.storyChangeDied(npc.name)),
       SecretRevealed(:final deed) => (
           PixelIcons.scroll,
           bad,
-          l10n.storyChangeSecret(deed.note.isEmpty ? '…' : deed.note),
+          l10n.storyChangeSecret(deed.note.isEmpty ? game.deedName(deed.kind) : deed.note),
         ),
       RegionChanged(:final region, :final status) => (
           PixelIcons.shield,
@@ -82,6 +84,7 @@ class WorldChangesList extends StatelessWidget {
             ),
           ),
         ),
+        const Icon(Icons.chevron_right, color: AppTheme.dullSilver, size: 16),
       ],
     );
   }

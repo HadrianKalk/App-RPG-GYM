@@ -113,6 +113,23 @@ final class NpcBond {
 /// How an NPC treats the hero, derived from trust and fear.
 enum NpcDisposition { devoted, friendly, neutral, wary, terrified, hostile }
 
+/// How a faction sees the hero, from its reputation score.
+enum FactionStanding {
+  hunted,
+  resented,
+  unknown,
+  useful,
+  trusted;
+
+  static FactionStanding of(int reputation) => switch (reputation) {
+        <= XpRules.factionHuntedReputation => hunted,
+        <= XpRules.factionResentedReputation => resented,
+        >= XpRules.factionTrustedReputation => trusted,
+        >= XpRules.factionUsefulReputation => useful,
+        _ => unknown,
+      };
+}
+
 /// A person who matters to the campaign.
 final class WorldNpc {
   const WorldNpc({
@@ -399,6 +416,13 @@ final class WorldState {
   final List<WorldFact> facts;
   final List<WorldSeed> seeds;
   final List<HeroWound> wounds;
+
+  FactionStanding standing(Faction faction) =>
+      FactionStanding.of(reputation[faction] ?? 0);
+
+  /// Region the Scourge of the week threatens, until the hero faces it.
+  WorldRegion? get threatenedRegion =>
+      weekBossId.isEmpty || foughtWeekBoss ? null : WorldRegion.forBoss(weekBossId);
 
   RegionState region(WorldRegion region) =>
       regions[region] ?? RegionState(holder: region.initialHolder);

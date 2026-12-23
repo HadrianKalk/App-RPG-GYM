@@ -163,7 +163,7 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
       'Known: ${marks(world.knownMarks)}',
       if (_hidden(world).isNotEmpty) 'True but unknown to others: ${marks(_hidden(world))}',
       for (final f in Faction.values)
-        if (_standing(world.reputation[f] ?? 0) case final standing?)
+        if (_standing(world.standing(f)) case final standing?)
           '${game.factionName(f)}: $standing',
     ]);
 
@@ -250,12 +250,12 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
     ];
   }
 
-  static String? _standing(int reputation) => switch (reputation) {
-        <= -50 => 'wants the hero dead',
-        <= -15 => 'resents the hero',
-        >= 50 => 'counts on the hero as one of theirs',
-        >= 15 => 'sees the hero as useful',
-        _ => null,
+  static String? _standing(FactionStanding standing) => switch (standing) {
+        FactionStanding.hunted => 'wants the hero dead',
+        FactionStanding.resented => 'resents the hero',
+        FactionStanding.unknown => null,
+        FactionStanding.useful => 'sees the hero as useful',
+        FactionStanding.trusted => 'counts on the hero as one of theirs',
       };
 
   static String _regionLine(RegionState state, GameText game) => switch (state.status) {
