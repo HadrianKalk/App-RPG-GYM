@@ -27,14 +27,14 @@ class WorkoutScreen extends ConsumerWidget {
     final display = DisplayFont.from(context);
     final templates = ref.watch(routineRepositoryProvider).templates;
     final customAsync = ref.watch(customRoutinesProvider);
-    final activeSession = ref.watch(activeWorkoutSessionProvider).valueOrNull;
+    final activeSession = ref.watch(activeWorkoutSessionProvider).value;
 
     Routine? resolveRoutine(String? routineId) {
       if (routineId == null) return null;
       for (final r in templates) {
         if (r.id == routineId) return r;
       }
-      for (final r in customAsync.valueOrNull ?? const <Routine>[]) {
+      for (final r in customAsync.value ?? const <Routine>[]) {
         if (r.id == routineId) return r;
       }
       return null;
@@ -217,7 +217,7 @@ Future<void> startWorkout(BuildContext context, WidgetRef ref, {required String 
     if (!context.mounted || choice == null || choice == 'cancel') return;
     if (choice == 'resume') {
       final templates = ref.read(routineRepositoryProvider).templates;
-      final customs = ref.read(customRoutinesProvider).valueOrNull ?? const [];
+      final customs = ref.read(customRoutinesProvider).value ?? const [];
       Routine? match;
       for (final r in [...templates, ...customs]) {
         if (r.id == existing.routineId) {
@@ -344,7 +344,7 @@ class _RoutineCard extends ConsumerWidget {
     final l10n = context.l10n;
     final game = context.game;
     final display = DisplayFont.from(context);
-    final exercises = ref.watch(_exercisesProvider(routine.exercises.map((e) => e.exerciseId).join(','))).valueOrNull;
+    final exercises = ref.watch(_exercisesProvider(routine.exercises.map((e) => e.exerciseId).join(','))).value;
     final names = exercises?.map((e) => game.exerciseName(e.id, e.name)).join(', ');
 
     return PixelFrame(
@@ -417,7 +417,7 @@ class _RoutinePreviewSheet extends ConsumerWidget {
     final display = DisplayFont.from(context);
     final name = game.routineName(routine);
     final description = game.routineDescription(routine);
-    final exercises = ref.watch(_exercisesProvider(routine.exercises.map((e) => e.exerciseId).join(','))).valueOrNull ?? const [];
+    final exercises = ref.watch(_exercisesProvider(routine.exercises.map((e) => e.exerciseId).join(','))).value ?? const [];
     final byId = {for (final e in exercises) e.id: e};
 
     return Material(

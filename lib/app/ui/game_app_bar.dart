@@ -21,7 +21,7 @@ class GameAppBar extends ConsumerWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final inspiration = ref.watch(characterStreamProvider).valueOrNull?.inspirationCount;
+    final inspiration = ref.watch(characterStreamProvider).value?.inspirationCount;
     return AppBar(
       title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
       actions: [

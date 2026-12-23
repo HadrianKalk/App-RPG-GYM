@@ -115,7 +115,8 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
 - [x] Carniçal da Cripta: chefe da primeira masmorra.
 - [x] **Fundos do palco e ícones** no nível de detalhe dos personagens (decisão #56).
 - [x] README do projeto.
-- [ ] Upgrade de dependências (Riverpod 3, go_router 18, …) em tarefa própria.
+- [x] Upgrade de dependências (Riverpod 3, go_router 18, drift 2.36).
+- [ ] Conferir o app atualizado num Android real.
 - [ ] Servidor intermediário da IA (proxy) — adiado: por enquanto o app é de
       uso pessoal com BYOK. Distribuição futura: só APK/IPA (sem GitHub Pages).
 
@@ -123,8 +124,7 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
 - Modo Hardcore: atrofia após 7 dias inativo + memória muscular (2x ao voltar).
 
 ## Avisos / dívidas conhecidas
-- Dependências com versão maior disponível (Riverpod 3, go_router 18,
-  etc.): upgrade planejado em tarefa separada.
+- Na web, o voltar do navegador não fecha telas abertas com `Navigator.push`.
 - Comentários antigos em pt-BR ainda existem em arquivos não tocados
   (motor: progression, xp_calculator, class_resolver; repositórios).
 - Documentos de design originais (`game_design.md`, `implementation_plan.md`,

@@ -17,8 +17,8 @@ class StreakCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final display = DisplayFont.from(context);
-    final days = ref.watch(trainingDaysProvider).valueOrNull ?? const <DateTime>{};
-    final goal = ref.watch(heroStreamProvider).valueOrNull?.weeklyGoal ?? XpRules.weeklyGoalDefault;
+    final days = ref.watch(trainingDaysProvider).value ?? const <DateTime>{};
+    final goal = ref.watch(heroStreamProvider).value?.weeklyGoal ?? XpRules.weeklyGoalDefault;
 
     final now = DateTime.now();
     final weekStart = WeekCalendar.weekStart(now);

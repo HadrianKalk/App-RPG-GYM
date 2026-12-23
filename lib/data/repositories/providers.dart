@@ -74,8 +74,9 @@ final class TesterModeState {
   }
 }
 
-class TesterModeNotifier extends StateNotifier<TesterModeState> {
-  TesterModeNotifier() : super(const TesterModeState());
+class TesterModeNotifier extends Notifier<TesterModeState> {
+  @override
+  TesterModeState build() => const TesterModeState();
 
   void setEnabled(bool enabled) => state = state.copyWith(enabled: enabled);
 
@@ -116,8 +117,8 @@ class TesterModeNotifier extends StateNotifier<TesterModeState> {
 }
 
 final testerModeProvider =
-    StateNotifierProvider<TesterModeNotifier, TesterModeState>(
-      (ref) => TesterModeNotifier(),
+    NotifierProvider<TesterModeNotifier, TesterModeState>(
+      TesterModeNotifier.new,
     );
 
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -174,8 +175,8 @@ final characterStreamProvider = StreamProvider<CharacterState>((ref) async* {
   final repo = ref.watch(characterRepositoryProvider);
   final tester = ref.watch(testerModeProvider);
   final selectedClass =
-      ref.watch(heroStreamProvider).valueOrNull?.selectedClass;
-  final cached = ref.watch(_dbCharacterStreamProvider).valueOrNull;
+      ref.watch(heroStreamProvider).value?.selectedClass;
+  final cached = ref.watch(_dbCharacterStreamProvider).value;
 
   CharacterState mapState(CharacterState real) {
     if (!tester.enabled) return real;
@@ -255,7 +256,7 @@ final _dbArenaStateStreamProvider = StreamProvider<ArenaState>((ref) {
 final arenaStateStreamProvider = StreamProvider<ArenaState>((ref) async* {
   final repo = ref.watch(combatRepositoryProvider);
   final tester = ref.watch(testerModeProvider);
-  final cached = ref.watch(_dbArenaStateStreamProvider).valueOrNull;
+  final cached = ref.watch(_dbArenaStateStreamProvider).value;
 
   ArenaState mapArena(ArenaState real) {
     if (!tester.enabled || !tester.infiniteCombatTokens) return real;
@@ -308,6 +309,25 @@ final storyNarratorProvider = Provider<StoryNarrator>((ref) {
   return const TemplateStoryNarrator();
 });
 
+/// A finished combat that was started by the story, with its original spec.
+typedef StoryCombatOutcome = ({
+  StoryCombatSpec spec,
+  CombatEncounter encounter,
+});
+
 /// Carries a finished Story-triggered combat encounter back to StoryModeView.
-final storyPendingCombatOutcomeProvider = StateProvider<
-    ({StoryCombatSpec spec, CombatEncounter encounter})?>((ref) => null);
+final storyPendingCombatOutcomeProvider =
+    NotifierProvider<StoryPendingCombatOutcomeNotifier, StoryCombatOutcome?>(
+      StoryPendingCombatOutcomeNotifier.new,
+    );
+
+class StoryPendingCombatOutcomeNotifier extends Notifier<StoryCombatOutcome?> {
+  @override
+  StoryCombatOutcome? build() => null;
+
+  /// Stores the fight the story still has to narrate.
+  void deliver(StoryCombatOutcome outcome) => state = outcome;
+
+  /// Clears it once the story has taken it.
+  void clear() => state = null;
+}

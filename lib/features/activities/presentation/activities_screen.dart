@@ -242,9 +242,9 @@ class _ActivitiesScreenState extends ConsumerState<ActivitiesScreen> {
     final intColor = AppTheme.attributeColor(Attribute.intelligence);
     final conColor = AppTheme.attributeColor(Attribute.constitution);
 
-    final waterGoal = ref.watch(heroStreamProvider).valueOrNull?.waterGoalCups ??
+    final waterGoal = ref.watch(heroStreamProvider).value?.waterGoalCups ??
         XpRules.waterGoalDefaultCups;
-    final todayHealth = ref.watch(todayHealthStreamProvider).valueOrNull;
+    final todayHealth = ref.watch(todayHealthStreamProvider).value;
     final waterCups = todayHealth?.waterCups ?? 0;
     final waterGoalMet = waterCups >= waterGoal;
     final dietAdherence = todayHealth?.dietAdherence;

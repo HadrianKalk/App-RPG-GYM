@@ -160,7 +160,7 @@ class _WorkoutCompleteScreenState extends ConsumerState<WorkoutCompleteScreen> w
     final s = widget.summary;
     final lines = _lines(context);
     final weekDone = s.weeklyGoal > 0 && s.trainingDay >= s.weeklyGoal;
-    final hero = ref.watch(heroStreamProvider).valueOrNull;
+    final hero = ref.watch(heroStreamProvider).value;
 
     return Scaffold(
       body: SafeArea(

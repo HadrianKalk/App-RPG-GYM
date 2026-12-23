@@ -303,7 +303,7 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
 
     final sound = ref.read(soundServiceProvider);
     final forcedD20 = ref.read(testerModeProvider).forcedD20;
-    final hero = ref.read(heroStreamProvider).valueOrNull;
+    final hero = ref.read(heroStreamProvider).value;
     final appearance = hero?.appearance ?? HeroAppearance.defaultAppearance;
 
     int? rolledNatural = forcedD20;
@@ -470,11 +470,11 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
     final l10n = context.l10n;
     final charAsync = ref.watch(characterStreamProvider);
     final arenaAsync = ref.watch(arenaStateStreamProvider);
-    final hero = ref.watch(heroStreamProvider).valueOrNull;
+    final hero = ref.watch(heroStreamProvider).value;
     final tester = ref.watch(testerModeProvider);
 
-    final char = charAsync.valueOrNull;
-    final arena = arenaAsync.valueOrNull;
+    final char = charAsync.value;
+    final arena = arenaAsync.value;
 
     return Scaffold(
       appBar: GameAppBar(title: l10n.combatHubTitle),
@@ -526,10 +526,10 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
                   if (storySpec != null &&
                       finished != null &&
                       finished.status != CombatStatus.ongoing) {
-                    ref.read(storyPendingCombatOutcomeProvider.notifier).state = (
+                    ref.read(storyPendingCombatOutcomeProvider.notifier).deliver((
                       spec: storySpec,
                       encounter: finished,
-                    );
+                    ));
                   }
                   setState(() {
                     _encounter = null;
@@ -560,7 +560,7 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
 
             final weeklySeals = ref
                     .watch(weeklyStoryArcProvider)
-                    .valueOrNull
+                    .value
                     ?.arc
                     .weaknessStacks ??
                 0;

@@ -131,3 +131,5 @@ flutter run -d chrome    # ou -d windows / dispositivo Android
   localização (pt-BR + en). Docs em `docs/` continuam em pt-BR.
   Código antigo com comentários em pt-BR é convertido quando for tocado.
 - Não adicionar dependências sem registrar o motivo no DEVLOG.
+- Atualizou `drift` ou `sqlite3` → trocar também `web/drift_worker.js` e
+  `web/sqlite3.wasm` (origem no comentário de `lib/data/database.dart`).

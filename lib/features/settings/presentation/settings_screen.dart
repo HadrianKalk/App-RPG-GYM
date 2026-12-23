@@ -265,7 +265,7 @@ class _WeeklyGoalTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final display = DisplayFont.from(context);
-    final goal = ref.watch(heroStreamProvider).valueOrNull?.weeklyGoal ?? XpRules.weeklyGoalDefault;
+    final goal = ref.watch(heroStreamProvider).value?.weeklyGoal ?? XpRules.weeklyGoalDefault;
     final repo = ref.read(heroRepositoryProvider);
 
     Widget btn(IconData icon, VoidCallback? onTap) => InkWell(
@@ -311,7 +311,7 @@ class _WaterGoalTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final display = DisplayFont.from(context);
-    final goal = ref.watch(heroStreamProvider).valueOrNull?.waterGoalCups ?? XpRules.waterGoalDefaultCups;
+    final goal = ref.watch(heroStreamProvider).value?.waterGoalCups ?? XpRules.waterGoalDefaultCups;
     final repo = ref.read(heroRepositoryProvider);
     final conColor = AppTheme.attributeColor(Attribute.constitution);
 

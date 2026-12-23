@@ -127,7 +127,7 @@ void main() {
           tester.widget<Text>(find.byKey(const Key('d20_outcome_headline'))).data;
       final charInsp = ProviderScope.containerOf(
         tester.element(find.byType(ArenaScreen)),
-      ).read(characterStreamProvider).valueOrNull?.inspirationCount;
+      ).read(characterStreamProvider).value?.inspirationCount;
       expect(natText, '2', reason: 'headline=$headlineText insp=$charInsp');
       expect(charInsp, greaterThan(0), reason: 'headline=$headlineText nat=$natText');
       expect(

@@ -27,7 +27,7 @@ class CharacterScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final characterAsync = ref.watch(characterStreamProvider);
-    final hero = ref.watch(heroStreamProvider).valueOrNull;
+    final hero = ref.watch(heroStreamProvider).value;
     final tester = ref.watch(testerModeProvider);
 
     return Scaffold(

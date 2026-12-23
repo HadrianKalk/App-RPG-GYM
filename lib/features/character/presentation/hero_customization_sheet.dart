@@ -160,9 +160,9 @@ class _HeroCustomizationSheetState
     final l10n = context.l10n;
     final game = context.game;
     final display = DisplayFont.from(context);
-    final hero = ref.watch(heroStreamProvider).valueOrNull;
-    final char = ref.watch(characterStreamProvider).valueOrNull;
-    final arena = ref.watch(arenaStateStreamProvider).valueOrNull;
+    final hero = ref.watch(heroStreamProvider).value;
+    final char = ref.watch(characterStreamProvider).value;
+    final arena = ref.watch(arenaStateStreamProvider).value;
     final heroRepo = ref.read(heroRepositoryProvider);
 
     final appearance = hero?.appearance ?? HeroAppearance.defaultAppearance;

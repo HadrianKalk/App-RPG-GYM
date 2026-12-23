@@ -3,6 +3,23 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-23 — Claude Code — Atualização das bibliotecas
+- Riverpod 2.6 → 3.5, go_router 14.8 → 18.2, drift 2.35 → 2.36, material_ui
+  1.11 → 1.14, cupertino_icons 1 → 2 e dependências indiretas.
+- `TesterModeNotifier` e `storyPendingCombatOutcomeProvider` usam `Notifier`
+  (nada de `legacy.dart`); `valueOrNull` virou `value`.
+- `main.dart`: repetição automática do Riverpod 3 **desligada** (`retry`), para
+  erro do banco local aparecer na hora em vez de carregar sem fim.
+- Riverpod 3 **pausa** provedores de telas escondidas. Em testes, descartar o
+  container **antes** de `db.close()`, senão o teste trava.
+- `web/sqlite3.wasm` (3.9.4, hash conferido) e `web/drift_worker.js` (2.36.0)
+  atualizados: `flutter pub upgrade` não mexe neles.
+- 157 testes. No navegador: dados criados na versão anterior abriram na nova;
+  abas, missões, histórico, idioma e duelo conferidos.
+- Não testado: Android, iOS e Windows (sem SDK neste ambiente).
+- Já existia antes: na web, o voltar do navegador não fecha telas abertas por
+  `Navigator.push` (ex.: Histórico); a seta do app funciona.
+
 ## 2026-12-23 — Claude Code — README
 - `README.md` reescrito (antes era o template do Flutter): o que o app faz,
   como rodar, narrador com IA, comandos e estrutura.

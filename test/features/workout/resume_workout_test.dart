@@ -107,9 +107,11 @@ void main() {
       expect(find.byKey(const Key('active_workout_resume_card')), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
+      // Providers of hidden screens are paused, and closing the database waits
+      // for paused listeners: dispose them first.
+      container.dispose();
       await tester.pump(const Duration(seconds: 1));
       await tester.runAsync(db.close);
-      container.dispose();
     },
   );
 }

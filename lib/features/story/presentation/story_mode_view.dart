@@ -141,7 +141,7 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
     // Clear provider immediately after current frame so it isn't re-consumed.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        ref.read(storyPendingCombatOutcomeProvider.notifier).state = null;
+        ref.read(storyPendingCombatOutcomeProvider.notifier).clear();
       }
     });
 
@@ -448,7 +448,7 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
     final game = context.game;
     final display = DisplayFont.from(context);
     final arcAsync = ref.watch(weeklyStoryArcProvider);
-    final bundle = arcAsync.valueOrNull;
+    final bundle = arcAsync.value;
     if (arcAsync.hasError && bundle == null) {
       return Center(child: Text('${arcAsync.error}'));
     }
@@ -459,7 +459,7 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
     final habits = bundle.habits;
     final narrator = ref.watch(storyNarratorProvider);
     final chaptersCount =
-        ref.watch(weeklyStoryChaptersProvider(arc.weekKey)).valueOrNull?.length ??
+        ref.watch(weeklyStoryChaptersProvider(arc.weekKey)).value?.length ??
             0;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {

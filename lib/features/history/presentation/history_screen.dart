@@ -140,7 +140,7 @@ class _CalendarTabState extends ConsumerState<_CalendarTab> {
     final l10n = context.l10n;
     final display = DisplayFont.from(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final days = ref.watch(trainingDaysProvider).valueOrNull ?? const <DateTime>{};
+    final days = ref.watch(trainingDaysProvider).value ?? const <DateTime>{};
     final letters = l10n.weekdayLetters.split(',');
 
     final first = DateTime(_month.year, _month.month);

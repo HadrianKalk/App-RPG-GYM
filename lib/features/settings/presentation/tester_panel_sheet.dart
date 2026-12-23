@@ -34,7 +34,7 @@ class TesterPanelSheet extends ConsumerWidget {
     final display = DisplayFont.from(context);
     final tester = ref.watch(testerModeProvider);
     final notifier = ref.read(testerModeProvider.notifier);
-    final char = ref.watch(characterStreamProvider).valueOrNull;
+    final char = ref.watch(characterStreamProvider).value;
 
     Widget stepBtn(Key key, String label, VoidCallback onTap) {
       return InkWell(

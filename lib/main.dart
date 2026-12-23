@@ -14,6 +14,9 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   runApp(
     ProviderScope(
+      // Data is local, so a failed read is a real error: show it right away
+      // instead of Riverpod's default of retrying behind a spinner.
+      retry: (_, _) => null,
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
       child: const GrindheimApp(),
     ),

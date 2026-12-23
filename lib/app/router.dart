@@ -40,7 +40,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (hero.isLoading && !hero.hasValue) {
         return loc == '/splash' ? null : '/splash';
       }
-      final hasHero = hero.valueOrNull != null;
+      final hasHero = hero.value != null;
       if (!hasHero) return loc == '/onboarding' ? null : '/onboarding';
       if (loc == '/onboarding' || loc == '/splash') return '/character';
       return null;

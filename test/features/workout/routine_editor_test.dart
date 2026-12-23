@@ -59,8 +59,10 @@ void main() {
     expect(saved.single.exercises.map((e) => e.exerciseId), ['ex_prancha_isometrica', 'ex_supino_reto_barra']);
 
     await tester.pumpWidget(const SizedBox.shrink());
+    // Providers of hidden screens are paused, and closing the database waits
+    // for paused listeners: dispose them first.
+    container.dispose();
     await tester.pump(const Duration(seconds: 1));
     await tester.runAsync(db.close);
-    container.dispose();
   });
 }
