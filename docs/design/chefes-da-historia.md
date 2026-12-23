@@ -204,7 +204,7 @@ nunca fica disponível só depois dele:
 | Região | Chefe | Força | Trava | Vício | Sigilo | O que torna o estudo dele único |
 |---|---|---|---|---|---|---|
 | Portão | **Brannoc** | ★ | | Promessas quebradas | Falado | Todos têm uma versão da mesma noite, e elas não batem |
-| Portão | **Morgrave** | ★★ | | Sedentarismo | Falado | O rastro é visível: onde ele passa, tudo enferruja |
+| Portão | **Morgrave** | ★★ | | Sedentarismo | Falado | Suga a vida de quem assina, e deixa um rastro de ferrugem e doença |
 | Portão | **Ferrhold** | ★★★ | Sim | Medo | Reservado | Quem mora atrás da muralha dele não quer que ela caia |
 | Ponte | **Lúdrigo** | ★ | | Jogo e telas | Falado | Todos falam, mas ele paga para que mintam |
 | Ponte | **Grothmaw** | ★★ | | Gula | Falado | Impossível não ver. Difícil é chegar perto da mesa dele |
@@ -386,53 +386,62 @@ o herói prometer que os moradores poderão escolher entre sair e ficar.
 Motivo com facilidade. Quem o matou precisa achar a lista no Forte, com quem sobrou.
 
 ## 7. Ficha 3: Morgrave, o Arauto da Ferrugem
-> Escrita a pedido do usuário. Falta ele aprovar.
+> A maldição do contrato é ideia do usuário. Falta ele aprovar a ficha revista.
 
 **Força:** ★★ · **Trava:** não · **Sigilo:** Falado · **Atributo:** Constituição ·
 **Região:** Portão de Obsidiana
 
+**O mal que ele faz.** Chega a uma vila e propõe um acordo: comida e descanso para
+sempre, em troca de uma assinatura. É mentira. O contrato é uma **maldição**: ele suga a
+vida de quem assina. Primeiro some a vontade, depois a força, e por fim a pessoa não
+levanta mais. Tudo o que ela perde vai para ele.
+
 **O contraste.** Depois de um chefe com culpa e de um enlouquecido de dor, este sabe o
-que faz e gosta. Não há dor escondida para curar: serve para mostrar que nem todo chefe
-tem um lado bom.
+que faz e gosta. Não há dor escondida para curar.
 
-**Quem foi.** Campeão da Coroa, invicto por dez anos. Descobriu que viver da fama dava
-menos trabalho do que merecê-la. Virou arauto: vai de vila em vila, numa liteira, com
-uma oferta. Quem assina recebe ração da Coroa e nunca mais precisa fazer nada. Ele
-ganha por assinatura.
+**Quem foi.** Campeão da Coroa, invicto por dez anos. Quando a força começou a acabar,
+não aceitou voltar a treinar: aprendeu a tomar a dos outros. Uma parte do que suga fica
+com ele, e o resto vai para a Coroa, que por isso o protege.
 
-**O domínio dele.** A Vila do Repouso. Todos sentados à porta de casa, com comida ao
-lado e musgo nos sapatos. Ninguém foi obrigado, e esse é o truque. Quem para de usar a
-Brasa vai esfriando sem notar.
+**O domínio dele.** A Vila do Repouso, a primeira que assinou. Todos sentados à porta de
+casa, com musgo nos sapatos e a comida intacta ao lado. Um ferreiro de trinta anos tem
+mãos de velho. Uma mãe ouve o filho chamar e não consegue se levantar.
 
-*Cuidado com o tom:* descansar é bom, e o jogo diz isso. O que ele vende é desistir.
-Nenhuma cena trata o jogador parado ou cansado como culpado.
+*Cuidado com o tom:* os moradores são **vítimas**, não preguiçosos. Descansar é bom, e o
+jogo diz isso. Nenhuma cena trata o jogador parado ou cansado como culpado.
 
 | Descoberta | Verdade | Onde aparece | Na luta ou na conversa |
 |---|---|---|---|
-| **Golpe** | A ferrugem dele come o fôlego de quem está de guarda aberta | Um lutador que perdeu para ele, em Vigia Torta | Mostra o turno em que ela vem, para se defender |
-| **Fraqueza** | O joelho esquerdo da armadura não dobra há anos | Quem limpa as marcas que ele deixa no chão | Perfuração dá mais dano |
-| **Território** | Ele nunca anda: quatro pessoas o carregam, e todas o odeiam | Rute, uma das carregadoras | Chegar até ele sem os guardas |
-| **Motivo** | Não consegue mais se levantar sozinho e morre de medo de que vejam | A rampa escondida atrás do palanque | Dá poder para negociar ou humilhá-lo |
+| **Golpe** | Ele suga o fôlego de quem está de guarda aberta | Um lutador que perdeu para ele, em Vigia Torta | Mostra o turno em que isso vem, para se defender |
+| **Fraqueza** | A força dele é a dos contratos: cada um quebrado o enfraquece | As letras do contrato que só aparecem perto do fogo | Menos vida para ele a cada pessoa libertada |
+| **Território** | Quatro pessoas o carregam, e todas o odeiam | Rute, uma das carregadoras | Chegar até ele sem os guardas |
+| **Motivo** | Sem vida alheia, não consegue nem ficar de pé, e morre de medo de que vejam | A rampa escondida atrás do palanque | Dá poder para negociar ou humilhá-lo |
 
-**O que torna o estudo dele único: o rastro.** Onde a liteira para, o metal enferruja.
-Quanto mais fresca a ferrugem, mais perto ele está. O herói segue de lugar em lugar e
-pode chegar **antes** dele à próxima vila, a tempo de avisar as pessoas.
+**O que torna o estudo dele único: o rastro.** Onde a liteira para, o metal enferruja e
+as pessoas adoecem. Quanto mais fresca a ferrugem, mais perto ele está. O herói pode
+chegar **antes** dele à próxima vila e impedir que assinem.
 
-**Acordar os sentados.** Cada morador do Repouso que volta a se levantar, por conversa,
-por um ofício, por alguém que precisa dele, é uma assinatura a menos. Com três de pé, a
-guarda dele vai embora, porque não há mais ninguém para guardar.
+**Quebrar um contrato.** A pessoa precisa querer algo de novo, e fazer uma coisa pequena
+por vontade própria: a mãe se levanta quando o filho chama. O herói ajuda a achar esse
+motivo, sem ordem nem força. Com três libertados, Morgrave entra na luta já fraco.
 
-**Rute, a aliada.** Carrega a liteira para ficar perto do irmão, que está sentado no
-Repouso. O momento dela: solta a liteira no meio da luta. Ele cai e perde um turno, na
-frente de todos. Só ajuda se o herói levantar o irmão dela primeiro.
+**Rute, a aliada.** Carrega a liteira para ficar perto do irmão, que assinou. O momento
+dela: solta a liteira no meio da luta. Ele cai e perde um turno, na frente de todos. Só
+ajuda se o herói libertar o irmão dela primeiro.
+
+**O livro.** Todos os contratos estão num livro preso à liteira. A maldição mora nele.
+- **Queimar:** liberta todos de uma vez. A vontade volta; os anos perdidos, não.
+- **Guardar:** a vida deles passa a correr para o herói. É poder tomado de quem não pode
+  se defender, vira feito grave, e quem estava do lado dele percebe. O motor define um
+  efeito só na história, sem XP nem atributo.
 
 **Os três destinos**
-- **Aliado:** muda de lado por dinheiro ou por medo de ser exposto. Conhece as rotas e
-  os homens da Coroa. Vende o herói também, no dia em que alguém pagar mais.
-- **Submetido:** passa a anunciar o que o herói mandar. As vilas obedecem mais rápido,
-  e quem pensa em ser rei vai gostar disso.
-- **Morto:** a Coroa nomeia outro arauto em pouco tempo, com a mesma liteira. **Matar só
-  resolve se o Repouso já tiver acordado**; aí ninguém mais aceita a oferta, e não há
+- **Aliado:** muda de lado por medo de ser exposto. Conhece as rotas e os homens da
+  Coroa. Vende o herói também, no dia em que alguém pagar mais.
+- **Submetido:** passa a oferecer contratos em nome do herói. As vilas obedecem, e
+  murcham.
+- **Morto:** se o livro não foi queimado, a Coroa o entrega a outro arauto, e tudo
+  recomeça na mesma liteira. **Só queimar o livro acaba com a maldição**, e aí não há
   herdeiro.
 
 **Ligação com os outros dois.** Foi a voz dele que espalhou as versões falsas sobre
