@@ -20,6 +20,23 @@ treinar para forjar a própria Brasa, e trocar o drama do sacrifício por algo p
 4. **O objetivo é reforjar o reino**, região por região, e unificá-lo. O treino real
    fortalece a Brasa, e a Brasa abre o caminho.
 
+### A regra do juramento (ideia do usuário)
+**O juramento feito à Brasa determina o destino de quem jura.** Ele se cumpre ao pé da
+letra, e a pessoa vai virando aquilo que prometeu. Ferrhold jurou que nada mais
+entraria, e aos poucos se tornou uma muralha viva.
+
+Como a regra serviria aos outros chefes já escritos (**sugestão**):
+
+| Chefe | O juramento | O destino |
+|---|---|---|
+| **Brannoc** | Proteger quem batesse na porta. Quebrou | Partiu junto com a palavra: não consegue mais fechar um portão nem confiar |
+| **Morgrave** | Faz os outros jurarem sem saber: assinar o contrato é jurar à Brasa | Cada um entrega a vida que prometeu. É daí que vem a maldição |
+| **Lúdrigo** | Nunca pôr em risco o que era do povo. Quebrou numa aposta | Arrisca para sempre e não consegue se levantar da mesa |
+
+**Em aberto:** o que acontece com quem quebra o juramento, se dá para jurar de novo
+(Brannoc já faz isso quando vira aliado), quem no mundo conhece a regra e se ela vale
+para o juramento que o jogador escreve na criação do herói.
+
 ## 3. O final é do jogador
 Não há um final certo nem um menu para escolhê-lo. Ele é a soma do que o herói fez:
 o destino de cada chefe, as Fornalhas, as facções e as Marcas.

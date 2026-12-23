@@ -325,7 +325,8 @@ entraria. Foi vestindo pedra sobre pedra, até ninguém mais saber onde acaba o 
 começa o muro.
 
 **O que ele é hoje (decisão do usuário).** Nasceu humano e virou pedra de verdade: não há
-um homem inteiro lá dentro, nem volta. A referência é Darth Vader, no arco e não na
+um homem inteiro lá dentro, nem volta. Foi o juramento à Brasa que fez isso
+(`historia-base.md`, seção 2). A referência é Darth Vader, no arco e não na
 aparência: um pai que o medo transformou em outra coisa, e que o filho ainda alcança. Alda
 é humana.
 

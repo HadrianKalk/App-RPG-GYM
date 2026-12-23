@@ -457,5 +457,9 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
       persuasão de Brannoc pela meta semanal.
 75. **Ferrhold virou pedra de verdade** (decisão do usuário): nasceu humano, o medo o
     transformou, e ele não volta a ser homem nem com a filha. O arco lembra Darth Vader.
-    Alda é humana. Os textos do jogo já combinam com isso; como a transformação aconteceu
-    e o que muda no reencontro ainda estão em aberto.
+    Alda é humana. Os textos do jogo já combinam com isso. O que muda no reencontro
+    ainda está em aberto; a causa da transformação é a #76.
+76. **Regra do juramento** (ideia do usuário): os juramentos feitos à Brasa determinam o
+    destino de quem jura. Ferrhold jurou que nada mais entraria e virou uma muralha viva.
+    A aplicação aos outros chefes é sugestão, e os limites da regra estão em aberto
+    (`historia-base.md`, seção 2). Ainda não está no jogo nem no texto que a IA recebe.
