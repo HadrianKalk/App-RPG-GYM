@@ -111,6 +111,8 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
       `docs/design/chefes-lendarios-v2.md`, aguardando aprovação do usuário.
 - [x] **Revamp da arte dos personagens** — estilo chibi 28×36 aplicado a
       todas as peças (decisão #53).
+- [ ] **Nova direção de arte** — usuário não gostou do chibi; protótipo lateral
+      50×62 em `tool/art/prototypes/side_hero.py`, aguardando aprovação.
 - [ ] Polir peças com feedback; sprites únicos dos chefes (Flagelos).
 - [ ] README do projeto.
 - [ ] Upgrade de dependências (Riverpod 3, go_router 18, …) em tarefa própria.

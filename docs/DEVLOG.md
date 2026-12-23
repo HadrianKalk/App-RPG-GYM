@@ -3,6 +3,13 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-23 — Claude Code — Protótipo de herói detalhado (vista lateral 3/4)
+- O usuário não gostou da arte chibi 28×36 e enviou duas referências (arqueiro
+  e mago): vista lateral 3/4, contorno preto grosso, 4–6 tons por cor, dithering.
+- : um herói original 50×62 nesse estilo.
+  **Só protótipo, nada mudou no app.**
+- Pendência: aprovação do usuário antes de redesenhar qualquer peça (decisão #53).
+
 ## 2026-11-17 — Claude Code — Arte chibi aplicada a todo o paper-doll
 - Usuário aprovou o protótipo chibi e pediu o redesenho completo (decisão #53).
 - `tool/art/chibi_gen.py` (moldes do corpo + 65 peças: 2 poses de corpo,
