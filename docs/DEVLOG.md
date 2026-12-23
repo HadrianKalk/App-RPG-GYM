@@ -3,6 +3,12 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-23 — Claude Code — Proposta do mapa do mundo
+- Etapa 4 e o grupo Chefe foram para a `main` (pedido do usuário).
+- Proposta em discussão: `docs/design/mapa-do-mundo.md`, com rascunho desenhado
+  por `tool/art/map_sketch.py`. Nenhum código do app mudou.
+- Aviso: não implementar antes de o usuário responder às decisões da seção 6.
+
 ## 2026-12-23 — Claude Code — Chefe semanal fora da tela da cena
 - Pedido do usuário: o chefe da semana não divide mais a tela com a cena. Virou o
   grupo **Chefe** da aba História (`boss_section.dart`, `/story?section=boss`),
