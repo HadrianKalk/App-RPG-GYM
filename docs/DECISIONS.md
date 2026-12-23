@@ -388,5 +388,11 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     - O final é aberto e nasce das ações do jogador, de pacifista a novo rei.
     - Motivo: a base anterior, de sacrifício para manter o fogo, ficou parecida com
       Dark Souls. Substitui a premissa da #58; as mecânicas continuam.
-    - Ainda em aberto: o novo segredo, a regra da semana de um chefe já resolvido,
-      quais chefes eram da corte e quem é a Coroa.
+    - Ainda em aberto: o novo segredo, quais chefes eram da corte e quem é a Coroa.
+68. **Chefe resolvido e jogo quase infinito** (aprovado "por enquanto" pelo usuário):
+    - Chefe morto nunca volta. A semana só traz chefes ainda soltos; repetir uma luta
+      vencida é lembrança, sem efeito no mundo. Não lutar não custa nada.
+    - O jogo deve ser quase infinito e difícil de zerar: mais chefes podem ser
+      criados, e haverá herdeiros. Como eles nascem, e as Eras, ainda são sugestão
+      (`historia-base.md`, seção 6).
+    - Ainda não implementado: hoje a ordem é a do calendário e o chefe volta.

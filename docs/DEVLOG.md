@@ -11,7 +11,9 @@ ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 - Achado: chefe vencido volta vivo 18 semanas depois e pode ser enfrentado de novo na
   mesma semana. A proposta tem uma regra para isso (seção 5).
 - Só documentos; nenhum código mudou.
-- Aviso: não implementar antes de o usuário fechar a seção 7. O segredo e as pistas
+- O usuário aprovou por enquanto a regra do chefe morto e pediu um jogo quase
+  infinito, com herdeiros e mais chefes (decisão #68, seção 6 da proposta).
+- Aviso: não implementar antes de o usuário fechar a seção 8. O segredo e as pistas
   que estão no jogo ainda são os antigos.
 
 ## 2026-12-23 — Claude Code — Mapa no jogo, viagens, começos e Fornalhas
