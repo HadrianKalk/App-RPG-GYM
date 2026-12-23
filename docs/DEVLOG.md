@@ -3,6 +3,14 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-23 — Claude Code — Carniçal como chefe da Cripta
+- `DungeonMonsterCatalog` (em `combat.dart`): criaturas só de masmorra, fora
+  dos duelos (o contador de Campeões não muda). `npc_crypt_ghoul` virou o
+  chefe da Cripta Submersa no lugar da Sentinela, que segue nos duelos.
+- Textos pt/en, sprite `npc_crypt_ghoul` e testes. 154 testes.
+- Jogado no navegador (Modo Tester, d20 forçado em 20): 3 salas e início da luta
+  contra o chefe na cripta.
+
 ## 2026-12-23 — Claude Code — Cenários do palco e ícones no app
 - Usuário aprovou o protótipo abaixo. Decisão #56.
 - Cenários: `tool/art/forge/backdrops.py` → `assets/stages/*.png` (3 cenários ×

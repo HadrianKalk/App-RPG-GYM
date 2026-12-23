@@ -334,6 +334,8 @@ const Map<String, String> gameContentEn = {
   'arenaNpc.npc_hollow_archmage.lore': 'Scholar warped by the ancient forge, wielding devastating arcane volleys.',
   'arenaNpc.npc_forge_colossus.name': 'Forge Colossus',
   'arenaNpc.npc_forge_colossus.lore': 'Supreme champion of the Arena, forged in living obsidian and eternal ember.',
+  'arenaNpc.npc_crypt_ghoul.name': 'Crypt Ghoul',
+  'arenaNpc.npc_crypt_ghoul.lore': 'Starving scavenger of the flooded galleries: quick, sly and unarmored.',
 
   // --- Combat: Unlockable Titles & Cosmetics --------------------------------
   'combatTitle.title_pit_initiate': 'Pit Initiate',
@@ -369,7 +371,7 @@ const Map<String, String> gameContentEn = {
 
   // --- Combat: Forge Dungeons, Rooms & Rewards ------------------------------
   'dungeon.dungeon_sunken_crypt.name': 'Sunken Ash Crypt',
-  'dungeon.dungeon_sunken_crypt.lore': 'Flooded vaults where pendulum blades, profane altars, and iron gates test body and mind before the Sentinel.',
+  'dungeon.dungeon_sunken_crypt.lore': 'Flooded vaults where pendulum blades, profane altars, and iron gates test body and mind before the Ghoul.',
   'dungeon.dungeon_arcane_sanctum.name': 'Shattered Arcane Sanctum',
   'dungeon.dungeon_arcane_sanctum.lore': 'Halls of unstable runes, freezing miasma, and ancient specters guarded by the Hollow Archmage.',
   'dungeon.dungeon_abyssal_forge.name': 'Primordial Abyssal Furnace',

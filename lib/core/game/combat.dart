@@ -631,6 +631,35 @@ final class DungeonRoom {
   final int difficultyClass;
 }
 
+/// Creatures that only live in dungeons: they are not listed as Arena duels.
+abstract final class DungeonMonsterCatalog {
+  static const List<ArenaOpponent> monsters = [
+    // Fast and lightly armored: hits more often than the Iron Sentinel, but
+    // is easier to wound.
+    ArenaOpponent(
+      id: 'npc_crypt_ghoul',
+      recommendedLevel: 3,
+      maxHp: 80,
+      attack: 14,
+      defense: 3,
+      initiative: 13,
+      dodgeChance: 0.10,
+      // Replaced by the reward of the dungeon it guards.
+      reward: CombatReward(
+        titleId: 'title_crypt_delver',
+        cosmeticId: 'cosmetic_crypt_lantern',
+      ),
+    ),
+  ];
+
+  static ArenaOpponent? byId(String id) {
+    for (final monster in monsters) {
+      if (monster.id == id) return monster;
+    }
+    return null;
+  }
+}
+
 /// Static definition of a multi-room Dungeon culminating in a Boss fight.
 ///
 /// Never grants XP (Decision #40); awards a prestige [reward] upon defeating
@@ -654,7 +683,9 @@ final class DungeonDefinition {
 
   /// Boss opponent scaled for this dungeon's tier.
   ArenaOpponent get scaledBoss {
-    final base = ArenaCatalog.byId(bossId) ?? ArenaCatalog.opponents.first;
+    final base = DungeonMonsterCatalog.byId(bossId) ??
+        ArenaCatalog.byId(bossId) ??
+        ArenaCatalog.opponents.first;
     return ArenaOpponent(
       id: base.id,
       recommendedLevel: recommendedLevel,
@@ -692,7 +723,7 @@ abstract final class DungeonCatalog {
           difficultyClass: 11,
         ),
       ],
-      bossId: 'npc_iron_sentinel',
+      bossId: 'npc_crypt_ghoul',
       reward: CombatReward(
         titleId: 'title_crypt_delver',
         cosmeticId: 'cosmetic_crypt_lantern',

@@ -93,6 +93,7 @@ void main() {
   test('every opponent of the engine catalogs has its own look and sprite', () {
     final ids = [
       for (final o in ArenaCatalog.opponents) o.id,
+      for (final m in DungeonMonsterCatalog.monsters) m.id,
       for (final b in LegendaryBossCatalog.bosses) b.id,
     ];
     final pictures = <String>{};

@@ -539,7 +539,7 @@ abstract final class OpponentSprites {
     'npc_iron_sentinel': OpponentLook(attack: AttackAnimationKind.greatswordCleave),
     'npc_hollow_archmage': OpponentLook(attack: AttackAnimationKind.staffArcaneCast),
     'npc_forge_colossus': OpponentLook(attack: AttackAnimationKind.greatswordCleave),
-    'ghoul': OpponentLook(attack: AttackAnimationKind.daggerShadowFlurry),
+    'npc_crypt_ghoul': OpponentLook(attack: AttackAnimationKind.daggerShadowFlurry),
     // The eighteen weekly legendary bosses
     'boss_satorion': OpponentLook(attack: AttackAnimationKind.staffArcaneCast),
     'boss_ryomoth': OpponentLook(attack: AttackAnimationKind.daggerShadowFlurry),

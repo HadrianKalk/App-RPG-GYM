@@ -502,6 +502,10 @@ void main() {
   group('DungeonCatalog & Multi-Room Exploration (Step 5D)', () {
     test('Dungeon rooms test 6 attributes with d20 checks and transition into the Boss fight', () {
       final crypt = DungeonCatalog.byId('dungeon_sunken_crypt')!;
+      // Its guardian is a dungeon-only creature, scaled like any boss.
+      expect(crypt.scaledBoss.id, 'npc_crypt_ghoul');
+      expect(ArenaCatalog.byId(crypt.bossId), isNull);
+      expect(crypt.scaledBoss.maxHp, 72);
       final hero = CombatStats.fromHero(
         level: 5,
         characterClass: CharacterClass.warrior,

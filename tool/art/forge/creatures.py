@@ -778,7 +778,7 @@ def ferrhold(a):
 
 # opponent id -> painter (ids are the engine's catalog keys)
 CREATURES = {
-    'ghoul': ghoul,
+    'npc_crypt_ghoul': ghoul,
     'npc_iron_sentinel': sentinel, 'npc_hollow_archmage': archmage, 'npc_forge_colossus': colossus,
     'boss_satorion': velmorrow, 'boss_ryomoth': gorhul, 'boss_gonnir': brannoc, 'boss_netherion': ossoryn,
     'boss_meruvor': zyrrha, 'boss_kakarion': kaelith, 'boss_toshirion': thargun, 'boss_aforion': envyra,

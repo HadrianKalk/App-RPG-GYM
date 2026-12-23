@@ -334,6 +334,8 @@ const Map<String, String> gameContentPt = {
   'arenaNpc.npc_hollow_archmage.lore': 'Erudito corrompido pela forja antiga, capaz de conjurar descargas devastadoras.',
   'arenaNpc.npc_forge_colossus.name': 'Colosso da Forja',
   'arenaNpc.npc_forge_colossus.lore': 'Campeão supremo da Arena, moldado em obsidiana viva e brasa eterna.',
+  'arenaNpc.npc_crypt_ghoul.name': 'Carniçal da Cripta',
+  'arenaNpc.npc_crypt_ghoul.lore': 'Devorador faminto das galerias alagadas: rápido, traiçoeiro e sem armadura.',
 
   // --- Combat: Unlockable Titles & Cosmetics --------------------------------
   'combatTitle.title_pit_initiate': 'Iniciado do Fosso',
@@ -369,7 +371,7 @@ const Map<String, String> gameContentPt = {
 
   // --- Combat: Forge Dungeons, Rooms & Rewards ------------------------------
   'dungeon.dungeon_sunken_crypt.name': 'Cripta Submersa das Cinzas',
-  'dungeon.dungeon_sunken_crypt.lore': 'Galerias alagadas onde lâminas pêndulo, altares profanos e portões de ferro testam seu corpo e mente antes do Sentinela.',
+  'dungeon.dungeon_sunken_crypt.lore': 'Galerias alagadas onde lâminas pêndulo, altares profanos e portões de ferro testam seu corpo e mente antes do Carniçal.',
   'dungeon.dungeon_arcane_sanctum.name': 'Santuário Arcano Estilhaçado',
   'dungeon.dungeon_arcane_sanctum.lore': 'Câmaras de runas instáveis, miasma congelante e espectros antigos guardadas pelo Arquimago do Vazio.',
   'dungeon.dungeon_abyssal_forge.name': 'Fornalha Abissal Primordial',

@@ -5,7 +5,7 @@ import 'sprite_data.dart';
 
 /// Opponents with their own bodies, keyed by '{opponent id}.idle' and '{opponent id}.attack'.
 const Map<String, ColorSprite> creatureSprites = {
-  'ghoul.idle': ColorSprite(
+  'npc_crypt_ghoul.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrst',
     colors: [
@@ -81,7 +81,7 @@ const Map<String, ColorSprite> creatureSprites = {
       '',
     ],
   ),
-  'ghoul.attack': ColorSprite(
+  'npc_crypt_ghoul.attack': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrst',
     colors: [

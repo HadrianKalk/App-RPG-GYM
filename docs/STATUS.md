@@ -111,7 +111,8 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
       próprios (decisão #55). Ids internos antigos mantidos.
 - [x] **Revamp da arte dos personagens** — vista lateral 3/4, 64 px, herói em
       camadas e criaturas com corpo próprio (decisão #54).
-- [ ] Polir peças com feedback do usuário; usar o carniçal como oponente.
+- [ ] Polir peças com feedback do usuário.
+- [x] Carniçal da Cripta: chefe da primeira masmorra.
 - [x] **Fundos do palco e ícones** no nível de detalhe dos personagens (decisão #56).
 - [ ] README do projeto.
 - [ ] Upgrade de dependências (Riverpod 3, go_router 18, …) em tarefa própria.

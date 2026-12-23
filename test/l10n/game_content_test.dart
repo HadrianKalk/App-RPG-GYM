@@ -38,6 +38,10 @@ void main() {
         'combatTitle.${npc.reward.titleId}',
         'combatCosmetic.${npc.reward.cosmeticId}',
       ],
+      for (final m in DungeonMonsterCatalog.monsters) ...[
+        'arenaNpc.${m.id}.name',
+        'arenaNpc.${m.id}.lore',
+      ],
       for (final t in TournamentCatalog.tournaments) ...[
         'tournament.${t.id}.name',
         'tournament.${t.id}.lore',
