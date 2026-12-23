@@ -119,8 +119,8 @@ void main() {
     });
   });
 
-  group('HeroPaperDoll 28x36 16-bit compositor', () {
-    test('composes every preset and pose into a 28x36 grid with full palette coverage', () {
+  group('HeroPaperDoll compositor', () {
+    test('composes every preset and pose with full palette coverage', () {
       for (final preset in HeroAppearancePreset.values) {
         for (final pose in HeroPose.values) {
           final app = HeroAppearance.fromPreset(preset);
@@ -131,7 +131,7 @@ void main() {
           );
           expect(sprite.rows.length, HeroPaperDoll.height);
           for (final row in sprite.rows) {
-            expect(row.length, HeroPaperDoll.width);
+            expect(row.length, HeroPaperDoll.widthFor(pose));
             for (var i = 0; i < row.length; i++) {
               final ch = row[i];
               if (ch != '.') {

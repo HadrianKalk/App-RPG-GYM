@@ -386,7 +386,7 @@ class _NameStep extends StatelessWidget {
                       color: AppTheme.obsidianBlack,
                       border: Border.all(color: AppTheme.emberGold, width: 2),
                     ),
-                    child: HeroAvatar(appearance: appearance, pixelSize: 2.8),
+                    child: HeroAvatar(appearance: appearance, pixelSize: 1.9),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -635,7 +635,7 @@ class _OathStep extends StatelessWidget {
                     color: AppTheme.obsidianBlack,
                     border: Border.all(color: AppTheme.emberGold, width: 2),
                   ),
-                  child: HeroAvatar(appearance: appearance, pixelSize: 2.5),
+                  child: HeroAvatar(appearance: appearance, pixelSize: 1.7),
                 ),
               ),
               const SizedBox(width: 12),

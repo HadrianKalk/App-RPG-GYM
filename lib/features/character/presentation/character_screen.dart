@@ -90,7 +90,7 @@ class _HeroSheet extends StatelessWidget {
                         appearance:
                             hero?.appearance ?? HeroAppearance.defaultAppearance,
                         equippedCosmeticId: equippedCosmetic,
-                        pixelSize: 3.1,
+                        pixelSize: 2.1,
                       ),
                     ),
                   ),

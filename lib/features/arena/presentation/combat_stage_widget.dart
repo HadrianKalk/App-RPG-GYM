@@ -30,6 +30,19 @@ class CombatStageWidget extends StatefulWidget {
   State<CombatStageWidget> createState() => _CombatStageWidgetState();
 }
 
+// Stage geometry, in logical pixels.
+const double _stageHeight = 200;
+const double _floorHeight = 22;
+const double _spritePixel = 2.0;
+const double _sideMargin = 8;
+
+/// Soles sit a little below the floor edge so fighters stand on the stones.
+const double _feetBottom = 16;
+
+/// Height of the fighters' torso, where hits land.
+const double _hitHeight = 78;
+const double _popupBottom = 138;
+
 class _CombatStageWidgetState extends State<CombatStageWidget>
     with TickerProviderStateMixin {
   late final AnimationController _idleController;
@@ -90,55 +103,13 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
     );
   }
 
-  AttackAnimationKind _resolveEnemyAttackKind(String opponentId) {
-    if (opponentId == 'boss_satorion' ||
-        opponentId == 'boss_aforion' ||
-        opponentId == 'boss_kaibaron') {
-      return AttackAnimationKind.staffArcaneCast;
-    }
-    if (opponentId == 'boss_gonnir' ||
-        opponentId == 'boss_netherion' ||
-        opponentId == 'boss_kakarion' ||
-        opponentId == 'boss_toshirion' ||
-        opponentId == 'boss_vegor' ||
-        opponentId == 'boss_naruval') {
-      return AttackAnimationKind.martialKiStrike;
-    }
-    if (opponentId == 'boss_ryomoth' || opponentId == 'boss_sasukar') {
-      return AttackAnimationKind.daggerShadowFlurry;
-    }
-    if (opponentId == 'boss_arthorius' ||
-        opponentId == 'boss_vadric' ||
-        opponentId == 'boss_saurath') {
-      return AttackAnimationKind.eldritchRunicSlash;
-    }
-    if (opponentId == 'boss_gerric' ||
-        opponentId == 'boss_erendir' ||
-        opponentId == 'boss_reinor' ||
-        opponentId == 'boss_meruvor') {
-      return AttackAnimationKind.greatswordCleave;
-    }
-
-    final enemyAppearance = OpponentSprites.forOpponent(opponentId);
-    if (enemyAppearance.backStyle == BackStyle.runicStaffCape) {
-      return AttackAnimationKind.staffArcaneCast;
-    }
-    if (enemyAppearance.backStyle == BackStyle.twinDaggersCloak) {
-      return AttackAnimationKind.daggerShadowFlurry;
-    }
-    if (enemyAppearance.backStyle == BackStyle.paladinWingedMantle) {
-      return AttackAnimationKind.holyRadiantSmite;
-    }
-    return AttackAnimationKind.greatswordCleave;
-  }
-
   @override
   Widget build(BuildContext context) {
     final display = DisplayFont.from(context);
     final entries = _lastTurnEntries();
     final heroAttackKind = _resolveHeroAttackKind(entries);
     final enemyId = widget.encounter.opponent.id;
-    final enemyAttackKind = _resolveEnemyAttackKind(enemyId);
+    final enemyAttackKind = OpponentSprites.attackKindFor(enemyId);
 
     // Inspect what happened on the last turn
     CombatLogEntry? heroAttackEntry;
@@ -191,7 +162,7 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
       padding: EdgeInsets.zero,
       color: AppTheme.obsidianBlack,
       child: SizedBox(
-        height: 158,
+        height: _stageHeight,
         child: AnimatedBuilder(
           animation: Listenable.merge([_idleController, _actionController]),
           builder: (context, _) {
@@ -293,29 +264,29 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
 
                 // 2. Hero Sprite (Left side)
                 Positioned(
-                  left: 24 + heroDx,
-                  bottom: 22 - heroDy,
+                  left: _sideMargin + heroDx,
+                  bottom: _feetBottom - heroDy,
                   child: HeroAvatar(
                     key: const Key('stage_hero_avatar'),
                     appearance: widget.heroAppearance,
                     equippedCosmeticId: widget.equippedCosmeticId,
                     pose: heroPose,
-                    pixelSize: 2.8,
+                    pixelSize: _spritePixel,
                     hitFlashColor: heroFlash,
                   ),
                 ),
 
                 // 3. Opponent Sprite (Right side, flipped horizontally to face Hero)
                 Positioned(
-                  right: 24 - enemyDx,
-                  bottom: 22 - enemyDy,
+                  right: _sideMargin - enemyDx,
+                  bottom: _feetBottom - enemyDy,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
                       if (widget.encounter.legendaryPhase >= 2)
                         Container(
-                          width: 90,
-                          height: 108,
+                          width: 134,
+                          height: 134,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: (widget.encounter.legendaryPhase >= 3
@@ -336,15 +307,15 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
                           key: const Key('stage_opponent_avatar'),
                           opponentId: enemyId,
                           pose: enemyPose,
-                          pixelSize: 2.8,
+                          pixelSize: _spritePixel,
                           flipHorizontal: true,
                           hitFlashColor: enemyFlash,
                         ),
                       ),
                       if (widget.encounter.legendaryBarrierTurns > 0)
                         Container(
-                          width: 92,
-                          height: 106,
+                          width: 134,
+                          height: 134,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
@@ -428,7 +399,7 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
                   if (heroFumbled && heroAttackEntry != null)
                     _FloatingBattlePopup(
                       left: 20,
-                      bottom: 105 + 22 * heroPhaseT,
+                      bottom: _popupBottom + 22 * heroPhaseT,
                       text: 'FALHA 1! -${heroAttackEntry.damage}',
                       color: AppTheme.bloodCrimson,
                       display: display,
@@ -436,7 +407,7 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
                   else if (enemyDodged)
                     _FloatingBattlePopup(
                       right: 20,
-                      bottom: 105 + 22 * heroPhaseT,
+                      bottom: _popupBottom + 22 * heroPhaseT,
                       text: 'MISS / ESQUIVA!',
                       color: AppTheme.dullSilver,
                       display: display,
@@ -445,7 +416,7 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
                       heroAttackEntry.damage > 0)
                     _FloatingBattlePopup(
                       right: 18,
-                      bottom: 105 + 26 * heroPhaseT,
+                      bottom: _popupBottom + 26 * heroPhaseT,
                       text: heroAttackEntry.isCritical
                           ? 'CRIT! -${heroAttackEntry.damage}'
                           : '-${heroAttackEntry.damage}',
@@ -458,7 +429,7 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
                   if (heroHeal > 0)
                     _FloatingBattlePopup(
                       left: 24,
-                      bottom: 105 + 24 * heroPhaseT,
+                      bottom: _popupBottom + 24 * heroPhaseT,
                       text: '+$heroHeal PV',
                       color: const Color(0xFF4CE08D),
                       display: display,
@@ -466,7 +437,7 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
                   if (enemyStunned)
                     _FloatingBattlePopup(
                       right: 22,
-                      bottom: 126 + 18 * heroPhaseT,
+                      bottom: 106 + 18 * heroPhaseT,
                       text: '★ ATORDOADO!',
                       color: AppTheme.emberGold,
                       display: display,
@@ -476,7 +447,7 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
                   if (heroDodged)
                     _FloatingBattlePopup(
                       left: 20,
-                      bottom: 105 + 22 * enemyPhaseT,
+                      bottom: _popupBottom + 22 * enemyPhaseT,
                       text: 'ESQUIVOU!',
                       color: AppTheme.emberGold,
                       display: display,
@@ -485,7 +456,7 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
                       enemyAttackEntry.damage > 0)
                     _FloatingBattlePopup(
                       left: 22,
-                      bottom: 105 + 24 * enemyPhaseT,
+                      bottom: _popupBottom + 24 * enemyPhaseT,
                       text: '-${enemyAttackEntry.damage}',
                       color: AppTheme.bloodCrimson,
                       display: display,
@@ -540,8 +511,7 @@ class _FloatingBattlePopup extends StatelessWidget {
   }
 }
 
-/// Paints the 16-bit dark-fantasy stone arena floor and night/ember sky
-/// inspired by the 2nd reference image.
+/// Paints the dark-fantasy stone arena floor and night sky.
 class _ArenaBackdropPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -565,8 +535,8 @@ class _ArenaBackdropPainter extends CustomPainter {
       canvas.drawRect(Rect.fromLTWH(sx, sy, 3, 3), paint);
     }
 
-    // 2. Stonebrick Platform Floor (bottom 22px, matching 2nd reference image)
-    final floorTop = size.height - 22;
+    // 2. Stonebrick Platform Floor
+    final floorTop = size.height - _floorHeight;
     paint.color = const Color(0xFF3E3D4A);
     canvas.drawRect(Rect.fromLTWH(0, floorTop, size.width, 4), paint);
 
@@ -611,10 +581,10 @@ class _WeaponVfxPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final startX = fromLeftToRight ? 95.0 : size.width - 95.0;
-    final endX = fromLeftToRight ? size.width - 75.0 : 75.0;
+    final startX = fromLeftToRight ? 104.0 : size.width - 104.0;
+    final endX = fromLeftToRight ? size.width - 72.0 : 72.0;
     final currentX = startX + (endX - startX) * progress.clamp(0.0, 1.0);
-    final centerY = size.height - 66.0;
+    final centerY = size.height - _hitHeight;
 
     switch (kind) {
       case AttackAnimationKind.greatswordCleave:
@@ -648,8 +618,8 @@ class _WeaponVfxPainter extends CustomPainter {
     final dir = fromLeftToRight ? 1.0 : -1.0;
     final rect = Rect.fromCenter(
       center: Offset(targetX - 10 * dir, centerY),
-      width: 56,
-      height: 76,
+      width: 76,
+      height: 104,
     );
     canvas.drawArc(
       rect,
@@ -917,7 +887,7 @@ class _WeaponVfxPainter extends CustomPainter {
       ..color = AppTheme.emberGold.withValues(alpha: 0.85);
 
     canvas.drawArc(
-      Rect.fromCenter(center: Offset(heroX - 6, centerY), width: 46, height: 68),
+      Rect.fromCenter(center: Offset(heroX - 6, centerY), width: 60, height: 112),
       -1.3,
       2.6,
       false,

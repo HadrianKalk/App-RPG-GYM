@@ -1248,7 +1248,7 @@ class _OpponentCard extends StatelessWidget {
                     width: 2,
                   ),
                 ),
-                child: OpponentAvatar(opponentId: npc.id, pixelSize: 2.0),
+                child: OpponentAvatar(opponentId: npc.id, pixelSize: 1.2),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -2301,7 +2301,7 @@ class _LegendaryBossCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              OpponentAvatar(opponentId: boss.id, pixelSize: 2.0),
+              OpponentAvatar(opponentId: boss.id, pixelSize: 1.2),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

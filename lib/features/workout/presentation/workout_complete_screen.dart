@@ -187,7 +187,7 @@ class _WorkoutCompleteScreenState extends ConsumerState<WorkoutCompleteScreen> w
                       appearance: hero?.appearance ?? HeroAppearance.defaultAppearance,
                       equippedCosmeticId: hero?.equippedCosmeticId,
                       pose: HeroPose.flex,
-                      pixelSize: 4.2,
+                      pixelSize: 3.4,
                     ),
                   ),
                 ),

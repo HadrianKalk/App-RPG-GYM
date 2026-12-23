@@ -527,7 +527,7 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
                     children: [
                       OpponentAvatar(
                         opponentId: boss.id,
-                        pixelSize: 2.0,
+                        pixelSize: 1.2,
                       ),
                       const SizedBox(width: 12),
                       Expanded(

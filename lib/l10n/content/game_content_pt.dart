@@ -400,7 +400,7 @@ const Map<String, String> gameContentPt = {
   'combatCosmetic.cosmetic_abyssal_flame': 'Chama Negra do Abismo',
 
   // --- Hero Paper-Doll Appearance (16-bit Action-RPG Layers) ----------------
-  'appearance.preset.blackSwordsman': 'Espadachim Negro',
+  'appearance.preset.blackSwordsman': 'Espadachim Errante',
   'appearance.preset.ironWarrior': 'Guerreiro de Ferro',
   'appearance.preset.ashenBarbarian': 'Bárbaro das Cinzas',
   'appearance.preset.shadowRogue': 'Ladino das Sombras',

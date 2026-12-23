@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/game/hero_appearance.dart';
-import 'paper_doll/chibi_layers.g.dart';
+import 'paper_doll/creature_sprites.g.dart';
+import 'paper_doll/doll_layers.g.dart';
 
 /// Multi-color pixel sprite: each character in [rows] maps to a color in
 /// [palette]; '.' is transparent.
@@ -10,6 +11,7 @@ class PixelSprite extends StatelessWidget {
     super.key,
     required this.rows,
     required this.palette,
+    this.columns,
     this.pixelSize = 4,
     this.flipHorizontal = false,
     this.hitFlashColor,
@@ -17,19 +19,29 @@ class PixelSprite extends StatelessWidget {
 
   final List<String> rows;
   final Map<String, Color> palette;
+
+  /// Canvas width in sprite pixels; defaults to the longest row.
+  final int? columns;
+
+  /// Desired size of one sprite pixel, in logical pixels. It is snapped to a
+  /// whole number of device pixels so every sprite pixel has the same size.
   final double pixelSize;
   final bool flipHorizontal;
   final Color? hitFlashColor;
 
   @override
   Widget build(BuildContext context) {
-    final w = rows.fold<int>(0, (m, r) => r.length > m ? r.length : m);
+    final w = columns ?? rows.fold<int>(0, (m, r) => r.length > m ? r.length : m);
+    final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0;
+    final devicePixels = (pixelSize * dpr).round();
+    final px = (devicePixels < 1 ? 1 : devicePixels) / dpr;
     return CustomPaint(
-      size: Size(w * pixelSize, rows.length * pixelSize),
+      size: Size(w * px, rows.length * px),
       painter: _SpritePainter(
         rows,
         palette,
-        pixelSize,
+        px,
+        columns: w,
         flipHorizontal: flipHorizontal,
         hitFlashColor: hitFlashColor,
       ),
@@ -42,6 +54,7 @@ class _SpritePainter extends CustomPainter {
     this.rows,
     this.palette,
     this.px, {
+    required this.columns,
     required this.flipHorizontal,
     required this.hitFlashColor,
   });
@@ -49,26 +62,36 @@ class _SpritePainter extends CustomPainter {
   final List<String> rows;
   final Map<String, Color> palette;
   final double px;
+  final int columns;
   final bool flipHorizontal;
   final Color? hitFlashColor;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint();
-    final maxW = rows.fold<int>(0, (m, r) => r.length > m ? r.length : m);
+    // Hard edges: anti-aliasing would draw seams between neighbouring pixels.
+    final paint = Paint()..isAntiAlias = false;
+    if (flipHorizontal) {
+      canvas
+        ..translate(columns * px, 0)
+        ..scale(-1, 1);
+    }
     for (var y = 0; y < rows.length; y++) {
       final row = rows[y];
-      for (var x = 0; x < row.length; x++) {
+      var x = 0;
+      while (x < row.length) {
+        // Merge a horizontal run of the same colour into one rectangle.
         final ch = row[x];
-        if (ch == '.') continue;
-        final baseColor = palette[ch];
+        final start = x;
+        while (x < row.length && row[x] == ch) {
+          x++;
+        }
+        final baseColor = ch == '.' ? null : palette[ch];
         if (baseColor == null) continue;
         paint.color = hitFlashColor != null
             ? Color.lerp(baseColor, hitFlashColor, 0.72)!
             : baseColor;
-        final drawX = flipHorizontal ? (maxW - 1 - x) : x;
         canvas.drawRect(
-          Rect.fromLTWH(drawX * px, y * px, px + 0.35, px + 0.35),
+          Rect.fromLTWH(start * px, y * px, (x - start) * px, px),
           paint,
         );
       }
@@ -80,6 +103,7 @@ class _SpritePainter extends CustomPainter {
       old.rows != rows ||
       old.palette != palette ||
       old.px != px ||
+      old.columns != columns ||
       old.flipHorizontal != flipHorizontal ||
       old.hitFlashColor != hitFlashColor;
 }
@@ -115,17 +139,16 @@ enum HeroPose {
       };
 }
 
-/// Renders the player's customized [HeroAppearance] as a 28x36 16-bit
-/// Action-RPG sprite (inspired by the 2nd Berserk reference image),
-/// compositing back gear, body, pants, boots, torso, eyes, beard, hair,
-/// weapon action pose, and optional combat cosmetic aura.
+/// Renders the player's customized [HeroAppearance] in a 3/4 side view facing
+/// right, compositing every paper-doll layer, the weapon of the current
+/// combat pose and the optional cosmetic aura.
 class HeroAvatar extends StatelessWidget {
   const HeroAvatar({
     super.key,
     required this.appearance,
     this.equippedCosmeticId,
     this.pose = HeroPose.idle,
-    this.pixelSize = 3.2,
+    this.pixelSize = 1.8,
     this.flipHorizontal = false,
     this.hitFlashColor,
   });
@@ -147,6 +170,7 @@ class HeroAvatar extends StatelessWidget {
     return PixelSprite(
       rows: composed.rows,
       palette: composed.palette,
+      columns: composed.width,
       pixelSize: pixelSize,
       flipHorizontal: flipHorizontal,
       hitFlashColor: hitFlashColor,
@@ -154,80 +178,140 @@ class HeroAvatar extends StatelessWidget {
   }
 }
 
-/// Result of compositing all Paper-Doll layers into a single 28x36 grid and palette.
+/// A ready-to-paint sprite: token rows plus the palette that colours them.
 final class ComposedSprite {
-  const ComposedSprite({required this.rows, required this.palette});
+  const ComposedSprite({
+    required this.width,
+    required this.rows,
+    required this.palette,
+  });
 
+  final int width;
   final List<String> rows;
   final Map<String, Color> palette;
 }
 
-/// 28x36 16-bit Action-RPG Paper-Doll layer compositor.
+/// Paper-doll layer compositor.
 ///
-/// Palette tokens:
-/// - `.` : transparent
-/// - `K` : obsidian outline (`#0F0F12`)
-/// - `W` / `w` : bright white / soft grey-white (sclera, bandage, blade shine, white hair streak)
-/// - `S` / `s` / `d` : skin highlight / base / shadow
-/// - `E` : eye iris color
-/// - `H` / `h` / `j` : hair & beard highlight / base / shadow
-/// - `T` / `t` / `u` : primary torso/armor highlight / base / shadow
-/// - `L` / `l` / `b` : secondary leather/boots/belt highlight / base / shadow
-/// - `P` / `p` / `q` : pants/cloth highlight / base / shadow
-/// - `C` / `c` / `v` : cape/cloak highlight / base / shadow
-/// - `A` : metallic gold / buckle / boot toe highlight
-/// - `M` / `m` / `n` : forged weapon steel highlight / mid / dark
-/// - `G` : cosmetic aura/crest accent
+/// The art lives in `paper_doll/doll_layers.g.dart`, generated by
+/// `tool/art/forge/build.py`. Edit the generator, never the generated file.
+/// Layer pixels are tokens that stand for a material and a tone level (see
+/// [dollTokens]); [buildPalette] turns them into the player's colours.
 abstract final class HeroPaperDoll {
-  static const int width = 28;
-  static const int height = 36;
+  /// Resting poses only use the left part of the canvas; combat poses need
+  /// the extra room on the right for the weapon.
+  static const int restWidth = 48;
+  static const int combatWidth = 64;
+  static const int height = 64;
 
-  /// Builds the dynamic color palette from [appearance] and optional [equippedCosmeticId].
+  /// How far the upper body leans forward in the fighting stance.
+  static const (int, int) _fightLean = (2, 1);
+
+  /// Composed sprites are reused: the battle stage rebuilds every frame.
+  static final Map<(HeroAppearance, String?, HeroPose), ComposedSprite> _cache = {};
+  static const int _cacheLimit = 48;
+
+  static int widthFor(HeroPose pose) =>
+      pose.isCombatWeaponDrawn ? combatWidth : restWidth;
+
+  /// Builds the token palette for [appearance] and the equipped cosmetic.
   static Map<String, Color> buildPalette(
     HeroAppearance appearance, {
     String? equippedCosmeticId,
   }) {
-    final skin = appearance.skinTone.ramp;
-    final hair = appearance.hairColor.ramp;
     final tint = appearance.outfitTint;
-    final eyeArgb = appearance.eyeStyle == EyeStyle.glowing
-        ? appearance.eyeColor.glowArgb
-        : appearance.eyeColor.argb;
-
+    final hair = _fiveTones(appearance.hairColor.ramp);
+    final materials = <String, List<Color>>{
+      'outline': const [Color(0xFF08070A)],
+      'white': const [Color(0xFFF2F4F8)],
+      'eye': [
+        Color(
+          appearance.eyeStyle == EyeStyle.glowing
+              ? appearance.eyeColor.glowArgb
+              : appearance.eyeColor.argb,
+        ),
+      ],
+      'glow': [_cosmeticColor(equippedCosmeticId)],
+      'skin': _fiveTones(appearance.skinTone.ramp),
+      'hair': hair,
+      'beard': _beardTones(hair, appearance.hairColor),
+      'primary': _fiveTones(tint.primary),
+      'secondary': _fiveTones(tint.secondary),
+      'cloth': _fiveTones(tint.cloth),
+      'cape': _fiveTones(tint.cape),
+      'accent': _metalTones(Color(tint.accentArgb)),
+      'steel': _steel,
+      'linen': _linen,
+    };
     return {
-      'K': const Color(0xFF0F0F12),
-      'W': const Color(0xFFF2F4F8),
-      'w': const Color(0xFFB5BBC7),
-      'S': Color(skin.highlight),
-      's': Color(skin.base),
-      'd': Color(skin.shadow),
-      'E': Color(eyeArgb),
-      'H': Color(hair.highlight),
-      'h': Color(hair.base),
-      'j': Color(hair.shadow),
-      'T': Color(tint.primary.highlight),
-      't': Color(tint.primary.base),
-      'u': Color(tint.primary.shadow),
-      'L': Color(tint.secondary.highlight),
-      'l': Color(tint.secondary.base),
-      'b': Color(tint.secondary.shadow),
-      'P': Color(tint.cloth.highlight),
-      'p': Color(tint.cloth.base),
-      'q': Color(tint.cloth.shadow),
-      'C': Color(tint.cape.highlight),
-      'c': Color(tint.cape.base),
-      'v': Color(tint.cape.shadow),
-      'A': Color(tint.accentArgb),
-      'M': const Color(0xFFA8AAB5),
-      'm': const Color(0xFF686A75),
-      'n': const Color(0xFF3A3C46),
-      'R': const Color(0xFFC83232),
-      'G': _cosmeticColor(equippedCosmeticId),
+      for (final MapEntry(key: token, value: (material, level))
+          in dollTokens.entries)
+        token: materials[material]![level],
     };
   }
 
+  // Materials that do not depend on the player's choices.
+  static const _steel = [
+    Color(0xFF20232F),
+    Color(0xFF3D4454),
+    Color(0xFF667084),
+    Color(0xFF98A5B3),
+    Color(0xFFDFE8EC),
+  ];
+  static const _linen = [
+    Color(0xFF2A2A38),
+    Color(0xFF4A4A58),
+    Color(0xFF74706F),
+    Color(0xFFA59C8C),
+    Color(0xFFD2C6AC),
+  ];
+  static const _auburn = [
+    Color(0xFF41180F),
+    Color(0xFF6B2A16),
+    Color(0xFF964321),
+    Color(0xFFC0672F),
+    Color(0xFFE29254),
+  ];
+
+  /// Expands a 3-tone ramp into 5: a cold deep shadow and a warm top light.
+  static List<Color> _fiveTones(ToneRamp ramp) {
+    final high = Color(ramp.highlight);
+    int lift(double channel) => (channel * 255 * 1.22 + 10).round().clamp(0, 255);
+    final lifted = Color.fromARGB(255, lift(high.r), lift(high.g), lift(high.b));
+    return [
+      Color.lerp(Color(ramp.shadow), const Color(0xFF0C0A18), 0.45)!,
+      Color(ramp.shadow),
+      Color(ramp.base),
+      high,
+      Color.lerp(lifted, const Color(0xFFFFF0D2), 0.08)!,
+    ];
+  }
+
+  /// Metal trims need stronger contrast than cloth.
+  static List<Color> _metalTones(Color base) => [
+        Color.lerp(base, const Color(0xFF281008), 0.72)!,
+        Color.lerp(base, const Color(0xFF461E04), 0.45)!,
+        base,
+        Color.lerp(base, const Color(0xFFFFE278), 0.5)!,
+        Color.lerp(base, const Color(0xFFFFF8D2), 0.75)!,
+      ];
+
+  /// Beards of warm hair colours lean to auburn so they stand out.
+  static List<Color> _beardTones(List<Color> hair, HairColor color) {
+    final warmth = switch (color) {
+      HairColor.darkBrown => 0.5,
+      HairColor.goldenBlonde => 0.3,
+      HairColor.emberRed => 0.15,
+      _ => 0.0,
+    };
+    return [
+      for (var i = 0; i < hair.length; i++)
+        Color.lerp(hair[i], _auburn[i], warmth)!,
+    ];
+  }
+
   static Color _cosmeticColor(String? cosmeticId) {
-    if (cosmeticId == null) return const Color(0xFFE0A96D);
+    if (cosmeticId == null) return const Color(0xFFFFD166);
     if (cosmeticId.contains('crimson') ||
         cosmeticId.contains('blood') ||
         cosmeticId.contains('berserk')) {
@@ -244,82 +328,103 @@ abstract final class HeroPaperDoll {
     return const Color(0xFFFFD166);
   }
 
-  /// Composites all selected layers from back to front into a 28x36 grid.
-  ///
-  /// Layers come from `paper_doll/chibi_layers.g.dart`, generated by
-  /// `tool/art/chibi_gen.py` (chibi style approved Nov/2026). Edit the
-  /// generator — not the generated file — to change the art.
+  /// Arm pose and weapon layers used by each hero pose.
+  static (String arms, String? weapon) _gearFor(HeroPose pose) => switch (pose) {
+        HeroPose.idle => ('rest', null),
+        HeroPose.flex => ('flex', null),
+        HeroPose.attackGreatsword => ('twoHand', 'greatsword'),
+        HeroPose.attackStaff => ('staff', 'staff'),
+        HeroPose.attackDaggers => ('daggers', 'daggers'),
+        HeroPose.attackBow => ('bow', 'bow'),
+        HeroPose.attackMartial => ('martial', 'martial'),
+        HeroPose.attackHolyBlade => ('twoHand', 'holyBlade'),
+        HeroPose.guard => ('shield', 'shield'),
+      };
+
+  /// Composites all selected layers from back to front.
   static ComposedSprite compose(
     HeroAppearance appearance, {
     String? equippedCosmeticId,
     HeroPose pose = HeroPose.idle,
   }) {
+    final key = (appearance, equippedCosmeticId, pose);
+    final cached = _cache[key];
+    if (cached != null) return cached;
+
+    final width = widthFor(pose);
     final grid = List.generate(
       height,
       (_) => List<String>.filled(width, '.'),
       growable: false,
     );
 
-    void applyLayer(String key) {
-      final layer = chibiLayers[key] ?? const <String>[];
-      final maxY = layer.length < height ? layer.length : height;
-      for (var y = 0; y < maxY; y++) {
-        final row = layer[y];
-        final maxX = row.length < width ? row.length : width;
-        for (var x = 0; x < maxX; x++) {
-          final ch = row[x];
-          if (ch != '.' && ch != ' ') grid[y][x] = ch;
+    void apply(String layerKey, [(int, int) offset = (0, 0)]) {
+      // Some options have no pixels for a slot (e.g. no cape): nothing to do.
+      final layer = dollLayers[layerKey];
+      if (layer == null) return;
+      for (var r = 0; r < layer.rows.length; r++) {
+        final y = layer.y + r + offset.$2;
+        if (y < 0 || y >= height) continue;
+        final row = layer.rows[r];
+        for (var c = 0; c < row.length; c++) {
+          final x = layer.x + c + offset.$1;
+          if (x < 0 || x >= width || row[c] == '.') continue;
+          grid[y][x] = row[c];
         }
       }
     }
 
-    final weapon = _weaponFor(pose);
-    final bodyPose = pose == HeroPose.flex ? 'flex' : 'idle';
-    // With a weapon drawn, the back keeps only a plain cloak.
-    final back = weapon != null && appearance.backStyle != BackStyle.none
-        ? 'tatteredCloak'
-        : appearance.backStyle.name;
+    final fighting = pose.isCombatWeaponDrawn;
+    final stance = fighting ? 'fight' : 'rest';
+    final lean = fighting ? _fightLean : (0, 0);
+    final (arms, weapon) = _gearFor(pose);
+    final torso = appearance.torsoStyle.name;
+    final legs = appearance.legsStyle.name;
+    final back = appearance.backStyle.name;
 
-    applyLayer(weapon != null && back == 'tatteredCloak' ? 'back.drawnCloak' : 'back.$back'); // 0. back gear
-    applyLayer('body.$bodyPose'); // 1. skin anatomy
-    applyLayer('legs.${appearance.legsStyle.name}'); // 2. pants
-    applyLayer('boots.${appearance.bootsStyle.name}'); // 3. footwear
-    applyLayer('torso.${appearance.torsoStyle.name}.$bodyPose'); // 4. armor / shirt
-    applyLayer('backFront.$back'); // 5. cloak wrapping the shoulders
-    applyLayer('eyes.${appearance.eyeStyle.name}'); // 6. eyes
-    applyLayer('beard.${appearance.beardStyle.name}'); // 7. facial hair
-    applyLayer('hair.${appearance.hairStyle.name}'); // 8. hair / hood / helm
-    if (weapon != null) applyLayer('weapon.$weapon'); // 9. weapon in hand
+    // 1. Behind the body: strapped weapon (unless drawn), cape, far arm.
+    if (!fighting) apply('gear.$back');
+    apply('cape.$back.$stance', lean);
+    apply('armFar.$torso.$arms', lean);
+    // 2. Lower body, planted on the ground.
+    apply('legs.$legs.$stance');
+    apply('boots.${appearance.bootsStyle.name}.$stance');
+    if (appearance.legsStyle == LegsStyle.scholarTunic) apply('skirt.$stance');
+    // 3. Upper body, weapon and near arm.
+    apply('torso.$torso', lean);
+    apply('waist.$legs', lean);
+    apply('strap.$back', lean);
+    if (weapon != null) apply('weapon.$weapon', lean);
+    apply('armNear.$torso.$arms', lean);
+    if (weapon != null) apply('weaponFront.$weapon', lean);
+    apply('collar.$back', lean);
+    // 4. Head.
+    apply('head', lean);
+    apply('eyes.${appearance.eyeStyle.name}', lean);
+    apply('beard.${appearance.beardStyle.name}', lean);
+    apply('hair.${appearance.hairStyle.name}', lean);
+    // 5. Cosmetic sparks.
     if (equippedCosmeticId != null && equippedCosmeticId.isNotEmpty) {
-      applyLayer('aura'); // 10. cosmetic sparks
+      apply('aura');
     }
 
-    return ComposedSprite(
+    if (_cache.length >= _cacheLimit) _cache.remove(_cache.keys.first);
+    return _cache[key] = ComposedSprite(
+      width: width,
       rows: [for (final r in grid) r.join()],
       palette: buildPalette(appearance, equippedCosmeticId: equippedCosmeticId),
     );
   }
-
-  static String? _weaponFor(HeroPose pose) => switch (pose) {
-        HeroPose.idle || HeroPose.flex => null,
-        HeroPose.attackGreatsword => 'greatsword',
-        HeroPose.attackStaff => 'staff',
-        HeroPose.attackDaggers => 'daggers',
-        HeroPose.attackBow => 'bow',
-        HeroPose.attackMartial => 'martial',
-        HeroPose.attackHolyBlade => 'holyBlade',
-        HeroPose.guard => 'shield',
-      };
 }
 
-/// Renders a 28x36 16-bit sprite for an Arena NPC, Tournament Champion, or
-/// Dungeon Boss based on its [opponentId].
+/// Renders the sprite of an Arena NPC, Tournament Champion, Dungeon Boss or
+/// Legendary Boss based on its [opponentId].
 class OpponentAvatar extends StatelessWidget {
   const OpponentAvatar({
     super.key,
     required this.opponentId,
     this.pose = HeroPose.idle,
-    this.pixelSize = 3.0,
+    this.pixelSize = 1.25,
     this.flipHorizontal = false,
     this.hitFlashColor,
   });
@@ -332,15 +437,11 @@ class OpponentAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final appearance = OpponentSprites.forOpponent(opponentId);
-    final composed = HeroPaperDoll.compose(
-      appearance,
-      equippedCosmeticId: opponentId,
-      pose: pose,
-    );
+    final composed = OpponentSprites.compose(opponentId, pose: pose);
     return PixelSprite(
       rows: composed.rows,
       palette: composed.palette,
+      columns: composed.width,
       pixelSize: pixelSize,
       flipHorizontal: flipHorizontal,
       hitFlashColor: hitFlashColor,
@@ -348,15 +449,26 @@ class OpponentAvatar extends StatelessWidget {
   }
 }
 
-/// Maps Arena NPCs, Tournament Champions, and Dungeon Bosses to distinct
-/// 16-bit appearances so every battle shows a visual adversary.
+/// How one opponent looks and attacks.
+///
+/// Opponents either have their own body (a generated creature sprite whose id
+/// is the opponent id) or wear a paper-doll [appearance].
+final class OpponentLook {
+  const OpponentLook({required this.attack, this.appearance});
+
+  /// Drives the attack pose (paper-doll) and the stage VFX.
+  final AttackAnimationKind attack;
+  final HeroAppearance? appearance;
+}
+
+/// Visual catalog of every opponent. To add one: draw it in
+/// `tool/art/forge/creatures.py` (or pick an appearance) and add a line here.
 abstract final class OpponentSprites {
-  static HeroAppearance forOpponent(String id) {
-    if (id.startsWith('boss_')) {
-      return _legendaryAppearance(id);
-    }
-    if (id.contains('recruit') || id.contains('ash')) {
-      return const HeroAppearance(
+  static const Map<String, OpponentLook> looks = {
+    // Arena, tournaments and dungeons
+    'npc_ash_recruit': OpponentLook(
+      attack: AttackAnimationKind.greatswordCleave,
+      appearance: HeroAppearance(
         skinTone: SkinTone.pale,
         eyeStyle: EyeStyle.focused,
         eyeColor: EyeColor.ashGrey,
@@ -368,324 +480,89 @@ abstract final class OpponentSprites {
         bootsStyle: BootsStyle.strappedSandals,
         backStyle: BackStyle.tatteredCloak,
         outfitTint: OutfitTint.obsidianShadow,
-      );
-    }
-    if (id.contains('sentinel') || id.contains('iron') || id.contains('golem')) {
-      return const HeroAppearance(
-        skinTone: SkinTone.bronze,
-        eyeStyle: EyeStyle.glowing,
-        eyeColor: EyeColor.amber,
-        hairStyle: HairStyle.ironHelm,
-        hairColor: HairColor.ravenBlack,
-        beardStyle: BeardStyle.none,
-        torsoStyle: TorsoStyle.royalPlate,
-        legsStyle: LegsStyle.platedGreaves,
-        bootsStyle: BootsStyle.ironSabaton,
-        backStyle: BackStyle.paladinWingedMantle,
-        outfitTint: OutfitTint.ironAndLeather,
-      );
-    }
-    if (id.contains('shadow') || id.contains('stalker') || id.contains('assassin')) {
-      return HeroAppearance.fromPreset(HeroAppearancePreset.shadowRogue);
-    }
-    if (id.contains('inquisitor') || id.contains('archon') || id.contains('lich')) {
-      return const HeroAppearance(
+      ),
+    ),
+    'npc_shadow_duelist': OpponentLook(
+      attack: AttackAnimationKind.daggerShadowFlurry,
+      appearance: HeroAppearance(
         skinTone: SkinTone.pale,
         eyeStyle: EyeStyle.glowing,
-        eyeColor: EyeColor.arcaneBlue,
+        eyeColor: EyeColor.emerald,
         hairStyle: HairStyle.hooded,
-        hairColor: HairColor.silverWhite,
-        beardStyle: BeardStyle.warlordBeard,
-        torsoStyle: TorsoStyle.arcaneRobes,
-        legsStyle: LegsStyle.scholarTunic,
-        bootsStyle: BootsStyle.gildedBoots,
-        backStyle: BackStyle.runicStaffCape,
-        outfitTint: OutfitTint.arcaneTwilight,
-      );
-    }
-    if (id.contains('berserker') || id.contains('executioner') || id.contains('colossus')) {
-      return const HeroAppearance(
-        skinTone: SkinTone.bronze,
+        hairColor: HairColor.ashenGrey,
+        beardStyle: BeardStyle.none,
+        torsoStyle: TorsoStyle.crimsonBrigandine,
+        legsStyle: LegsStyle.darkBreeches,
+        bootsStyle: BootsStyle.shadowBoots,
+        backStyle: BackStyle.twinDaggersCloak,
+        outfitTint: OutfitTint.obsidianShadow,
+      ),
+    ),
+    'npc_blood_inquisitor': OpponentLook(
+      attack: AttackAnimationKind.holyRadiantSmite,
+      appearance: HeroAppearance(
+        skinTone: SkinTone.pale,
         eyeStyle: EyeStyle.scarredOneEye,
         eyeColor: EyeColor.crimson,
-        hairStyle: HairStyle.spikyWhiteStreak,
-        hairColor: HairColor.ravenBlack,
-        beardStyle: BeardStyle.warlordBeard,
-        torsoStyle: TorsoStyle.bareChestWraps,
-        legsStyle: LegsStyle.crimsonCuisses,
-        bootsStyle: BootsStyle.crimsonGreaves,
-        backStyle: BackStyle.dragonslayerCape,
+        hairStyle: HairStyle.hooded,
+        hairColor: HairColor.silverWhite,
+        beardStyle: BeardStyle.goatee,
+        torsoStyle: TorsoStyle.arcaneRobes,
+        legsStyle: LegsStyle.scholarTunic,
+        bootsStyle: BootsStyle.ironSabaton,
+        backStyle: BackStyle.paladinWingedMantle,
         outfitTint: OutfitTint.crimsonWar,
+      ),
+    ),
+    'npc_iron_sentinel': OpponentLook(attack: AttackAnimationKind.greatswordCleave),
+    'npc_hollow_archmage': OpponentLook(attack: AttackAnimationKind.staffArcaneCast),
+    'npc_forge_colossus': OpponentLook(attack: AttackAnimationKind.greatswordCleave),
+    'ghoul': OpponentLook(attack: AttackAnimationKind.daggerShadowFlurry),
+    // The eighteen weekly legendary bosses
+    'boss_satorion': OpponentLook(attack: AttackAnimationKind.staffArcaneCast),
+    'boss_ryomoth': OpponentLook(attack: AttackAnimationKind.daggerShadowFlurry),
+    'boss_gonnir': OpponentLook(attack: AttackAnimationKind.holyRadiantSmite),
+    'boss_netherion': OpponentLook(attack: AttackAnimationKind.martialKiStrike),
+    'boss_meruvor': OpponentLook(attack: AttackAnimationKind.daggerShadowFlurry),
+    'boss_kakarion': OpponentLook(attack: AttackAnimationKind.martialKiStrike),
+    'boss_toshirion': OpponentLook(attack: AttackAnimationKind.martialKiStrike),
+    'boss_aforion': OpponentLook(attack: AttackAnimationKind.staffArcaneCast),
+    'boss_vadric': OpponentLook(attack: AttackAnimationKind.greatswordCleave),
+    'boss_vegor': OpponentLook(attack: AttackAnimationKind.holyRadiantSmite),
+    'boss_naruval': OpponentLook(attack: AttackAnimationKind.primalSongWave),
+    'boss_sasukar': OpponentLook(attack: AttackAnimationKind.daggerShadowFlurry),
+    'boss_arthorius': OpponentLook(attack: AttackAnimationKind.eldritchRunicSlash),
+    'boss_gerric': OpponentLook(attack: AttackAnimationKind.daggerShadowFlurry),
+    'boss_kaibaron': OpponentLook(attack: AttackAnimationKind.staffArcaneCast),
+    'boss_saurath': OpponentLook(attack: AttackAnimationKind.eldritchRunicSlash),
+    'boss_erendir': OpponentLook(attack: AttackAnimationKind.greatswordCleave),
+    'boss_reinor': OpponentLook(attack: AttackAnimationKind.martialKiStrike),
+  };
+
+  /// Unknown ids fall back to the iron sentinel so a fight never breaks.
+  static const String _fallbackId = 'npc_iron_sentinel';
+
+  static AttackAnimationKind attackKindFor(String id) =>
+      (looks[id] ?? looks[_fallbackId]!).attack;
+
+  static final Map<String, ComposedSprite> _creatures = {};
+
+  static ComposedSprite compose(String id, {HeroPose pose = HeroPose.idle}) {
+    final known = looks.containsKey(id) ? id : _fallbackId;
+    final appearance = looks[known]!.appearance;
+    if (appearance != null) return HeroPaperDoll.compose(appearance, pose: pose);
+
+    final key = '$known.${pose.isCombatWeaponDrawn ? 'attack' : 'idle'}';
+    return _creatures.putIfAbsent(key, () {
+      final sprite = creatureSprites[key]!;
+      return ComposedSprite(
+        width: sprite.width,
+        rows: sprite.rows,
+        palette: {
+          for (var i = 0; i < sprite.colors.length; i++)
+            sprite.tokens[i]: Color(sprite.colors[i]),
+        },
       );
-    }
-    // Sovereign / Boss / Default
-    return const HeroAppearance(
-      skinTone: SkinTone.ebony,
-      eyeStyle: EyeStyle.glowing,
-      eyeColor: EyeColor.crimson,
-      hairStyle: HairStyle.ironHelm,
-      hairColor: HairColor.emberRed,
-      beardStyle: BeardStyle.none,
-      torsoStyle: TorsoStyle.royalPlate,
-      legsStyle: LegsStyle.platedGreaves,
-      bootsStyle: BootsStyle.gildedBoots,
-      backStyle: BackStyle.dragonslayerCape,
-      outfitTint: OutfitTint.crimsonWar,
-    );
+    });
   }
-
-  static HeroAppearance _legendaryAppearance(String id) => switch (id) {
-        'boss_satorion' => const HeroAppearance(
-            skinTone: SkinTone.fair,
-            eyeStyle: EyeStyle.glowing,
-            eyeColor: EyeColor.arcaneBlue,
-            hairStyle: HairStyle.spikyBerserk,
-            hairColor: HairColor.silverWhite,
-            beardStyle: BeardStyle.none,
-            torsoStyle: TorsoStyle.arcaneRobes,
-            legsStyle: LegsStyle.scholarTunic,
-            bootsStyle: BootsStyle.shadowBoots,
-            backStyle: BackStyle.none,
-            outfitTint: OutfitTint.arcaneTwilight,
-          ),
-        'boss_ryomoth' => const HeroAppearance(
-            skinTone: SkinTone.pale,
-            eyeStyle: EyeStyle.determined,
-            eyeColor: EyeColor.crimson,
-            hairStyle: HairStyle.spikyWhiteStreak,
-            hairColor: HairColor.emberRed,
-            beardStyle: BeardStyle.none,
-            torsoStyle: TorsoStyle.bareChestWraps,
-            legsStyle: LegsStyle.monkWraps,
-            bootsStyle: BootsStyle.strappedSandals,
-            backStyle: BackStyle.twinDaggersCloak,
-            outfitTint: OutfitTint.crimsonWar,
-          ),
-        'boss_gonnir' => const HeroAppearance(
-            skinTone: SkinTone.warm,
-            eyeStyle: EyeStyle.determined,
-            eyeColor: EyeColor.emerald,
-            hairStyle: HairStyle.spikyBerserk,
-            hairColor: HairColor.ravenBlack,
-            beardStyle: BeardStyle.none,
-            torsoStyle: TorsoStyle.trainingTunic,
-            legsStyle: LegsStyle.trainingPants,
-            bootsStyle: BootsStyle.strappedSandals,
-            backStyle: BackStyle.none,
-            outfitTint: OutfitTint.forestRanger,
-          ),
-        'boss_netherion' => const HeroAppearance(
-            skinTone: SkinTone.warm,
-            eyeStyle: EyeStyle.serene,
-            eyeColor: EyeColor.amber,
-            hairStyle: HairStyle.topknot,
-            hairColor: HairColor.silverWhite,
-            beardStyle: BeardStyle.warlordBeard,
-            torsoStyle: TorsoStyle.bareChestWraps,
-            legsStyle: LegsStyle.monkWraps,
-            bootsStyle: BootsStyle.strappedSandals,
-            backStyle: BackStyle.none,
-            outfitTint: OutfitTint.emberGold,
-          ),
-        'boss_meruvor' => const HeroAppearance(
-            skinTone: SkinTone.olive,
-            eyeStyle: EyeStyle.focused,
-            eyeColor: EyeColor.crimson,
-            hairStyle: HairStyle.ironHelm,
-            hairColor: HairColor.ashenGrey,
-            beardStyle: BeardStyle.none,
-            torsoStyle: TorsoStyle.crimsonBrigandine,
-            legsStyle: LegsStyle.platedGreaves,
-            bootsStyle: BootsStyle.shadowBoots,
-            backStyle: BackStyle.tatteredCloak,
-            outfitTint: OutfitTint.forestRanger,
-          ),
-        'boss_kakarion' => const HeroAppearance(
-            skinTone: SkinTone.warm,
-            eyeStyle: EyeStyle.determined,
-            eyeColor: EyeColor.obsidian,
-            hairStyle: HairStyle.spikyBerserk,
-            hairColor: HairColor.ravenBlack,
-            beardStyle: BeardStyle.none,
-            torsoStyle: TorsoStyle.trainingTunic,
-            legsStyle: LegsStyle.monkWraps,
-            bootsStyle: BootsStyle.strappedSandals,
-            backStyle: BackStyle.none,
-            outfitTint: OutfitTint.emberGold,
-          ),
-        'boss_toshirion' => const HeroAppearance(
-            skinTone: SkinTone.fair,
-            eyeStyle: EyeStyle.determined,
-            eyeColor: EyeColor.arcaneBlue,
-            hairStyle: HairStyle.spikyBerserk,
-            hairColor: HairColor.goldenBlonde,
-            beardStyle: BeardStyle.none,
-            torsoStyle: TorsoStyle.crimsonBrigandine,
-            legsStyle: LegsStyle.darkBreeches,
-            bootsStyle: BootsStyle.gildedBoots,
-            backStyle: BackStyle.tatteredCloak,
-            outfitTint: OutfitTint.emberGold,
-          ),
-        'boss_aforion' => const HeroAppearance(
-            skinTone: SkinTone.pale,
-            eyeStyle: EyeStyle.glowing,
-            eyeColor: EyeColor.crimson,
-            hairStyle: HairStyle.ironHelm,
-            hairColor: HairColor.ravenBlack,
-            beardStyle: BeardStyle.none,
-            torsoStyle: TorsoStyle.royalPlate,
-            legsStyle: LegsStyle.darkBreeches,
-            bootsStyle: BootsStyle.shadowBoots,
-            backStyle: BackStyle.runicStaffCape,
-            outfitTint: OutfitTint.obsidianShadow,
-          ),
-        'boss_vadric' => const HeroAppearance(
-            skinTone: SkinTone.ebony,
-            eyeStyle: EyeStyle.glowing,
-            eyeColor: EyeColor.crimson,
-            hairStyle: HairStyle.ironHelm,
-            hairColor: HairColor.ravenBlack,
-            beardStyle: BeardStyle.none,
-            torsoStyle: TorsoStyle.royalPlate,
-            legsStyle: LegsStyle.platedGreaves,
-            bootsStyle: BootsStyle.ironSabaton,
-            backStyle: BackStyle.tatteredCloak,
-            outfitTint: OutfitTint.obsidianShadow,
-          ),
-        'boss_vegor' => const HeroAppearance(
-            skinTone: SkinTone.fair,
-            eyeStyle: EyeStyle.focused,
-            eyeColor: EyeColor.obsidian,
-            hairStyle: HairStyle.spikyBerserk,
-            hairColor: HairColor.ravenBlack,
-            beardStyle: BeardStyle.none,
-            torsoStyle: TorsoStyle.mercenaryArmor,
-            legsStyle: LegsStyle.trainingPants,
-            bootsStyle: BootsStyle.gildedBoots,
-            backStyle: BackStyle.none,
-            outfitTint: OutfitTint.arcaneTwilight,
-          ),
-        'boss_naruval' => const HeroAppearance(
-            skinTone: SkinTone.warm,
-            eyeStyle: EyeStyle.determined,
-            eyeColor: EyeColor.arcaneBlue,
-            hairStyle: HairStyle.spikyBerserk,
-            hairColor: HairColor.goldenBlonde,
-            beardStyle: BeardStyle.none,
-            torsoStyle: TorsoStyle.trainingTunic,
-            legsStyle: LegsStyle.trainingPants,
-            bootsStyle: BootsStyle.strappedSandals,
-            backStyle: BackStyle.tatteredCloak,
-            outfitTint: OutfitTint.emberGold,
-          ),
-        'boss_sasukar' => const HeroAppearance(
-            skinTone: SkinTone.fair,
-            eyeStyle: EyeStyle.focused,
-            eyeColor: EyeColor.crimson,
-            hairStyle: HairStyle.longFlowing,
-            hairColor: HairColor.ravenBlack,
-            beardStyle: BeardStyle.none,
-            torsoStyle: TorsoStyle.arcaneRobes,
-            legsStyle: LegsStyle.monkWraps,
-            bootsStyle: BootsStyle.shadowBoots,
-            backStyle: BackStyle.twinDaggersCloak,
-            outfitTint: OutfitTint.arcaneTwilight,
-          ),
-        'boss_arthorius' => const HeroAppearance(
-            skinTone: SkinTone.pale,
-            eyeStyle: EyeStyle.glowing,
-            eyeColor: EyeColor.arcaneBlue,
-            hairStyle: HairStyle.ironHelm,
-            hairColor: HairColor.silverWhite,
-            beardStyle: BeardStyle.none,
-            torsoStyle: TorsoStyle.royalPlate,
-            legsStyle: LegsStyle.platedGreaves,
-            bootsStyle: BootsStyle.ironSabaton,
-            backStyle: BackStyle.paladinWingedMantle,
-            outfitTint: OutfitTint.ironAndLeather,
-          ),
-        'boss_gerric' => const HeroAppearance(
-            skinTone: SkinTone.pale,
-            eyeStyle: EyeStyle.scarredOneEye,
-            eyeColor: EyeColor.amber,
-            hairStyle: HairStyle.longFlowing,
-            hairColor: HairColor.silverWhite,
-            beardStyle: BeardStyle.shortBeard,
-            torsoStyle: TorsoStyle.mercenaryArmor,
-            legsStyle: LegsStyle.darkBreeches,
-            bootsStyle: BootsStyle.cuffedMercenaryBoots,
-            backStyle: BackStyle.dragonslayerCape,
-            outfitTint: OutfitTint.ironAndLeather,
-          ),
-        'boss_kaibaron' => const HeroAppearance(
-            skinTone: SkinTone.fair,
-            eyeStyle: EyeStyle.focused,
-            eyeColor: EyeColor.arcaneBlue,
-            hairStyle: HairStyle.shortCrop,
-            hairColor: HairColor.darkBrown,
-            beardStyle: BeardStyle.none,
-            torsoStyle: TorsoStyle.arcaneRobes,
-            legsStyle: LegsStyle.darkBreeches,
-            bootsStyle: BootsStyle.cuffedMercenaryBoots,
-            backStyle: BackStyle.runicStaffCape,
-            outfitTint: OutfitTint.obsidianShadow,
-          ),
-        'boss_saurath' => const HeroAppearance(
-            skinTone: SkinTone.ebony,
-            eyeStyle: EyeStyle.glowing,
-            eyeColor: EyeColor.amber,
-            hairStyle: HairStyle.ironHelm,
-            hairColor: HairColor.ravenBlack,
-            beardStyle: BeardStyle.none,
-            torsoStyle: TorsoStyle.royalPlate,
-            legsStyle: LegsStyle.platedGreaves,
-            bootsStyle: BootsStyle.ironSabaton,
-            backStyle: BackStyle.dragonslayerCape,
-            outfitTint: OutfitTint.crimsonWar,
-          ),
-        'boss_erendir' => const HeroAppearance(
-            skinTone: SkinTone.fair,
-            eyeStyle: EyeStyle.determined,
-            eyeColor: EyeColor.emerald,
-            hairStyle: HairStyle.longFlowing,
-            hairColor: HairColor.darkBrown,
-            beardStyle: BeardStyle.none,
-            torsoStyle: TorsoStyle.bareChestWraps,
-            legsStyle: LegsStyle.crimsonCuisses,
-            bootsStyle: BootsStyle.cuffedMercenaryBoots,
-            backStyle: BackStyle.tatteredCloak,
-            outfitTint: OutfitTint.forestRanger,
-          ),
-        _ => const HeroAppearance(
-            skinTone: SkinTone.bronze,
-            eyeStyle: EyeStyle.glowing,
-            eyeColor: EyeColor.amber,
-            hairStyle: HairStyle.shortCrop,
-            hairColor: HairColor.goldenBlonde,
-            beardStyle: BeardStyle.none,
-            torsoStyle: TorsoStyle.royalPlate,
-            legsStyle: LegsStyle.platedGreaves,
-            bootsStyle: BootsStyle.ironSabaton,
-            backStyle: BackStyle.none,
-            outfitTint: OutfitTint.emberGold,
-          ),
-      };
-}
-
-/// Legacy static sprites kept for backward compatibility; delegates to the
-/// default 28x36 Black Swordsman Paper-Doll composition.
-abstract final class HeroSprites {
-  static final Map<String, Color> palette = HeroPaperDoll.buildPalette(
-    HeroAppearance.defaultAppearance,
-  );
-
-  static final List<String> idle = HeroPaperDoll.compose(
-    HeroAppearance.defaultAppearance,
-    pose: HeroPose.idle,
-  ).rows;
-
-  static final List<String> flex = HeroPaperDoll.compose(
-    HeroAppearance.defaultAppearance,
-    pose: HeroPose.flex,
-  ).rows;
 }

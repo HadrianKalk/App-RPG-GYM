@@ -400,7 +400,7 @@ const Map<String, String> gameContentEn = {
   'combatCosmetic.cosmetic_abyssal_flame': 'Black Abyssal Flame',
 
   // --- Hero Paper-Doll Appearance (16-bit Action-RPG Layers) ----------------
-  'appearance.preset.blackSwordsman': 'Black Swordsman',
+  'appearance.preset.blackSwordsman': 'Wandering Swordsman',
   'appearance.preset.ironWarrior': 'Iron Warrior',
   'appearance.preset.ashenBarbarian': 'Ashen Barbarian',
   'appearance.preset.shadowRogue': 'Shadow Rogue',

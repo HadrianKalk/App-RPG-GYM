@@ -163,7 +163,18 @@ void main() {
       await settle(tester);
 
       // Verify D20 banner rendered with the rolled 20 after Inspiration re-roll.
-      expect(find.byKey(const Key('d20_roller_banner')), findsOneWidget);
+      // The list is lazy, so walk it from the top until the banner is built.
+      final banner = find.byKey(const Key('d20_roller_banner'));
+      final list = find.byType(Scrollable).first;
+      await tester.drag(list, const Offset(0, 5000));
+      await settle(tester);
+      await tester.scrollUntilVisible(banner, 150, scrollable: list);
+      await settle(tester);
+      expect(banner, findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('d20_natural_value'))).data,
+        '20',
+      );
 
       // Open Chronicle Log and confirm the beat + Inspiration crit were persisted.
       final chronicleBtn = find.byKey(const Key('story_chronicle_btn'));

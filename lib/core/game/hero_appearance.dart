@@ -3,7 +3,7 @@
 /// Pure Dart: zero imports of Flutter, Drift, or Riverpod. Colors are exposed
 /// as 32-bit ARGB integers (`0xAARRGGBB`) with 3 shading tones (highlight,
 /// base, shadow) so the UI sprite compositor can render 16-bit shaded pixel
-/// art (inspired by the 32x38 Action-RPG Berserk style) from modular layers.
+/// art from modular layers (the UI derives extra tones from each ramp).
 library;
 
 import 'class_resolver.dart';
@@ -72,7 +72,7 @@ enum SkinTone {
 
 /// Eye expression and scar style.
 enum EyeStyle {
-  /// Right eye closed with vertical battle scar + fierce left eye (Black Swordsman).
+  /// Right eye closed with vertical battle scar + fierce gaze.
   scarredOneEye,
 
   /// Both eyes open with determined dark brow.
@@ -273,27 +273,27 @@ enum BackStyle {
 
 /// Primary color scheme for armor/cloth/leather layers.
 enum OutfitTint {
-  /// Dark forged steel + rich brown leather + burnished gold accents (Black Swordsman).
+  /// Forged steel + brown leather + crimson cape + burnished gold (default hero).
   ironAndLeather(
     primary: ToneRamp(
-      highlight: 0xFF9C9AA9,
-      base: 0xFF696778,
-      shadow: 0xFF43414F,
+      highlight: 0xFF9AA7B6,
+      base: 0xFF69738A,
+      shadow: 0xFF414759,
     ),
     secondary: ToneRamp(
-      highlight: 0xFFB86B35,
-      base: 0xFF8C4A20,
-      shadow: 0xFF592B0F,
+      highlight: 0xFF8A5628,
+      base: 0xFF5F371D,
+      shadow: 0xFF3B2114,
     ),
     cloth: ToneRamp(
-      highlight: 0xFF474654,
-      base: 0xFF31303B,
-      shadow: 0xFF1F1E26,
+      highlight: 0xFF616B86,
+      base: 0xFF424A66,
+      shadow: 0xFF2A2E46,
     ),
     cape: ToneRamp(
-      highlight: 0xFF664436,
-      base: 0xFF4A3025,
-      shadow: 0xFF2E1D16,
+      highlight: 0xFF962A2B,
+      base: 0xFF6B1826,
+      shadow: 0xFF3F0F20,
     ),
     accentArgb: 0xFFD99B26,
   ),
@@ -482,11 +482,11 @@ enum AttackAnimationKind {
 final class HeroAppearance {
   const HeroAppearance({
     this.skinTone = SkinTone.fair,
-    this.eyeStyle = EyeStyle.scarredOneEye,
+    this.eyeStyle = EyeStyle.determined,
     this.eyeColor = EyeColor.obsidian,
     this.hairStyle = HairStyle.spikyBerserk,
-    this.hairColor = HairColor.ravenBlack,
-    this.beardStyle = BeardStyle.none,
+    this.hairColor = HairColor.darkBrown,
+    this.beardStyle = BeardStyle.shortBeard,
     this.torsoStyle = TorsoStyle.mercenaryArmor,
     this.legsStyle = LegsStyle.darkBreeches,
     this.bootsStyle = BootsStyle.cuffedMercenaryBoots,
@@ -494,7 +494,7 @@ final class HeroAppearance {
     this.outfitTint = OutfitTint.ironAndLeather,
   });
 
-  /// Default look inspired by the 16-bit Black Swordsman reference.
+  /// Default look: the wandering swordsman approved as the art reference.
   static const HeroAppearance defaultAppearance = HeroAppearance();
 
   final SkinTone skinTone;
@@ -514,11 +514,11 @@ final class HeroAppearance {
     return switch (preset) {
       HeroAppearancePreset.blackSwordsman => const HeroAppearance(
           skinTone: SkinTone.fair,
-          eyeStyle: EyeStyle.scarredOneEye,
+          eyeStyle: EyeStyle.determined,
           eyeColor: EyeColor.obsidian,
           hairStyle: HairStyle.spikyBerserk,
-          hairColor: HairColor.ravenBlack,
-          beardStyle: BeardStyle.none,
+          hairColor: HairColor.darkBrown,
+          beardStyle: BeardStyle.shortBeard,
           torsoStyle: TorsoStyle.mercenaryArmor,
           legsStyle: LegsStyle.darkBreeches,
           bootsStyle: BootsStyle.cuffedMercenaryBoots,
@@ -543,7 +543,7 @@ final class HeroAppearance {
           eyeStyle: EyeStyle.determined,
           eyeColor: EyeColor.crimson,
           hairStyle: HairStyle.longFlowing,
-          hairColor: HairColor.ravenBlack,
+          hairColor: HairColor.ashenGrey,
           beardStyle: BeardStyle.warlordBeard,
           torsoStyle: TorsoStyle.bareChestWraps,
           legsStyle: LegsStyle.darkBreeches,

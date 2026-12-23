@@ -548,7 +548,7 @@ class _LiveHeroPreviewHeader extends StatelessWidget {
                 appearance: appearance,
                 equippedCosmeticId: equippedCosmeticId,
                 pose: pose,
-                pixelSize: 2.8,
+                pixelSize: 1.9,
               ),
             ),
           ),
