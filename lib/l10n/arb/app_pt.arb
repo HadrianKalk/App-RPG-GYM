@@ -1392,6 +1392,8 @@
   "intensityGrim": "Sombrio: a crueldade existe, mas é só sugerida",
   "intensityBrutal": "Brutal: violência e horror descritos sem filtro",
   "storySectionScene": "Cena",
+  "storySectionBoss": "Chefe",
+  "storyBossWaitsForFight": "Há uma luta esperando por você na Cena.",
   "storySectionMarks": "Marcas",
   "storySectionPeople": "Pessoas",
   "storySectionRealm": "Reino",

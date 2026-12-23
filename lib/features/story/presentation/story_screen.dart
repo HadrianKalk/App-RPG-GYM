@@ -8,11 +8,13 @@ import '../../../core/game/story.dart';
 import '../../../data/repositories/providers.dart';
 import '../../../l10n/l10n.dart';
 import '../../arena/presentation/arena_screen.dart';
+import 'boss_section.dart';
 import 'chronicle_section.dart';
 import 'marks_section.dart';
 import 'people_section.dart';
 import 'realm_section.dart';
 import 'story_mode_view.dart';
+import 'story_scene_controller.dart';
 import 'story_section.dart';
 
 /// Story tab: the main campaign and what it remembers, split into
@@ -36,6 +38,13 @@ class StoryScreen extends ConsumerStatefulWidget {
 
 class _StoryScreenState extends ConsumerState<StoryScreen> {
   late StorySection _section = widget.section;
+  final _sceneController = StorySceneController();
+
+  @override
+  void dispose() {
+    _sceneController.dispose();
+    super.dispose();
+  }
 
   @override
   void didUpdateWidget(StoryScreen oldWidget) {
@@ -75,6 +84,7 @@ class _StoryScreenState extends ConsumerState<StoryScreen> {
                   key: ValueKey(_section),
                   child: switch (_section) {
                     StorySection.scene => const SizedBox.shrink(),
+                    StorySection.boss => BossSection(scene: _sceneController),
                     StorySection.marks => const MarksSection(),
                     StorySection.people => const PeopleSection(),
                     StorySection.realm => const RealmSection(),
@@ -105,16 +115,21 @@ class _StoryScreenState extends ConsumerState<StoryScreen> {
       testerEnabled: ref.watch(testerModeProvider).enabled,
       onStoryCombat: (spec, fighter) => _fight(context, spec, fighter),
       onOpenSection: _select,
+      controller: _sceneController,
     );
   }
 
-  /// Plays the fight over the story and returns it once it is decided.
+  /// Plays the fight over the story and returns it once it is decided. Its
+  /// aftermath is told in the scene, wherever the fight was started.
   Future<CombatEncounter?> _fight(
     BuildContext context,
     StoryCombatSpec spec,
     CombatStats fighter,
-  ) =>
-      Navigator.of(context, rootNavigator: true).push<CombatEncounter>(
-        MaterialPageRoute(builder: (_) => ArenaScreen(storyCombat: spec, storyHero: fighter)),
-      );
+  ) async {
+    final fight = await Navigator.of(context, rootNavigator: true).push<CombatEncounter>(
+      MaterialPageRoute(builder: (_) => ArenaScreen(storyCombat: spec, storyHero: fighter)),
+    );
+    if (fight != null && mounted && _section != StorySection.scene) _select(StorySection.scene);
+    return fight;
+  }
 }

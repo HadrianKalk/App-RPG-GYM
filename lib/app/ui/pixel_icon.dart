@@ -213,6 +213,16 @@ abstract final class PixelIcons {
     '########',
     '.##..##.',
   ]);
+  static const skull = PixelIconData('skull', [
+    '.#####..',
+    '#######.',
+    '#+.#.+#.',
+    '#..#..#.',
+    '###.###.',
+    '.#####..',
+    '.#.#.#..',
+    '........',
+  ]);
   static const flame = PixelIconData('flame', [
     '...#....',
     '..##....',

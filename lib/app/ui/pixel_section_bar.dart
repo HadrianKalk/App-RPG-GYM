@@ -31,50 +31,57 @@ class PixelSectionBar extends StatelessWidget {
     final display = DisplayFont.from(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
-      child: Row(
-        children: [
-          for (final (i, item) in items.indexed) ...[
-            if (i > 0) const SizedBox(width: 6),
-            Expanded(
-              child: Semantics(
-                selected: i == selectedIndex,
-                button: true,
-                label: item.label,
-                child: InkWell(
-                  key: Key('section_${item.id}'),
-                  onTap: () => onSelected(i),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    decoration: BoxDecoration(
-                      color: i == selectedIndex ? AppTheme.darkBlood : AppTheme.castIron,
-                      border: Border.all(
-                        color: i == selectedIndex ? AppTheme.emberGold : AppTheme.ironBorder,
-                        width: 2,
+      // Same height for all, even when a label had to shrink.
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, item) in items.indexed) ...[
+              if (i > 0) const SizedBox(width: 6),
+              Expanded(
+                child: Semantics(
+                  selected: i == selectedIndex,
+                  button: true,
+                  label: item.label,
+                  child: InkWell(
+                    key: Key('section_${item.id}'),
+                    onTap: () => onSelected(i),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      decoration: BoxDecoration(
+                        color: i == selectedIndex ? AppTheme.darkBlood : AppTheme.castIron,
+                        border: Border.all(
+                          color: i == selectedIndex ? AppTheme.emberGold : AppTheme.ironBorder,
+                          width: 2,
+                        ),
                       ),
-                    ),
-                    child: Column(
-                      children: [
-                        PixelIcon(item.icon, size: 24, muted: i != selectedIndex),
-                        const SizedBox(height: 2),
-                        ExcludeSemantics(
-                          child: Text(
-                            item.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: display.style(
-                              16,
-                              color: i == selectedIndex ? AppTheme.emberGold : AppTheme.dullSilver,
+                      child: Column(
+                        children: [
+                          PixelIcon(item.icon, size: 24, muted: i != selectedIndex),
+                          const SizedBox(height: 2),
+                          ExcludeSemantics(
+                            // Many groups on a narrow phone: shrink, never cut.
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                item.label,
+                                maxLines: 1,
+                                style: display.style(
+                                  16,
+                                  color: i == selectedIndex ? AppTheme.emberGold : AppTheme.dullSilver,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

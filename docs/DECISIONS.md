@@ -355,3 +355,6 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     - Temperamento e poder das pessoas fixas vêm do catálogo, não da IA.
     - A abertura é escrita à mão, igual com ou sem IA, e muda um parágrafo pela
       origem do herói.
+63. **Chefe semanal em grupo próprio** (pedido do usuário): a Cena mostra só a
+    história. O Flagelo da semana fica no grupo "Chefe" da aba História, e não na
+    aba Combate, porque a luta com ele pertence à campanha e muda o mundo.

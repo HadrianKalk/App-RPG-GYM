@@ -5,9 +5,7 @@ import '../../../app/theme.dart';
 import '../../../app/ui/pixel_button.dart';
 import '../../../app/ui/pixel_frame.dart';
 import '../../../app/ui/pixel_icon.dart';
-import '../../../app/ui/pixel_sprite.dart';
 import '../../../app/ui/pixel_tag.dart';
-import '../../../app/ui/segmented_bar.dart';
 import '../../../core/audio/sound_service.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/hero_profile.dart';
@@ -23,6 +21,7 @@ import '../application/story_turn_service.dart';
 import '../domain/gemini_story_narrator.dart';
 import '../domain/story_narrator.dart';
 import 'ai_refusal_dialog.dart';
+import 'story_scene_controller.dart';
 import 'story_section.dart';
 import 'world_changes_list.dart';
 
@@ -36,6 +35,7 @@ class StoryModeView extends ConsumerStatefulWidget {
     required this.testerEnabled,
     required this.onStoryCombat,
     required this.onOpenSection,
+    required this.controller,
   });
 
   final CharacterState char;
@@ -50,6 +50,9 @@ class StoryModeView extends ConsumerStatefulWidget {
 
   /// Opens the group that explains a change of the world.
   final ValueChanged<StorySection> onOpenSection;
+
+  /// Lets the other groups start a fight here.
+  final StorySceneController controller;
 
   @override
   ConsumerState<StoryModeView> createState() => _StoryModeViewState();
@@ -71,7 +74,14 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
       };
 
   @override
+  void initState() {
+    super.initState();
+    widget.controller.attach(_playFight);
+  }
+
+  @override
   void dispose() {
+    widget.controller.detach();
     _inputController.dispose();
     super.dispose();
   }
@@ -93,10 +103,18 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
   Future<void> _busy(Future<void> Function() step) async {
     if (_loading || !mounted) return;
     setState(() => _loading = true);
+    widget.controller.status = StorySceneStatus.busy;
     try {
       await step();
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() => _loading = false);
+        widget.controller.status = switch (_scene) {
+          null => StorySceneStatus.busy,
+          StorySceneResponse(pendingFight: _?) => StorySceneStatus.fightPending,
+          _ => StorySceneStatus.free,
+        };
+      }
     }
   }
 
@@ -190,125 +208,16 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final game = context.game;
-    final display = DisplayFont.from(context);
-    final arcAsync = ref.watch(weeklyStoryArcProvider);
-    final bundle = arcAsync.value;
-    if (arcAsync.hasError && bundle == null) {
-      return Center(child: Text('${arcAsync.error}'));
-    }
-    if (bundle == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    final arc = bundle.arc;
     final narrator = ref.watch(storyNarratorProvider);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _ensureOpeningScene();
     });
 
-    final boss = arc.weeklyBoss;
     return ListView(
           scrollCacheExtent: const ScrollCacheExtent.pixels(1800),
           padding: const EdgeInsets.all(12),
           children: [
-            // --- Weekly Legendary Boss & Weakness Seals Card ----------------
-            PixelFrame(
-              color: AppTheme.darkBlood,
-              highlight: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      OpponentPortrait(opponentId: boss.id),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            PixelTag(
-                              text: l10n.storyWeeklyBossHeader(arc.weekKey),
-                              color: AppTheme.emberGold,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              game.legendaryBossName(boss.id),
-                              style: display.style(22, color: AppTheme.emberGold),
-                            ),
-                            Text(
-                              game.legendaryBossClass(boss.id),
-                              style: const TextStyle(
-                                color: AppTheme.dullSilver,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    game.legendaryBossLore(boss.id),
-                    style: const TextStyle(
-                      color: AppTheme.ashWhite,
-                      fontSize: 11,
-                      height: 1.3,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        l10n.storyWeaknessSealsLabel(arc.weaknessStacks),
-                        style: display.style(16, color: AppTheme.emberGold),
-                      ),
-                      if (arc.bossDefeated)
-                        PixelTag(
-                          text: l10n.storyBossDefeatedBadge,
-                          color: AppTheme.emberGold,
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  SegmentedBar(
-                    value: arc.weaknessStacks / 7.0,
-                    color: AppTheme.emberGold,
-                    segments: 7,
-                    height: 8,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.storyWeaknessSealsHint,
-                    style: const TextStyle(
-                      color: AppTheme.darkAsh,
-                      fontSize: 11,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  PixelButton(
-                    key: const Key('story_challenge_boss_btn'),
-                    label: l10n.storyChallengeWeeklyBoss,
-                    onPressed: _loading || _scene?.pendingFight != null
-                        ? null
-                        : () => _playFight(
-                              StoryCombatSpec(
-                                tier: StoryCombatTier.legendary,
-                                opponentId: boss.id,
-                                weaknessStacks: arc.weaknessStacks,
-                                reason: l10n.storyChallengeWeeklyBoss,
-                              ),
-                            ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-
             // --- Latest Story D20 Check -------------------------------------
             if (_lastCheck case final check?) ...[
               D20RollerBanner(

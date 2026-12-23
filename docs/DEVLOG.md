@@ -3,6 +3,17 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-23 — Claude Code — Chefe semanal fora da tela da cena
+- Pedido do usuário: o chefe da semana não divide mais a tela com a cena. Virou o
+  grupo **Chefe** da aba História (`boss_section.dart`, `/story?section=boss`),
+  com ícone novo de caveira no gerador.
+- A luta continua sendo da campanha: `StorySceneController` liga o grupo à cena.
+  Decidida a luta, o app volta para a Cena, onde o desfecho é narrado. Se a cena
+  já tem uma luta pendente, o botão espera e explica por quê.
+- Barra de grupos: nomes compridos encolhem em vez de serem cortados.
+- 232 testes passando; `flutter analyze` limpo; telas conferidas no navegador em
+  pt e en (390 px) e em 330 px. Não testado: Android, iOS, Windows.
+
 ## 2026-12-23 — Claude Code — Mundo do jogador (etapa 4): conteúdo e imprevistos
 - **Imprevistos:** `WorldEngine.planTwist` decide se algo interrompe a cena e
   oferece à IA três opções que cabem no lugar (`StoryEventKind`, 32 tipos em

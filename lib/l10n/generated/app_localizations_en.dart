@@ -1762,6 +1762,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storySectionScene => 'Scene';
 
   @override
+  String get storySectionBoss => 'Boss';
+
+  @override
+  String get storyBossWaitsForFight =>
+      'A fight is waiting for you in the Scene.';
+
+  @override
   String get storySectionMarks => 'Marks';
 
   @override

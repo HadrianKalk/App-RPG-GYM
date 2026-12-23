@@ -7,6 +7,7 @@ import '../../../l10n/l10n.dart';
 /// To add a group: add a value here and its content in `StoryScreen`.
 enum StorySection {
   scene(PixelIcons.grimoire),
+  boss(PixelIcons.skull),
   marks(PixelIcons.brand),
   people(PixelIcons.people),
   realm(PixelIcons.map),
@@ -23,6 +24,7 @@ enum StorySection {
 
   String label(AppLocalizations l10n) => switch (this) {
         scene => l10n.storySectionScene,
+        boss => l10n.storySectionBoss,
         marks => l10n.storySectionMarks,
         people => l10n.storySectionPeople,
         realm => l10n.storySectionRealm,

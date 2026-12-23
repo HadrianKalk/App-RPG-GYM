@@ -1768,6 +1768,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storySectionScene => 'Cena';
 
   @override
+  String get storySectionBoss => 'Chefe';
+
+  @override
+  String get storyBossWaitsForFight =>
+      'Há uma luta esperando por você na Cena.';
+
+  @override
   String get storySectionMarks => 'Marcas';
 
   @override

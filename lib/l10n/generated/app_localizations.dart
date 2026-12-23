@@ -2899,6 +2899,18 @@ abstract class AppLocalizations {
   /// **'Cena'**
   String get storySectionScene;
 
+  /// No description provided for @storySectionBoss.
+  ///
+  /// In pt, this message translates to:
+  /// **'Chefe'**
+  String get storySectionBoss;
+
+  /// No description provided for @storyBossWaitsForFight.
+  ///
+  /// In pt, this message translates to:
+  /// **'Há uma luta esperando por você na Cena.'**
+  String get storyBossWaitsForFight;
+
   /// No description provided for @storySectionMarks.
   ///
   /// In pt, this message translates to:

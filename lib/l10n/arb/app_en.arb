@@ -552,6 +552,8 @@
   "intensityGrim": "Grim: cruelty is real, but only suggested",
   "intensityBrutal": "Brutal: violence and horror told without a filter",
   "storySectionScene": "Scene",
+  "storySectionBoss": "Boss",
+  "storyBossWaitsForFight": "A fight is waiting for you in the Scene.",
   "storySectionMarks": "Marks",
   "storySectionPeople": "People",
   "storySectionRealm": "Realm",

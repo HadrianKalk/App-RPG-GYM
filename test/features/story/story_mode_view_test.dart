@@ -91,7 +91,8 @@ void main() {
       await settle(tester);
 
       expect(find.byKey(const Key('story_scene_card')), findsOneWidget);
-      expect(find.byKey(const Key('story_challenge_boss_btn')), findsOneWidget);
+      // The weekly boss has its own group.
+      expect(find.byKey(const Key('story_challenge_boss_btn')), findsNothing);
 
       // Force natural 2 (normal miss vs DC 13+) via TesterModeNotifier so the
       // Inspiration Re-roll flow triggers before combat escalation.
@@ -181,6 +182,9 @@ void main() {
       );
       await settle(tester);
 
+      await tester.tap(find.byKey(const Key('section_boss')));
+      await settle(tester);
+      expect(find.byKey(const Key('story_scene_card')), findsNothing);
       await tester.tap(find.byKey(const Key('story_challenge_boss_btn')));
       await settle(tester);
       expect(find.byKey(const Key('combat_stage_widget')), findsOneWidget);
@@ -279,6 +283,16 @@ void main() {
       await tester.ensureVisible(fight);
       await tester.pump();
       expect(find.byKey(const Key('story_free_input')), findsNothing);
+
+      // The weekly boss waits for it too, and says why.
+      await tester.tap(find.byKey(const Key('section_boss')));
+      await settle(tester);
+      expect(find.textContaining('luta esperando por você na Cena'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('story_challenge_boss_btn')));
+      await settle(tester);
+      expect(find.byKey(const Key('combat_stage_widget')), findsNothing);
+      await tester.tap(find.byKey(const Key('section_scene')));
+      await settle(tester);
       await tester.tap(fight);
       await settle(tester);
       expect(find.byKey(const Key('combat_stage_widget')), findsOneWidget);
