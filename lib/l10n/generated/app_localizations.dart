@@ -2464,7 +2464,7 @@ abstract class AppLocalizations {
   /// No description provided for @combatLogLegendaryBarrierPierced.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: A Barreira do Infinito foi rompida!'**
+  /// **'T{turn}: O véu protetor foi rompido!'**
   String combatLogLegendaryBarrierPierced(int turn);
 
   /// No description provided for @combatLogLegendaryFocusDrain.

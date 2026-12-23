@@ -1499,7 +1499,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String combatLogLegendaryBarrierPierced(int turn) {
-    return 'T$turn: The Infinity Barrier is shattered!';
+    return 'T$turn: The protective veil is shattered!';
   }
 
   @override

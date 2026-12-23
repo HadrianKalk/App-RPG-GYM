@@ -194,7 +194,7 @@ void main() {
   );
 
   testWidgets(
-    'Legendary Bosses mode lets Tester challenge Satorion (18-boss catalog)',
+    'Legendary Bosses mode lets Tester challenge the first boss (18-boss catalog)',
     (tester) async {
       final db = await seedHeroDb(tester);
 
@@ -231,20 +231,20 @@ void main() {
 
       expect(find.textContaining('TODOS OS 18 LENDÁRIOS'), findsOneWidget);
 
-      final satorionBtn = find.byKey(
+      final bossBtn = find.byKey(
         Key('legendary_challenge_${LegendaryBossCatalog.bosses.first.id}'),
       );
       await tester.scrollUntilVisible(
-        satorionBtn,
+        bossBtn,
         200,
         scrollable: find.byType(Scrollable).first,
       );
       await settle(tester);
-      await tester.tap(satorionBtn);
+      await tester.tap(bossBtn);
       await settle(tester);
 
       expect(find.byKey(const Key('combat_stage_widget')), findsOneWidget);
-      expect(find.textContaining('Satorion'), findsOneWidget);
+      expect(find.textContaining("Vel'Morrow"), findsOneWidget);
 
       await disposeApp(tester, db);
     },

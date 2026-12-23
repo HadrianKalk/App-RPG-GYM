@@ -1267,7 +1267,7 @@
   "@combatLogLegendaryPlateBroken": {
     "placeholders": { "turn": { "type": "int" } }
   },
-  "combatLogLegendaryBarrierPierced": "T{turn}: A Barreira do Infinito foi rompida!",
+  "combatLogLegendaryBarrierPierced": "T{turn}: O véu protetor foi rompido!",
   "@combatLogLegendaryBarrierPierced": {
     "placeholders": { "turn": { "type": "int" } }
   },

@@ -43,8 +43,9 @@ enum LegendaryMechanicKind {
   powerStealOrSurge,
 }
 
-/// Static definition of a Weekly Legendary Boss (inspired by iconic pop-culture
-/// archetypes adapted safely into Grindheim's Dark Fantasy D&D 5e rules).
+/// Static definition of a Weekly Legendary Boss: a "Scourge", the embodiment of a
+/// vice that keeps people from training. Ids predate the final names and stay
+/// stable because saved progress refers to them.
 ///
 /// Never grants XP (Decision #40); awards exclusive Legendary Titles and Cosmetics.
 final class LegendaryBossSpec {
@@ -107,7 +108,7 @@ final class LegendaryBossSpec {
 /// Built-in catalog of all 18 Weekly Legendary Bosses.
 abstract final class LegendaryBossCatalog {
   static const List<LegendaryBossSpec> bosses = [
-    // 1. Satorion (inspired by Satoru Gojo)
+    // 1. Vel'Morrow, the Fog of Tomorrow
     LegendaryBossSpec(
       id: 'boss_satorion',
       primaryAttribute: Attribute.intelligence,
@@ -124,7 +125,7 @@ abstract final class LegendaryBossCatalog {
         cosmeticId: 'cosmetic_void_blindfold',
       ),
     ),
-    // 2. Ryomoth (inspired by Ryomen Sukuna)
+    // 2. Gorhul, the Hook Warden
     LegendaryBossSpec(
       id: 'boss_ryomoth',
       primaryAttribute: Attribute.strength,
@@ -141,7 +142,7 @@ abstract final class LegendaryBossCatalog {
         cosmeticId: 'cosmetic_shrine_marks',
       ),
     ),
-    // 3. Gonnir (inspired by Gon Freecss)
+    // 3. Brannoc, the Broken Oath
     LegendaryBossSpec(
       id: 'boss_gonnir',
       primaryAttribute: Attribute.strength,
@@ -158,7 +159,7 @@ abstract final class LegendaryBossCatalog {
         cosmeticId: 'cosmetic_oath_gauntlets',
       ),
     ),
-    // 4. Netherion (inspired by Isaac Netero)
+    // 4. Ossoryn, the Ash Hermit
     LegendaryBossSpec(
       id: 'boss_netherion',
       primaryAttribute: Attribute.wisdom,
@@ -175,7 +176,7 @@ abstract final class LegendaryBossCatalog {
         cosmeticId: 'cosmetic_lotus_prayer_beads',
       ),
     ),
-    // 5. Meruvor (inspired by Meruem)
+    // 5. Zyrrha, the Swarm Mother
     LegendaryBossSpec(
       id: 'boss_meruvor',
       primaryAttribute: Attribute.intelligence,
@@ -192,7 +193,7 @@ abstract final class LegendaryBossCatalog {
         cosmeticId: 'cosmetic_chitin_crown',
       ),
     ),
-    // 6. Kakarion (inspired by Son Goku)
+    // 6. Kaelith, the Sleepless Comet
     LegendaryBossSpec(
       id: 'boss_kakarion',
       primaryAttribute: Attribute.dexterity,
@@ -209,7 +210,7 @@ abstract final class LegendaryBossCatalog {
         cosmeticId: 'cosmetic_silver_instinct_aura',
       ),
     ),
-    // 7. Toshirion (inspired by All Might)
+    // 7. Thargûn, the Falling Mountain
     LegendaryBossSpec(
       id: 'boss_toshirion',
       primaryAttribute: Attribute.strength,
@@ -226,7 +227,7 @@ abstract final class LegendaryBossCatalog {
         cosmeticId: 'cosmetic_ember_cape_crest',
       ),
     ),
-    // 8. Aforion (inspired by All For One)
+    // 8. Envyra, Who Wears Your Faces
     LegendaryBossSpec(
       id: 'boss_aforion',
       primaryAttribute: Attribute.charisma,
@@ -243,7 +244,7 @@ abstract final class LegendaryBossCatalog {
         cosmeticId: 'cosmetic_faceless_iron_mask',
       ),
     ),
-    // 9. Lord Vadric (inspired by Darth Vader)
+    // 9. Morgrave, Herald of Rust
     LegendaryBossSpec(
       id: 'boss_vadric',
       primaryAttribute: Attribute.constitution,
@@ -260,7 +261,7 @@ abstract final class LegendaryBossCatalog {
         cosmeticId: 'cosmetic_crimson_saber_hilt',
       ),
     ),
-    // 10. Vegor (inspired by Vegeta)
+    // 10. Valdrak, the Ego King
     LegendaryBossSpec(
       id: 'boss_vegor',
       primaryAttribute: Attribute.strength,
@@ -277,7 +278,7 @@ abstract final class LegendaryBossCatalog {
         cosmeticId: 'cosmetic_royal_battle_pauldron',
       ),
     ),
-    // 11. Naruval (inspired by Naruto)
+    // 11. Solenne, Queen of Lonely Shadows
     LegendaryBossSpec(
       id: 'boss_naruval',
       primaryAttribute: Attribute.charisma,
@@ -294,7 +295,7 @@ abstract final class LegendaryBossCatalog {
         cosmeticId: 'cosmetic_spiral_fox_mantle',
       ),
     ),
-    // 12. Sasukar (inspired by Sasuke)
+    // 12. Rhazz, the Grudge Blade
     LegendaryBossSpec(
       id: 'boss_sasukar',
       primaryAttribute: Attribute.dexterity,
@@ -311,7 +312,7 @@ abstract final class LegendaryBossCatalog {
         cosmeticId: 'cosmetic_scarlet_eclipse_eye',
       ),
     ),
-    // 13. Arthorius (inspired by Lich King / Arthas)
+    // 13. Hrimvald, King of the Long Winter
     LegendaryBossSpec(
       id: 'boss_arthorius',
       primaryAttribute: Attribute.constitution,
@@ -328,7 +329,7 @@ abstract final class LegendaryBossCatalog {
         cosmeticId: 'cosmetic_frost_helm_shards',
       ),
     ),
-    // 14. Gerric (inspired by Geralt of Rivia)
+    // 14. Dubhan, the Wolf of Doubt
     LegendaryBossSpec(
       id: 'boss_gerric',
       primaryAttribute: Attribute.wisdom,
@@ -345,7 +346,7 @@ abstract final class LegendaryBossCatalog {
         cosmeticId: 'cosmetic_twin_silver_medallion',
       ),
     ),
-    // 15. Kaibaron (inspired by Seto Kaiba)
+    // 15. Ludrigo, the Abyss Croupier
     LegendaryBossSpec(
       id: 'boss_kaibaron',
       primaryAttribute: Attribute.intelligence,
@@ -362,7 +363,7 @@ abstract final class LegendaryBossCatalog {
         cosmeticId: 'cosmetic_white_wyrm_coat',
       ),
     ),
-    // 16. Saurath (inspired by Sauron)
+    // 16. Velkor, Herald of Despair
     LegendaryBossSpec(
       id: 'boss_saurath',
       primaryAttribute: Attribute.charisma,
@@ -379,7 +380,7 @@ abstract final class LegendaryBossCatalog {
         cosmeticId: 'cosmetic_forged_ring_sigil',
       ),
     ),
-    // 17. Erendir (inspired by Eren Yeager)
+    // 17. Grothmaw, the Colossal Glutton
     LegendaryBossSpec(
       id: 'boss_erendir',
       primaryAttribute: Attribute.constitution,
@@ -396,7 +397,7 @@ abstract final class LegendaryBossCatalog {
         cosmeticId: 'cosmetic_crystal_titan_scars',
       ),
     ),
-    // 18. Reinor (inspired by Reiner Braun)
+    // 18. Ferrhold, the Walking Wall
     LegendaryBossSpec(
       id: 'boss_reinor',
       primaryAttribute: Attribute.constitution,

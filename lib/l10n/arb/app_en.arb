@@ -427,7 +427,7 @@
   "@combatLogLegendaryPlateBroken": {
     "placeholders": { "turn": { "type": "int" } }
   },
-  "combatLogLegendaryBarrierPierced": "T{turn}: The Infinity Barrier is shattered!",
+  "combatLogLegendaryBarrierPierced": "T{turn}: The protective veil is shattered!",
   "@combatLogLegendaryBarrierPierced": {
     "placeholders": { "turn": { "type": "int" } }
   },

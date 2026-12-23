@@ -1505,7 +1505,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String combatLogLegendaryBarrierPierced(int turn) {
-    return 'T$turn: A Barreira do Infinito foi rompida!';
+    return 'T$turn: O véu protetor foi rompido!';
   }
 
   @override
