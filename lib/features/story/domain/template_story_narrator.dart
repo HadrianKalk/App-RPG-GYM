@@ -190,19 +190,20 @@ class TemplateStoryNarrator implements StoryNarrator {
     // 3. Opening scene reacting to the hero's real-world habits today.
     final habitLinePt = trainedToday.isNotEmpty
         ? 'O vapor do seu treino de hoje (${trainedToday.map(game.attributeCode).join(", ")}) ainda pulsa em sua armadura.'
-        : 'A fornalha desperta em silêncio — cada treino ou hábito registrado hoje fortalecerá seu caminho.';
+        : 'A fornalha desperta em silêncio. Cada treino ou hábito registrado hoje fortalece o seu caminho.';
     final habitLineEn = trainedToday.isNotEmpty
         ? 'Heat from today\'s training (${trainedToday.map(game.attributeCode).join(", ")}) still surges through your armor.'
-        : 'The furnace wakes in silence — every workout or habit logged today sharpens your edge.';
+        : 'The furnace wakes in silence. Every workout or habit logged today sharpens your edge.';
 
+    final place = game.regionName(context.world.currentRegion);
     return StorySceneResponse(
       narration: pt
-          ? '${context.heroProfile.name} ($className · Nv ${context.heroLevel}) cruza o Portão de Obsidiana sob chuva de cinzas. $habitLinePt'
-          : '${context.heroProfile.name} ($className · Lv ${context.heroLevel}) crosses the Obsidian Gate beneath falling ash. $habitLineEn',
-      locationName: pt ? 'Portão de Obsidiana' : 'Obsidian Gate',
+          ? '${context.heroProfile.name} ($className · Nv ${context.heroLevel}) acorda em $place, sob chuva de cinzas. $habitLinePt'
+          : '${context.heroProfile.name} ($className · Lv ${context.heroLevel}) wakes in $place, beneath falling ash. $habitLineEn',
+      locationName: place,
       triggerType: StoryTriggerType.narrative,
       choices: _defaultChoices(pt),
-      placeVisited: pt ? 'Portão de Obsidiana' : 'Obsidian Gate',
+      placeVisited: place,
     );
   }
 

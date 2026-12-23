@@ -2498,22 +2498,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String combatLogLockHeld(int turn) {
-    return 'T$turn: their defence stops almost all of the blow';
+    return 'T$turn: Their defence stops almost all of the blow';
   }
 
   @override
   String combatLogHouseLuck(int turn) {
-    return 'T$turn: the die of the house helped you';
+    return 'T$turn: The die of the house helped you';
   }
 
   @override
   String combatLogHouseHeal(int turn, int heal) {
-    return 'T$turn: the die shows 5, and he recovers $heal health';
+    return 'T$turn: The die shows 5, and he recovers $heal health';
   }
 
   @override
   String combatLogHouseBlow(int turn, int damage) {
-    return 'T$turn: the die shows 6, and he strikes again ($damage damage)';
+    return 'T$turn: The die shows 6, and he strikes again ($damage damage)';
   }
 
   @override

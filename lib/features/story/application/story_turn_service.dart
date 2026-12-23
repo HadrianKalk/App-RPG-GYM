@@ -747,7 +747,15 @@ class StoryTurnService {
     StorySceneResponse scene,
     WorldState world,
   ) {
-    if (scene.event != null || scene.pendingFight != null || scene.isAuthored) return const [];
+    final c = world.campaign;
+    if (scene.event != null ||
+        scene.pendingFight != null ||
+        scene.isAuthored ||
+        c.table != null ||
+        c.pending != null ||
+        c.isBookPending) {
+      return const [];
+    }
     final asked = scene.isAiGenerated
         ? {
             for (final l in context.offered)

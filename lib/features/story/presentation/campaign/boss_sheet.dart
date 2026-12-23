@@ -108,7 +108,7 @@ class BossSheetScreen extends ConsumerWidget {
           WorldText(boss.chapter == null ? game.legendaryBossLore(bossId) : game.bossAbout(bossId)),
           if (boss.lock case final lock? when isLoose) ...[
             const SizedBox(height: 8),
-            _IconLine(PixelIcons.shield, game.lockWarning(lock), color: AppTheme.dangerRed),
+            _IconLine(PixelIcons.shield, game.lockWarning(lock), color: AppTheme.emberGoldLight),
           ],
         ],
       ),

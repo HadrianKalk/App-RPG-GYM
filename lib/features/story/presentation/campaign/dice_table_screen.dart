@@ -91,7 +91,7 @@ class _DiceTableScreenState extends State<DiceTableScreen> {
                       WorldText(l10n.tableRules(XpRules.diceRoundsToWin)),
                       WorldText(
                         _match.isLoaded ? l10n.tableLoaded : l10n.tableHonest,
-                        color: _match.isLoaded ? AppTheme.dangerRed : AppTheme.emberGold,
+                        color: _match.isLoaded ? AppTheme.emberGoldLight : AppTheme.emberGold,
                       ),
                     ],
                   ),

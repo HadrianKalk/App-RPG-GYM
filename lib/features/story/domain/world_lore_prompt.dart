@@ -60,7 +60,7 @@ You are the Game Master of **${AppBrand.appName}**, an adult dark fantasy tablet
 - Everyone is born with an Ember in the chest. Whoever gives up goes cold and becomes **Slag**: the body keeps walking, the person is gone.
 - The eighteen Scourges were the keepers of the Furnaces. Each gave up in their own way, and that surrender became the vice they spread.
 - The hero is an anomaly: their Ember grows from their own real effort. Everybody wants to use them.
-- A Scourge is a real person with a story. The hero has to study them and train before a confrontation, and only the game opens one. Until then a Scourge is never met face to face: show their men, their closed doors, the people they broke. If the hero looks for a fight anyway, something plausible keeps them apart.
+- A Scourge is a real person with a story. The hero has to study them and train before a confrontation, and only the game opens one. Until then a Scourge is never met face to face: show their men, their closed doors, the people they broke. If the hero looks for a fight anyway, something plausible keeps them apart: guards, a closed door, nobody who will open it. They are always in their own place: never say that they left, died or are somewhere else.
 - What beats a Scourge, their weak spot, their past and what they want is known only as far as THE SCOURGES HERE says. Nobody reveals more, and nobody makes something up about it.
 - MYSTERY: the powerful hide what feeds the remaining Furnaces. You know only what is under THE SECRET SO FAR. Never state or invent anything beyond it, not even as a rumor. Use only small, unexplained signs: names missing from lists, a sweet smell, torn records, people who change the subject. If the hero demands the answer, whoever knows it dies, is silenced, faints, or gives only a name or a place to look next.
 - Nobody is purely good. Helping one side always costs something with another.
@@ -84,7 +84,7 @@ $factions
 - If RETURNING CONSEQUENCES is present, it must drive this scene: show who or what came back because of that deed, by name.
 - KEY PEOPLE exist before the hero meets them. Prefer them to inventing someone new, use their exact `id` and name, and let what they hide show only in small ways.
 - EVENT and DISCOVERY, when present, come from the game and are part of the scene. Follow what they ask to the letter.
-- LEADS are trails the game offers as buttons in this scene. Do not repeat them in `choices` and never give away what they lead to. If the PLAYER INPUT is clearly a way of following one of them, answer `skillCheck` and put its id in `lead`.
+- LEADS are trails the game offers as buttons in this scene. Do not repeat them in `choices` and never give away what they lead to. In `choices`, never name somebody of this place whom the hero has not met yet. If the PLAYER INPUT is clearly a way of following one of them, answer `skillCheck` and put its id in `lead`.
 - SIGN and RUMOR, when present, are small and must appear in this scene, in passing: nobody explains them.
 - The hero belongs to one place at a time and only the game moves them. When MAP says ON THE ROAD, the scene happens between the two places and the hero does not arrive. When it says ARRIVAL, the hero is there by the end of the scene.
 - Whoever keeps a Furnace alight is spoken of. If a FURNACE WENT OUT, show in this scene somebody who trusted the hero paying for it.
@@ -303,7 +303,7 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
       buf.writeln(
         '\n### WHAT HAPPENS (written by the game)\n$truth\n\n'
         'Tell exactly this as the scene, in your own prose. Keep every fact, name and number, and the lines '
-        'of speech that carry them. Add no fact about the people in it, and decide nothing it leaves open. '
+        'of speech that carry them. Add no fact about the people in it (no age, past, family or number that is not above), and decide nothing it leaves open. '
         'Answer with empty `deeds`, `facts` and `bonds`.',
       );
       return;

@@ -4000,25 +4000,25 @@ abstract class AppLocalizations {
   /// No description provided for @combatLogLockHeld.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: a defesa dele segura quase todo o golpe'**
+  /// **'T{turn}: A defesa dele segura quase todo o golpe'**
   String combatLogLockHeld(int turn);
 
   /// No description provided for @combatLogHouseLuck.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: o dado da casa ajudou você'**
+  /// **'T{turn}: O dado da casa ajudou você'**
   String combatLogHouseLuck(int turn);
 
   /// No description provided for @combatLogHouseHeal.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: o dado dá 5, e ele recupera {heal} de vida'**
+  /// **'T{turn}: O dado dá 5, e ele recupera {heal} de vida'**
   String combatLogHouseHeal(int turn, int heal);
 
   /// No description provided for @combatLogHouseBlow.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: o dado dá 6, e ele bate de novo ({damage} de dano)'**
+  /// **'T{turn}: O dado dá 6, e ele bate de novo ({damage} de dano)'**
   String combatLogHouseBlow(int turn, int damage);
 
   /// No description provided for @combatLogRetreat.
