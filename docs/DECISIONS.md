@@ -426,4 +426,5 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
 73. **Itens e tipos de ataque nas lutas de chefe** (ideia do usuário, para depois):
     inimigos largam itens que, equipados, deixam certo chefe vulnerável; alguns chefes
     são fracos a um tipo de ataque. Regras sugeridas em `chefes-da-historia.md`, seção 3.
-    A força continua vindo do treino.
+    A força continua vindo do treino. Inclui **feras lendárias**: monstros épicos no
+    mundo cujo item permite enfrentar certo chefe.

@@ -142,16 +142,33 @@ Anotado para desenvolver. O que segue é sugestão:
 - Relíquia não dá atributo nem XP: a força continua vindo do treino. Ela abre uma
   porta contra alguém específico.
 
-Com isso, os dois caminhos até a Chave ficam diferentes: **um pelas pessoas, outro
-pela luta**. Exemplos:
-
-| Chefe | Pelas pessoas | Pela luta |
-|---|---|---|
-| **Ferrhold** | Quem mora lá dentro abre a muralha | O Martelo de Cerco, de um desertor da Coroa: impacto quebra as placas |
-| **Hrimvald** | Um fogo dado por alguém | O Lampião do Coveiro, de um Escória do Santuário: mantém o Foco aceso |
-| **Envyra** | O nome dela, nos arquivos | O Espelho Cego, de um imitador dela: não reflete o rosto do herói |
+Com isso, os dois caminhos até a Chave ficam diferentes: **um pelas pessoas** (a tabela
+das Travas) e **outro pela caça** (as feras, abaixo).
 
 Hoje o jogo não tem itens que mudem a luta, só títulos e visuais. É um sistema novo.
+
+### Feras lendárias (ideia do usuário)
+O jogador não vai atrás só de chefes: monstros épicos vivem no mundo, e o item que um
+deles larga permite enfrentar certo chefe. Anotado para desenvolver. Sugestão, com uma
+fera para cada Trava:
+
+| Fera | Onde vive | Relíquia | Contra quem |
+|---|---|---|---|
+| **A Coruja das Três Horas** | Torres da Última Lenha | Pena Parada: mostra o turno em que o golpe vale | Vel'Morrow |
+| **O Javali de Cerco** | Estrada de Vigia Torta | Presa de Cerco: impacto que quebra placas | Ferrhold |
+| **A Serpente Surda** | Brejo do Sino Afundado | Pele Surda: o primeiro golpe não é devolvido | Ossoryn |
+| **O Cervo Sem Reflexo** | Bosque do Alto Brasão | Espelho Cego: não guarda o rosto do herói | Envyra |
+| **O Urso de Cinza** | Minas da Bigorna Fria | Coração Morno: mantém o Foco aceso | Hrimvald |
+| **A Lince Torta** | Trilhas do Acampamento | Garra Torta: um golpe que Rhazz nunca viu | Rhazz |
+| **O Cão de Três Reis** | Subida da Pena Quebrada | Coleira Partida: cala a plateia uma vez | Valdrak |
+
+- A fera quase sempre vive **longe** do chefe: caçar faz o jogador explorar o mapa.
+- Acha-se por rastros, rumores e cenas de caçada. Também têm estrelas.
+- **Não pedem Preparo.** São o que fazer entre um chefe e outro, no ritmo do jogador.
+- Cada uma existe uma vez. Morta, não volta, e o lugar sente a falta dela.
+- Nem toda fera é má: algumas entregam a relíquia a quem as ajuda em vez de matar.
+- Podem crescer em número sem mexer nos chefes, o que ajuda o jogo quase infinito.
+- O nome da fera aparece no estudo do chefe ("dizem que só uma presa quebra aquilo").
 
 ## 4. Os 18, em uma linha
 | Região | Chefe | Força | Trava | Vício | Sigilo | O que torna o estudo dele único |
