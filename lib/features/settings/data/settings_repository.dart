@@ -13,7 +13,10 @@ class SettingsRepository {
   static const _kFontStyle = 'settings.fontStyle';
   static const _kSoundEnabled = 'settings.soundEnabled';
   static const _kGeminiApiKey = 'settings.geminiApiKey';
-  static const _kGeminiModel = 'settings.geminiModel';
+  // "v2" keeps a later, deliberate choice of an outdated model, while the value
+  // saved automatically by older versions is migrated once.
+  static const _kGeminiModel = 'settings.geminiModel.v2';
+  static const _kLegacyGeminiModel = 'settings.geminiModel';
 
   /// Reads the saved settings, ignoring unknown/corrupted values.
   AppSettings load() {
@@ -24,9 +27,18 @@ class SettingsRepository {
       fontStyle: font ?? AppFontStyle.pixel,
       soundEnabled: _prefs.getBool(_kSoundEnabled) ?? true,
       geminiApiKey: _prefs.getString(_kGeminiApiKey),
-      geminiModel:
-          _prefs.getString(_kGeminiModel) ?? AppSettings.defaultGeminiModel,
+      geminiModel: _loadGeminiModel(),
     );
+  }
+
+  String _loadGeminiModel() {
+    final saved = _prefs.getString(_kGeminiModel);
+    if (saved != null) return saved;
+    final legacy = _prefs.getString(_kLegacyGeminiModel);
+    if (legacy == null || AppSettings.outdatedGeminiModels.contains(legacy)) {
+      return AppSettings.defaultGeminiModel;
+    }
+    return legacy;
   }
 
   /// Writes every field of [settings].

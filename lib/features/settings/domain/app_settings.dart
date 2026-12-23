@@ -18,7 +18,15 @@ final class AppSettings {
     this.geminiModel = defaultGeminiModel,
   });
 
-  static const String defaultGeminiModel = 'gemini-3.8-flash';
+  static const String defaultGeminiModel = 'gemini-3.5-flash-lite';
+
+  /// Former default and retired models: saved copies of these move to
+  /// [defaultGeminiModel].
+  static const Set<String> outdatedGeminiModels = {
+    'gemini-3.8-flash',
+    'gemini-2.5-flash',
+    'gemini-2.5-flash-lite',
+  };
 
   /// `null` = follow the device language; otherwise 'pt' or 'en'.
   final String? languageCode;

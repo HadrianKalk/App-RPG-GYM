@@ -29,14 +29,15 @@ class GeminiStoryNarrator implements StoryNarrator {
     AiJsonPoster? poster,
   }) : _poster = poster ?? postJsonPayload;
 
-  static const String defaultModel = 'gemini-3.8-flash';
+  static const String defaultModel = 'gemini-3.5-flash-lite';
 
   /// Ordered fallback models tried automatically on transient HTTP 503/429/404.
+  /// Fast and dependable ones come first; the last two are slower backups.
   static const List<String> fallbackModels = [
-    'gemini-3.8-flash',
     'gemini-3.5-flash-lite',
-    'gemini-2.5-flash-lite',
-    'gemini-2.5-flash',
+    'gemini-3.1-flash-lite',
+    'gemini-4-hydrogen',
+    'gemini-3.8-flash',
   ];
 
   /// Gemini counts its internal "thinking" tokens against this limit, so it
@@ -44,7 +45,7 @@ class GeminiStoryNarrator implements StoryNarrator {
   static const int maxOutputTokens = 8192;
 
   /// Time allowed for a single model to answer.
-  static const Duration requestTimeout = Duration(seconds: 45);
+  static const Duration requestTimeout = Duration(seconds: 30);
 
   /// Once this much time has passed, no further fallback model is tried, so
   /// the player is never left waiting for the whole model list.

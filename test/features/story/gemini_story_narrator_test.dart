@@ -331,4 +331,16 @@ void main() {
     expect(response.isAiGenerated, isTrue);
     expect(response.narration, 'A brasa acorda.');
   });
+
+  test('the old default model saved on the device moves to the new one', () async {
+    SharedPreferences.setMockInitialValues({
+      'settings.geminiModel': 'gemini-3.8-flash',
+    });
+    final repo = SettingsRepository(await SharedPreferences.getInstance());
+    expect(repo.load().geminiModel, AppSettings.defaultGeminiModel);
+
+    // Choosing it again on purpose is respected.
+    await repo.save(const AppSettings(geminiModel: 'gemini-3.8-flash'));
+    expect(repo.load().geminiModel, 'gemini-3.8-flash');
+  });
 }

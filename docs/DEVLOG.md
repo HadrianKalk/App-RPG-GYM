@@ -9,8 +9,13 @@ ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 - Agora: 8192 tokens, 45 s por modelo (para de tentar após 60 s), resposta
   cortada/ilegível/lenta passa para o próximo modelo, partes de texto unidas e
   "thought" ignoradas, erro mostrado é o do modelo preferido. 155 testes.
-- **Pendente:** validar contra a API real (falta a chave no ambiente) e
-  conferir se os ids de modelo em `fallbackModels` ainda existem.
+- **Validado contra a API real** (chave salva como *network secret* no ambiente
+  `App-RPG-GYM`). Causas vistas: `3.8-flash` (padrão) com 503 e timeout, 429 de
+  cota, e `2.5-flash`/`2.5-flash-lite` desativados (404).
+- Padrão agora `gemini-3.5-flash-lite`; reservas `3.1-flash-lite`, `4-hydrogen`,
+  `3.8-flash`; prazo 30 s. O `3.8-flash` salvo no aparelho migra sozinho.
+- 8 de 8 cenas geradas, de 2 a 12 s. 156 testes.
+- Aviso: modelos mudam. Se voltar a falhar, listar os modelos da API antes.
 
 ## 2026-12-23 — Claude Code — Conferência visual das telas restantes
 - Treino Concluído e cartão do chefe no Modo História conferidos no navegador:
