@@ -413,6 +413,8 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
       A primeira é Iria, escudeira de Brannoc. Só na história.
     - **Caminho escondido** (ideia do usuário): quem explora pode vencer sem matar. A
       filha de Ferrhold está viva; levá-la até ele conquista a amizade dele.
+    - **Nem todo chefe tem aliado** (decisão do usuário): só quando a história pede.
+      Morgrave não tem.
     - A recompensa do chefe semanal fica separada da história. Qual será, em aberto.
     - Ainda não implementado.
 71. **Estrelas e Travas dos chefes da história** (pedido do usuário):

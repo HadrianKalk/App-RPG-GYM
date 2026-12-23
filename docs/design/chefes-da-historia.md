@@ -71,6 +71,11 @@ encontro.
 No app: o motor de combate hoje é de um contra um e precisa de um terceiro
 participante, e o palco, de mais um boneco ao lado do herói.
 
+### Nem todo chefe tem aliado (decisão do usuário)
+Um aliado só existe quando a história do chefe pede. Brannoc tem Iria e Ferrhold tem
+Mirela; Morgrave não tem ninguém. Sem aliado, o estudo precisa compensar de outro jeito,
+próprio daquele chefe, para a luta seguir justa na estrela dele.
+
 ### O caminho escondido (ideia do usuário, a partir de Ferrhold)
 Explorar pode revelar um jeito de vencer um chefe **sem luta**, resolvendo a dor que o
 fez assim. Sugestão para usar em outros:
@@ -414,7 +419,7 @@ jogo diz isso. Nenhuma cena trata o jogador parado ou cansado como culpado.
 |---|---|---|---|
 | **Golpe** | Ele suga o fôlego de quem está de guarda aberta | Um lutador que perdeu para ele, em Vigia Torta | Mostra o turno em que isso vem, para se defender |
 | **Fraqueza** | A força dele é a dos contratos: cada um quebrado o enfraquece | As letras do contrato que só aparecem perto do fogo | Menos vida para ele a cada pessoa libertada |
-| **Território** | Quatro pessoas o carregam, e todas o odeiam | Rute, uma das carregadoras | Chegar até ele sem os guardas |
+| **Território** | Quem carrega a liteira também assinou, e anda sem vontade própria | O olhar vazio deles, visto de perto quando ele chega a uma vila | Sem eles, ele não foge nem escolhe o lugar da luta |
 | **Motivo** | Sem vida alheia, não consegue nem ficar de pé, e morre de medo de que vejam | A rampa escondida atrás do palanque | Dá poder para negociar ou humilhá-lo |
 
 **O que torna o estudo dele único: o rastro.** Onde a liteira para, o metal enferruja e
@@ -425,9 +430,9 @@ chegar **antes** dele à próxima vila e impedir que assinem.
 por vontade própria: a mãe se levanta quando o filho chama. O herói ajuda a achar esse
 motivo, sem ordem nem força. Com três libertados, Morgrave entra na luta já fraco.
 
-**Rute, a aliada.** Carrega a liteira para ficar perto do irmão, que assinou. O momento
-dela: solta a liteira no meio da luta. Ele cai e perde um turno, na frente de todos. Só
-ajuda se o herói libertar o irmão dela primeiro.
+**Sem aliado (decisão do usuário).** Ninguém luta ao lado do herói aqui. Todos em volta
+de Morgrave são vítimas ou têm medo dele, e a solidão dele faz parte do personagem. O que
+ajuda na luta são os contratos quebrados: cada pessoa libertada tira força dele.
 
 **O livro.** Todos os contratos estão num livro preso à liteira. A maldição mora nele.
 - **Queimar:** liberta todos de uma vez. A vontade volta; os anos perdidos, não.
