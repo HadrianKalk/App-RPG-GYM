@@ -3,6 +3,21 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-23 — Claude Code — Estudo de modelos para a narração
+Mesmos prompts do app (abertura, risco, combate). Preços por 1M tokens
+(entrada/saída) de sites de terceiros, **não** da página oficial.
+
+| Modelo | Sucesso | Tempo | Preço | ~US$/1000 cenas |
+|---|---|---|---|---|
+| 3.1-flash-lite | 11/12 | 2 s | 0,25/1,50 | 1,30 |
+| 3.5-flash-lite | 6/12 (503) | 6 s | 0,30/2,50 | 1,80 |
+| 3.8-flash | 2/7 (503/cota) | 25 s | 0,75/3,75 | 4,50 |
+| 4-hydrogen (thinking low) | 5/6 | 6 s | 1,50/7,50 | 9 |
+
+- Recomendado, **ainda não aplicado**: padrão `3.1-flash-lite`, reservas
+  `3.5-flash-lite` e `4-hydrogen` com `thinkingLevel: low`.
+- Um site informa desligamento do 3.1-flash-lite em 07/05/2027 (não confirmado).
+
 ## 2026-12-23 — Claude Code — Falhas na narração com Gemini
 - Causa provável: `maxOutputTokens` 900 (o "raciocínio" do modelo conta nesse
   limite) cortava o JSON; prazo de 18 s; resposta ruim não trocava de modelo.
