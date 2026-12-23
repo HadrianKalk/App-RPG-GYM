@@ -429,7 +429,7 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
       atual (`chefes-da-historia.md`, seções 2 a 4).
 72. **Quarto do herói** (ideia do usuário): a tela do personagem vira uma sala de
     treinamento, com o herói animado e os troféus dos chefes na parede. Só visual.
-    Primeiro um protótipo para aprovar (`chefes-da-historia.md`, seção 9).
+    Primeiro um protótipo para aprovar (`chefes-da-historia.md`, seção 10).
 73. **Itens e tipos de ataque nas lutas de chefe** (ideia do usuário, para depois):
     inimigos largam itens que, equipados, deixam certo chefe vulnerável; alguns chefes
     são fracos a um tipo de ataque. Regras sugeridas em `chefes-da-historia.md`, seção 3.

@@ -408,7 +408,8 @@ o herói prometer que os moradores poderão escolher entre sair e ficar.
 Motivo com facilidade. Quem o matou precisa achar a lista no Forte, com quem sobrou.
 
 ## 7. Ficha 3: Morgrave, o Arauto da Ferrugem
-> A maldição do contrato é ideia do usuário. Falta ele aprovar a ficha revista.
+> **Aprovado pelo usuário** como terceiro chefe. A maldição do contrato e a pessoa que o
+> recusou são ideias dele. Com ele, o Portão está fechado.
 
 **Força:** ★★ · **Trava:** não · **Sigilo:** Falado · **Atributo:** Constituição ·
 **Região:** Portão de Obsidiana
@@ -458,7 +459,7 @@ Desde então fica sentada à porta como os outros, **fingindo que assinou**, par
 Morgrave não voltar por ela. Não luta: o que ela tem é a informação.
 
 1. **Sinal:** todos têm musgo nos sapatos, menos ela. E a comida dela foi comida.
-2. **Abertura:** com a rua vazia, pergunta baixinho: *"O senhor assinou?"* Quer saber se
+2. **Abertura:** com a rua vazia, pergunta baixinho: *"Você assinou?"* Quer saber se
    o herói foi mandado por ele. Mostrar que não, ou ajudar um vizinho, ganha a confiança.
 3. **Revelação:** ela mostra o contrato perto da vela e conta o que viu. *"Ele não guarda
    os papéis. É um livro só, preso debaixo do assento da liteira. Quando ele cair,
@@ -493,7 +494,74 @@ Brannoc e de Ferrhold mais fáceis.
 
 **Sem fera e sem caminho escondido.** Não tem Trava, então não precisa de relíquia.
 
-## 8. Recompensa do chefe semanal (sugestão)
+## 8. Ficha 4: Lúdrigo, o Crupiê do Abismo
+> Escrita depois de fechado o Portão. Falta o usuário aprovar.
+
+**Força:** ★ · **Trava:** não · **Sigilo:** Falado · **Atributo:** Inteligência ·
+**Região:** Ponte de Escória
+
+**O mal que ele faz.** A casa de jogo dele deixa todo mundo ganhar na primeira noite.
+Depois os dados mudam. A pessoa perde o dinheiro, as ferramentas, a casa, e quando não
+sobra nada ele aceita uma última aposta: **alguém da família**. Quem perde essa vê o
+filho ou a esposa ir trabalhar para a Casa do Sal até pagar uma dívida que não acaba.
+
+**Quem foi.** Guardava o tesouro da Coroa e jurou nunca pôr em risco o que era do povo.
+Apostou a Fornalha da Ponte numa noite de azar e perdeu para a Casa do Sal. Por isso a
+luz ali é paga. Hoje trapaceia para eles, tentando ganhar a Fornalha de volta. Toda
+noite falta só mais uma rodada. *(Ter sido da corte ainda depende do usuário.)*
+
+**O contraste.** Morgrave gosta do que faz. Lúdrigo é simpático, engraçado, e **está
+preso na própria mesa**. Isso explica, mas não desculpa: ele sabe o nome de cada
+criança que entregou.
+
+**O domínio dele.** A Última Rodada, um salão pendurado embaixo da ponte. Sem janelas e
+sem relógio. Quem está lá jura que chegou há uma hora; a barba diz outra coisa.
+
+*Cuidado com o tom:* quem joga está preso, não é burro nem fraco. E como o assunto é
+aposta, **o jogador nunca aposta nada**: não há tela de jogo, ficha nem prêmio por
+sorte. As partidas são cenas com teste de atributo, como qualquer outra. Isso também
+evita problema com a classificação de idade nas lojas.
+
+| Descoberta | Verdade | Onde aparece | Na luta ou na conversa |
+|---|---|---|---|
+| **Golpe** | Ele decora o que o outro repete | Quem perdeu várias noites e contou as jogadas | Avisa quando ele já leu o próximo ataque: é hora de variar |
+| **Fraqueza** | Os Três Dados Viciados são a força dele no fim da luta | Olavo, que fez os dados | Trocados, o ataque final dele falha |
+| **Território** | O salão se sustenta por correntes da Casa do Sal | Rasgo, que passa gente por ali | Entrar por baixo, ou tirar as pessoas antes |
+| **Motivo** | Quer a Fornalha de volta, e nunca vai ganhar: a Casa do Sal também usa dados viciados com ele | O livro de contas de Dona Perpétua | Abre a aliança |
+
+**O que torna o estudo dele único: todos mentem.** Falar dele é fácil, e quase tudo é
+falso, porque ele paga pelas histórias. O herói ouve três versões e precisa notar qual
+não ganhou nada para ser contada. Acreditar na errada leva a uma emboscada, não a um
+beco sem saída.
+
+**Olavo, quem sabe e conduz.** Entalhador de ossos, fez os dados sem perguntar para quê.
+O neto dele foi a última aposta de um vizinho.
+1. **Sinal:** num mercado onde todos jogam, ele vira o rosto quando ouve dados rolando.
+2. **Abertura:** oferece um dado de presente e observa. Quem joga na hora não serve;
+   quem pergunta por que pesa mais de um lado, sim.
+3. **Revelação:** conta dos três dados e entrega um jogo honesto, igual por fora. *"Troque
+   antes da última rodada. Ele nunca confere, porque nunca achou que alguém fosse."*
+
+**Sem aliado e sem fera.** Olavo não luta. O que compensa são os dados trocados.
+
+**As pessoas na mesa.** Ninguém sai por ordem. Sai quem lembra de alguém esperando lá
+fora: um recado, um nome, uma criança na porta. Cada um que sai é uma voz a menos
+torcendo por ele.
+
+**Os três destinos**
+- **Aliado:** ao ver no livro que também era enganado, vira a mesa contra a Casa do Sal.
+  Sabe onde está cada família vendida. É útil, e **continua sem conseguir recusar uma
+  aposta**: um dia isso cobra.
+- **Submetido:** o salão passa a trabalhar para o herói. Os dados continuam viciados, e
+  as dívidas agora têm o nome dele.
+- **Morto:** o salão fecha, e as dívidas ficam com Dona Perpétua, que cobra sem sorrir.
+  As famílias só voltam se o herói levou o livro de contas. O herdeiro possível é o
+  **melhor aluno** da mesa, um rapaz de quinze anos que nunca perdeu.
+
+**Ligação com os outros.** O livro mostra quem recebe parte do lucro, e abre o caminho
+para Grothmaw, que come o que a Ponte perde.
+
+## 9. Recompensa do chefe semanal (sugestão)
 Separada da história, sem XP e sem força extra (decisão #40).
 
 **Hoje:** a primeira vitória dá um título e um visual, mas o visual só muda a cor do
@@ -502,7 +570,7 @@ brilho do herói. Vencer de novo não dá nada novo.
 1. **Peça que aparece no boneco.** Cada chefe dá uma peça de verdade: as Manoplas de
    Brannoc, o Casaco de Lúdrigo, o Elmo de Hrimvald. É o motivo mais forte para
    jogar, e o que mais custa em arte.
-2. **Troféu na parede** do quarto do herói (seção 9). Cada um tem três níveis: vencer,
+2. **Troféu na parede** do quarto do herói (seção 10). Cada um tem três níveis: vencer,
    vencer com mais da metade da vida e vencer sem levar o golpe principal.
 3. **Só nesta semana:** a cor especial da peça só sai na semana daquele chefe, e volta
    quando ele voltar.
@@ -510,7 +578,7 @@ brilho do herói. Vencer de novo não dá nada novo.
 
 Os níveis dependem de como se luta, nunca de treinar menos ou mais.
 
-## 9. O quarto do herói (ideia do usuário)
+## 10. O quarto do herói (ideia do usuário)
 O menu do personagem ganha um lugar: o quarto dele, uma sala de treinamento. O herói
 aparece ali numa animação curta, como se estivesse treinando, e os troféus dos chefes
 vencidos ficam na parede.

@@ -18,8 +18,8 @@ ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 - Preparo aprovado, com estudo próprio de cada chefe (decisão #70):
   `docs/design/chefes-da-historia.md`, com a ficha de Brannoc
   aprovada e o aliado que luta junto (Iria). Ficha de Ferrhold
-  aprovada; a de Morgrave foi revista com o contrato amaldiçoado
-  (ideia do usuário), a aprovar. Achado: o
+  aprovada; a de Morgrave também, com o contrato amaldiçoado e
+  Noêmia (ideias do usuário). Portão fechado. A de Lúdrigo está escrita, a aprovar. Achado: o
   visual ganho no chefe semanal só muda a cor do brilho do herói.
 - Estrelas, Travas, quarto do herói, relíquias e feras lendárias (decisões #71 a #73). Simulação: com a força
   atual, o herói vence 0% dos chefes no primeiro mês sem Selos.
