@@ -285,7 +285,7 @@ noite. O rumor aponta para Vigia Torta, onde o estudo começa. Ele é o alvo sug
 não obrigatório.
 
 ## 6. Ficha 2: Ferrhold, a Muralha Ambulante
-> Escrita a pedido do usuário. Falta ele aprovar.
+> **Aprovado pelo usuário** como segundo chefe, com a filha viva e o caminho sem luta.
 
 **Força:** ★★★ · **Trava:** a muralha · **Sigilo:** Reservado · **Atributo:**
 Constituição · **Região:** Portão de Obsidiana
@@ -385,7 +385,64 @@ o herói prometer que os moradores poderão escolher entre sair e ficar.
 **Ligação com o primeiro chefe.** Quem poupou Brannoc consegue a lista de nomes e o
 Motivo com facilidade. Quem o matou precisa achar a lista no Forte, com quem sobrou.
 
-## 7. Recompensa do chefe semanal (sugestão)
+## 7. Ficha 3: Morgrave, o Arauto da Ferrugem
+> Escrita a pedido do usuário. Falta ele aprovar.
+
+**Força:** ★★ · **Trava:** não · **Sigilo:** Falado · **Atributo:** Constituição ·
+**Região:** Portão de Obsidiana
+
+**O contraste.** Depois de um chefe com culpa e de um enlouquecido de dor, este sabe o
+que faz e gosta. Não há dor escondida para curar: serve para mostrar que nem todo chefe
+tem um lado bom.
+
+**Quem foi.** Campeão da Coroa, invicto por dez anos. Descobriu que viver da fama dava
+menos trabalho do que merecê-la. Virou arauto: vai de vila em vila, numa liteira, com
+uma oferta. Quem assina recebe ração da Coroa e nunca mais precisa fazer nada. Ele
+ganha por assinatura.
+
+**O domínio dele.** A Vila do Repouso. Todos sentados à porta de casa, com comida ao
+lado e musgo nos sapatos. Ninguém foi obrigado, e esse é o truque. Quem para de usar a
+Brasa vai esfriando sem notar.
+
+*Cuidado com o tom:* descansar é bom, e o jogo diz isso. O que ele vende é desistir.
+Nenhuma cena trata o jogador parado ou cansado como culpado.
+
+| Descoberta | Verdade | Onde aparece | Na luta ou na conversa |
+|---|---|---|---|
+| **Golpe** | A ferrugem dele come o fôlego de quem está de guarda aberta | Um lutador que perdeu para ele, em Vigia Torta | Mostra o turno em que ela vem, para se defender |
+| **Fraqueza** | O joelho esquerdo da armadura não dobra há anos | Quem limpa as marcas que ele deixa no chão | Perfuração dá mais dano |
+| **Território** | Ele nunca anda: quatro pessoas o carregam, e todas o odeiam | Rute, uma das carregadoras | Chegar até ele sem os guardas |
+| **Motivo** | Não consegue mais se levantar sozinho e morre de medo de que vejam | A rampa escondida atrás do palanque | Dá poder para negociar ou humilhá-lo |
+
+**O que torna o estudo dele único: o rastro.** Onde a liteira para, o metal enferruja.
+Quanto mais fresca a ferrugem, mais perto ele está. O herói segue de lugar em lugar e
+pode chegar **antes** dele à próxima vila, a tempo de avisar as pessoas.
+
+**Acordar os sentados.** Cada morador do Repouso que volta a se levantar, por conversa,
+por um ofício, por alguém que precisa dele, é uma assinatura a menos. Com três de pé, a
+guarda dele vai embora, porque não há mais ninguém para guardar.
+
+**Rute, a aliada.** Carrega a liteira para ficar perto do irmão, que está sentado no
+Repouso. O momento dela: solta a liteira no meio da luta. Ele cai e perde um turno, na
+frente de todos. Só ajuda se o herói levantar o irmão dela primeiro.
+
+**Os três destinos**
+- **Aliado:** muda de lado por dinheiro ou por medo de ser exposto. Conhece as rotas e
+  os homens da Coroa. Vende o herói também, no dia em que alguém pagar mais.
+- **Submetido:** passa a anunciar o que o herói mandar. As vilas obedecem mais rápido,
+  e quem pensa em ser rei vai gostar disso.
+- **Morto:** a Coroa nomeia outro arauto em pouco tempo, com a mesma liteira. **Matar só
+  resolve se o Repouso já tiver acordado**; aí ninguém mais aceita a oferta, e não há
+  herdeiro.
+
+**Ligação com os outros dois.** Foi a voz dele que espalhou as versões falsas sobre
+Brannoc: a Coroa precisava de um culpado. E é ele quem leva a comida ao Recinto e conta
+lá dentro como o mundo de fora é terrível. Derrubá-lo primeiro torna os estudos de
+Brannoc e de Ferrhold mais fáceis.
+
+**Sem fera e sem caminho escondido.** Não tem Trava, então não precisa de relíquia.
+
+## 8. Recompensa do chefe semanal (sugestão)
 Separada da história, sem XP e sem força extra (decisão #40).
 
 **Hoje:** a primeira vitória dá um título e um visual, mas o visual só muda a cor do
@@ -394,7 +451,7 @@ brilho do herói. Vencer de novo não dá nada novo.
 1. **Peça que aparece no boneco.** Cada chefe dá uma peça de verdade: as Manoplas de
    Brannoc, o Casaco de Lúdrigo, o Elmo de Hrimvald. É o motivo mais forte para
    jogar, e o que mais custa em arte.
-2. **Troféu na parede** do quarto do herói (seção 8). Cada um tem três níveis: vencer,
+2. **Troféu na parede** do quarto do herói (seção 9). Cada um tem três níveis: vencer,
    vencer com mais da metade da vida e vencer sem levar o golpe principal.
 3. **Só nesta semana:** a cor especial da peça só sai na semana daquele chefe, e volta
    quando ele voltar.
@@ -402,7 +459,7 @@ brilho do herói. Vencer de novo não dá nada novo.
 
 Os níveis dependem de como se luta, nunca de treinar menos ou mais.
 
-## 8. O quarto do herói (ideia do usuário)
+## 9. O quarto do herói (ideia do usuário)
 O menu do personagem ganha um lugar: o quarto dele, uma sala de treinamento. O herói
 aparece ali numa animação curta, como se estivesse treinando, e os troféus dos chefes
 vencidos ficam na parede.
