@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme.dart';
 import '../../../../app/ui/pixel_icon.dart';
+import '../../../../core/game/world/campaign/campaign_catalog.dart';
+import '../../../../core/game/world/campaign/campaign_rules.dart';
 import '../../../../core/game/world/world_catalog.dart';
 import '../../../../core/game/world/world_map.dart';
 import '../../../../core/game/world/world_state.dart';
@@ -118,6 +120,7 @@ class _RealmMapState extends State<RealmMap> {
                   ),
                   for (final r in WorldRegion.values)
                     if (world.known.contains(r)) _place(context, r),
+                  ..._marks(world),
                   Positioned(
                     left: hero.dx - 13,
                     top: hero.dy + (isNameAbove ? 14 : -44),
@@ -140,6 +143,37 @@ class _RealmMapState extends State<RealmMap> {
         );
       },
     );
+  }
+
+  /// The boss the hero prepares for, and the beasts they heard of.
+  static List<Widget> _marks(WorldState world) {
+    Widget mark(WorldRegion region, String key, PixelIconData icon, Color color, double side) {
+      final at = RealmMapLayout.places[region]!.at * _scale;
+      return Positioned(
+        left: at.dx + (side > 0 ? 16 : -40),
+        top: at.dy - 12,
+        child: IgnorePointer(
+          child: Container(
+            key: Key(key),
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: AppTheme.obsidianBlack,
+              border: Border.all(color: color, width: 2),
+            ),
+            child: PixelIcon(icon, size: 14, color: color),
+          ),
+        ),
+      );
+    }
+
+    final c = world.campaign;
+    return [
+      if (c.target case final target? when world.known.contains(WorldMap.regionOf(target)))
+        mark(WorldMap.regionOf(target), 'map_target', PixelIcons.skull, AppTheme.dangerRed, 1),
+      for (final b in LegendaryBeast.values)
+        if (c.heard.contains(b.name) && !CampaignRules.isBeastGone(world, b))
+          mark(b.home, 'map_beast_${b.name}', PixelIcons.brand, AppTheme.emberGoldLight, -1),
+    ];
   }
 
   Widget _place(BuildContext context, WorldRegion region) {

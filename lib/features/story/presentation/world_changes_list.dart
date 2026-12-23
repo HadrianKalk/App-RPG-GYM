@@ -2,11 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme.dart';
 import '../../../app/ui/pixel_icon.dart';
+import '../../../core/game/world/campaign/campaign_catalog.dart';
+import '../../../core/game/world/campaign/campaign_rules.dart';
+import '../../../core/game/world/campaign/campaign_state.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_change.dart';
+import '../../../core/game/world/world_events.dart';
 import '../../../core/game/world/world_furnaces.dart';
 import '../../../core/game/xp_rules.dart';
 import '../../../l10n/l10n.dart';
+import 'campaign/boss_sheet.dart';
 import 'world_section_view.dart';
 
 /// Tells the player, under the scene, what the turn changed in the world.
@@ -97,6 +102,75 @@ class WorldChangesList extends StatelessWidget {
           PixelIcons.flame,
           bad,
           l10n.storyChangeWound(XpRules.woundAttributePenalty, game.attributeName(attribute)),
+        ),
+      BossSettled(:final bossId, :final destiny) => (
+          PixelIcons.skull,
+          destiny == BossDestiny.dead ? bad : good,
+          l10n.changeBossSettled(
+            game.bossShortName(bossId),
+            switch (destiny) {
+              BossDestiny.free => l10n.campaignStatusFree,
+              BossDestiny.allied => l10n.campaignStatusAllied,
+              BossDestiny.subdued => l10n.campaignStatusSubdued,
+              BossDestiny.dead => l10n.campaignStatusDead,
+            },
+          ),
+        ),
+      RelicGained(:final relic) => (
+          PixelIcons.trophy,
+          good,
+          l10n.changeRelic(game.relicName(relic)),
+        ),
+      DiscoveryMade(:final bossId, :final discovery, :final status) => (
+          PixelIcons.scroll,
+          good,
+          status == StudyStatus.known
+              ? l10n.changeDiscovery(
+                  discoveryName(l10n, discovery),
+                  game.bossShortName(bossId),
+                  game.studyKnown(bossId, discovery),
+                )
+              : l10n.changeDiscoveryRumor(
+                  discoveryName(l10n, discovery),
+                  game.bossShortName(bossId),
+                ),
+        ),
+      KeyFound(:final bossId) => (
+          PixelIcons.shield,
+          good,
+          l10n.changeKey(game.bossShortName(bossId)),
+        ),
+      AllyJoined(:final bossId, :final ally) => (
+          PixelIcons.people,
+          good,
+          l10n.changeAlly(
+            game.castName(CastMember.values.byName(ally.name)),
+            game.bossShortName(bossId),
+          ),
+        ),
+      ContractBroken(:final bossId) => (
+          PixelIcons.scroll,
+          good,
+          l10n.changeContract(game.bossShortName(bossId)),
+        ),
+      GoalSet(:final leadId) => (PixelIcons.map, good, l10n.changeGoal(game.leadGoal(leadId))),
+      PreparationLost(:final bossId, :final points, :final needed) => (
+          PixelIcons.hourglass,
+          bad,
+          l10n.changePreparationLost(game.bossShortName(bossId), points, needed),
+        ),
+      RumorHeard(:final id) => (
+          PixelIcons.people,
+          good,
+          l10n.changeRumor(switch (LegendaryBeast.values.asNameMap()[id]) {
+            final beast? => game.beastName(beast),
+            null => game.bossShortName(id),
+          }),
+        ),
+      BookDecided(:final fate) => (
+          PixelIcons.flame,
+          fate == BookFate.burned ? good : bad,
+          fate == BookFate.burned ? l10n.changeBookBurned : l10n.changeBookKept,
         ),
     };
     return Row(

@@ -10,6 +10,7 @@ import '../../../core/audio/sound_service.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/hero_profile.dart';
 import '../../../core/game/story.dart';
+import '../../../core/game/world/campaign/campaign_state.dart';
 import '../../../core/game/world/world_change.dart';
 import '../../../core/game/world/world_engine.dart';
 import '../../../core/game/world/world_state.dart';
@@ -22,9 +23,13 @@ import '../application/story_turn_service.dart';
 import '../domain/gemini_story_narrator.dart';
 import '../domain/story_narrator.dart';
 import 'ai_refusal_dialog.dart';
+import 'campaign/boss_sheet.dart';
+import 'campaign/campaign_dialogs.dart';
+import 'campaign/dice_table_screen.dart';
 import 'story_scene_controller.dart';
 import 'story_section.dart';
 import 'world_changes_list.dart';
+import 'world_section_view.dart';
 
 /// Shows the campaign and collects what the player does. Each turn is conducted
 /// by [StoryTurnService].
@@ -34,7 +39,7 @@ class StoryModeView extends ConsumerStatefulWidget {
     required this.char,
     required this.hero,
     required this.testerEnabled,
-    required this.onStoryCombat,
+    required this.onStoryFight,
     required this.onOpenSection,
     required this.controller,
   });
@@ -44,15 +49,12 @@ class StoryModeView extends ConsumerStatefulWidget {
   final bool testerEnabled;
 
   /// Plays the fight and returns it decided, or `null` if it was not finished.
-  final Future<CombatEncounter?> Function(
-    StoryCombatSpec spec,
-    CombatStats fighter,
-  ) onStoryCombat;
+  final Future<CombatEncounter?> Function(CombatEncounter fight) onStoryFight;
 
   /// Opens the group that explains a change of the world.
   final ValueChanged<StorySection> onOpenSection;
 
-  /// Lets the other groups start a fight here.
+  /// Lets the other groups play a step here.
   final StorySceneController controller;
 
   @override
@@ -78,7 +80,7 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
   @override
   void initState() {
     super.initState();
-    widget.controller.attach(playFight: _playFight, playTurn: _playTurn);
+    widget.controller.attach(_playTurn);
   }
 
   @override
@@ -113,11 +115,18 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
         setState(() => _loading = false);
         widget.controller.status = switch (_scene) {
           null => StorySceneStatus.busy,
-          StorySceneResponse(pendingFight: _?) => StorySceneStatus.fightPending,
+          final scene when _isWaiting(scene) => StorySceneStatus.waiting,
           _ => StorySceneStatus.free,
         };
       }
     }
+  }
+
+  /// Something has to be settled before the story goes on.
+  bool _isWaiting(StorySceneResponse scene) {
+    final c = _world?.campaign;
+    return scene.pendingFight != null ||
+        (c != null && (c.table != null || c.pending != null || c.isBookPending));
   }
 
   /// Puts [turn] on screen and warns the player if the AI refused to tell it.
@@ -155,9 +164,13 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
 
   /// Plays [spec] and has the narrator tell its aftermath.
   Future<void> _playFight(StoryCombatSpec spec) => _busy(() async {
-        final fighter = await _turns.fightStats(_hero());
+        final started = await _turns.startFight(
+          _hero(),
+          spec,
+          availableInspiration: widget.char.inspirationCount,
+        );
         if (!mounted) return;
-        final fight = await widget.onStoryCombat(spec, fighter);
+        final fight = await widget.onStoryFight(started);
         if (fight == null || !mounted) return;
         await _show(await _turns.resolveFight(_hero(), spec, fight));
       });
@@ -172,6 +185,89 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
   /// Plays a step asked by another group (a journey, a decision).
   Future<void> _playTurn(StorySceneTurn turn) =>
       _busy(() async => _take(await turn(_turns, _hero())));
+
+  /// Goes back to the dice, and tells how the game ended.
+  Future<void> _playTable(OpenTable table) => _busy(() async {
+        var match = table.match;
+        final exit = await Navigator.of(context, rootNavigator: true).push<TableExit>(
+          MaterialPageRoute(
+            builder: (_) => DiceTableScreen(
+              table: table,
+              onChanged: (next) async {
+                match = next;
+                await _turns.keepTable(table.bossId, next);
+              },
+            ),
+          ),
+        );
+        if (!mounted) return;
+        final played = (bossId: table.bossId, match: match);
+        await _take(switch (exit) {
+          TableExit.finished => await _turns.resolveTable(_hero(), played),
+          TableExit.flipped => await _turns.flipTable(_hero(), table.bossId),
+          null => await _turns.resume(_hero()),
+        });
+      });
+
+  Future<void> _decideDestiny(WorldState world) async {
+    final destiny = await showDestinyDialog(context, world);
+    if (destiny != null) await _playTurn((turns, hero) => turns.decideDestiny(hero, destiny));
+  }
+
+  Future<void> _decideBook() async {
+    final fate = await showBookDialog(context);
+    if (fate != null) await _playTurn((turns, hero) => turns.decideBook(hero, fate));
+  }
+
+  /// A choice plays a turn, except the door of a boss: it opens their sheet.
+  Future<void> _choose(StoryChoiceOption choice) async {
+    final bossId = choice.bossId;
+    if (bossId == null) return _submitAction(choice: choice);
+    final way = await openBossSheet(context, bossId: bossId, scene: widget.controller);
+    if (way != null) await _playTurn((turns, hero) => turns.confront(hero, bossId, way));
+  }
+
+  /// The button that settles what the story waits for, if anything.
+  Widget? _waitingButton(AppLocalizations l10n) {
+    if (_scene!.pendingFight case final fight?) {
+      return PixelButton(
+        key: const Key('story_fight_btn'),
+        label: l10n.storyFightButton,
+        onPressed: () => _playFight(fight),
+      );
+    }
+    final world = _world;
+    if (world == null) return null;
+    final (:label, :key, :onPressed) = switch (world.campaign) {
+      CampaignState(:final table?) => (
+          label: l10n.tableButton,
+          key: 'story_table_btn',
+          onPressed: () => _playTable(table),
+        ),
+      CampaignState(:final pending?) => (
+          label: l10n.destinyButton(context.game.bossShortName(pending.bossId)),
+          key: 'story_destiny_btn',
+          onPressed: () => _decideDestiny(world),
+        ),
+      CampaignState(isBookPending: true) => (
+          label: l10n.bookButton,
+          key: 'story_book_btn',
+          onPressed: _decideBook,
+        ),
+      _ => (label: '', key: '', onPressed: null),
+    };
+    if (onPressed == null) return null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (world.campaign.table == null) ...[
+          WorldText(l10n.storyMustDecide, color: AppTheme.emberGoldLight),
+          const SizedBox(height: 8),
+        ],
+        PixelButton(key: Key(key), label: label, onPressed: onPressed),
+      ],
+    );
+  }
 
   Future<void> _take(StoryStep step) async {
     if (!mounted) return;
@@ -269,7 +365,7 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
                         ),
                         if (!_scene!.isAiGenerated &&
                             narrator is GeminiStoryNarrator &&
-                            _scene!.pendingFight == null &&
+                            !_isWaiting(_scene!) &&
                             _scene!.fallbackReason != null) ...[
                           const SizedBox(height: 8),
                           PixelFrame(
@@ -341,7 +437,10 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
                             onTap: () => widget.onOpenSection(StorySection.realm),
                           ),
                         ],
-                        for (final id in _world?.pendingFurnaces ?? const <String>[]) ...[
+                        // The Furnace comes after what becomes of its owner.
+                        for (final id in _world?.campaign.pending != null
+                            ? const <String>[]
+                            : _world?.pendingFurnaces ?? const <String>[]) ...[
                           const SizedBox(height: 10),
                           _MapNotice(
                             key: Key('story_furnace_notice_$id'),
@@ -359,12 +458,8 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
                           ),
                         ],
                         const SizedBox(height: 14),
-                        if (_scene!.pendingFight case final fight?)
-                          PixelButton(
-                            key: const Key('story_fight_btn'),
-                            label: l10n.storyFightButton,
-                            onPressed: () => _playFight(fight),
-                          )
+                        if (_waitingButton(l10n) case final button?)
+                          button
                         else ...[
                           for (final opt in _scene!.choices) ...[
                             Padding(
@@ -372,9 +467,20 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
                               child: PixelFrame(
                                 key: Key('story_choice_${opt.id}'),
                                 color: AppTheme.obsidianBlack,
-                                onTap: () => _submitAction(choice: opt),
+                                onTap: () => _choose(opt),
                                 child: Row(
                                   children: [
+                                    // What moves the campaign stands out.
+                                    if (opt.bossId != null || opt.leadId != null) ...[
+                                      PixelIcon(
+                                        opt.bossId != null ? PixelIcons.skull : PixelIcons.scroll,
+                                        size: 16,
+                                        color: opt.bossId != null
+                                            ? AppTheme.dangerRed
+                                            : AppTheme.emberGoldLight,
+                                      ),
+                                      const SizedBox(width: 8),
+                                    ],
                                     Expanded(
                                       child: Text(
                                         opt.label,

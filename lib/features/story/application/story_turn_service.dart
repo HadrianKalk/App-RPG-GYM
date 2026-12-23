@@ -7,6 +7,10 @@ import '../../../core/game/class_resolver.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/hero_profile.dart';
 import '../../../core/game/story.dart';
+import '../../../core/game/dice_match.dart';
+import '../../../core/game/world/campaign/campaign_catalog.dart';
+import '../../../core/game/world/campaign/campaign_rules.dart';
+import '../../../core/game/world/campaign/campaign_state.dart';
 import '../../../core/game/world/world_briefing.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_change.dart';
@@ -47,7 +51,9 @@ final class StoryHero {
         level: level,
         characterClass: characterClass,
         attributeScores: WorldEngine.woundedScores(world, scores),
-      ).withHealthFactor(FurnaceRules.healthFactor(world));
+      ).withHealthFactor(
+        FurnaceRules.healthFactor(world) * CampaignRules.healthFactor(world),
+      );
 }
 
 /// What came out of a step of the story.
@@ -118,8 +124,15 @@ class StoryTurnService {
     final context = await _context(hero);
     final saved = await world.loadScene();
     if (!refresh && saved != null && saved['weekKey'] == context.arc.weekKey) {
+      final scene = StorySceneResponse.fromSaved(saved);
+      // A boss fight saved before the campaign existed is not one any more.
+      final isOutdated = switch (scene.pendingFight?.opponentId) {
+        final id? when CampaignCatalog.boss(id) != null =>
+          !CampaignRules.openWays(context.world, id).contains(VictoryWay.fight),
+        _ => false,
+      };
       return StoryTurn(
-        scene: StorySceneResponse.fromSaved(saved),
+        scene: isOutdated ? scene.settled(keepFight: false) : scene,
         world: context.world,
       );
     }
@@ -155,6 +168,11 @@ class StoryTurnService {
     );
     final label = choice?.label ?? text ?? '';
 
+    if (CampaignCatalog.lead(choice?.leadId) case final lead?
+        when _isOpen(context.world, lead)) {
+      return _followLead(hero, context, lead, label);
+    }
+
     // A choice already says what is at stake: roll first, ask the AI once.
     if (choice case StoryChoiceOption(
       triggerType: StoryTriggerType.skillCheck,
@@ -176,6 +194,11 @@ class StoryTurnService {
 
     final scene = await narrator.advanceScene(context);
     if (scene.aiRefused) return const StoryRefused();
+    // What the player typed is one of the leads: the game decides the roll.
+    if (CampaignCatalog.lead(scene.leadId) case final lead?
+        when _isOpen(context.world, lead)) {
+      return _followLead(hero, context, lead, label);
+    }
     if (scene.skillCheck case final check?
         when scene.triggerType == StoryTriggerType.skillCheck) {
       return _needsCheck(
@@ -193,8 +216,9 @@ class StoryTurnService {
   Future<StoryStep> travel(StoryHero hero, WorldRegion to) => _decided(
         hero,
         (w) => TravelRules.setOff(w, to),
-        actionKey: 'travel.action',
-        place: to,
+        action: GameText(hero.languageCode)
+            .t('travel.action')
+            .replaceFirst('{place}', GameText(hero.languageCode).regionName(to)),
         hasTwist: true,
       );
 
@@ -210,9 +234,259 @@ class StoryTurnService {
         keeper: decision.keeper,
         now: now,
       ),
-      actionKey: furnaceTextKey('furnaceAction', decision.fate, decision.keeper),
-      bossId: decision.bossId,
+      action: GameText(hero.languageCode)
+          .t(furnaceTextKey('furnaceAction', decision.fate, decision.keeper))
+          .replaceFirst('{name}', GameText(hero.languageCode).legendaryBossName(decision.bossId)),
       decision: decision,
+    );
+  }
+
+  // --- Bosses of the campaign ------------------------------------------------
+
+  static bool _isOpen(WorldState world, StoryLead lead) =>
+      CampaignRules.openLeads(world).any((l) => l.id == lead.id);
+
+  /// A hunt starts at once; anything else is decided by a roll.
+  Future<StoryStep> _followLead(
+    StoryHero hero,
+    StoryNarrationContext context,
+    StoryLead lead,
+    String label,
+  ) async {
+    final game = GameText(hero.languageCode);
+    final action = game.leadAction(lead.id);
+    if (lead.isHunt) {
+      return _fightScene(
+        hero,
+        lead.beast!.opponentId,
+        told: game.leadTruth(lead.id),
+        action: action,
+      );
+    }
+    final difficulty = CampaignRules.difficultyOf(context.world, lead);
+    return _needsCheck(
+      // Nothing gets in the way of what the hero is after.
+      context.copyWith(lead: lead, twist: noTwist),
+      StorySkillCheckSpec(
+        attribute: lead.attribute,
+        difficulty: difficulty,
+        difficultyClass: StoryEngine.computeDifficultyClass(hero.level, difficulty),
+        intent: lead.intent,
+        reason: game.leadLabel(lead.id),
+      ),
+      label,
+    );
+  }
+
+  /// A scene written by the game that ends in a fight against [opponentId].
+  Future<StoryTurn> _fightScene(
+    StoryHero hero,
+    String opponentId, {
+    required String told,
+    required String action,
+    bool isWarned = false,
+    WorldState Function(WorldState)? prepare,
+  }) async {
+    final context = await _context(hero, prepare: prepare);
+    return _commit(
+      context,
+      StorySceneResponse(
+        narration: told,
+        locationName: GameText(hero.languageCode).regionName(context.world.currentRegion),
+        triggerType: StoryTriggerType.combatTrigger,
+        combatTrigger: StoryCombatSpec(
+          tier: StoryCombatTier.legendary,
+          opponentId: opponentId,
+          reason: action,
+          isWarned: isWarned,
+        ),
+        choices: const [],
+        isAuthored: true,
+      ),
+      before: context.world,
+      playerAction: action,
+      prepare: prepare,
+    );
+  }
+
+  /// Prepares for [bossId]. The scene stays, with other actions to follow.
+  Future<StoryStep> chooseTarget(StoryHero hero, String bossId) async {
+    final now = _clock();
+    final saved = await world.loadScene();
+    var scene = saved == null ? null : StorySceneResponse.fromSaved(saved);
+    final next = await world.update((w) {
+      final chosen = CampaignRules.chooseTarget(w, bossId, now: now);
+      if (scene == null || identical(chosen, w)) return chosen;
+      final offered = _withCampaign(scene!, chosen, hero.languageCode);
+      scene = offered.scene;
+      return offered.world;
+    }, now: now);
+    if (scene == null) return resume(hero);
+    await world.saveScene(scene!.toSaved(saved!['weekKey'] as String), now: now);
+    return StoryTurn(scene: scene!, world: next);
+  }
+
+  /// Takes [relic] to the next boss fight, or none.
+  Future<void> carry(Relic? relic) =>
+      world.update((w) => CampaignRules.carry(w, relic), now: _clock());
+
+  /// Faces [bossId] in one of the ways open now.
+  Future<StoryStep> confront(StoryHero hero, String bossId, VictoryWay way) async {
+    final state = await world.load(now: _clock());
+    if (!CampaignRules.openWays(state, bossId).contains(way)) return resume(hero);
+    final game = GameText(hero.languageCode);
+    final action = _named(game, 'confront.${way.name}.action', bossId);
+    switch (way) {
+      case VictoryWay.fight:
+        return _fightScene(hero, bossId, told: game.t('confront.$bossId'), action: action);
+      case VictoryWay.parley:
+        final difficulty = CampaignRules.parleyDifficulty(state, bossId);
+        final context = await _context(hero, text: action);
+        return _needsCheck(
+          context.copyWith(parleyWith: bossId),
+          StorySkillCheckSpec(
+            attribute: Attribute.charisma,
+            difficulty: difficulty,
+            difficultyClass: StoryEngine.computeDifficultyClass(hero.level, difficulty),
+            intent: CheckIntent.persuade,
+            reason: action,
+          ),
+          action,
+        );
+      case VictoryWay.reunion:
+        return _decided(
+          hero,
+          (w) => CampaignRules.win(w, bossId, VictoryWay.reunion),
+          action: action,
+          truth: game.t('confront.$bossId.reunion'),
+        );
+      case VictoryWay.dice:
+        final context = await _context(hero);
+        return _commit(
+          context,
+          StorySceneResponse(
+            narration: game.t('confront.dice.told'),
+            locationName: game.regionName(state.currentRegion),
+            triggerType: StoryTriggerType.narrative,
+            choices: const [],
+            isAuthored: true,
+          ),
+          before: context.world,
+          playerAction: action,
+          prepare: (w) => CampaignRules.sitAtTable(w, bossId, _random),
+        );
+    }
+  }
+
+  /// Saves the game of dice as it stands.
+  Future<void> keepTable(String bossId, DiceMatch match) =>
+      world.update((w) => CampaignRules.keepTable(w, bossId, match), now: _clock());
+
+  /// Tells how a finished game of dice ended.
+  Future<StoryStep> resolveTable(StoryHero hero, OpenTable table) {
+    final game = GameText(hero.languageCode);
+    final isWon = table.match.status == DiceMatchStatus.won;
+    return _decided(
+      hero,
+      (w) => isWon
+          ? CampaignRules.win(w, table.bossId, VictoryWay.dice)
+          : CampaignRules.loseDice(w, table.bossId),
+      action: _named(game, 'confront.dice.action', table.bossId),
+      truth: game.t(isWon ? 'confront.dice.won' : 'confront.dice.lost'),
+    );
+  }
+
+  /// Leaves the dice and fights. He was waiting for it.
+  Future<StoryStep> flipTable(StoryHero hero, String bossId) {
+    final game = GameText(hero.languageCode);
+    return _fightScene(
+      hero,
+      bossId,
+      told: game.t('confront.dice.flip'),
+      action: _named(game, 'confront.fight.action', bossId),
+      isWarned: true,
+      prepare: CampaignRules.leaveTable,
+    );
+  }
+
+  /// Decides for good what becomes of the boss that fell.
+  Future<StoryStep> decideDestiny(StoryHero hero, BossDestiny destiny) async {
+    final pending = (await world.load(now: _clock())).campaign.pending;
+    if (pending == null) return resume(hero);
+    final game = GameText(hero.languageCode);
+    final action = _named(game, 'destiny.${destiny.name}.action', pending.bossId);
+    return _decided(
+      hero,
+      (w) => CampaignRules.decideDestiny(w, destiny, now: _clock(), note: action),
+      action: action,
+      truth: game.t('destiny.${pending.bossId}.${destiny.name}'),
+    );
+  }
+
+  Future<StoryStep> decideBook(StoryHero hero, BookFate fate) {
+    final game = GameText(hero.languageCode);
+    final action = game.t('book.${fate.name}.action');
+    return _decided(
+      hero,
+      (w) => CampaignRules.decideBook(w, fate, now: _clock(), note: action),
+      action: action,
+      truth: game.t('book.${fate.name}.told'),
+    );
+  }
+
+  static String _named(GameText game, String key, String bossId) =>
+      game.t(key).replaceAll('{name}', game.bossShortName(bossId));
+
+  /// Puts the leads of the campaign, and the door of a boss the hero is ready
+  /// for, among the actions of [scene]. Also counts what was offered.
+  ({StorySceneResponse scene, WorldState world}) _withCampaign(
+    StorySceneResponse scene,
+    WorldState world,
+    String languageCode,
+  ) {
+    final others = [
+      for (final c in scene.choices)
+        if (c.leadId == null && c.bossId == null) c,
+    ];
+    final c = world.campaign;
+    // An event, a fight or a decision comes first.
+    if (scene.event != null ||
+        scene.pendingFight != null ||
+        c.table != null ||
+        c.pending != null ||
+        c.isBookPending) {
+      return (scene: scene.withChoices(others), world: world);
+    }
+    final game = GameText(languageCode);
+    final leads = CampaignRules.offeredLeads(world);
+    final target = c.target;
+    final isReady = target != null && CampaignRules.openWays(world, target).isNotEmpty;
+    final campaign = [
+      if (isReady)
+        StoryChoiceOption(
+          id: 'confront',
+          label: _named(game, 'confront.open', target),
+          actionPrompt: '',
+          triggerType: StoryTriggerType.narrative,
+          bossId: target,
+        ),
+      for (final l in leads)
+        StoryChoiceOption(
+          id: 'lead_${l.id}',
+          label: game.leadLabel(l.id),
+          actionPrompt: game.leadAction(l.id),
+          triggerType: l.isHunt ? StoryTriggerType.combatTrigger : StoryTriggerType.skillCheck,
+          attribute: l.isHunt ? null : l.attribute,
+          difficulty: l.isHunt ? null : CampaignRules.difficultyOf(world, l),
+          intent: l.intent,
+          leadId: l.id,
+        ),
+    ];
+    // Room for what the narrator offers, without a wall of buttons.
+    final room = math.max(2, 5 - campaign.length);
+    return (
+      scene: scene.withChoices([...campaign, ...others.take(room)]),
+      world: CampaignRules.recordOffers(world, leads),
     );
   }
 
@@ -221,17 +495,11 @@ class StoryTurnService {
   Future<StoryStep> _decided(
     StoryHero hero,
     WorldState Function(WorldState) change, {
-    required String actionKey,
-    WorldRegion? place,
-    String? bossId,
+    required String action,
     FurnaceDecision? decision,
+    String? truth,
     bool hasTwist = false,
   }) async {
-    final game = GameText(hero.languageCode);
-    final action = game
-        .t(actionKey)
-        .replaceFirst('{place}', place == null ? '' : game.regionName(place))
-        .replaceFirst('{name}', bossId == null ? '' : game.legendaryBossName(bossId));
     final before = await world.load(now: _clock());
     final context = await _context(
       hero,
@@ -243,13 +511,14 @@ class StoryTurnService {
       ),
       prepare: change,
       decision: decision,
+      truth: truth,
       hasTwist: hasTwist,
     );
     final scene = await narrator.advanceScene(context);
     if (scene.aiRefused) return const StoryRefused();
     return _commit(
       context,
-      scene.settled(keepFight: decision == null),
+      scene.settled(keepFight: decision == null && truth == null),
       before: before,
       playerAction: action,
       prepare: change,
@@ -276,23 +545,93 @@ class StoryTurnService {
     StoryCheckResult result, {
     required bool usedInspiration,
   }) async {
+    final game = GameText(step.context.languageCode);
+    final lead = step.context.lead;
+    final bossId = step.context.parleyWith;
+    final isSuccess = result.grade.isSuccess;
+    if (bossId != null && !isSuccess) return _parleyFailed(step, bossId);
+
+    // What a lead or a boss reveals was written by the game.
+    final context = step.context.copyWith(
+      truth: !isSuccess
+          ? null
+          : lead != null
+              ? game.leadTruth(lead.id)
+              : bossId != null
+                  ? game.t('confront.$bossId.parley')
+                  : null,
+    );
     final scene = await narrator.narrateSkillCheckOutcome(
-      context: step.context,
+      context: context,
       check: step.check,
       result: result,
       usedInspirationReroll: usedInspiration,
     );
+    final cast = lead?.person == null ? null : CastMember.byId(CastMember.idOf(lead!.person!));
+    return _commit(
+      context,
+      scene.settled(keepFight: lead == null && bossId == null),
+      before: step.context.world,
+      playerAction: step.label,
+      prepare: lead != null
+          ? (w) => CampaignRules.resolveLead(
+                w,
+                lead,
+                result.grade,
+                now: _clock(),
+                personName: cast == null ? '' : game.castName(cast),
+              )
+          : bossId != null
+              ? (w) => CampaignRules.win(w, bossId, VictoryWay.parley)
+              : null,
+    );
+  }
+
+  /// Words were not enough: he attacks.
+  Future<StoryTurn> _parleyFailed(StoryCheckNeeded step, String bossId) async {
+    final game = GameText(step.context.languageCode);
     return _commit(
       step.context,
-      scene.settled(keepFight: true),
+      StorySceneResponse(
+        narration: _named(game, 'confront.parley.failed', bossId),
+        locationName: game.regionName(step.context.world.currentRegion),
+        triggerType: StoryTriggerType.combatTrigger,
+        combatTrigger: StoryCombatSpec(
+          tier: StoryCombatTier.legendary,
+          opponentId: bossId,
+          reason: step.label,
+        ),
+        choices: const [],
+        isAuthored: true,
+      ),
       before: step.context.world,
       playerAction: step.label,
     );
   }
 
-  /// Hero stats for a fight started now.
-  Future<CombatStats> fightStats(StoryHero hero) async =>
-      hero.statsIn(await world.load(now: _clock()));
+  /// Starts the fight of [spec] with the hero as the story sees them.
+  Future<CombatEncounter> startFight(
+    StoryHero hero,
+    StoryCombatSpec spec, {
+    int availableInspiration = 0,
+  }) async {
+    final state = await world.load(now: _clock());
+    final fighter = hero.statsIn(state);
+    return CampaignCatalog.boss(spec.opponentId) == null
+        ? StoryEngine.startStoryCombat(
+            hero: fighter,
+            spec: spec,
+            availableInspiration: availableInspiration,
+          )
+        : CampaignRules.startFight(
+            state,
+            spec.opponentId,
+            fighter,
+            availableInspiration: availableInspiration,
+            isWarned: spec.isWarned,
+            random: _random,
+          );
+  }
 
   /// Applies a finished [fight] to the world and tells its aftermath.
   Future<StoryTurn> resolveFight(
@@ -300,20 +639,27 @@ class StoryTurnService {
     StoryCombatSpec spec,
     CombatEncounter fight,
   ) async {
-    final won = fight.status == CombatStatus.victory;
+    final id = fight.opponent.id;
+    final isBoss = CampaignCatalog.boss(id) != null;
     final now = _clock();
     late final WorldState before;
     await world.update((w) {
       before = w;
-      var next = w;
-      if (fight.isLegendary) {
-        next = WorldEngine.resolveScourgeFight(next, bossId: fight.opponent.id, won: won);
-      }
-      if (!won) {
+      var next = switch (fight.status) {
+        CombatStatus.victory when isBoss => CampaignRules.win(w, id, VictoryWay.fight),
+        CombatStatus.retreat when isBoss => CampaignRules.retreat(w, id),
+        CombatStatus.defeat when isBoss => CampaignRules.lose(w, id),
+        CombatStatus.victory => switch (LegendaryBeast.byOpponentId(id)) {
+            final beast? => CampaignRules.beastFell(w, beast),
+            null => w,
+          },
+        _ => w,
+      };
+      if (fight.status == CombatStatus.defeat) {
         next = WorldEngine.wound(
           next,
           attribute: WorldEngine.woundedBy(fight),
-          cause: fight.opponent.id,
+          cause: id,
           now: now,
         );
       }
@@ -321,7 +667,21 @@ class StoryTurnService {
     }, now: now);
 
     // The narrator is told about the world the fight left behind.
-    final context = await _context(hero);
+    final game = GameText(hero.languageCode);
+    final context = await _context(
+      hero,
+      truth: isBoss
+          ? _named(
+              game,
+              switch (fight.status) {
+                CombatStatus.victory => 'confront.won',
+                CombatStatus.retreat => 'confront.retreat',
+                _ => 'confront.lost',
+              },
+              id,
+            )
+          : null,
+    );
     final scene = await narrator.narrateCombatOutcome(
       context: context,
       combat: spec,
@@ -332,7 +692,6 @@ class StoryTurnService {
       scene.settled(keepFight: false),
       before: before,
       playerAction: spec.reason,
-      isBossDefeated: won && fight.opponent.id == context.arc.weeklyBossId,
     );
   }
 
@@ -342,6 +701,7 @@ class StoryTurnService {
     StoryChoiceOption? choice,
     WorldState Function(WorldState)? prepare,
     FurnaceDecision? decision,
+    String? truth,
     bool hasTwist = false,
   }) async {
     final now = _clock();
@@ -353,6 +713,12 @@ class StoryTurnService {
     }
     final (:arc, :habits) = await story.getOrSyncWeeklyArc(now: now);
     final saved = await world.loadScene();
+    final planned = hasTwist ? WorldEngine.planTwist(state, _random) : noTwist;
+    // One surprise per scene, and none while the hero follows a lead. A rumour
+    // goes before a clue: the clue waits, and rumours come far apart.
+    final rumor = hasTwist && choice?.leadId == null && planned.events.isEmpty
+        ? CampaignRules.dueRumor(state)
+        : null;
     return StoryNarrationContext(
       languageCode: hero.languageCode,
       heroProfile: hero.profile,
@@ -362,13 +728,37 @@ class StoryTurnService {
       arc: arc,
       habits: habits,
       world: state,
-      twist: hasTwist ? WorldEngine.planTwist(state, _random) : noTwist,
+      twist: rumor == null ? planned : noTwist,
       decision: decision,
+      truth: truth,
+      rumor: rumor,
+      offered: CampaignRules.offeredLeads(state),
       intensity: intensity,
       previousNarration: saved?['narration'] as String?,
       playerInput: text,
       selectedChoice: choice,
     );
+  }
+
+  /// What gives away the leads offered in [scene], unless the AI was already
+  /// asked to show it.
+  List<String> _signs(
+    StoryNarrationContext context,
+    StorySceneResponse scene,
+    WorldState world,
+  ) {
+    if (scene.event != null || scene.pendingFight != null || scene.isAuthored) return const [];
+    final asked = scene.isAiGenerated
+        ? {
+            for (final l in context.offered)
+              if (CampaignRules.showsSign(context.world, l)) l.id,
+          }
+        : const <String>{};
+    final game = GameText(context.languageCode);
+    return [
+      for (final l in CampaignRules.offeredLeads(world))
+        if (CampaignRules.showsSign(world, l) && !asked.contains(l.id)) game.leadSign(l.id),
+    ].take(1).toList();
   }
 
   /// Saves the scene and applies what it changed. Without a [playerAction]
@@ -378,7 +768,6 @@ class StoryTurnService {
     StorySceneResponse scene, {
     required WorldState before,
     String? playerAction,
-    bool isBossDefeated = false,
     WorldState Function(WorldState)? prepare,
   }) async {
     final now = _clock();
@@ -387,6 +776,8 @@ class StoryTurnService {
         ? [for (final d in WorldBriefing.of(context.world).due) d.seed.id]
         : const <String>[];
     final burned = context.world.burnedNews;
+    // The deeds of a written scene are written too.
+    final proposal = context.truth == null ? scene.world : scene.world.withoutDeeds();
     final after = await world.update((w) {
       var next = WorldEngine.beginScene(
         prepare == null ? w : prepare(w),
@@ -410,7 +801,16 @@ class StoryTurnService {
       if (context.twist.clue case final clue? when scene.world.isClueFound) {
         next = WorldEngine.recordClue(next, clue);
       }
-      return WorldEngine.applyProposal(next, scene.world, now: now);
+      next = WorldEngine.applyProposal(next, proposal, now: now);
+      if (context.rumor case final rumor? when scene.isRumorTold) {
+        next = CampaignRules.hear(next, rumor);
+      }
+      final signs = _signs(context, scene, next);
+      final offered = _withCampaign(scene, next, context.languageCode);
+      scene = signs.isEmpty
+          ? offered.scene
+          : offered.scene.withNarration([offered.scene.narration, ...signs].join('\n\n'));
+      return offered.world;
     }, now: now);
     await world.saveScene(scene.toSaved(context.arc.weekKey), now: now);
     if (playerAction != null) {
@@ -423,7 +823,6 @@ class StoryTurnService {
         placeVisited: scene.placeVisited,
         outcomeSummary: scene.memorySummary,
         memorySummary: scene.memorySummary,
-        markBossDefeated: isBossDefeated,
         now: now,
       );
     }

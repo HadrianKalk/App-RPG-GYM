@@ -1,3 +1,5 @@
+import 'campaign_pt.dart';
+
 /// Game content texts — Portuguese (pt-BR).
 ///
 /// Keys are stable identifiers exposed by the game engine and the data
@@ -878,4 +880,5 @@ const Map<String, String> gameContentPt = {
   'furnaceChoice.ashen.text': 'Pouca luz, mas abrigo para quem chegar. A Coroa vai saber.',
   'furnaceChoice.muteVigil.name': 'Entregar à Vigília Muda',
   'furnaceChoice.muteVigil.text': 'A Vigília promete cuidar dela.',
+  ...campaignPt,
 };

@@ -5,12 +5,14 @@ import '../../../../app/ui/pixel_button.dart';
 import '../../../../app/ui/pixel_frame.dart';
 import '../../../../app/ui/pixel_icon.dart';
 import '../../../../app/ui/pixel_tag.dart';
+import '../../../../core/game/world/campaign/campaign_catalog.dart';
 import '../../../../core/game/world/world_catalog.dart';
 import '../../../../core/game/world/world_furnaces.dart';
 import '../../../../core/game/world/world_map.dart';
 import '../../../../core/game/world/world_state.dart';
 import '../../../../core/game/world/world_travel.dart';
 import '../../../../l10n/l10n.dart';
+import '../campaign/boss_tile.dart';
 import '../story_scene_controller.dart';
 import '../world_section_view.dart';
 
@@ -24,6 +26,7 @@ class PlaceCard extends StatelessWidget {
     required this.sceneStatus,
     required this.onTravel,
     required this.onDecide,
+    required this.onOpenBoss,
   });
 
   final WorldRegion region;
@@ -33,6 +36,9 @@ class PlaceCard extends StatelessWidget {
   final StorySceneStatus sceneStatus;
   final VoidCallback onTravel;
   final ValueChanged<String> onDecide;
+
+  /// Opens the sheet of a boss of this place.
+  final ValueChanged<String> onOpenBoss;
 
   @override
   Widget build(BuildContext context) {
@@ -84,14 +90,17 @@ class PlaceCard extends StatelessWidget {
             },
             color: AppTheme.dullSilver,
           ),
-          if (region == world.threatenedRegion)
-            WorldText(
-              l10n.realmThreat(game.legendaryBossName(world.weekBossId)),
-              color: AppTheme.emberOrange,
-            ),
           for (final f in world.facts.reversed.where((f) => f.region == region))
             WorldText('• ${f.text}'),
           if (furnaces.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(l10n.campaignTitle, style: DisplayFont.from(context).style(18, height: 1.1)),
+            for (final id in furnaces)
+              BossTile(
+                boss: CampaignCatalog.boss(id)!,
+                world: world,
+                onTap: () => onOpenBoss(id),
+              ),
             const SizedBox(height: 10),
             Text(l10n.mapFurnaces, style: DisplayFont.from(context).style(18, height: 1.1)),
             for (final id in furnaces) _furnace(context, id),
@@ -111,7 +120,7 @@ class PlaceCard extends StatelessWidget {
       note = l10n.mapTravelFar;
     } else if (!TravelRules.canTravel(world, region)) {
       note = l10n.mapTravelClosed(context.game.factionName(path.keeper!));
-    } else if (sceneStatus == StorySceneStatus.fightPending) {
+    } else if (sceneStatus == StorySceneStatus.waiting) {
       note = l10n.mapTravelBusy;
     } else {
       note = null;

@@ -6,7 +6,7 @@ import '../../../app/ui/pixel_button.dart';
 import '../../../app/ui/pixel_frame.dart';
 import '../../../app/ui/pixel_tag.dart';
 import '../../../data/repositories/providers.dart';
-import '../../../data/repositories/story_repository.dart';
+import '../../../data/database.dart';
 import '../../../l10n/l10n.dart';
 import 'world_section_view.dart';
 
@@ -52,11 +52,11 @@ class ChronicleSection extends ConsumerWidget {
           );
         }
         final isNewWeek =
-            i == 0 || entries[i].chapter.weekKey != entries[i - 1].chapter.weekKey;
+            i == 0 || entries[i].weekKey != entries[i - 1].weekKey;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (isNewWeek) _WeekHeader(entries[i]),
+            if (isNewWeek) _WeekHeader(entries[i].weekKey),
             _ChapterCard(entries[i]),
           ],
         );
@@ -66,44 +66,25 @@ class ChronicleSection extends ConsumerWidget {
 }
 
 class _WeekHeader extends StatelessWidget {
-  const _WeekHeader(this.entry);
+  const _WeekHeader(this.weekKey);
 
-  final ChronicleEntry entry;
+  /// ISO week key: 2026-W52.
+  final String weekKey;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    // ISO week key: 2026-W52.
-    final [year, week, ...] = [...entry.chapter.weekKey.split('-W'), ''];
-    final boss = switch (entry.bossId) {
-      final id? => context.game.legendaryBossName(id),
-      null => null,
-    };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        WorldSectionTitle(l10n.chronicleWeek(week, year)),
-        if (boss != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(2, 0, 2, 8),
-            child: WorldText(
-              entry.bossDefeated ? l10n.chronicleBossDefeated(boss) : boss,
-              color: entry.bossDefeated ? AppTheme.emberGold : AppTheme.dullSilver,
-            ),
-          ),
-      ],
-    );
+    final [year, week, ...] = [...weekKey.split('-W'), ''];
+    return WorldSectionTitle(context.l10n.chronicleWeek(week, year));
   }
 }
 
 class _ChapterCard extends StatelessWidget {
-  const _ChapterCard(this.entry);
+  const _ChapterCard(this.chapter);
 
-  final ChronicleEntry entry;
+  final StoryChapterRow chapter;
 
   @override
   Widget build(BuildContext context) {
-    final chapter = entry.chapter;
     return PixelFrame(
       margin: const EdgeInsets.only(bottom: 8),
       child: Column(

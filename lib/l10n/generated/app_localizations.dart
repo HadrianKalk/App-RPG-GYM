@@ -2467,35 +2467,11 @@ abstract class AppLocalizations {
   /// **'Ver Chefes Lendários'**
   String get combatModeLegendaryEnterButton;
 
-  /// No description provided for @storyWeeklyBossHeader.
-  ///
-  /// In pt, this message translates to:
-  /// **'Chefe Semanal · {week}'**
-  String storyWeeklyBossHeader(String week);
-
   /// No description provided for @storyWeaknessSealsLabel.
   ///
   /// In pt, this message translates to:
   /// **'Selos de Enfraquecimento: {seals}/7'**
   String storyWeaknessSealsLabel(int seals);
-
-  /// No description provided for @storyWeaknessSealsHint.
-  ///
-  /// In pt, this message translates to:
-  /// **'Treinos, missões e saúde da semana reduzem o PV, CA e passivas deste Chefe.'**
-  String get storyWeaknessSealsHint;
-
-  /// No description provided for @storyBossDefeatedBadge.
-  ///
-  /// In pt, this message translates to:
-  /// **'DERROTADO ESTA SEMANA'**
-  String get storyBossDefeatedBadge;
-
-  /// No description provided for @storyChallengeWeeklyBoss.
-  ///
-  /// In pt, this message translates to:
-  /// **'Desafiar Chefe Semanal'**
-  String get storyChallengeWeeklyBoss;
 
   /// No description provided for @storyChronicleEmpty.
   ///
@@ -2899,18 +2875,6 @@ abstract class AppLocalizations {
   /// **'Cena'**
   String get storySectionScene;
 
-  /// No description provided for @storySectionBoss.
-  ///
-  /// In pt, this message translates to:
-  /// **'Chefe'**
-  String get storySectionBoss;
-
-  /// No description provided for @storyBossWaitsForFight.
-  ///
-  /// In pt, this message translates to:
-  /// **'Há uma luta esperando por você na Cena.'**
-  String get storyBossWaitsForFight;
-
   /// No description provided for @storySectionMarks.
   ///
   /// In pt, this message translates to:
@@ -3127,23 +3091,11 @@ abstract class AppLocalizations {
   /// **'Nas mãos de {name}'**
   String realmHeldBy(String name);
 
-  /// No description provided for @realmThreat.
-  ///
-  /// In pt, this message translates to:
-  /// **'Ameaçada nesta semana por {name}'**
-  String realmThreat(String name);
-
   /// No description provided for @chronicleWeek.
   ///
   /// In pt, this message translates to:
   /// **'Semana {week} de {year}'**
   String chronicleWeek(String week, String year);
-
-  /// No description provided for @chronicleBossDefeated.
-  ///
-  /// In pt, this message translates to:
-  /// **'{name}, derrotado'**
-  String chronicleBossDefeated(String name);
 
   /// No description provided for @chronicleMore.
   ///
@@ -3220,7 +3172,7 @@ abstract class AppLocalizations {
   /// No description provided for @mapTravelBusy.
   ///
   /// In pt, this message translates to:
-  /// **'Termine primeiro a luta que espera na Cena.'**
+  /// **'Resolva primeiro o que espera por você na Cena.'**
   String get mapTravelBusy;
 
   /// No description provided for @mapTravelFar.
@@ -3402,6 +3354,762 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'A Fornalha de {name} apagou: faltou treino por duas semanas'**
   String storyChangeFurnaceBurned(String name);
+
+  /// No description provided for @campaignTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Flagelos daqui'**
+  String get campaignTitle;
+
+  /// No description provided for @campaignTargetTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você se prepara para enfrentar'**
+  String get campaignTargetTitle;
+
+  /// No description provided for @campaignNoTarget.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque num lugar do mapa e escolha um Flagelo para enfrentar. Cada dia de treino passa a contar para essa luta.'**
+  String get campaignNoTarget;
+
+  /// No description provided for @campaignStars.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 estrela} other{{count} estrelas}} de 5'**
+  String campaignStars(int count);
+
+  /// No description provided for @campaignStatusFree.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você o deixou ir'**
+  String get campaignStatusFree;
+
+  /// No description provided for @campaignStatusAllied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu aliado'**
+  String get campaignStatusAllied;
+
+  /// No description provided for @campaignStatusSubdued.
+  ///
+  /// In pt, this message translates to:
+  /// **'Obedece a você'**
+  String get campaignStatusSubdued;
+
+  /// No description provided for @campaignStatusDead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Morto'**
+  String get campaignStatusDead;
+
+  /// No description provided for @campaignStatusPending.
+  ///
+  /// In pt, this message translates to:
+  /// **'Caído. Espera a sua decisão'**
+  String get campaignStatusPending;
+
+  /// No description provided for @campaignStatusTarget.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preparo: {points} de {needed}'**
+  String campaignStatusTarget(int points, int needed);
+
+  /// No description provided for @campaignStatusLoose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ainda solto'**
+  String get campaignStatusLoose;
+
+  /// No description provided for @campaignUnwritten.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ninguém sabe ainda como chegar até ele.'**
+  String get campaignUnwritten;
+
+  /// No description provided for @campaignOpenSheet.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ver a ficha de {name}'**
+  String campaignOpenSheet(String name);
+
+  /// No description provided for @bossSheetPrepare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preparo'**
+  String get bossSheetPrepare;
+
+  /// No description provided for @bossSheetPrepareHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cada dia de treino vale 1 ponto, até a sua meta da semana. Descansar nunca tira pontos.'**
+  String get bossSheetPrepareHint;
+
+  /// No description provided for @bossSheetTrain.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treine {attribute} enquanto se prepara e comece a luta com vantagem.'**
+  String bossSheetTrain(String attribute);
+
+  /// No description provided for @bossSheetTrained.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você treinou {attribute}: vai começar a luta com vantagem.'**
+  String bossSheetTrained(String attribute);
+
+  /// No description provided for @bossSheetChoose.
+  ///
+  /// In pt, this message translates to:
+  /// **'Me preparar para ele'**
+  String get bossSheetChoose;
+
+  /// No description provided for @bossSheetChosen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus treinos contam para esta luta'**
+  String get bossSheetChosen;
+
+  /// No description provided for @bossSheetSwitch.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você está se preparando para {name}. Os pontos de lá ficam guardados.'**
+  String bossSheetSwitch(String name);
+
+  /// No description provided for @bossSheetStudy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Estudo'**
+  String get bossSheetStudy;
+
+  /// No description provided for @bossSheetStudyHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descubra na história. Quem luta sem saber nada costuma perder.'**
+  String get bossSheetStudyHint;
+
+  /// No description provided for @discoveryBlow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Golpe'**
+  String get discoveryBlow;
+
+  /// No description provided for @discoveryWeakness.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fraqueza'**
+  String get discoveryWeakness;
+
+  /// No description provided for @discoveryTerritory.
+  ///
+  /// In pt, this message translates to:
+  /// **'Território'**
+  String get discoveryTerritory;
+
+  /// No description provided for @discoveryMotive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Motivo'**
+  String get discoveryMotive;
+
+  /// No description provided for @discoveryRumor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Só um boato por enquanto. Falta confirmar.'**
+  String get discoveryRumor;
+
+  /// No description provided for @bossSheetGoals.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que fazer agora'**
+  String get bossSheetGoals;
+
+  /// No description provided for @bossSheetHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que você tem a favor'**
+  String get bossSheetHelp;
+
+  /// No description provided for @bossSheetAlly.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} vai lutar ao seu lado'**
+  String bossSheetAlly(String name);
+
+  /// No description provided for @bossSheetContracts.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{1 contrato quebrado} other{{count} contratos quebrados}}: ele tem menos vida'**
+  String bossSheetContracts(int count);
+
+  /// No description provided for @bossSheetHonestDice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os dados dele já não são viciados'**
+  String get bossSheetHonestDice;
+
+  /// No description provided for @bossSheetRelic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Relíquia levada para a luta'**
+  String get bossSheetRelic;
+
+  /// No description provided for @bossSheetRelicNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nenhuma'**
+  String get bossSheetRelicNone;
+
+  /// No description provided for @bossSheetFace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Confronto'**
+  String get bossSheetFace;
+
+  /// No description provided for @bossSheetNotReady.
+  ///
+  /// In pt, this message translates to:
+  /// **'{count, plural, =1{Falta 1 dia de treino} other{Faltam {count} dias de treino}} para você estar pronto.'**
+  String bossSheetNotReady(int count);
+
+  /// No description provided for @bossSheetFar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você está pronto, mas longe. Viaje até: {place}.'**
+  String bossSheetFar(String place);
+
+  /// No description provided for @bossSheetWarnBlind.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você sabe pouco sobre ele. A luta vai ser bem mais difícil.'**
+  String get bossSheetWarnBlind;
+
+  /// No description provided for @bossSheetWarnLock.
+  ///
+  /// In pt, this message translates to:
+  /// **'A defesa dele continua de pé. Quase nada vai feri-lo.'**
+  String get bossSheetWarnLock;
+
+  /// No description provided for @bossSheetLoss.
+  ///
+  /// In pt, this message translates to:
+  /// **'Perder custa metade do Preparo e uma Ferida.'**
+  String get bossSheetLoss;
+
+  /// No description provided for @wayFight.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lutar'**
+  String get wayFight;
+
+  /// No description provided for @wayParley.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conversar'**
+  String get wayParley;
+
+  /// No description provided for @wayDice.
+  ///
+  /// In pt, this message translates to:
+  /// **'Jogar dados'**
+  String get wayDice;
+
+  /// No description provided for @wayReunion.
+  ///
+  /// In pt, this message translates to:
+  /// **'Levar Alda até ele'**
+  String get wayReunion;
+
+  /// No description provided for @destinyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que será de {name}?'**
+  String destinyTitle(String name);
+
+  /// No description provided for @destinyForever.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esta escolha é para sempre.'**
+  String get destinyForever;
+
+  /// No description provided for @destinyButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Decidir o destino de {name}'**
+  String destinyButton(String name);
+
+  /// No description provided for @destinyAllied.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aliança'**
+  String get destinyAllied;
+
+  /// No description provided for @destinyAlliedHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você sabe por que ele faz o que faz, e pode oferecer outra coisa.'**
+  String get destinyAlliedHint;
+
+  /// No description provided for @destinySubdued.
+  ///
+  /// In pt, this message translates to:
+  /// **'Submissão'**
+  String get destinySubdued;
+
+  /// No description provided for @destinySubduedHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ele obedece, sem querer. Ninguém esquece quem mandou.'**
+  String get destinySubduedHint;
+
+  /// No description provided for @destinyDead.
+  ///
+  /// In pt, this message translates to:
+  /// **'Morte'**
+  String get destinyDead;
+
+  /// No description provided for @destinyDeadHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acaba aqui. Ele nunca mais volta.'**
+  String get destinyDeadHint;
+
+  /// No description provided for @destinyFree.
+  ///
+  /// In pt, this message translates to:
+  /// **'Liberdade'**
+  String get destinyFree;
+
+  /// No description provided for @destinyFreeHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ele vai embora vivo. O que fizer depois é com ele.'**
+  String get destinyFreeHint;
+
+  /// No description provided for @bookButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Decidir o que fazer com o livro'**
+  String get bookButton;
+
+  /// No description provided for @bookTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O livro dos contratos'**
+  String get bookTitle;
+
+  /// No description provided for @bookBurn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Queimar'**
+  String get bookBurn;
+
+  /// No description provided for @bookBurnHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Todos que assinaram ficam livres, na mesma hora.'**
+  String get bookBurnHint;
+
+  /// No description provided for @bookKeep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ficar com ele'**
+  String get bookKeep;
+
+  /// No description provided for @bookKeepHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'+{percent}% de vida nas lutas da história. Essa vida sai de quem assinou.'**
+  String bookKeepHint(int percent);
+
+  /// No description provided for @decisionLater.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pensar mais um pouco'**
+  String get decisionLater;
+
+  /// No description provided for @tableButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ir para a mesa de dados'**
+  String get tableButton;
+
+  /// No description provided for @tableTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'A mesa de {name}'**
+  String tableTitle(String name);
+
+  /// No description provided for @tableRules.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vence quem ganhar {rounds} rodadas primeiro. Some mais que a casa: empate é dela. Toque nos dados que quer rolar de novo.'**
+  String tableRules(int rounds);
+
+  /// No description provided for @tableLoaded.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os dados dele caem no 6 mais do que deviam.'**
+  String get tableLoaded;
+
+  /// No description provided for @tableHonest.
+  ///
+  /// In pt, this message translates to:
+  /// **'Os dados na mão dele são os de Olavo: honestos.'**
+  String get tableHonest;
+
+  /// No description provided for @tableHouse.
+  ///
+  /// In pt, this message translates to:
+  /// **'Casa'**
+  String get tableHouse;
+
+  /// No description provided for @tableYou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você'**
+  String get tableYou;
+
+  /// No description provided for @tableTotal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Total: {total}'**
+  String tableTotal(int total);
+
+  /// No description provided for @tableRounds.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rodadas: {mine} a {theirs}'**
+  String tableRounds(int mine, int theirs);
+
+  /// No description provided for @tableExtra.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rolagens extras: {count}'**
+  String tableExtra(int count);
+
+  /// No description provided for @tableMatchChance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Chance de vencer o jogo, jogando bem: {percent}%'**
+  String tableMatchChance(int percent);
+
+  /// No description provided for @tableRoundChance.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rolando estes dados, você passa a casa em {percent}% das vezes.'**
+  String tableRoundChance(int percent);
+
+  /// No description provided for @tableRoll.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rolar de novo os escolhidos'**
+  String get tableRoll;
+
+  /// No description provided for @tableNoRolls.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já rolou de novo nesta rodada.'**
+  String get tableNoRolls;
+
+  /// No description provided for @tableSettle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Parar assim'**
+  String get tableSettle;
+
+  /// No description provided for @tableNext.
+  ///
+  /// In pt, this message translates to:
+  /// **'Próxima rodada'**
+  String get tableNext;
+
+  /// No description provided for @tableRoundWon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rodada sua.'**
+  String get tableRoundWon;
+
+  /// No description provided for @tableRoundLost.
+  ///
+  /// In pt, this message translates to:
+  /// **'Rodada da casa.'**
+  String get tableRoundLost;
+
+  /// No description provided for @tableWon.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você venceu a casa.'**
+  String get tableWon;
+
+  /// No description provided for @tableLost.
+  ///
+  /// In pt, this message translates to:
+  /// **'A casa venceu.'**
+  String get tableLost;
+
+  /// No description provided for @tableFlip.
+  ///
+  /// In pt, this message translates to:
+  /// **'Virar a mesa e lutar'**
+  String get tableFlip;
+
+  /// No description provided for @tableFlipHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ele vai estar esperando: lutará com os dados viciados.'**
+  String get tableFlipHint;
+
+  /// No description provided for @tableDie.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dado {index}: {value}'**
+  String tableDie(int index, int value);
+
+  /// No description provided for @tableDieChosen.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dado {index}: {value}, escolhido'**
+  String tableDieChosen(int index, int value);
+
+  /// No description provided for @tableLeave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Levantar e voltar depois'**
+  String get tableLeave;
+
+  /// No description provided for @combatIntentUnknown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você não sabe ler o próximo golpe dele.'**
+  String get combatIntentUnknown;
+
+  /// No description provided for @combatLockNoticed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seus golpes quase não o ferem. Só um 20 natural atravessa.'**
+  String get combatLockNoticed;
+
+  /// No description provided for @combatRetreat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recuar'**
+  String get combatRetreat;
+
+  /// No description provided for @combatRetreatHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Recuar custa metade do Preparo e não deixa Ferida.'**
+  String get combatRetreatHint;
+
+  /// No description provided for @combatRetreatTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você recuou'**
+  String get combatRetreatTitle;
+
+  /// No description provided for @combatRetreatBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você saiu inteiro. Ainda falta descobrir como atravessar a defesa dele.'**
+  String get combatRetreatBody;
+
+  /// No description provided for @combatAllyUp.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} luta ao seu lado'**
+  String combatAllyUp(String name);
+
+  /// No description provided for @combatAllyHurt.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} está ferida'**
+  String combatAllyHurt(String name);
+
+  /// No description provided for @combatAllyDown.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} está fora da luta'**
+  String combatAllyDown(String name);
+
+  /// No description provided for @combatHouseDie.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dado da casa: {value}'**
+  String combatHouseDie(int value);
+
+  /// No description provided for @combatHouseDieLow.
+  ///
+  /// In pt, this message translates to:
+  /// **'A sorte está com você: seus golpes ferem mais.'**
+  String get combatHouseDieLow;
+
+  /// No description provided for @combatHouseDieMid.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nada acontece nesta rodada.'**
+  String get combatHouseDieMid;
+
+  /// No description provided for @combatHouseDieFive.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ele vai recuperar vida no fim da rodada.'**
+  String get combatHouseDieFive;
+
+  /// No description provided for @combatHouseDieSix.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ele vai bater duas vezes. Defender ajuda.'**
+  String get combatHouseDieSix;
+
+  /// No description provided for @combatLogAllyStrike.
+  ///
+  /// In pt, this message translates to:
+  /// **'T{turn}: {name} acerta ({damage} de dano)'**
+  String combatLogAllyStrike(int turn, String name, int damage);
+
+  /// No description provided for @combatLogAllyMissed.
+  ///
+  /// In pt, this message translates to:
+  /// **'T{turn}: {name} erra o golpe'**
+  String combatLogAllyMissed(int turn, String name);
+
+  /// No description provided for @combatLogAllyBlocks.
+  ///
+  /// In pt, this message translates to:
+  /// **'T{turn}: {name} segura o golpe pesado no seu lugar'**
+  String combatLogAllyBlocks(int turn, String name);
+
+  /// No description provided for @combatLogAllySteals.
+  ///
+  /// In pt, this message translates to:
+  /// **'T{turn}: {name} aparece onde ele não olhava, e ele perde a vez'**
+  String combatLogAllySteals(int turn, String name);
+
+  /// No description provided for @combatLogAllyHurt.
+  ///
+  /// In pt, this message translates to:
+  /// **'T{turn}: {name} é ferida'**
+  String combatLogAllyHurt(int turn, String name);
+
+  /// No description provided for @combatLogAllyFell.
+  ///
+  /// In pt, this message translates to:
+  /// **'T{turn}: {name} cai e sai da luta'**
+  String combatLogAllyFell(int turn, String name);
+
+  /// No description provided for @combatLogLockHeld.
+  ///
+  /// In pt, this message translates to:
+  /// **'T{turn}: a defesa dele segura quase todo o golpe'**
+  String combatLogLockHeld(int turn);
+
+  /// No description provided for @combatLogHouseLuck.
+  ///
+  /// In pt, this message translates to:
+  /// **'T{turn}: o dado da casa ajudou você'**
+  String combatLogHouseLuck(int turn);
+
+  /// No description provided for @combatLogHouseHeal.
+  ///
+  /// In pt, this message translates to:
+  /// **'T{turn}: o dado dá 5, e ele recupera {heal} de vida'**
+  String combatLogHouseHeal(int turn, int heal);
+
+  /// No description provided for @combatLogHouseBlow.
+  ///
+  /// In pt, this message translates to:
+  /// **'T{turn}: o dado dá 6, e ele bate de novo ({damage} de dano)'**
+  String combatLogHouseBlow(int turn, int damage);
+
+  /// No description provided for @combatLogRetreat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você recua'**
+  String get combatLogRetreat;
+
+  /// No description provided for @combatBeastWonBody.
+  ///
+  /// In pt, this message translates to:
+  /// **'A fera caiu. O que ela carregava agora é seu.'**
+  String get combatBeastWonBody;
+
+  /// No description provided for @changeBossSettled.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name}: {destiny}'**
+  String changeBossSettled(String name, String destiny);
+
+  /// No description provided for @changeRelic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Relíquia: {name}'**
+  String changeRelic(String name);
+
+  /// No description provided for @changeDiscovery.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descoberta ({discovery}) sobre {name}: {text}'**
+  String changeDiscovery(String discovery, String name, String text);
+
+  /// No description provided for @changeDiscoveryRumor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Boato ({discovery}) sobre {name}. Falta confirmar'**
+  String changeDiscoveryRumor(String discovery, String name);
+
+  /// No description provided for @changeKey.
+  ///
+  /// In pt, this message translates to:
+  /// **'A defesa de {name} já pode ser vencida'**
+  String changeKey(String name);
+
+  /// No description provided for @changeAlly.
+  ///
+  /// In pt, this message translates to:
+  /// **'{ally} vai enfrentar {name} com você'**
+  String changeAlly(String ally, String name);
+
+  /// No description provided for @changeContract.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contrato quebrado: {name} perdeu parte da força'**
+  String changeContract(String name);
+
+  /// No description provided for @changeGoal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Objetivo: {text}'**
+  String changeGoal(String text);
+
+  /// No description provided for @changePreparationLost.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu Preparo contra {name} caiu para {points} de {needed}'**
+  String changePreparationLost(String name, int points, int needed);
+
+  /// No description provided for @changeRumor.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você ouviu falar de: {name}'**
+  String changeRumor(String name);
+
+  /// No description provided for @changeBookBurned.
+  ///
+  /// In pt, this message translates to:
+  /// **'O livro dos contratos virou cinza'**
+  String get changeBookBurned;
+
+  /// No description provided for @changeBookKept.
+  ///
+  /// In pt, this message translates to:
+  /// **'O livro dos contratos está com você'**
+  String get changeBookKept;
+
+  /// No description provided for @storyMustDecide.
+  ///
+  /// In pt, this message translates to:
+  /// **'A história espera a sua decisão.'**
+  String get storyMustDecide;
 }
 
 class _AppLocalizationsDelegate

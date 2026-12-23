@@ -6,6 +6,8 @@ import 'package:app/core/game/exercise_taxonomy.dart';
 import 'package:app/core/game/hero_profile.dart';
 import 'package:app/core/game/legendary_bosses.dart';
 import 'package:app/core/game/quest_generator.dart';
+import 'package:app/core/game/world/campaign/campaign_catalog.dart';
+import 'package:app/core/game/world/campaign/campaign_state.dart';
 import 'package:app/core/game/world/world_catalog.dart';
 import 'package:app/core/game/world/world_events.dart';
 import 'package:app/core/game/world/world_state.dart';
@@ -81,6 +83,41 @@ void main() {
       for (final a in MarkAxis.values) 'markAxis.${a.name}',
       for (final r in WorldRegion.values) 'region.${r.name}.places',
       for (final c in CastMember.values) ...['cast.${c.name}.name', 'cast.${c.name}.role'],
+      for (final b in CampaignCatalog.bosses) ...[
+        if (b.lock != null) 'lock.${b.lock!.name}',
+        if (b.chapter case final chapter?) ...[
+          'campaign.${b.id}.about',
+          'rumor.${b.id}',
+          'confront.${b.id}',
+          for (final d in Discovery.values) ...['study.${b.id}.${d.name}.known', 'study.${b.id}.${d.name}.where'],
+          for (final d in BossDestiny.values) 'destiny.${b.id}.${d.name}',
+          if (b.lock != null) ...['lock.${b.id}.closed', 'lock.${b.id}.open'],
+          if (chapter.ways.contains(VictoryWay.parley)) 'confront.${b.id}.parley',
+          if (chapter.ways.contains(VictoryWay.reunion)) 'confront.${b.id}.reunion',
+        ],
+      ],
+      for (final l in CampaignCatalog.leads) ...[
+        'lead.${l.id}.label',
+        'lead.${l.id}.action',
+        'lead.${l.id}.truth',
+        if (l.hasSign) 'lead.${l.id}.sign',
+        if (l.goalUntil != null) 'lead.${l.id}.goal',
+      ],
+      for (final b in LegendaryBeast.values)
+        if (b.isWritten) ...[
+          'rumor.${b.name}',
+          'arenaNpc.${b.opponentId}.name',
+          'arenaNpc.${b.opponentId}.lore',
+          'relic.${b.relic.name}.name',
+          'relic.${b.relic.name}.text',
+        ],
+      for (final w in VictoryWay.values) 'confront.${w.name}.action',
+      for (final d in BossDestiny.values) 'destiny.${d.name}.action',
+      for (final f in BookFate.values) ...['book.${f.name}.action', 'book.${f.name}.told'],
+      for (final k in ['open', 'won', 'lost', 'retreat', 'parley.failed', 'dice.told', 'dice.flip', 'dice.won', 'dice.lost'])
+        'confront.$k',
+      for (final k in ['0', '1', '2', 'disaster']) 'leadFail.$k',
+      'leadCost',
       for (final c in SecretClue.values) 'clue.${c.name}',
       for (final o in HeroOrigin.values) 'opening.origin.${o.name}',
       for (final c in StoryOpening.gateChoices) ...['opening.choice.${c.id}.label', 'opening.choice.${c.id}.action'],

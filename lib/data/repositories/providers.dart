@@ -312,7 +312,7 @@ class ChronicleLimit extends Notifier<int> {
   void showMore() => state += pageSize;
 }
 
-final chronicleProvider = StreamProvider.autoDispose<List<ChronicleEntry>>(
+final chronicleProvider = StreamProvider.autoDispose<List<StoryChapterRow>>(
   (ref) => ref
       .watch(storyRepositoryProvider)
       .watchChronicle(limit: ref.watch(chronicleLimitProvider)),

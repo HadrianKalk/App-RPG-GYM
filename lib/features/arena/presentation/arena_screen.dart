@@ -16,7 +16,8 @@ import '../../../core/game/attributes.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/hero_appearance.dart';
 import '../../../core/game/legendary_bosses.dart';
-import '../../../core/game/story.dart';
+import '../../../core/game/world/campaign/campaign_catalog.dart';
+import '../../../core/game/world/world_events.dart';
 import '../../../data/repositories/character_repository.dart';
 import '../../../data/repositories/combat_repository.dart';
 import '../../../data/repositories/providers.dart';
@@ -34,15 +35,11 @@ enum CombatHubMode { duels, tournaments, dungeons, legendary }
 /// at top, 1v1 Duels, Tournaments, Dungeons, and 18 Weekly Legendary Bosses),
 /// animated D20 combat, and quick access to the Tester Mode sandbox.
 class ArenaScreen extends ConsumerStatefulWidget {
-  const ArenaScreen({super.key, this.storyCombat, this.storyHero})
-      : assert((storyCombat == null) == (storyHero == null));
+  const ArenaScreen({super.key, this.storyFight});
 
   /// When set, the screen only plays this Story fight and pops with the
   /// decided [CombatEncounter].
-  final StoryCombatSpec? storyCombat;
-
-  /// Hero as the story sees it, with wounds.
-  final CombatStats? storyHero;
+  final CombatEncounter? storyFight;
 
   @override
   ConsumerState<ArenaScreen> createState() => _ArenaScreenState();
@@ -418,7 +415,8 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
         final firstUnlock =
             await ref.read(combatRepositoryProvider).finishMatch(
                   opponent: next.opponent,
-                  victory: next.status == CombatStatus.victory,
+                  // Beasts are not part of the Arena: their prize is the relic.
+                  victory: next.status == CombatStatus.victory && _hasReward(next),
                   spentInspiration: next.inspirationUsed,
                 );
         if (mounted) {
@@ -429,6 +427,11 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
       }
     }
   }
+
+  static bool _hasReward(CombatEncounter e) => e.opponent.reward.titleId.isNotEmpty;
+
+  /// Leaves a fight that cannot be won now.
+  void _retreat() => setState(() => _encounter = CombatEngine.retreat(_encounter!));
 
   void _advanceTournamentRound() {
     final run = _tournamentRun;
@@ -445,7 +448,7 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
     await heroRepo.setEquippedTitle(reward.titleId);
     await heroRepo.setEquippedCosmetic(reward.cosmeticId);
     if (mounted) {
-      if (widget.storyCombat != null) {
+      if (widget.storyFight != null) {
         Navigator.of(context).pop(_encounter);
         return;
       }
@@ -468,18 +471,12 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
     final char = charAsync.value;
     final arena = arenaAsync.value;
 
-    final storyCombat = widget.storyCombat;
-    if (storyCombat != null && char != null) {
-      // Starts once: later rebuilds keep the running fight.
-      _encounter ??= StoryEngine.startStoryCombat(
-        hero: widget.storyHero!,
-        spec: storyCombat,
-        availableInspiration: char.inspirationCount,
-      );
-    }
+    final storyFight = widget.storyFight;
+    // Starts once: later rebuilds keep the running fight.
+    _encounter ??= storyFight;
 
     final scaffold = Scaffold(
-      appBar: storyCombat == null
+      appBar: storyFight == null
           ? GameAppBar(title: l10n.combatHubTitle)
           : AppBar(title: Text(l10n.storyTitle), automaticallyImplyLeading: false),
       body: Builder(
@@ -524,11 +521,13 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
                 onAction: _executeAction,
                 onNextTournamentRound: _advanceTournamentRound,
                 onEquipReward: () => _equipReward(_encounter!.opponent.reward),
-                backLabel: storyCombat == null
+                onRetreat: _retreat,
+                isStory: storyFight != null,
+                backLabel: storyFight == null
                     ? l10n.combatBackToArena
                     : l10n.storyCombatContinue,
                 onBackToRoster: () {
-                  if (widget.storyCombat != null) {
+                  if (storyFight != null) {
                     Navigator.of(context).pop(_encounter);
                     return;
                   }
@@ -583,7 +582,7 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
         },
       ),
     );
-    if (storyCombat == null) return scaffold;
+    if (storyFight == null) return scaffold;
     // A story fight has consequences, so it cannot be left half-way.
     return PopScope(
       canPop: _encounter != null && _encounter!.status != CombatStatus.ongoing,
@@ -1731,6 +1730,8 @@ class _ActiveCombatView extends StatelessWidget {
     required this.onNextTournamentRound,
     required this.onEquipReward,
     required this.onBackToRoster,
+    required this.onRetreat,
+    required this.isStory,
     required this.backLabel,
   });
 
@@ -1748,11 +1749,25 @@ class _ActiveCombatView extends StatelessWidget {
   final VoidCallback onEquipReward;
   final VoidCallback onBackToRoster;
 
+  final VoidCallback onRetreat;
+
+  /// Losing or retreating has consequences told by the story.
+  final bool isStory;
+
   /// Text of the button that leaves a finished fight.
   final String backLabel;
 
+  /// Bosses of the story only show what is coming to whoever studied them.
+  bool get _seesIntent => encounter.story?.seesBlow ?? true;
+
+  String _allyName(BuildContext context) => switch (encounter.story?.ally) {
+        final ally? => context.game.castName(CastMember.values.byName(ally.name)),
+        null => '',
+      };
+
   String _intentText(BuildContext context, EnemyIntent intent) {
     final l10n = context.l10n;
+    if (!_seesIntent) return l10n.combatIntentUnknown;
     return switch (intent) {
       EnemyIntent.strike => l10n.combatIntentStrike,
       EnemyIntent.heavyBlow => l10n.combatIntentHeavy,
@@ -1812,9 +1827,65 @@ class _ActiveCombatView extends StatelessWidget {
         l10n.combatLogLegendaryFocusDrain(entry.turn, entry.damage),
       CombatLogKind.legendarySurge =>
         l10n.combatLogLegendarySurge(entry.turn, entry.damage),
+      CombatLogKind.allyStrike =>
+        l10n.combatLogAllyStrike(entry.turn, _allyName(context), entry.damage),
+      CombatLogKind.allyMissed => l10n.combatLogAllyMissed(entry.turn, _allyName(context)),
+      CombatLogKind.allyMoment => switch (encounter.story?.ally?.moment) {
+          AllyMoment.blocksHeavyBlow => l10n.combatLogAllyBlocks(entry.turn, _allyName(context)),
+          _ => l10n.combatLogAllySteals(entry.turn, _allyName(context)),
+        },
+      CombatLogKind.allyHurt => l10n.combatLogAllyHurt(entry.turn, _allyName(context)),
+      CombatLogKind.allyFell => l10n.combatLogAllyFell(entry.turn, _allyName(context)),
+      CombatLogKind.lockHeld => l10n.combatLogLockHeld(entry.turn),
+      CombatLogKind.houseLuck => l10n.combatLogHouseLuck(entry.turn),
+      CombatLogKind.houseHeal => l10n.combatLogHouseHeal(entry.turn, entry.heal),
+      CombatLogKind.houseBlow => l10n.combatLogHouseBlow(entry.turn, entry.damage),
+      CombatLogKind.retreat => l10n.combatLogRetreat,
       CombatLogKind.victory => l10n.combatVictoryTitle,
       CombatLogKind.defeat => l10n.combatDefeatTitle,
     };
+  }
+
+  /// What the campaign brings to this turn: the die of the house, the lock
+  /// and whoever fights beside the hero.
+  List<Widget> _storyLines(BuildContext context) {
+    final l10n = context.l10n;
+    final story = encounter.story;
+    if (story == null) return const [];
+    Widget line(String text, Color color, {Key? key}) => Padding(
+          key: key,
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            text,
+            style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
+          ),
+        );
+    final name = _allyName(context);
+    return [
+      if (story.houseDie case final die?)
+        line(
+          '${l10n.combatHouseDie(die)}. ${switch (die) {
+            <= 2 => l10n.combatHouseDieLow,
+            5 => l10n.combatHouseDieFive,
+            6 => l10n.combatHouseDieSix,
+            _ => l10n.combatHouseDieMid,
+          }}',
+          die >= 5 ? AppTheme.dangerRed : AppTheme.emberGoldLight,
+          key: const Key('combat_house_die'),
+        ),
+      if (story.isLocked && story.hasNoticedLock)
+        line(l10n.combatLockNoticed, AppTheme.dangerRed, key: const Key('combat_lock')),
+      if (story.ally != null)
+        line(
+          !story.isAllyUp
+              ? l10n.combatAllyDown(name)
+              : story.allyHits > 0
+                  ? l10n.combatAllyHurt(name)
+                  : l10n.combatAllyUp(name),
+          story.isAllyUp ? AppTheme.emberGold : AppTheme.dullSilver,
+          key: const Key('combat_ally'),
+        ),
+    ];
   }
 
   @override
@@ -1823,6 +1894,7 @@ class _ActiveCombatView extends StatelessWidget {
     final game = context.game;
     final display = DisplayFont.from(context);
     final npc = encounter.opponent;
+    final hasReward = npc.reward.titleId.isNotEmpty;
     final skill = encounter.skill;
     final ongoing = encounter.status == CombatStatus.ongoing;
     final isRoundVictory =
@@ -1841,8 +1913,8 @@ class _ActiveCombatView extends StatelessWidget {
       children: [
         // --- Opponent Panel -------------------------------------------------
         PixelFrame(
-          highlight: encounter.enemyIntent == EnemyIntent.heavyBlow,
-          color: encounter.enemyIntent == EnemyIntent.heavyBlow
+          highlight: _seesIntent && encounter.enemyIntent == EnemyIntent.heavyBlow,
+          color: _seesIntent && encounter.enemyIntent == EnemyIntent.heavyBlow
               ? AppTheme.darkBlood
               : AppTheme.castIron,
           child: Column(
@@ -1905,13 +1977,14 @@ class _ActiveCombatView extends StatelessWidget {
               Text(
                 _intentText(context, encounter.enemyIntent),
                 style: TextStyle(
-                  color: encounter.enemyIntent == EnemyIntent.heavyBlow
+                  color: _seesIntent && encounter.enemyIntent == EnemyIntent.heavyBlow
                       ? AppTheme.emberGold
                       : AppTheme.dullSilver,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
               ),
+              if (ongoing) ..._storyLines(context),
             ],
           ),
         ),
@@ -2065,6 +2138,20 @@ class _ActiveCombatView extends StatelessWidget {
                 ? () => onAction(CombatAction.heroicInspiration)
                 : null,
           ),
+          if (encounter.canRetreat) ...[
+            const SizedBox(height: 14),
+            Text(
+              l10n.combatRetreatHint,
+              style: const TextStyle(color: AppTheme.dullSilver, fontSize: 12),
+            ),
+            const SizedBox(height: 6),
+            PixelButton(
+              key: const Key('combat_retreat_btn'),
+              label: l10n.combatRetreat,
+              variant: PixelButtonVariant.secondary,
+              onPressed: busy ? null : onRetreat,
+            ),
+          ],
         ] else if (isRoundVictory) ...[
           PixelFrame(
             highlight: true,
@@ -2112,14 +2199,17 @@ class _ActiveCombatView extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  firstUnlock
-                      ? l10n.combatUnlockedReward
-                      : l10n.combatAlreadyUnlocked,
+                  !hasReward
+                      ? l10n.combatBeastWonBody
+                      : firstUnlock
+                          ? l10n.combatUnlockedReward
+                          : l10n.combatAlreadyUnlocked,
                   style: const TextStyle(
                     color: AppTheme.dullSilver,
                     fontSize: 12,
                   ),
                 ),
+                if (hasReward) ...[
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -2141,11 +2231,12 @@ class _ActiveCombatView extends StatelessWidget {
                   label: l10n.combatEquipNow,
                   onPressed: busy ? null : onEquipReward,
                 ),
+                ],
                 const SizedBox(height: 8),
                 PixelButton(
                   key: const Key('combat_back_to_arena_btn'),
                   label: backLabel,
-                  variant: PixelButtonVariant.secondary,
+                  variant: hasReward ? PixelButtonVariant.secondary : PixelButtonVariant.primary,
                   onPressed: busy ? null : onBackToRoster,
                 ),
               ],
@@ -2158,12 +2249,16 @@ class _ActiveCombatView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.combatDefeatTitle,
+                  encounter.status == CombatStatus.retreat
+                      ? l10n.combatRetreatTitle
+                      : l10n.combatDefeatTitle,
                   style: display.style(28, color: AppTheme.emberGold),
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  l10n.combatDefeatBody,
+                  encounter.status == CombatStatus.retreat
+                      ? l10n.combatRetreatBody
+                      : l10n.combatDefeatBody,
                   style: const TextStyle(
                     color: AppTheme.ashWhite,
                     fontSize: 12,

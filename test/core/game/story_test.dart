@@ -53,20 +53,18 @@ void main() {
       expect(LegendaryBossCatalog.byId(arc.weeklyBossId), isNotNull);
     });
 
-    test('startStoryCombat launches weakened Legendary Boss encounters (0 XP)', () {
+    test('startStoryCombat starts the hunt of a legendary beast', () {
       final encounter = StoryEngine.startStoryCombat(
         hero: sampleStats(),
         spec: const StoryCombatSpec(
           tier: StoryCombatTier.legendary,
-          opponentId: 'boss_satorion',
-          weaknessStacks: 5,
-          reason: 'Sanctum showdown',
+          opponentId: 'beast_siegeBoar',
+          reason: 'Hunt',
         ),
         availableInspiration: 1,
       );
-      expect(encounter.isLegendary, isTrue);
-      expect(encounter.weaknessStacks, 5);
-      expect(encounter.opponent.id, 'boss_satorion');
+      expect(encounter.isLegendary, isFalse);
+      expect(encounter.opponent.id, 'beast_siegeBoar');
     });
 
     test('CampaignMemory round-trips compact JSON with bounded lists', () {
@@ -136,6 +134,7 @@ void main() {
       expect(checkEn.triggerType, StoryTriggerType.skillCheck);
       expect(checkEn.skillCheck?.attribute, Attribute.intelligence);
 
+      // No free text reaches a boss: only a confrontation of the campaign does.
       final bossChallenge = await narrator.advanceScene(
         StoryNarrationContext(
           languageCode: 'pt',
@@ -145,12 +144,11 @@ void main() {
           heroStats: sampleStats(),
           arc: arc,
           habits: habits,
-          playerInput: 'Vou desafiar o chefe lendário agora!',
+          playerInput: 'Vou atacar o chefe lendário agora!',
         ),
       );
       expect(bossChallenge.triggerType, StoryTriggerType.combatTrigger);
-      expect(bossChallenge.combatTrigger?.tier, StoryCombatTier.legendary);
-      expect(bossChallenge.combatTrigger?.opponentId, arc.weeklyBossId);
+      expect(ArenaCatalog.byId(bossChallenge.combatTrigger!.opponentId), isNotNull);
     });
   });
 }

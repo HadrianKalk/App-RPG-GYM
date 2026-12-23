@@ -4,11 +4,15 @@ import 'package:app/core/game/hero_profile.dart';
 import 'package:app/core/game/legendary_bosses.dart';
 import 'package:app/core/game/story.dart';
 import 'package:app/core/game/world/world_engine.dart';
+import 'package:app/core/game/world/campaign/campaign_state.dart';
+import 'package:app/core/game/world/world_catalog.dart';
 import 'package:app/core/game/xp_event.dart';
 import 'package:app/data/database.dart';
 import 'package:app/data/repositories/character_repository.dart';
 import 'package:app/data/repositories/hero_repository.dart';
 import 'package:app/data/repositories/providers.dart';
+import 'package:app/data/repositories/story_repository.dart';
+import 'package:app/data/repositories/world_repository.dart';
 import 'package:app/features/arena/presentation/arena_screen.dart';
 import 'package:app/features/story/domain/story_narrator.dart';
 import 'package:app/features/story/domain/template_story_narrator.dart';
@@ -25,7 +29,8 @@ void main() {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
   });
 
-  Future<AppDatabase> seedHeroDb(WidgetTester tester) async {
+  /// With [isAtBoss], the hero trained enough and stands at the door of one.
+  Future<AppDatabase> seedHeroDb(WidgetTester tester, {bool isAtBoss = false}) async {
     final db = AppDatabase(NativeDatabase.memory());
     await tester.runAsync(() async {
       await HeroRepository(db).createHero(
@@ -52,6 +57,20 @@ void main() {
               timestamp: DateTime.now(),
             ),
           );
+      if (isAtBoss) {
+        await WorldRepository(db, StoryRepository(db)).update(
+          (w) => w.copyWith(
+            sceneCount: 5,
+            currentRegion: WorldRegion.obsidianGate,
+            campaign: const CampaignState(
+              target: 'boss_gonnir',
+              heard: {'boss_gonnir'},
+              preparation: {'boss_gonnir': 7},
+            ),
+          ),
+          now: DateTime.now(),
+        );
+      }
     });
     return db;
   }
@@ -91,8 +110,6 @@ void main() {
       await settle(tester);
 
       expect(find.byKey(const Key('story_scene_card')), findsOneWidget);
-      // The weekly boss has its own group.
-      expect(find.byKey(const Key('story_challenge_boss_btn')), findsNothing);
 
       // Force natural 2 (normal miss vs DC 13+) via TesterModeNotifier so the
       // Inspiration Re-roll flow triggers before combat escalation.
@@ -168,7 +185,7 @@ void main() {
   testWidgets(
     'a story fight opens over the story, cannot be left half-way and is narrated',
     (tester) async {
-      final db = await seedHeroDb(tester);
+      final db = await seedHeroDb(tester, isAtBoss: true);
       await tester.pumpWidget(
         ProviderScope(
           overrides: [databaseProvider.overrideWithValue(db)],
@@ -182,10 +199,18 @@ void main() {
       );
       await settle(tester);
 
-      await tester.tap(find.byKey(const Key('section_boss')));
+      // The door of a boss the hero is ready for is among the actions.
+      final door = find.byKey(const Key('story_choice_confront'));
+      await tester.scrollUntilVisible(door, 200, scrollable: find.byType(Scrollable).first);
+      await tester.tap(door);
       await settle(tester);
-      expect(find.byKey(const Key('story_scene_card')), findsNothing);
-      await tester.tap(find.byKey(const Key('story_challenge_boss_btn')));
+      final fightBtn = find.byKey(const Key('confront_fight'));
+      await tester.scrollUntilVisible(fightBtn, 200, scrollable: find.byType(Scrollable).last);
+      await tester.tap(fightBtn);
+      await settle(tester);
+      final start = find.byKey(const Key('story_fight_btn'));
+      await tester.scrollUntilVisible(start, 200, scrollable: find.byType(Scrollable).first);
+      await tester.tap(start);
       await settle(tester);
       expect(find.byKey(const Key('combat_stage_widget')), findsOneWidget);
 
@@ -227,7 +252,8 @@ void main() {
       expect(find.byKey(const Key('combat_stage_widget')), findsNothing);
       expect(find.byKey(const Key('story_scene_card')), findsOneWidget);
       final chapters = await tester.runAsync(() => db.select(db.storyChapters).get());
-      expect(chapters, hasLength(1));
+      // The confrontation and what came of it.
+      expect(chapters, hasLength(2));
       expect(tester.takeException(), isNull);
 
       await disposeApp(tester, db);
@@ -284,15 +310,6 @@ void main() {
       await tester.pump();
       expect(find.byKey(const Key('story_free_input')), findsNothing);
 
-      // The weekly boss waits for it too, and says why.
-      await tester.tap(find.byKey(const Key('section_boss')));
-      await settle(tester);
-      expect(find.textContaining('luta esperando por você na Cena'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('story_challenge_boss_btn')));
-      await settle(tester);
-      expect(find.byKey(const Key('combat_stage_widget')), findsNothing);
-      await tester.tap(find.byKey(const Key('section_scene')));
-      await settle(tester);
       await tester.tap(fight);
       await settle(tester);
       expect(find.byKey(const Key('combat_stage_widget')), findsOneWidget);

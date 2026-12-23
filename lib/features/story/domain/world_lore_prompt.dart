@@ -3,6 +3,9 @@ import '../../../core/game/attributes.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/hero_profile.dart';
 import '../../../core/game/story.dart';
+import '../../../core/game/world/campaign/campaign_catalog.dart';
+import '../../../core/game/world/campaign/campaign_rules.dart';
+import '../../../core/game/world/campaign/campaign_state.dart';
 import '../../../core/game/world/world_briefing.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_events.dart';
@@ -57,6 +60,8 @@ You are the Game Master of **${AppBrand.appName}**, an adult dark fantasy tablet
 - Everyone is born with an Ember in the chest. Whoever gives up goes cold and becomes **Slag**: the body keeps walking, the person is gone.
 - The eighteen Scourges were the keepers of the Furnaces. Each gave up in their own way, and that surrender became the vice they spread.
 - The hero is an anomaly: their Ember grows from their own real effort. Everybody wants to use them.
+- A Scourge is a real person with a story. The hero has to study them and train before a confrontation, and only the game opens one. Until then a Scourge is never met face to face: show their men, their closed doors, the people they broke. If the hero looks for a fight anyway, something plausible keeps them apart.
+- What beats a Scourge, their weak spot, their past and what they want is known only as far as THE SCOURGES HERE says. Nobody reveals more, and nobody makes something up about it.
 - MYSTERY: the powerful hide what feeds the remaining Furnaces. You know only what is under THE SECRET SO FAR. Never state or invent anything beyond it, not even as a rumor. Use only small, unexplained signs: names missing from lists, a sweet smell, torn records, people who change the subject. If the hero demands the answer, whoever knows it dies, is silenced, faints, or gives only a name or a place to look next.
 - Nobody is purely good. Helping one side always costs something with another.
 
@@ -79,6 +84,8 @@ $factions
 - If RETURNING CONSEQUENCES is present, it must drive this scene: show who or what came back because of that deed, by name.
 - KEY PEOPLE exist before the hero meets them. Prefer them to inventing someone new, use their exact `id` and name, and let what they hide show only in small ways.
 - EVENT and DISCOVERY, when present, come from the game and are part of the scene. Follow what they ask to the letter.
+- LEADS are trails the game offers as buttons in this scene. Do not repeat them in `choices` and never give away what they lead to. If the PLAYER INPUT is clearly a way of following one of them, answer `skillCheck` and put its id in `lead`.
+- SIGN and RUMOR, when present, are small and must appear in this scene, in passing: nobody explains them.
 - The hero belongs to one place at a time and only the game moves them. When MAP says ON THE ROAD, the scene happens between the two places and the hero does not arrive. When it says ARRIVAL, the hero is there by the end of the scene.
 - Whoever keeps a Furnace alight is spoken of. If a FURNACE WENT OUT, show in this scene somebody who trusted the hero paying for it.
 - Never offer a clean way out of every problem.
@@ -111,9 +118,11 @@ $factions
   "setting": "${_names(SceneSetting.values)}",
   "event": "id from EVENT, or null",
   "clueFound": false,
+  "rumorTold": false,
+  "lead": "id from LEADS when the PLAYER INPUT follows it, otherwise null",
   "triggerType": "narrative | skillCheck | combatTrigger | chapterComplete",
   "skillCheck": {"attribute": "${_names(Attribute.values)}", "difficulty": "easy | medium | hard | legendary", "intent": "...", "reason": "short label of the risk"},
-  "combatTrigger": {"tier": "normal | elite | legendary", "opponentId": "valid id from the turn", "reason": "short reason"},
+  "combatTrigger": {"tier": "normal | elite", "opponentId": "valid id from the turn", "reason": "short reason"},
   "choices": [{"id": "c1", "label": "button text, max 48 chars", "actionPrompt": "what the hero does", "triggerType": "narrative | skillCheck | combatTrigger", "attribute": "...", "difficulty": "...", "intent": "...", "combatTier": "...", "opponentId": "..."}],
   "deeds": [{"kind": "...", "targetId": "npc_id", "witnessIds": ["npc_id"], "targetUnaware": false, "note": "what happened, one sentence"}],
   "npcs": [{"id": "stable_snake_case", "name": "Name", "temper": "...", "faction": "id or null", "note": "where they stand now, one sentence"}],
@@ -130,7 +139,6 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
   /// [resultLine] is the final outcome of a roll or fight, if there was one.
   static String buildTurnPrompt(StoryNarrationContext ctx, {String? resultLine}) {
     final game = GameText(ctx.languageCode);
-    final boss = ctx.arc.weeklyBoss;
     final world = ctx.world;
     final briefing = WorldBriefing.of(world);
     final names = {for (final n in world.npcs.values) n.id: n.name};
@@ -240,14 +248,16 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
             '${d.isSecret ? '. It was a secret: now somebody found out' : ''}',
     ]);
 
-    final bossRegion = WorldRegion.forBoss(boss.id);
-    section('SCOURGE OF THE WEEK', [
-      'opponentId `${boss.id}`: ${game.legendaryBossName(boss.id)}, ${game.legendaryBossClass(boss.id)}. ${game.legendaryBossLore(boss.id)}',
-      'Threatens ${where(bossRegion)}. ${ctx.arc.bossDefeated ? 'Already beaten this week: do not bring it back.' : 'Still at large.'}',
-      if (world.currentRegion != bossRegion)
-        'It is far from here: at most a rumor. It is not one of the people in this scene.',
-      'Real discipline has weakened it: ${ctx.arc.weaknessStacks}/7 seals',
-      'Other opponentIds: ${ArenaCatalog.opponents.map((o) => o.id).join(', ')}',
+    section('THE SCOURGES HERE', _bossLines(world, game));
+
+    section('LEADS', [
+      if (ctx.lead == null && ctx.truth == null)
+        for (final l in CampaignRules.openLeads(world))
+          if (!l.isHunt) '`${l.id}`: ${game.leadLabel(l.id)}',
+    ]);
+
+    section('OPPONENTS', [
+      'Valid opponentIds: ${ArenaCatalog.opponents.map((o) => o.id).join(', ')}',
     ]);
 
     section('STORY SO FAR', ctx.arc.memory.recentSummaries);
@@ -271,11 +281,94 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
                   ? '(none) Open the campaign: put the hero somewhere concrete, with somebody who wants something from them now.'
                   : '(none) The hero returns to the story. Set the next scene.',
     );
-    final result = resultLine ?? _decisionLine(ctx, game);
+    final result = resultLine ??
+        _decisionLine(ctx, game) ??
+        (ctx.truth == null ? null : 'It happens exactly as told below. It is done and cannot fail.');
     if (result != null) buf.writeln('\n### GAME RESULT (final)\n$result');
+    if (ctx.lead case final lead? when ctx.truth == null) {
+      buf.writeln(
+        '\nThe hero was following this lead: "${game.leadLabel(lead.id)}". It does not work now, and they learn '
+        'nothing about it. Show what went wrong and that it can be tried again some other day.',
+      );
+    }
+    _writeTruth(buf, ctx, game);
     _writeLeg(buf, world, game);
     _writeTwist(buf, ctx, game, hasResult: result != null);
     return buf.toString();
+  }
+
+  /// What the game wrote for this turn, or the small things it asks for.
+  static void _writeTruth(StringBuffer buf, StoryNarrationContext ctx, GameText game) {
+    if (ctx.truth case final truth?) {
+      buf.writeln(
+        '\n### WHAT HAPPENS (written by the game)\n$truth\n\n'
+        'Tell exactly this as the scene, in your own prose. Keep every fact, name and number, and the lines '
+        'of speech that carry them. Add no fact about the people in it, and decide nothing it leaves open. '
+        'Answer with empty `deeds`, `facts` and `bonds`.',
+      );
+      return;
+    }
+    if (ctx.rumor case final rumor?) {
+      buf.writeln(
+        '\n### RUMOR (mandatory in this scene, unless the action needs a `skillCheck`)\n${game.rumor(rumor)}\n'
+        'Somebody nearby says it, in two sentences at most, and the scene goes on. Answer `rumorTold: true`.',
+      );
+    }
+    final sign = ctx.offered
+        .where((l) => l.id != ctx.lead?.id && CampaignRules.showsSign(ctx.world, l))
+        .firstOrNull;
+    if (sign != null) {
+      final isStronger = CampaignRules.isInsisting(ctx.world, sign);
+      buf.writeln(
+        '\n### SIGN (mandatory in this scene, unless the action needs a `skillCheck`)\n${game.leadSign(sign.id)}\n'
+        '${isStronger ? 'The hero ignored it before: this time it is impossible to miss. ' : ''}'
+        'Show it in one or two sentences and do not explain it.',
+      );
+    }
+  }
+
+  /// What is true and known about the Scourges of this place, and what became
+  /// of the ones already beaten anywhere.
+  static List<String> _bossLines(WorldState world, GameText game) {
+    String line(StoryBoss boss) {
+      final id = boss.id;
+      final known = [
+        for (final d in Discovery.values)
+          if (CampaignRules.knows(world, id, d)) game.studyKnown(id, d),
+      ];
+      return [
+        '${game.legendaryBossName(id)}.',
+        boss.chapter == null ? game.legendaryBossLore(id) : game.bossAbout(id),
+        if (boss.lock case final lock?) 'People say: "${game.lockWarning(lock)}"',
+        if (known.isNotEmpty) 'The hero found out: ${known.join(' ')}',
+        if (CampaignRules.allyAgainst(world, id) case final ally?)
+          '${game.castName(CastMember.values.byName(ally.name))} agreed to fight beside the hero.',
+        if (world.campaign.target == id) 'The hero is preparing to face them.',
+      ].join(' ');
+    }
+
+    String fate(BossDestiny d) => switch (d) {
+          BossDestiny.free => 'was beaten and let go',
+          BossDestiny.allied => 'was beaten and is now an ally of the hero',
+          BossDestiny.subdued => 'was beaten and obeys the hero, unwillingly',
+          BossDestiny.dead => 'was killed by the hero. Never bring them back',
+        };
+    final here = world.trip == null ? world.currentRegion : null;
+    return [
+      for (final b in CampaignCatalog.bosses)
+        if (CampaignRules.destinyOf(world, b.id) case final destiny?)
+          '${game.legendaryBossName(b.id)} ${fate(destiny)}.'
+        else if (world.campaign.pending?.bossId == b.id)
+          '${game.legendaryBossName(b.id)} lies beaten, waiting for the hero to decide their fate. Never decide it.'
+        else if (WorldMap.regionOf(b.id) == here || world.campaign.target == b.id)
+          line(b),
+      if (world.campaign.owesHouse)
+        'The hero owes a favour to ${game.legendaryBossName('boss_kaibaron')}. He may send somebody to collect it: something small, and wrong.',
+      if (world.campaign.isBookPending)
+        'The book of contracts of Morgrave waits for the hero to burn it or keep it. Nobody else touches it.',
+      if (world.campaign.book == BookFate.kept)
+        'The hero keeps the book of contracts, and lives on what it takes from the people of the Village of Rest.',
+    ];
   }
 
   static String _place(WorldRegion r, GameText game) => '${game.regionName(r)} (`${r.name}`)';

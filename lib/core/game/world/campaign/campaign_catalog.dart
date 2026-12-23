@@ -221,6 +221,7 @@ final class StoryLead {
     this.isGuide = false,
     this.isHunt = false,
     this.hasSign = false,
+    this.goalUntil,
   });
 
   final String id;
@@ -264,6 +265,10 @@ final class StoryLead {
 
   /// Something out of place is seen before the hero acts (`lead.<id>.sign`).
   final bool hasSign;
+
+  /// Once it works it leaves an objective (`lead.<id>.goal`), until one of
+  /// these also works. Empty: until the boss falls. `null`: no objective.
+  final List<String>? goalUntil;
 }
 
 /// The written part of a boss: what can be found out and what it opens.
@@ -482,7 +487,7 @@ abstract final class CampaignCatalog {
         attribute: Attribute.wisdom,
         needs: ['gonnirCanteen'],
         person: 'iria',
-        hasSign: true),
+        hasSign: true, goalUntil: ['gonnirPact']),
     StoryLead('gonnirPact',
         bossId: 'boss_gonnir',
         region: WorldRegion.crookedWatch,
@@ -509,13 +514,13 @@ abstract final class CampaignCatalog {
         attribute: Attribute.wisdom,
         person: 'noemia',
         isGuide: true,
-        hasSign: true),
+        hasSign: true, goalUntil: ['vadricCandle']),
     StoryLead('vadricCandle',
         bossId: 'boss_vadric',
         region: WorldRegion.obsidianGate,
         needs: ['vadricNoemia'],
         person: 'noemia',
-        isGuide: true),
+        isGuide: true, goalUntil: []),
     StoryLead('vadricMother',
         bossId: 'boss_vadric',
         region: WorldRegion.obsidianGate,
@@ -563,7 +568,11 @@ abstract final class CampaignCatalog {
         attribute: Attribute.intelligence,
         intent: CheckIntent.appeal,
         easierAfter: 'boss_gonnir'),
-    StoryLead('reinorMirela', bossId: 'boss_reinor', region: WorldRegion.obsidianGate, person: 'mirela'),
+    StoryLead('reinorMirela',
+        bossId: 'boss_reinor',
+        region: WorldRegion.obsidianGate,
+        person: 'mirela',
+        goalUntil: ['reinorPact', 'reinorThreat']),
     StoryLead('reinorPact',
         bossId: 'boss_reinor',
         region: WorldRegion.obsidianGate,
@@ -600,14 +609,14 @@ abstract final class CampaignCatalog {
         region: WorldRegion.ashenCamp,
         difficulty: StoryCheckDifficulty.easy,
         needsAny: ['reinorSpear', 'reinorVoice', 'reinorBridge'],
-        person: 'alda'),
+        person: 'alda', goalUntil: ['reinorReturn']),
     StoryLead('reinorReturn',
         bossId: 'boss_reinor',
         region: WorldRegion.ashenCamp,
         difficulty: StoryCheckDifficulty.hard,
         needs: ['reinorAlda'],
         easierAfter: 'reinorVoice',
-        person: 'alda'),
+        person: 'alda', goalUntil: []),
 
     // The Siege Boar, on the road of Crooked Watch.
     StoryLead('boarTrail',
@@ -615,7 +624,7 @@ abstract final class CampaignCatalog {
         region: WorldRegion.crookedWatch,
         attribute: Attribute.wisdom,
         difficulty: StoryCheckDifficulty.easy,
-        intent: CheckIntent.other),
+        intent: CheckIntent.other, goalUntil: ['boarHunt', 'boarWater']),
     StoryLead('boarHunt',
         beast: LegendaryBeast.siegeBoar,
         region: WorldRegion.crookedWatch,
@@ -630,7 +639,7 @@ abstract final class CampaignCatalog {
         intent: CheckIntent.other,
         needs: ['boarTrail'],
         closedBy: ['boarHunt'],
-        deed: DeedKind.healedStranger),
+        deed: DeedKind.healedStranger, goalUntil: ['boarTell']),
     StoryLead('boarTell',
         bossId: 'boss_reinor',
         region: WorldRegion.obsidianGate,
@@ -649,13 +658,13 @@ abstract final class CampaignCatalog {
         attribute: Attribute.wisdom,
         person: 'olavo',
         isGuide: true,
-        hasSign: true),
+        hasSign: true, goalUntil: ['kaibaronDice']),
     StoryLead('kaibaronDice',
         bossId: 'boss_kaibaron',
         region: WorldRegion.slagBridge,
         needs: ['kaibaronOlavo'],
         person: 'olavo',
-        isGuide: true),
+        isGuide: true, goalUntil: []),
     StoryLead('kaibaronRasgo',
         bossId: 'boss_kaibaron',
         region: WorldRegion.slagBridge,

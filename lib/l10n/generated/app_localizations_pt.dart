@@ -1514,24 +1514,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get combatModeLegendaryEnterButton => 'Ver Chefes Lendários';
 
   @override
-  String storyWeeklyBossHeader(String week) {
-    return 'Chefe Semanal · $week';
-  }
-
-  @override
   String storyWeaknessSealsLabel(int seals) {
     return 'Selos de Enfraquecimento: $seals/7';
   }
-
-  @override
-  String get storyWeaknessSealsHint =>
-      'Treinos, missões e saúde da semana reduzem o PV, CA e passivas deste Chefe.';
-
-  @override
-  String get storyBossDefeatedBadge => 'DERROTADO ESTA SEMANA';
-
-  @override
-  String get storyChallengeWeeklyBoss => 'Desafiar Chefe Semanal';
 
   @override
   String get storyChronicleEmpty =>
@@ -1768,13 +1753,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storySectionScene => 'Cena';
 
   @override
-  String get storySectionBoss => 'Chefe';
-
-  @override
-  String get storyBossWaitsForFight =>
-      'Há uma luta esperando por você na Cena.';
-
-  @override
   String get storySectionMarks => 'Marcas';
 
   @override
@@ -1910,18 +1888,8 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String realmThreat(String name) {
-    return 'Ameaçada nesta semana por $name';
-  }
-
-  @override
   String chronicleWeek(String week, String year) {
     return 'Semana $week de $year';
-  }
-
-  @override
-  String chronicleBossDefeated(String name) {
-    return '$name, derrotado';
   }
 
   @override
@@ -1982,7 +1950,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get mapTravelBusy => 'Termine primeiro a luta que espera na Cena.';
+  String get mapTravelBusy => 'Resolva primeiro o que espera por você na Cena.';
 
   @override
   String get mapTravelFar =>
@@ -2115,4 +2083,506 @@ class AppLocalizationsPt extends AppLocalizations {
   String storyChangeFurnaceBurned(String name) {
     return 'A Fornalha de $name apagou: faltou treino por duas semanas';
   }
+
+  @override
+  String get campaignTitle => 'Flagelos daqui';
+
+  @override
+  String get campaignTargetTitle => 'Você se prepara para enfrentar';
+
+  @override
+  String get campaignNoTarget =>
+      'Toque num lugar do mapa e escolha um Flagelo para enfrentar. Cada dia de treino passa a contar para essa luta.';
+
+  @override
+  String campaignStars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count estrelas',
+      one: '1 estrela',
+    );
+    return '$_temp0 de 5';
+  }
+
+  @override
+  String get campaignStatusFree => 'Você o deixou ir';
+
+  @override
+  String get campaignStatusAllied => 'Seu aliado';
+
+  @override
+  String get campaignStatusSubdued => 'Obedece a você';
+
+  @override
+  String get campaignStatusDead => 'Morto';
+
+  @override
+  String get campaignStatusPending => 'Caído. Espera a sua decisão';
+
+  @override
+  String campaignStatusTarget(int points, int needed) {
+    return 'Preparo: $points de $needed';
+  }
+
+  @override
+  String get campaignStatusLoose => 'Ainda solto';
+
+  @override
+  String get campaignUnwritten => 'Ninguém sabe ainda como chegar até ele.';
+
+  @override
+  String campaignOpenSheet(String name) {
+    return 'Ver a ficha de $name';
+  }
+
+  @override
+  String get bossSheetPrepare => 'Preparo';
+
+  @override
+  String get bossSheetPrepareHint =>
+      'Cada dia de treino vale 1 ponto, até a sua meta da semana. Descansar nunca tira pontos.';
+
+  @override
+  String bossSheetTrain(String attribute) {
+    return 'Treine $attribute enquanto se prepara e comece a luta com vantagem.';
+  }
+
+  @override
+  String bossSheetTrained(String attribute) {
+    return 'Você treinou $attribute: vai começar a luta com vantagem.';
+  }
+
+  @override
+  String get bossSheetChoose => 'Me preparar para ele';
+
+  @override
+  String get bossSheetChosen => 'Seus treinos contam para esta luta';
+
+  @override
+  String bossSheetSwitch(String name) {
+    return 'Você está se preparando para $name. Os pontos de lá ficam guardados.';
+  }
+
+  @override
+  String get bossSheetStudy => 'Estudo';
+
+  @override
+  String get bossSheetStudyHint =>
+      'Descubra na história. Quem luta sem saber nada costuma perder.';
+
+  @override
+  String get discoveryBlow => 'Golpe';
+
+  @override
+  String get discoveryWeakness => 'Fraqueza';
+
+  @override
+  String get discoveryTerritory => 'Território';
+
+  @override
+  String get discoveryMotive => 'Motivo';
+
+  @override
+  String get discoveryRumor => 'Só um boato por enquanto. Falta confirmar.';
+
+  @override
+  String get bossSheetGoals => 'O que fazer agora';
+
+  @override
+  String get bossSheetHelp => 'O que você tem a favor';
+
+  @override
+  String bossSheetAlly(String name) {
+    return '$name vai lutar ao seu lado';
+  }
+
+  @override
+  String bossSheetContracts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count contratos quebrados',
+      one: '1 contrato quebrado',
+    );
+    return '$_temp0: ele tem menos vida';
+  }
+
+  @override
+  String get bossSheetHonestDice => 'Os dados dele já não são viciados';
+
+  @override
+  String get bossSheetRelic => 'Relíquia levada para a luta';
+
+  @override
+  String get bossSheetRelicNone => 'Nenhuma';
+
+  @override
+  String get bossSheetFace => 'Confronto';
+
+  @override
+  String bossSheetNotReady(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltam $count dias de treino',
+      one: 'Falta 1 dia de treino',
+    );
+    return '$_temp0 para você estar pronto.';
+  }
+
+  @override
+  String bossSheetFar(String place) {
+    return 'Você está pronto, mas longe. Viaje até: $place.';
+  }
+
+  @override
+  String get bossSheetWarnBlind =>
+      'Você sabe pouco sobre ele. A luta vai ser bem mais difícil.';
+
+  @override
+  String get bossSheetWarnLock =>
+      'A defesa dele continua de pé. Quase nada vai feri-lo.';
+
+  @override
+  String get bossSheetLoss => 'Perder custa metade do Preparo e uma Ferida.';
+
+  @override
+  String get wayFight => 'Lutar';
+
+  @override
+  String get wayParley => 'Conversar';
+
+  @override
+  String get wayDice => 'Jogar dados';
+
+  @override
+  String get wayReunion => 'Levar Alda até ele';
+
+  @override
+  String destinyTitle(String name) {
+    return 'O que será de $name?';
+  }
+
+  @override
+  String get destinyForever => 'Esta escolha é para sempre.';
+
+  @override
+  String destinyButton(String name) {
+    return 'Decidir o destino de $name';
+  }
+
+  @override
+  String get destinyAllied => 'Aliança';
+
+  @override
+  String get destinyAlliedHint =>
+      'Você sabe por que ele faz o que faz, e pode oferecer outra coisa.';
+
+  @override
+  String get destinySubdued => 'Submissão';
+
+  @override
+  String get destinySubduedHint =>
+      'Ele obedece, sem querer. Ninguém esquece quem mandou.';
+
+  @override
+  String get destinyDead => 'Morte';
+
+  @override
+  String get destinyDeadHint => 'Acaba aqui. Ele nunca mais volta.';
+
+  @override
+  String get destinyFree => 'Liberdade';
+
+  @override
+  String get destinyFreeHint =>
+      'Ele vai embora vivo. O que fizer depois é com ele.';
+
+  @override
+  String get bookButton => 'Decidir o que fazer com o livro';
+
+  @override
+  String get bookTitle => 'O livro dos contratos';
+
+  @override
+  String get bookBurn => 'Queimar';
+
+  @override
+  String get bookBurnHint => 'Todos que assinaram ficam livres, na mesma hora.';
+
+  @override
+  String get bookKeep => 'Ficar com ele';
+
+  @override
+  String bookKeepHint(int percent) {
+    return '+$percent% de vida nas lutas da história. Essa vida sai de quem assinou.';
+  }
+
+  @override
+  String get decisionLater => 'Pensar mais um pouco';
+
+  @override
+  String get tableButton => 'Ir para a mesa de dados';
+
+  @override
+  String tableTitle(String name) {
+    return 'A mesa de $name';
+  }
+
+  @override
+  String tableRules(int rounds) {
+    return 'Vence quem ganhar $rounds rodadas primeiro. Some mais que a casa: empate é dela. Toque nos dados que quer rolar de novo.';
+  }
+
+  @override
+  String get tableLoaded => 'Os dados dele caem no 6 mais do que deviam.';
+
+  @override
+  String get tableHonest => 'Os dados na mão dele são os de Olavo: honestos.';
+
+  @override
+  String get tableHouse => 'Casa';
+
+  @override
+  String get tableYou => 'Você';
+
+  @override
+  String tableTotal(int total) {
+    return 'Total: $total';
+  }
+
+  @override
+  String tableRounds(int mine, int theirs) {
+    return 'Rodadas: $mine a $theirs';
+  }
+
+  @override
+  String tableExtra(int count) {
+    return 'Rolagens extras: $count';
+  }
+
+  @override
+  String tableMatchChance(int percent) {
+    return 'Chance de vencer o jogo, jogando bem: $percent%';
+  }
+
+  @override
+  String tableRoundChance(int percent) {
+    return 'Rolando estes dados, você passa a casa em $percent% das vezes.';
+  }
+
+  @override
+  String get tableRoll => 'Rolar de novo os escolhidos';
+
+  @override
+  String get tableNoRolls => 'Você já rolou de novo nesta rodada.';
+
+  @override
+  String get tableSettle => 'Parar assim';
+
+  @override
+  String get tableNext => 'Próxima rodada';
+
+  @override
+  String get tableRoundWon => 'Rodada sua.';
+
+  @override
+  String get tableRoundLost => 'Rodada da casa.';
+
+  @override
+  String get tableWon => 'Você venceu a casa.';
+
+  @override
+  String get tableLost => 'A casa venceu.';
+
+  @override
+  String get tableFlip => 'Virar a mesa e lutar';
+
+  @override
+  String get tableFlipHint =>
+      'Ele vai estar esperando: lutará com os dados viciados.';
+
+  @override
+  String tableDie(int index, int value) {
+    return 'Dado $index: $value';
+  }
+
+  @override
+  String tableDieChosen(int index, int value) {
+    return 'Dado $index: $value, escolhido';
+  }
+
+  @override
+  String get tableLeave => 'Levantar e voltar depois';
+
+  @override
+  String get combatIntentUnknown => 'Você não sabe ler o próximo golpe dele.';
+
+  @override
+  String get combatLockNoticed =>
+      'Seus golpes quase não o ferem. Só um 20 natural atravessa.';
+
+  @override
+  String get combatRetreat => 'Recuar';
+
+  @override
+  String get combatRetreatHint =>
+      'Recuar custa metade do Preparo e não deixa Ferida.';
+
+  @override
+  String get combatRetreatTitle => 'Você recuou';
+
+  @override
+  String get combatRetreatBody =>
+      'Você saiu inteiro. Ainda falta descobrir como atravessar a defesa dele.';
+
+  @override
+  String combatAllyUp(String name) {
+    return '$name luta ao seu lado';
+  }
+
+  @override
+  String combatAllyHurt(String name) {
+    return '$name está ferida';
+  }
+
+  @override
+  String combatAllyDown(String name) {
+    return '$name está fora da luta';
+  }
+
+  @override
+  String combatHouseDie(int value) {
+    return 'Dado da casa: $value';
+  }
+
+  @override
+  String get combatHouseDieLow =>
+      'A sorte está com você: seus golpes ferem mais.';
+
+  @override
+  String get combatHouseDieMid => 'Nada acontece nesta rodada.';
+
+  @override
+  String get combatHouseDieFive => 'Ele vai recuperar vida no fim da rodada.';
+
+  @override
+  String get combatHouseDieSix => 'Ele vai bater duas vezes. Defender ajuda.';
+
+  @override
+  String combatLogAllyStrike(int turn, String name, int damage) {
+    return 'T$turn: $name acerta ($damage de dano)';
+  }
+
+  @override
+  String combatLogAllyMissed(int turn, String name) {
+    return 'T$turn: $name erra o golpe';
+  }
+
+  @override
+  String combatLogAllyBlocks(int turn, String name) {
+    return 'T$turn: $name segura o golpe pesado no seu lugar';
+  }
+
+  @override
+  String combatLogAllySteals(int turn, String name) {
+    return 'T$turn: $name aparece onde ele não olhava, e ele perde a vez';
+  }
+
+  @override
+  String combatLogAllyHurt(int turn, String name) {
+    return 'T$turn: $name é ferida';
+  }
+
+  @override
+  String combatLogAllyFell(int turn, String name) {
+    return 'T$turn: $name cai e sai da luta';
+  }
+
+  @override
+  String combatLogLockHeld(int turn) {
+    return 'T$turn: a defesa dele segura quase todo o golpe';
+  }
+
+  @override
+  String combatLogHouseLuck(int turn) {
+    return 'T$turn: o dado da casa ajudou você';
+  }
+
+  @override
+  String combatLogHouseHeal(int turn, int heal) {
+    return 'T$turn: o dado dá 5, e ele recupera $heal de vida';
+  }
+
+  @override
+  String combatLogHouseBlow(int turn, int damage) {
+    return 'T$turn: o dado dá 6, e ele bate de novo ($damage de dano)';
+  }
+
+  @override
+  String get combatLogRetreat => 'Você recua';
+
+  @override
+  String get combatBeastWonBody =>
+      'A fera caiu. O que ela carregava agora é seu.';
+
+  @override
+  String changeBossSettled(String name, String destiny) {
+    return '$name: $destiny';
+  }
+
+  @override
+  String changeRelic(String name) {
+    return 'Relíquia: $name';
+  }
+
+  @override
+  String changeDiscovery(String discovery, String name, String text) {
+    return 'Descoberta ($discovery) sobre $name: $text';
+  }
+
+  @override
+  String changeDiscoveryRumor(String discovery, String name) {
+    return 'Boato ($discovery) sobre $name. Falta confirmar';
+  }
+
+  @override
+  String changeKey(String name) {
+    return 'A defesa de $name já pode ser vencida';
+  }
+
+  @override
+  String changeAlly(String ally, String name) {
+    return '$ally vai enfrentar $name com você';
+  }
+
+  @override
+  String changeContract(String name) {
+    return 'Contrato quebrado: $name perdeu parte da força';
+  }
+
+  @override
+  String changeGoal(String text) {
+    return 'Objetivo: $text';
+  }
+
+  @override
+  String changePreparationLost(String name, int points, int needed) {
+    return 'Seu Preparo contra $name caiu para $points de $needed';
+  }
+
+  @override
+  String changeRumor(String name) {
+    return 'Você ouviu falar de: $name';
+  }
+
+  @override
+  String get changeBookBurned => 'O livro dos contratos virou cinza';
+
+  @override
+  String get changeBookKept => 'O livro dos contratos está com você';
+
+  @override
+  String get storyMustDecide => 'A história espera a sua decisão.';
 }

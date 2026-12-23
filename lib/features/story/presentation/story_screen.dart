@@ -4,11 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/ui/game_app_bar.dart';
 import '../../../app/ui/pixel_section_bar.dart';
 import '../../../core/game/combat.dart';
-import '../../../core/game/story.dart';
 import '../../../data/repositories/providers.dart';
 import '../../../l10n/l10n.dart';
 import '../../arena/presentation/arena_screen.dart';
-import 'boss_section.dart';
 import 'chronicle_section.dart';
 import 'marks_section.dart';
 import 'people_section.dart';
@@ -84,7 +82,6 @@ class _StoryScreenState extends ConsumerState<StoryScreen> {
                   key: ValueKey(_section),
                   child: switch (_section) {
                     StorySection.scene => const SizedBox.shrink(),
-                    StorySection.boss => BossSection(scene: _sceneController),
                     StorySection.marks => const MarksSection(),
                     StorySection.people => const PeopleSection(),
                     StorySection.realm => RealmSection(
@@ -116,23 +113,15 @@ class _StoryScreenState extends ConsumerState<StoryScreen> {
       char: char,
       hero: hero,
       testerEnabled: ref.watch(testerModeProvider).enabled,
-      onStoryCombat: (spec, fighter) => _fight(context, spec, fighter),
+      onStoryFight: (fight) => _fight(context, fight),
       onOpenSection: _select,
       controller: _sceneController,
     );
   }
 
-  /// Plays the fight over the story and returns it once it is decided. Its
-  /// aftermath is told in the scene, wherever the fight was started.
-  Future<CombatEncounter?> _fight(
-    BuildContext context,
-    StoryCombatSpec spec,
-    CombatStats fighter,
-  ) async {
-    final fight = await Navigator.of(context, rootNavigator: true).push<CombatEncounter>(
-      MaterialPageRoute(builder: (_) => ArenaScreen(storyCombat: spec, storyHero: fighter)),
-    );
-    if (fight != null && mounted && _section != StorySection.scene) _select(StorySection.scene);
-    return fight;
-  }
+  /// Plays [fight] over the story and returns it once it is decided.
+  Future<CombatEncounter?> _fight(BuildContext context, CombatEncounter fight) =>
+      Navigator.of(context, rootNavigator: true).push<CombatEncounter>(
+        MaterialPageRoute(builder: (_) => ArenaScreen(storyFight: fight)),
+      );
 }

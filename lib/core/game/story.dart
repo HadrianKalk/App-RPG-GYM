@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'attributes.dart';
 import 'combat.dart';
 import 'legendary_bosses.dart';
+import 'world/campaign/campaign_catalog.dart';
 import 'world/world_catalog.dart';
 
 /// Product access tier controlling Story Mode turn quotas.
@@ -57,7 +58,13 @@ enum StoryTriggerType {
 enum StoryCheckDifficulty { easy, medium, hard, legendary }
 
 /// Tier of opponent instantiated when a story scene triggers combat.
-enum StoryCombatTier { normal, elite, legendary }
+enum StoryCombatTier {
+  normal,
+  elite,
+
+  /// A boss of the campaign or a legendary beast. Only the engine starts it.
+  legendary,
+}
 
 /// Action option proposed to the player during a story beat.
 final class StoryChoiceOption {
@@ -71,6 +78,8 @@ final class StoryChoiceOption {
     this.intent = CheckIntent.other,
     this.combatTier,
     this.opponentId,
+    this.leadId,
+    this.bossId,
   });
 
   final String id;
@@ -82,6 +91,12 @@ final class StoryChoiceOption {
   final CheckIntent intent;
   final StoryCombatTier? combatTier;
   final String? opponentId;
+
+  /// Lead of the campaign this option follows. Only the engine sets it.
+  final String? leadId;
+
+  /// Boss whose sheet this option opens, instead of playing a turn.
+  final String? bossId;
 }
 
 /// Engine-owned parameters for an interactive D20 check inside Story Mode.
@@ -108,14 +123,16 @@ final class StoryCombatSpec {
   const StoryCombatSpec({
     required this.tier,
     required this.opponentId,
-    required this.weaknessStacks,
     required this.reason,
+    this.isWarned = false,
   });
 
   final StoryCombatTier tier;
   final String opponentId;
-  final int weaknessStacks;
   final String reason;
+
+  /// The opponent expects trouble: tricks prepared before no longer work.
+  final bool isWarned;
 }
 
 /// Compact record of a recurring NPC encountered during the campaign.
@@ -372,23 +389,17 @@ abstract final class StoryEngine {
     );
   }
 
-  /// Instantiates a live [CombatEncounter] triggered directly by a Story beat.
-  ///
-  /// Always enforces Decision #40 (**0 XP** from combat) and applies weekly
-  /// habit [StoryCombatSpec.weaknessStacks] whenever facing a Legendary Boss.
+  /// Starts an ordinary fight or a hunt of the story, which never gives XP
+  /// (decision #40). Bosses are started by `CampaignRules.startFight`.
   static CombatEncounter startStoryCombat({
     required CombatStats hero,
     required StoryCombatSpec spec,
     int availableInspiration = 0,
   }) {
-    if (spec.tier == StoryCombatTier.legendary ||
-        spec.opponentId.startsWith('boss_')) {
-      final boss = LegendaryBossCatalog.byId(spec.opponentId) ??
-          LegendaryBossCatalog.bosses.first;
-      return CombatEngine.startLegendary(
+    if (LegendaryBeast.byOpponentId(spec.opponentId) case final beast?) {
+      return CombatEngine.start(
         hero: hero,
-        boss: boss,
-        weaknessStacks: spec.weaknessStacks,
+        opponent: beast.instantiate(hero.level),
         availableInspiration: availableInspiration,
       );
     }

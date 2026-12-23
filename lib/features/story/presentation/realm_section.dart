@@ -8,6 +8,8 @@ import '../../../core/game/world/world_furnaces.dart';
 import '../../../core/game/world/world_map.dart';
 import '../../../core/game/world/world_state.dart';
 import '../../../l10n/l10n.dart';
+import 'campaign/boss_sheet.dart';
+import 'campaign/boss_tile.dart';
 import 'map/ember_card.dart';
 import 'map/furnace_dialog.dart';
 import 'map/place_card.dart';
@@ -42,6 +44,12 @@ class _RealmSectionState extends State<RealmSection> {
     final decision = await showFurnaceDialog(context, world: world, bossId: bossId);
     if (decision == null || !mounted) return;
     _play((turns, hero) => turns.decideFurnace(hero, decision));
+  }
+
+  Future<void> _openBoss(String bossId) async {
+    final way = await openBossSheet(context, bossId: bossId, scene: widget.scene);
+    if (way == null || !mounted) return;
+    _play((turns, hero) => turns.confront(hero, bossId, way));
   }
 
   @override
@@ -93,6 +101,7 @@ class _RealmSectionState extends State<RealmSection> {
         ),
         const SizedBox(height: 6),
       ],
+      TargetCard(world: world, onOpen: _openBoss),
       ListenableBuilder(
         listenable: widget.scene,
         builder: (context, _) => PlaceCard(
@@ -101,6 +110,7 @@ class _RealmSectionState extends State<RealmSection> {
           sceneStatus: widget.scene.status,
           onTravel: () => _play((turns, hero) => turns.travel(hero, selected)),
           onDecide: (id) => _decide(world, id),
+          onOpenBoss: _openBoss,
         ),
       ),
       const SizedBox(height: 8),

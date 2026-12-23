@@ -228,9 +228,8 @@ void main() {
       );
     }
     final all = await story.watchChronicle(limit: 10).first;
-    expect(all.map((e) => e.chapter.playerAction), ['a3', 'a2', 'a1', 'a0']);
-    expect(all.map((e) => e.chapter.weekKey).toSet(), hasLength(3));
-    expect(all.every((e) => e.bossId != null), isTrue);
+    expect(all.map((e) => e.playerAction), ['a3', 'a2', 'a1', 'a0']);
+    expect(all.map((e) => e.weekKey).toSet(), hasLength(3));
     expect(await story.watchChronicle(limit: 2).first, hasLength(2));
   });
 

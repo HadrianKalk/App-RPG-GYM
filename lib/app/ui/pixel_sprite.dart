@@ -559,10 +559,50 @@ abstract final class OpponentSprites {
     'boss_saurath': OpponentLook(attack: AttackAnimationKind.eldritchRunicSlash),
     'boss_erendir': OpponentLook(attack: AttackAnimationKind.greatswordCleave),
     'boss_reinor': OpponentLook(attack: AttackAnimationKind.martialKiStrike),
+
+    // --- Beasts of the story ----------------------------------------------
+    'beast_siegeBoar': OpponentLook(attack: AttackAnimationKind.martialKiStrike),
+
+    // --- People who fight beside the hero ---------------------------------
+    'ally_iria': OpponentLook(
+      attack: AttackAnimationKind.greatswordCleave,
+      appearance: HeroAppearance(
+        skinTone: SkinTone.olive,
+        eyeStyle: EyeStyle.determined,
+        eyeColor: EyeColor.ashGrey,
+        hairStyle: HairStyle.shortCrop,
+        hairColor: HairColor.darkBrown,
+        beardStyle: BeardStyle.none,
+        torsoStyle: TorsoStyle.mercenaryArmor,
+        legsStyle: LegsStyle.platedGreaves,
+        bootsStyle: BootsStyle.ironSabaton,
+        backStyle: BackStyle.none,
+        outfitTint: OutfitTint.ironAndLeather,
+      ),
+    ),
+    'ally_mirela': OpponentLook(
+      attack: AttackAnimationKind.martialKiStrike,
+      appearance: HeroAppearance(
+        skinTone: SkinTone.warm,
+        eyeStyle: EyeStyle.focused,
+        eyeColor: EyeColor.amber,
+        hairStyle: HairStyle.topknot,
+        hairColor: HairColor.ravenBlack,
+        beardStyle: BeardStyle.none,
+        torsoStyle: TorsoStyle.trainingTunic,
+        legsStyle: LegsStyle.darkBreeches,
+        bootsStyle: BootsStyle.strappedSandals,
+        backStyle: BackStyle.none,
+        outfitTint: OutfitTint.forestRanger,
+      ),
+    ),
   };
 
   /// Unknown ids fall back to the iron sentinel so a fight never breaks.
   static const String _fallbackId = 'npc_iron_sentinel';
+
+  /// Look of an ally of the story, by the name in the catalog.
+  static String allyId(String name) => 'ally_$name';
 
   static AttackAnimationKind attackKindFor(String id) =>
       (looks[id] ?? looks[_fallbackId]!).attack;

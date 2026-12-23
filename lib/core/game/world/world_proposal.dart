@@ -138,6 +138,18 @@ final class WorldProposal {
   static const int maxPlaces = 2;
   static const int maxNoteLength = 160;
 
+  /// The same, without judging the hero for it.
+  WorldProposal withoutDeeds() => WorldProposal(
+        travelTo: travelTo,
+        placesTold: placesTold,
+        setting: setting,
+        isClueFound: isClueFound,
+        npcs: npcs,
+        facts: facts,
+        bonds: bonds,
+        settledBonds: settledBonds,
+      );
+
   /// Where the hero set off to. The engine checks the road and its length.
   final WorldRegion? travelTo;
 

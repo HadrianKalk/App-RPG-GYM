@@ -1,7 +1,11 @@
+import '../../dice_match.dart';
 import 'campaign_catalog.dart';
 
 /// A victory waiting for the hero to decide what becomes of the boss.
 typedef PendingDestiny = ({String bossId, VictoryWay way});
+
+/// A game of dice against [bossId] that was not finished.
+typedef OpenTable = ({String bossId, DiceMatch match});
 
 /// What the hero did with the book of Morgrave.
 enum BookFate { burned, kept }
@@ -28,6 +32,7 @@ final class CampaignState {
     this.isBookPending = false,
     this.book,
     this.owesHouse = false,
+    this.table,
   });
 
   /// Boss the hero is preparing for.
@@ -73,6 +78,10 @@ final class CampaignState {
   /// Lost at the dice table: Lúdrigo has a favour to collect.
   final bool owesHouse;
 
+  /// The game waiting for the hero. Kept as it stands, so that leaving the
+  /// app never undoes a roll.
+  final OpenTable? table;
+
   CampaignState copyWith({
     String? Function()? target,
     int? goal,
@@ -91,6 +100,7 @@ final class CampaignState {
     bool? isBookPending,
     BookFate? book,
     bool? owesHouse,
+    OpenTable? Function()? table,
   }) =>
       CampaignState(
         target: target == null ? this.target : target(),
@@ -110,6 +120,7 @@ final class CampaignState {
         isBookPending: isBookPending ?? this.isBookPending,
         book: book ?? this.book,
         owesHouse: owesHouse ?? this.owesHouse,
+        table: table == null ? this.table : table(),
       );
 
   factory CampaignState.fromJson(Object? raw) {
@@ -149,6 +160,11 @@ final class CampaignState {
       isBookPending: raw['isBookPending'] == true,
       book: BookFate.values.asNameMap()[raw['book']],
       owesHouse: raw['owesHouse'] == true,
+      table: switch (raw['table']) {
+        {'bossId': final String bossId, 'match': final Map match} =>
+          (bossId: bossId, match: DiceMatch.fromJson(match)),
+        _ => null,
+      },
     );
   }
 
@@ -174,5 +190,9 @@ final class CampaignState {
         'isBookPending': isBookPending,
         'book': book?.name,
         'owesHouse': owesHouse,
+        'table': switch (table) {
+          (:final bossId, :final match) => {'bossId': bossId, 'match': match.toJson()},
+          null => null,
+        },
       };
 }

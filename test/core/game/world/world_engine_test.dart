@@ -2,7 +2,6 @@ import 'package:app/core/game/attributes.dart';
 import 'package:app/core/game/class_resolver.dart';
 import 'package:app/core/game/combat.dart';
 import 'package:app/core/game/legendary_bosses.dart';
-import 'package:app/core/game/story.dart';
 import 'package:app/core/game/world/world_catalog.dart';
 import 'package:app/core/game/world/world_engine.dart';
 import 'package:app/core/game/world/world_state.dart';

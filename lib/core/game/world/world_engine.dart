@@ -4,6 +4,7 @@ import '../attributes.dart';
 import '../combat.dart';
 import '../legendary_bosses.dart';
 import '../xp_rules.dart';
+import 'campaign/campaign_catalog.dart';
 import 'world_catalog.dart';
 import 'world_events.dart';
 import 'world_furnaces.dart';
@@ -464,6 +465,7 @@ abstract final class WorldEngine {
   static bool _isOpponent(String id) =>
       ArenaCatalog.byId(id) != null ||
       LegendaryBossCatalog.byId(id) != null ||
+      LegendaryBeast.byOpponentId(id) != null ||
       DungeonMonsterCatalog.monsters.any((m) => m.id == id);
 
   static bool _isRepeated(WorldState world, ProposedDeed deed) =>

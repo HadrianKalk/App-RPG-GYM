@@ -65,6 +65,7 @@ class WorldRepository {
           ? _fromCampaignMemory(arc.memory)
           : WorldState.fromRecords(saved.values);
       world = WorldEngine.syncWeek(world, arc.weekKey);
+      world = CampaignRules.releaseUnwritten(world);
       world = await _healWounds(world, current);
       world = await _settleFurnaces(world, current);
       world = await _earnPreparation(world, current);

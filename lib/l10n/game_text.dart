@@ -4,6 +4,7 @@ import '../core/game/exercise_taxonomy.dart';
 import '../core/game/hero_appearance.dart';
 import '../core/game/hero_profile.dart';
 import '../core/game/routine.dart';
+import '../core/game/world/campaign/campaign_catalog.dart';
 import '../core/game/world/world_catalog.dart';
 import '../core/game/world/world_events.dart';
 import '../core/game/world/world_state.dart';
@@ -136,6 +137,34 @@ class GameText {
   String legendaryBossName(String bossId) => t('legendary.$bossId.name');
   String legendaryBossClass(String bossId) => t('legendary.$bossId.dndClass');
   String legendaryBossLore(String bossId) => t('legendary.$bossId.lore');
+
+  // --- Bosses of the campaign -------------------------------------------------
+  /// The name without the title: "Brannoc".
+  String bossShortName(String bossId) => legendaryBossName(bossId).split(',').first;
+  String bossAbout(String bossId) => t('campaign.$bossId.about');
+
+  /// What was found out about the boss.
+  String studyKnown(String bossId, Discovery d) => t('study.$bossId.${d.name}.known');
+
+  /// Where to look for it.
+  String studyWhere(String bossId, Discovery d) => t('study.$bossId.${d.name}.where');
+
+  String leadLabel(String id) => t('lead.$id.label');
+  String leadAction(String id) => t('lead.$id.action');
+
+  /// What the hero learns when the lead works.
+  String leadTruth(String id) => t('lead.$id.truth');
+
+  /// Something out of place that gives the lead away.
+  String leadSign(String id) => t('lead.$id.sign');
+  String leadGoal(String id) => t('lead.$id.goal');
+
+  /// What people say about a boss, or about a beast by its name.
+  String rumor(String id) => t('rumor.$id');
+  String lockWarning(BossLock lock) => t('lock.${lock.name}');
+  String relicName(Relic r) => t('relic.${r.name}.name');
+  String relicText(Relic r) => t('relic.${r.name}.text');
+  String beastName(LegendaryBeast b) => t('arenaNpc.${b.opponentId}.name');
 
   // --- Player's world --------------------------------------------------------
   String markName(Mark mark) => t('mark.${mark.trait.name}.${mark.grade}');

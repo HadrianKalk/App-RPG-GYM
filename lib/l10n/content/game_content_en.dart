@@ -1,3 +1,5 @@
+import 'campaign_en.dart';
+
 /// Game content texts — English.
 ///
 /// Keys are stable identifiers exposed by the game engine and the data
@@ -878,4 +880,5 @@ const Map<String, String> gameContentEn = {
   'furnaceChoice.ashen.text': 'Little light, but shelter for whoever comes. The Crown will find out.',
   'furnaceChoice.muteVigil.name': 'Hand it to the Mute Vigil',
   'furnaceChoice.muteVigil.text': 'The Vigil promises to look after it.',
+  ...campaignEn,
 };

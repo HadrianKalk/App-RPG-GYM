@@ -3,6 +3,7 @@ import '../../../core/game/class_resolver.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/hero_profile.dart';
 import '../../../core/game/story.dart';
+import '../../../core/game/world/campaign/campaign_catalog.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_engine.dart';
 import '../../../core/game/world/world_events.dart';
@@ -26,6 +27,11 @@ final class StoryNarrationContext {
     this.world = const WorldState(),
     this.twist = noTwist,
     this.decision,
+    this.lead,
+    this.parleyWith,
+    this.truth,
+    this.rumor,
+    this.offered = const [],
     this.intensity = StoryIntensity.brutal,
     this.previousNarration,
     this.playerInput,
@@ -48,6 +54,22 @@ final class StoryNarrationContext {
 
   /// What the hero just did with a Furnace. [world] already reflects it.
   final FurnaceDecision? decision;
+
+  /// Lead of the campaign the hero is following in this turn.
+  final StoryLead? lead;
+
+  /// Boss the hero is trying to win over with words.
+  final String? parleyWith;
+
+  /// What the game says that happens in this turn, already in the language of
+  /// the player. The narrator retells it and adds no fact.
+  final String? truth;
+
+  /// Rumour somebody should tell in this scene: a boss id or a beast name.
+  final String? rumor;
+
+  /// Leads that will be among the actions of this scene.
+  final List<StoryLead> offered;
   final StoryIntensity intensity;
 
   /// Text of the scene the player is leaving, if any.
@@ -60,7 +82,18 @@ final class StoryNarrationContext {
   final StoryChoiceOption? selectedChoice;
 
   /// Same turn, after the narrator told [text] and asked for a roll.
-  StoryNarrationContext continuedBy(String text) => StoryNarrationContext(
+  StoryNarrationContext continuedBy(String text) =>
+      copyWith(previousNarration: [?previousNarration, text].join('\n\n'));
+
+  StoryNarrationContext copyWith({
+    WorldState? world,
+    StoryTwist? twist,
+    StoryLead? lead,
+    String? parleyWith,
+    String? truth,
+    String? previousNarration,
+  }) =>
+      StoryNarrationContext(
         languageCode: languageCode,
         heroProfile: heroProfile,
         heroLevel: heroLevel,
@@ -68,11 +101,16 @@ final class StoryNarrationContext {
         heroStats: heroStats,
         arc: arc,
         habits: habits,
-        world: world,
-        twist: twist,
+        world: world ?? this.world,
+        twist: twist ?? this.twist,
         decision: decision,
+        lead: lead ?? this.lead,
+        parleyWith: parleyWith ?? this.parleyWith,
+        truth: truth ?? this.truth,
+        rumor: rumor,
+        offered: offered,
         intensity: intensity,
-        previousNarration: [?previousNarration, text].join('\n\n'),
+        previousNarration: previousNarration ?? this.previousNarration,
         playerInput: playerInput,
         selectedChoice: selectedChoice,
       );
@@ -102,6 +140,8 @@ final class StorySceneResponse {
     this.aiRefused = false,
     this.isAuthored = false,
     this.event,
+    this.leadId,
+    this.isRumorTold = false,
   });
 
   final String narration;
@@ -117,6 +157,12 @@ final class StorySceneResponse {
 
   /// Random event that broke into this scene, if any.
   final StoryEventKind? event;
+
+  /// Lead the narrator recognized in what the player typed.
+  final String? leadId;
+
+  /// The rumour asked for is in the narration.
+  final bool isRumorTold;
   final String? memorySummary;
 
   /// Fight that must be played before the story goes on.
@@ -139,7 +185,7 @@ final class StorySceneResponse {
           : StoryCombatSpec(
               tier: pick(StoryCombatTier.values, fight['tier']) ?? StoryCombatTier.normal,
               opponentId: fight['opponentId'] as String,
-              weaknessStacks: fight['weaknessStacks'] as int,
+              isWarned: fight['isWarned'] == true,
               reason: fight['reason'] as String,
             ),
       isAiGenerated: json['isAiGenerated'] == true,
@@ -158,6 +204,8 @@ final class StorySceneResponse {
             intent: pick(CheckIntent.values, c['intent']) ?? CheckIntent.other,
             combatTier: pick(StoryCombatTier.values, c['combatTier']),
             opponentId: c['opponentId'] as String?,
+            leadId: c['leadId'] as String?,
+            bossId: c['bossId'] as String?,
           ),
       ],
     );
@@ -175,7 +223,7 @@ final class StorySceneResponse {
           'fight': {
             'tier': fight.tier.name,
             'opponentId': fight.opponentId,
-            'weaknessStacks': fight.weaknessStacks,
+            'isWarned': fight.isWarned,
             'reason': fight.reason,
           },
         'choices': [
@@ -190,6 +238,8 @@ final class StorySceneResponse {
               'intent': c.intent.name,
               'combatTier': c.combatTier?.name,
               'opponentId': c.opponentId,
+              'leadId': c.leadId,
+              'bossId': c.bossId,
             },
         ],
       };
@@ -228,18 +278,27 @@ final class StorySceneResponse {
   StorySceneResponse withNarration(String narration, {String? locationName}) =>
       _copy(narration: narration, locationName: locationName);
 
+  /// Returns a copy in which somebody also tells a [rumor].
+  StorySceneResponse withRumor(String rumor) =>
+      _copy(narration: '$narration\n\n$rumor', isRumorTold: true);
+
+  /// Returns a copy offering other actions.
+  StorySceneResponse withChoices(List<StoryChoiceOption> choices) => _copy(choices: choices);
+
   StorySceneResponse _copy({
+    List<StoryChoiceOption>? choices,
     String? narration,
     String? locationName,
     StoryTriggerType? triggerType,
     String? fallbackReason,
     bool? aiRefused,
+    bool? isRumorTold,
   }) =>
       StorySceneResponse(
         narration: narration ?? this.narration,
         locationName: locationName ?? this.locationName,
         triggerType: triggerType ?? this.triggerType,
-        choices: choices,
+        choices: choices ?? this.choices,
         skillCheck: triggerType == null ? skillCheck : null,
         combatTrigger: triggerType == null ? combatTrigger : null,
         placeVisited: placeVisited,
@@ -250,6 +309,8 @@ final class StorySceneResponse {
         aiRefused: aiRefused ?? this.aiRefused,
         isAuthored: isAuthored,
         event: event,
+        leadId: leadId,
+        isRumorTold: isRumorTold ?? this.isRumorTold,
       );
 }
 

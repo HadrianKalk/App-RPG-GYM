@@ -42,6 +42,28 @@ final class DiceMatch {
         hero: _heroRoll(random),
       );
 
+  factory DiceMatch.fromJson(Map<Object?, Object?> json) => DiceMatch._(
+        isLoaded: json['isLoaded'] == true,
+        extraRolls: json['extraRolls'] as int,
+        house: (json['house'] as List).cast<int>(),
+        hero: (json['hero'] as List).cast<int>(),
+        heroRounds: json['heroRounds'] as int,
+        houseRounds: json['houseRounds'] as int,
+        hasRolledAgain: json['hasRolledAgain'] == true,
+        status: DiceMatchStatus.values.byName(json['status'] as String),
+      );
+
+  Map<String, Object> toJson() => {
+        'isLoaded': isLoaded,
+        'extraRolls': extraRolls,
+        'house': house,
+        'hero': hero,
+        'heroRounds': heroRounds,
+        'houseRounds': houseRounds,
+        'hasRolledAgain': hasRolledAgain,
+        'status': status.name,
+      };
+
   final bool isLoaded;
   final int extraRolls;
   final List<int> house;

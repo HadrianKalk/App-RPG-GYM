@@ -7,6 +7,7 @@ import '../../../app/ui/pixel_frame.dart';
 import '../../../app/ui/pixel_sprite.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/hero_appearance.dart';
+import '../../../core/game/story_fight.dart';
 import 'stage_backdrop.dart';
 
 /// Visual 16-bit side-view Battle Stage displaying the Hero (left) and the
@@ -45,6 +46,10 @@ const double _sideMargin = 8;
 
 /// Soles sit a little below the floor edge so fighters stand on the stones.
 const double _feetBottom = 16;
+
+/// How far ahead and behind the ally stands.
+const double _allyStep = 58;
+const double _allyDepth = 14;
 
 /// Height of the fighters' torso, where hits land.
 const double _hitHeight = 78;
@@ -173,6 +178,16 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
         case CombatLogKind.legendaryPlateBroken:
         case CombatLogKind.legendaryBarrierPierced:
         case CombatLogKind.legendaryFocusDrain:
+        case CombatLogKind.allyStrike:
+        case CombatLogKind.allyMissed:
+        case CombatLogKind.allyMoment:
+        case CombatLogKind.allyHurt:
+        case CombatLogKind.allyFell:
+        case CombatLogKind.lockHeld:
+        case CombatLogKind.houseLuck:
+        case CombatLogKind.houseHeal:
+        case CombatLogKind.houseBlow:
+        case CombatLogKind.retreat:
         case CombatLogKind.victory:
         case CombatLogKind.defeat:
           break;
@@ -297,6 +312,21 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
                         pixelSize: _spritePixel,
                       ),
                     ),
+
+                    // 1b. Whoever fights beside the hero, a step behind
+                    if (widget.encounter.story case StoryFight(:final ally?))
+                      Positioned(
+                        left: _sideMargin + _allyStep,
+                        bottom: _feetBottom + _allyDepth + idleBob,
+                        child: Opacity(
+                          opacity: widget.encounter.story!.isAllyUp ? 1 : 0.35,
+                          child: OpponentAvatar(
+                            key: const Key('stage_ally_avatar'),
+                            opponentId: OpponentSprites.allyId(ally.name),
+                            pixelSize: _spritePixel,
+                          ),
+                        ),
+                      ),
 
                     // 2. Hero Sprite (Left side)
                     Positioned(

@@ -3,7 +3,6 @@ import 'dart:convert';
 
 import '../../../core/game/attributes.dart';
 import '../../../core/game/combat.dart';
-import '../../../core/game/legendary_bosses.dart';
 import '../../../core/game/story.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_engine.dart';
@@ -108,11 +107,15 @@ class GeminiStoryNarrator implements StoryNarrator {
     required StoryCombatSpec combat,
     required CombatEncounter finishedEncounter,
   }) {
-    final won = finishedEncounter.status == CombatStatus.victory;
     final hpLeft = finishedEncounter.heroHp / finishedEncounter.hero.maxHp;
+    final outcome = switch (finishedEncounter.status) {
+      CombatStatus.victory => 'WON${hpLeft < 0.3 ? ', barely standing' : ''}',
+      CombatStatus.retreat => 'LEFT in time, because nothing they did could hurt the opponent',
+      _ => 'LOST and fell, but lives, wounded',
+    };
     final resultLine =
         'The fight against `${finishedEncounter.opponent.id}` is over and the hero '
-        '${won ? 'WON${hpLeft < 0.3 ? ', barely standing' : ''}' : 'LOST and fell, but lives, wounded'}. '
+        '$outcome. '
         'Tell the aftermath, and answer `chapterComplete` or `narrative`.';
     return _requestWithFallback(
       context: context,
@@ -465,16 +468,11 @@ class GeminiStoryNarrator implements StoryNarrator {
         ct['tier'] as String?,
         StoryCombatTier.normal,
       );
-      final safeOpponent = _sanitizeOpponentId(
-        rawId: ct['opponentId'] as String?,
-        tier: tier,
-        weeklyBossId: context.arc.weeklyBossId,
-      );
+      final safeOpponent = _sanitizeOpponentId(ct['opponentId'] as String?);
       final reason = (ct['reason'] as String?)?.trim();
       combatTrigger = StoryCombatSpec(
-        tier: tier,
+        tier: _ordinary(tier),
         opponentId: safeOpponent,
-        weaknessStacks: context.arc.weaknessStacks,
         reason: (reason == null || reason.isEmpty)
             ? (pt ? 'Confronto na Névoa' : 'Clash in the Mist')
             : reason,
@@ -513,11 +511,7 @@ class GeminiStoryNarrator implements StoryNarrator {
             )
           : null;
       final optOpp = optTrigger == StoryTriggerType.combatTrigger
-          ? _sanitizeOpponentId(
-              rawId: item['opponentId'] as String?,
-              tier: combatTier ?? StoryCombatTier.normal,
-              weeklyBossId: context.arc.weeklyBossId,
-            )
+          ? _sanitizeOpponentId(item['opponentId'] as String?)
           : null;
 
       choices.add(
@@ -540,7 +534,7 @@ class GeminiStoryNarrator implements StoryNarrator {
             item['intent'] as String?,
             CheckIntent.other,
           ),
-          combatTier: combatTier,
+          combatTier: combatTier == null ? null : _ordinary(combatTier),
           opponentId: optOpp,
         ),
       );
@@ -573,6 +567,8 @@ class GeminiStoryNarrator implements StoryNarrator {
       isAiGenerated: true,
       // Only what the engine offered in this turn.
       event: context.twist.events.contains(event) ? event : null,
+      leadId: context.playerInput == null ? null : payload['lead']?.toString().trim(),
+      isRumorTold: payload['rumorTold'] == true,
     );
   }
 
@@ -590,19 +586,12 @@ class GeminiStoryNarrator implements StoryNarrator {
     return trimmed.trim();
   }
 
-  static String _sanitizeOpponentId({
-    required String? rawId,
-    required StoryCombatTier tier,
-    required String weeklyBossId,
-  }) {
-    final clean = (rawId ?? '').trim();
-    if (tier == StoryCombatTier.legendary) {
-      return LegendaryBossCatalog.byId(clean)?.id ?? weeklyBossId;
-    }
-    if (ArenaCatalog.byId(clean) != null) return clean;
-    if (LegendaryBossCatalog.byId(clean) != null) return clean;
-    return ArenaCatalog.opponents.first.id;
-  }
+  /// Only the game starts a fight against a boss or a beast.
+  static String _sanitizeOpponentId(String? rawId) =>
+      ArenaCatalog.byId((rawId ?? '').trim())?.id ?? ArenaCatalog.opponents.first.id;
+
+  static StoryCombatTier _ordinary(StoryCombatTier tier) =>
+      tier == StoryCombatTier.legendary ? StoryCombatTier.elite : tier;
 
   static T _parseEnum<T extends Enum>(
     List<T> values,

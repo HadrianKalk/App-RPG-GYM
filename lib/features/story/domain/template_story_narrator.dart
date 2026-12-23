@@ -20,12 +20,30 @@ class TemplateStoryNarrator implements StoryNarrator {
   @override
   Future<StorySceneResponse> advanceScene(StoryNarrationContext context) async {
     if (context.decision case final decision?) return _tellDecision(context, decision);
+    if (context.truth case final truth?) return _tellTruth(context, truth);
     final scene = _advance(context);
     // A roll or a fight comes first; the journey is told with its outcome.
-    return scene.triggerType == StoryTriggerType.narrative
-        ? _onJourney(context, scene, keepText: false)
-        : scene;
+    if (scene.triggerType != StoryTriggerType.narrative) return scene;
+    final told = _onJourney(context, scene, keepText: false);
+    return context.rumor == null || context.world.trip != null
+        ? told
+        : told.withRumor(GameText(context.languageCode).rumor(context.rumor!));
   }
+
+  /// What the game wrote is told as it is.
+  StorySceneResponse _tellTruth(
+    StoryNarrationContext context,
+    String truth, {
+    StoryTriggerType triggerType = StoryTriggerType.narrative,
+    String? summary,
+  }) =>
+      StorySceneResponse(
+        narration: truth,
+        locationName: GameText(context.languageCode).regionName(context.world.currentRegion),
+        triggerType: triggerType,
+        choices: _defaultChoices(_isPt(context.languageCode)),
+        memorySummary: summary,
+      );
 
   StorySceneResponse _tellDecision(StoryNarrationContext context, FurnaceDecision decision) {
     final game = GameText(context.languageCode);
@@ -65,10 +83,7 @@ class TemplateStoryNarrator implements StoryNarrator {
   StorySceneResponse _advance(StoryNarrationContext context) {
     final pt = _isPt(context.languageCode);
     final game = GameText(context.languageCode);
-    final boss = context.arc.weeklyBoss;
-    final bossName = game.legendaryBossName(boss.id);
     final className = game.className(context.effectiveClass);
-    final seals = context.arc.weaknessStacks;
     final trainedToday = context.habits.trainedAttributesToday;
 
     // 1. If the player tapped a preset option with an explicit trigger, honor it.
@@ -76,10 +91,7 @@ class TemplateStoryNarrator implements StoryNarrator {
     if (choice != null) {
       if (choice.triggerType == StoryTriggerType.combatTrigger) {
         final tier = choice.combatTier ?? StoryCombatTier.normal;
-        final opponentId = choice.opponentId ??
-            (tier == StoryCombatTier.legendary
-                ? boss.id
-                : 'npc_ash_recruit');
+        final opponentId = choice.opponentId ?? 'npc_ash_recruit';
         return StorySceneResponse(
           narration: pt
               ? '${context.heroProfile.name} avança sem hesitar. A neblina da Forja se rompe e o aço canta — o confronto é inevitável!'
@@ -89,7 +101,6 @@ class TemplateStoryNarrator implements StoryNarrator {
           combatTrigger: StoryCombatSpec(
             tier: tier,
             opponentId: opponentId,
-            weaknessStacks: seals,
             reason: choice.label,
           ),
           choices: _defaultChoices(pt),
@@ -104,32 +115,6 @@ class TemplateStoryNarrator implements StoryNarrator {
     // 2. Interpret free-text action typed by the player.
     final input = (context.playerInput ?? '').trim().toLowerCase();
     if (input.isNotEmpty) {
-      if (_matchesAny(input, const [
-        'boss',
-        'chefe',
-        'lendario',
-        'lendário',
-        'legendary',
-        'desafiar',
-        'challenge',
-      ])) {
-        return StorySceneResponse(
-          narration: pt
-              ? 'No topo do Altar Negro aguarda $bossName. Seus $seals/7 Selos da Semana vibram em seu sangue antes do primeiro golpe!'
-              : 'Atop the Black Altar waits $bossName. Your $seals/7 Weekly Habit Seals hum in your veins before the first strike!',
-          locationName: pt ? 'Altar do Soberano' : 'Sovereign Altar',
-          triggerType: StoryTriggerType.combatTrigger,
-          combatTrigger: StoryCombatSpec(
-            tier: StoryCombatTier.legendary,
-            opponentId: boss.id,
-            weaknessStacks: seals,
-            reason: pt ? 'Confronto Semanal Lendário' : 'Weekly Legendary Clash',
-          ),
-          choices: _defaultChoices(pt),
-          placeVisited: pt ? 'Altar do Soberano' : 'Sovereign Altar',
-        );
-      }
-
       if (_matchesAny(input, const [
         'atacar',
         'lutar',
@@ -149,7 +134,6 @@ class TemplateStoryNarrator implements StoryNarrator {
           combatTrigger: StoryCombatSpec(
             tier: StoryCombatTier.normal,
             opponentId: _pickNormalOpponent(context.heroLevel),
-            weaknessStacks: seals,
             reason: pt ? 'Emboscada na Ponte' : 'Bridge Ambush',
           ),
           choices: _defaultChoices(pt),
@@ -181,8 +165,8 @@ class TemplateStoryNarrator implements StoryNarrator {
       // Free-form exploration beat advancing campaign memory.
       return StorySceneResponse(
         narration: pt
-            ? 'Entre as brasas apagadas, você nota marcas recentes que levam ao domínio de $bossName. Um ferreiro sobrevivente sussurra que seus atos reais enfraquecem a aura do tirano ($seals/7 selos).'
-            : 'Among dying embers, you spot fresh tracks leading toward $bossName\'s domain. A surviving smith whispers that your real-world discipline weakens the tyrant\'s aura ($seals/7 seals).',
+            ? 'Entre as brasas apagadas, um ferreiro conserta uma lâmina que ninguém vai buscar. Ele fala baixo, sem parar o martelo: quem treina todo dia acaba com a mão mais firme do que quem tem raiva.'
+            : 'Among dying embers, a smith mends a blade nobody will come back for. He speaks low, without stopping the hammer: whoever trains every day ends up with a steadier hand than whoever is angry.',
         locationName: pt ? 'Acampamento dos Cinzentos' : 'Ashen Camp',
         triggerType: StoryTriggerType.narrative,
         choices: _defaultChoices(pt),
@@ -193,13 +177,13 @@ class TemplateStoryNarrator implements StoryNarrator {
               id: 'npc_smith_eldon',
               name: pt ? 'Eldon, Ferreiro das Cinzas' : 'Eldon, Ashen Smith',
               faction: Faction.ashen,
-              note: pt ? 'Deu pistas sobre o Chefe da Semana.' : 'Shared clues on the Weekly Boss.',
+              note: pt ? 'Conversou com o herói enquanto trabalhava.' : 'Talked to the hero while working.',
             ),
           ],
         ),
         memorySummary: pt
-            ? 'Explorou as pistas rumo a $bossName.'
-            : 'Followed clues leading toward $bossName.',
+            ? 'Conversou com um ferreiro entre as brasas.'
+            : 'Talked to a smith among the embers.',
       );
     }
 
@@ -213,8 +197,8 @@ class TemplateStoryNarrator implements StoryNarrator {
 
     return StorySceneResponse(
       narration: pt
-          ? '${context.heroProfile.name} ($className · Nv ${context.heroLevel}) cruza o Portão de Obsidiana sob chuva de cinzas. $habitLinePt\n\nEsta semana, a sombra de $bossName paira sobre o reino ($seals/7 Selos de Enfraquecimento ativos).'
-          : '${context.heroProfile.name} ($className · Lv ${context.heroLevel}) crosses the Obsidian Gate beneath falling ash. $habitLineEn\n\nThis week, $bossName\'s shadow looms over the realm ($seals/7 Weakness Seals active).',
+          ? '${context.heroProfile.name} ($className · Nv ${context.heroLevel}) cruza o Portão de Obsidiana sob chuva de cinzas. $habitLinePt'
+          : '${context.heroProfile.name} ($className · Lv ${context.heroLevel}) crosses the Obsidian Gate beneath falling ash. $habitLineEn',
       locationName: pt ? 'Portão de Obsidiana' : 'Obsidian Gate',
       triggerType: StoryTriggerType.narrative,
       choices: _defaultChoices(pt),
@@ -242,16 +226,25 @@ class TemplateStoryNarrator implements StoryNarrator {
   }) {
     final pt = _isPt(context.languageCode);
     final game = GameText(context.languageCode);
-    final boss = context.arc.weeklyBoss;
-    final bossName = game.legendaryBossName(boss.id);
+    if (context.truth case final truth?) {
+      return _tellTruth(
+        context,
+        result.grade == CheckGrade.costlySuccess ? '$truth\n\n${game.t('leadCost')}' : truth,
+        summary: check.reason,
+      );
+    }
+    if (context.lead != null) {
+      final which = result.grade == CheckGrade.disaster ? 'disaster' : '${context.world.sceneCount % 3}';
+      return _tellTruth(context, game.t('leadFail.$which'));
+    }
     final rerollNotePt = usedInspirationReroll ? ' (com Inspiração Heroica!) ' : ' ';
     final rerollNoteEn = usedInspirationReroll ? ' (with Heroic Inspiration!) ' : ' ';
 
     if (result.grade == CheckGrade.triumph) {
       return StorySceneResponse(
         narration: pt
-            ? 'CRÍTICO NATURAL (20)$rerollNotePt— ${check.reason}! Um brilho dourado corta a névoa: você domina a situação com perfeição e descobre uma brecha na guarda de $bossName.'
-            : 'NATURAL 20$rerollNoteEn— ${check.reason}! Golden light cleaves the mist: you seize complete control and uncover a flaw in $bossName\'s stance.',
+            ? 'CRÍTICO NATURAL (20)$rerollNotePt— ${check.reason}! Um brilho dourado corta a névoa: você domina a situação com perfeição, e quem viu não vai esquecer.'
+            : 'NATURAL 20$rerollNoteEn— ${check.reason}! Golden light cleaves the mist: you seize complete control, and whoever saw it will not forget.',
         locationName: pt ? 'Santuário Oculto' : 'Hidden Sanctum',
         triggerType: StoryTriggerType.narrative,
         choices: _defaultChoices(pt),
@@ -293,7 +286,6 @@ class TemplateStoryNarrator implements StoryNarrator {
         combatTrigger: StoryCombatSpec(
           tier: StoryCombatTier.normal,
           opponentId: _pickNormalOpponent(context.heroLevel),
-          weaknessStacks: context.arc.weaknessStacks,
           reason: pt ? 'Consequência da Falha Crítica' : 'Critical Fumble Ambush',
         ),
         choices: _defaultChoices(pt),
@@ -322,6 +314,9 @@ class TemplateStoryNarrator implements StoryNarrator {
     StoryNarrationContext context,
     CombatEncounter finishedEncounter,
   ) {
+    if (context.truth case final truth?) {
+      return _tellTruth(context, truth, triggerType: StoryTriggerType.chapterComplete);
+    }
     final pt = _isPt(context.languageCode);
     final game = GameText(context.languageCode);
     final won = finishedEncounter.status == CombatStatus.victory;
@@ -388,7 +383,6 @@ class TemplateStoryNarrator implements StoryNarrator {
         triggerType: StoryTriggerType.combatTrigger,
         combatTier: StoryCombatTier.normal,
       ),
-      // The Scourge of the week has its own group: never offered here.
       StoryChoiceOption(
         id: 'choice_listen',
         label: pt ? 'Ouvir as conversas ao redor (SAB)' : 'Listen to the talk around (WIS)',

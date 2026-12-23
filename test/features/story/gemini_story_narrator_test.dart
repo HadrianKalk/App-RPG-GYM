@@ -55,7 +55,7 @@ void main() {
     );
   }
 
-  test('WorldLorePrompt includes World Bible, custom origin, habits, and Weekly Boss', () {
+  test('WorldLorePrompt includes World Bible, custom origin, habits, and the Scourges of the place', () {
     final ctx = sampleContext(input: 'Inspeciono o altar antigo.');
     final sys = WorldLorePrompt.buildSystemPrompt('pt');
     final turn = WorldLorePrompt.buildTurnPrompt(ctx);
@@ -67,8 +67,8 @@ void main() {
     expect(turn, contains('feminine'));
     expect(turn, contains('Guardiã das Cinzas'));
     expect(turn, contains('Sobrevivente do cerco à cidadela.'));
-    expect(turn, contains(ctx.arc.weeklyBossId));
-    expect(turn, contains('${ctx.arc.weaknessStacks}/7'));
+    expect(turn, contains('THE SCOURGES HERE'));
+    expect(turn, isNot(contains('SCOURGE OF THE WEEK')));
   });
 
   test('GeminiStoryNarrator uses offline fallback when API key is blank', () async {
@@ -195,7 +195,9 @@ void main() {
     final res = await narrator.advanceScene(ctx);
     expect(res.isAiGenerated, isTrue);
     expect(res.triggerType, StoryTriggerType.combatTrigger);
-    expect(res.combatTrigger?.opponentId, ctx.arc.weeklyBossId);
+    // Only the game starts a fight against a boss.
+    expect(res.combatTrigger?.tier, StoryCombatTier.elite);
+    expect(ArenaCatalog.byId(res.combatTrigger!.opponentId), isNotNull);
     expect(res.choices, isNotEmpty);
 
     // Network/JSON failure falls back to offline TemplateStoryNarrator with sanitized reason.

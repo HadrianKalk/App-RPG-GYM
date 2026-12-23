@@ -54,6 +54,13 @@ String castHint(CastMember member) => switch (member) {
       CastMember.perpetua => 'Runs the bridge for the Salt House. Everything is a contract. Collects debts from the children of those who die.',
       CastMember.rasgo => 'Smuggles people out for money, and sometimes sells them back. Likes the hero, which will not stop him.',
       CastMember.zelia => 'Sweeps the steps of the dead Furnace every day. Older than she should be. Answers questions with the price of the answer.',
+      CastMember.iria => 'Serves Brannoc and is ashamed of something from the night the Gate was shut. Leaves spears for the dead. Speaks little and hates threats.',
+      CastMember.noemia => 'Sits at her door like the others who signed with Morgrave, but listens to everything. Terrified of being noticed. Never admits anything in public.',
+      CastMember.jonas => 'Built the wall and is proud of it. Fears seeing it fall more than he fears what is outside.',
+      CastMember.amparo => 'Delivered every child in the Enclosure. Calm, tired, says no before saying why.',
+      CastMember.mirela => 'Has not left the Enclosure since she was eight. Asks about the road all the time.',
+      CastMember.alda => 'Builds bridges and is good at it. Changes the subject when asked where she comes from or about family. Never reveal why.',
+      CastMember.olavo => 'Carves bones in the market of the Bridge. Cannot bear the sound of dice. Never says why.',
       CastMember.ulme => 'Wants to relight the first Furnace at any cost and sees the hero as the answer to a prayer.',
     };
 

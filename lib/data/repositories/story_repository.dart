@@ -5,8 +5,6 @@ import '../../core/game/story.dart';
 import '../../core/game/xp_event.dart';
 import '../database.dart';
 
-typedef ChronicleEntry = ({StoryChapterRow chapter, String? bossId, bool bossDefeated});
-
 /// Persists Weekly Story Arcs, Chronicle chapters, real-world habit digests,
 /// and Inspiration re-roll spends.
 class StoryRepository {
@@ -40,25 +38,13 @@ class StoryRepository {
   }
 
   /// Watches the latest [limit] Chronicle entries of the whole campaign,
-  /// newest first, with the Scourge of the week each one happened in.
-  Stream<List<ChronicleEntry>> watchChronicle({required int limit}) {
+  /// newest first.
+  Stream<List<StoryChapterRow>> watchChronicle({required int limit}) {
     final chapters = _db.storyChapters;
-    final runs = _db.storyRuns;
-    final query = _db.select(chapters).join([
-      leftOuterJoin(runs, runs.weekKey.equalsExp(chapters.weekKey)),
-    ])
-      ..orderBy([OrderingTerm.desc(chapters.createdAt), OrderingTerm.desc(chapters.rowId)])
+    final query = _db.select(chapters)
+      ..orderBy([(t) => OrderingTerm.desc(t.createdAt), (t) => OrderingTerm.desc(t.rowId)])
       ..limit(limit);
-    return query.watch().map(
-          (rows) => [
-            for (final row in rows)
-              (
-                chapter: row.readTable(chapters),
-                bossId: row.readTableOrNull(runs)?.weeklyBossId,
-                bossDefeated: row.readTableOrNull(runs)?.bossDefeated ?? false,
-              ),
-          ],
-        );
+    return query.watch();
   }
 
   /// Computes today's and this week's real-world habit digest and ensures the
@@ -222,7 +208,6 @@ class StoryRepository {
     String? outcomeSummary,
     String? placeVisited,
     String? memorySummary,
-    bool markBossDefeated = false,
     DateTime? now,
   }) async {
     final ts = now ?? DateTime.now();
@@ -253,7 +238,7 @@ class StoryRepository {
               weaknessStacks: Value(currentArc.weaknessStacks),
               chaptersCompleted:
                   Value(currentArc.chaptersCompleted + incrementChapter),
-              bossDefeated: Value(currentArc.bossDefeated || markBossDefeated),
+              bossDefeated: Value(currentArc.bossDefeated),
               memoryJson: Value(updatedMemory.encode()),
               updatedAt: ts,
             ),

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../../attributes.dart';
 import '../../combat.dart';
+import '../../dice_match.dart';
 import '../../legendary_bosses.dart';
 import '../../story.dart';
 import '../../story_fight.dart';
@@ -10,7 +11,6 @@ import '../../xp_rules.dart';
 import '../world_catalog.dart';
 import '../world_engine.dart';
 import '../world_events.dart';
-import '../world_furnaces.dart';
 import '../world_map.dart';
 import '../world_state.dart';
 import 'campaign_catalog.dart';
@@ -41,6 +41,24 @@ abstract final class CampaignRules {
       CampaignCatalog.boss(bossId)?.chapter != null &&
       destinyOf(world, bossId) == null &&
       world.campaign.pending?.bossId != bossId;
+
+  /// Frees the regions taken in the time when the boss of the week was part of
+  /// the story: whoever has no story yet cannot be thrown out of a region.
+  static WorldState releaseUnwritten(WorldState world) {
+    final stuck = [
+      for (final e in world.regions.entries)
+        if (e.value.scourgeId case final id? when CampaignCatalog.boss(id)?.chapter == null) e.key,
+    ];
+    if (stuck.isEmpty) return world;
+    return world.copyWith(
+      regions: {
+        for (final e in world.regions.entries)
+          e.key: stuck.contains(e.key)
+              ? RegionState(status: RegionStatus.tense, holder: e.key.initialHolder)
+              : e.value,
+      },
+    );
+  }
 
   /// Prepares for [bossId]. The points of the previous target are kept.
   static WorldState chooseTarget(WorldState world, String bossId, {required DateTime now}) {
@@ -234,6 +252,24 @@ abstract final class CampaignRules {
       ),
     );
   }
+
+  /// Whether the scene that offers [lead] shows what gives it away: the first
+  /// time, and again every few scenes when somebody who knows is ignored.
+  static bool showsSign(WorldState world, StoryLead lead) {
+    if (!lead.hasSign) return false;
+    final offered = world.campaign.offered[lead.id] ?? 0;
+    return offered == 0 || (lead.isGuide && offered % XpRules.leadStrongerSign == 0);
+  }
+
+  /// Objectives left by the leads that worked, by the id of the lead: what
+  /// to do next about [bossId].
+  static List<String> goals(WorldState world, String bossId) => [
+        if (canBeFaced(world, bossId))
+          for (final l in CampaignCatalog.leads)
+            if (l.bossId == bossId || l.beast?.bossId == bossId)
+              if (_isDone(world, l.id))
+                if (l.goalUntil case final until? when !until.any((id) => _isDone(world, id))) l.id,
+      ];
 
   /// Somebody who knows was ignored for too long: their sign gets stronger.
   static bool isInsisting(WorldState world, StoryLead lead) =>
@@ -461,16 +497,13 @@ abstract final class CampaignRules {
   /// further decision.
   static WorldState win(WorldState world, String bossId, VictoryWay way) {
     if (!canBeFaced(world, bossId)) return world;
-    final next = WorldEngine.resolveScourgeFight(
-      FurnaceRules.offer(world, bossId),
-      bossId: bossId,
-      won: true,
-    );
+    final next = WorldEngine.resolveScourgeFight(world, bossId: bossId, won: true);
     final c = next.campaign;
     final isSettled = way == VictoryWay.reunion || way == VictoryWay.parley;
     return next.copyWith(
       campaign: c.copyWith(
         target: c.target == bossId ? () => null : null,
+        table: () => null,
         pending: isSettled ? null : () => (bossId: bossId, way: way),
         destinies: isSettled ? {...c.destinies, bossId: BossDestiny.allied} : null,
         isBookPending: CampaignCatalog.boss(bossId)?.chapter?.bookLead != null ? true : null,
@@ -496,9 +529,29 @@ abstract final class CampaignRules {
         campaign: _losePreparation(world.campaign, bossId, needed(world)),
       );
 
+  // --- The dice table --------------------------------------------------------
+
+  /// Sits at the table of [bossId]. A game already open goes on.
+  static WorldState sitAtTable(WorldState world, String bossId, math.Random random) {
+    if (world.campaign.table != null || !openWays(world, bossId).contains(VictoryWay.dice)) {
+      return world;
+    }
+    final (:isLoaded, :help) = diceTable(world, bossId);
+    final match = DiceMatch.start(isLoaded: isLoaded, help: help, random: random);
+    return keepTable(world, bossId, match);
+  }
+
+  static WorldState keepTable(WorldState world, String bossId, DiceMatch match) => world.copyWith(
+        campaign: world.campaign.copyWith(table: () => (bossId: bossId, match: match)),
+      );
+
+  static WorldState leaveTable(WorldState world) =>
+      world.copyWith(campaign: world.campaign.copyWith(table: () => null));
+
   /// Lost at the dice table: no Wound, but the house collects one day.
-  static WorldState loseDice(WorldState world, String bossId) =>
-      world.copyWith(campaign: retreat(world, bossId).campaign.copyWith(owesHouse: true));
+  static WorldState loseDice(WorldState world, String bossId) => world.copyWith(
+        campaign: retreat(world, bossId).campaign.copyWith(owesHouse: true, table: () => null),
+      );
 
   // --- Deciding --------------------------------------------------------------
 

@@ -1,4 +1,7 @@
 import '../attributes.dart';
+import 'campaign/campaign_catalog.dart';
+import 'campaign/campaign_rules.dart';
+import 'campaign/campaign_state.dart';
 import 'world_catalog.dart';
 import 'world_events.dart';
 import 'world_furnaces.dart';
@@ -17,6 +20,7 @@ sealed class WorldChange {
         if (d.isSecret) d.id,
     };
     return [
+      ..._campaignChanges(before, after),
       for (final c in after.clues)
         if (!before.clues.contains(c)) ClueFound(c),
       for (final id in WorldMap.allFurnaces)
@@ -52,6 +56,125 @@ sealed class WorldChange {
           NpcMoodChanged(n),
     ];
   }
+
+  static Iterable<WorldChange> _campaignChanges(WorldState before, WorldState after) sync* {
+    final old = before.campaign;
+    final now = after.campaign;
+    for (final e in now.destinies.entries) {
+      if (old.destinies[e.key] != e.value) yield BossSettled(e.key, e.value);
+    }
+    for (final r in now.relics) {
+      if (!old.relics.contains(r)) yield RelicGained(r);
+    }
+    for (final boss in CampaignCatalog.bosses) {
+      final id = boss.id;
+      for (final d in Discovery.values) {
+        final status = CampaignRules.study(after, id, d);
+        if (status != CampaignRules.study(before, id, d)) yield DiscoveryMade(id, d, status);
+      }
+      if (boss.lock != null &&
+          CampaignRules.hasKey(after, id) &&
+          !CampaignRules.hasKey(before, id)) {
+        yield KeyFound(id);
+      }
+      if (CampaignRules.allyAgainst(after, id) case final ally?
+          when CampaignRules.allyAgainst(before, id) == null) {
+        yield AllyJoined(id, ally);
+      }
+      if (CampaignRules.contractsBroken(after, id) case final count
+          when count > CampaignRules.contractsBroken(before, id)) {
+        yield ContractBroken(id, count);
+      }
+      if (CampaignRules.goals(after, id)
+              .where((g) => !CampaignRules.goals(before, id).contains(g))
+              .firstOrNull
+          case final goal?) {
+        yield GoalSet(id, goal);
+      }
+      final points = CampaignRules.preparationOf(after, id);
+      if (points < CampaignRules.preparationOf(before, id) && now.destinies[id] == null && now.pending == null) {
+        yield PreparationLost(id, points, CampaignRules.needed(after));
+      }
+    }
+    for (final id in now.heard) {
+      if (!old.heard.contains(id)) yield RumorHeard(id);
+    }
+    if (now.book case final fate? when old.book != fate) yield BookDecided(fate);
+  }
+}
+
+/// What became of a boss, for good.
+final class BossSettled extends WorldChange {
+  const BossSettled(this.bossId, this.destiny);
+
+  final String bossId;
+  final BossDestiny destiny;
+}
+
+final class RelicGained extends WorldChange {
+  const RelicGained(this.relic);
+
+  final Relic relic;
+}
+
+/// Something about a boss was found out, or is still only a rumour.
+final class DiscoveryMade extends WorldChange {
+  const DiscoveryMade(this.bossId, this.discovery, this.status);
+
+  final String bossId;
+  final Discovery discovery;
+  final StudyStatus status;
+}
+
+/// The lock of a boss can be opened now.
+final class KeyFound extends WorldChange {
+  const KeyFound(this.bossId);
+
+  final String bossId;
+}
+
+final class AllyJoined extends WorldChange {
+  const AllyJoined(this.bossId, this.ally);
+
+  final String bossId;
+  final StoryAlly ally;
+}
+
+/// Somebody was set free of the contract that feeds a boss.
+final class ContractBroken extends WorldChange {
+  const ContractBroken(this.bossId, this.count);
+
+  final String bossId;
+  final int count;
+}
+
+/// A new objective, by the id of the lead that left it.
+final class GoalSet extends WorldChange {
+  const GoalSet(this.bossId, this.leadId);
+
+  final String bossId;
+  final String leadId;
+}
+
+final class PreparationLost extends WorldChange {
+  const PreparationLost(this.bossId, this.points, this.needed);
+
+  final String bossId;
+  final int points;
+  final int needed;
+}
+
+/// The hero heard of a boss, or of a beast by its name.
+final class RumorHeard extends WorldChange {
+  const RumorHeard(this.id);
+
+  final String id;
+}
+
+final class BookDecided extends WorldChange {
+  const BookDecided(this.fate);
+
+  final BookFate fate;
 }
 
 final class ClueFound extends WorldChange {

@@ -777,6 +777,59 @@ def ferrhold(a):
 
 
 # opponent id -> painter (ids are the engine's catalog keys)
+# --- beasts of the story ----------------------------------------------------
+def siege_boar(a):
+    """Huge boar: dry mud on the back, crushed stone on the tusks."""
+    mud = hexes('1a1210', '33241c', '54402e', '7a6246', 'a08a66')
+    hide = hexes('120d10', '241a1c', '3d2c2a', '5c4238', '7d5c48')
+    d = 4 * a                       # weight thrown forward
+    # far legs
+    limb([(20, 46), (18, 53), (20, 59)], [6, 4.4, 3.2], hide, .2)
+    limb([(41 + d, 46), (43 + d * 1.4, 53), (42 + d * 1.6, 59 - 2 * a)], [6, 4.4, 3.2], hide, .2)
+    for x in (20, 42 + d * 1.6):
+        paint(poly((x - 3, 58), (x + 3, 58), (x + 4, 61), (x - 3, 61)), BLACK, lambda u, v: .4)
+    # tail
+    line(hide[2], 6, 34, 3, 38); line(hide[3], 3, 38, 4, 42)
+    # body: high withers, falling rump
+    body = poly((6, 40), (7, 31), (13, 25), (22, 20), (32 + d, 16), (41 + d, 18), (47 + d, 25), (48 + d, 36),
+                (43 + d, 45), (32, 49), (18, 49), (9, 47))
+    paint(body, hide, lambda x, y: .5 + (x - 26) / 60 - (y - 32) / 26 + .1 * sin(x * .9 + y * .7), .6)
+    # dry mud over the back, cracked
+    paint(poly((9, 33), (13, 26), (22, 21), (32 + d, 17), (40 + d, 19), (38 + d, 26), (30, 28), (24, 33), (16, 32)), mud,
+          lambda x, y: .62 - (y - 22) / 22 + .16 * sin(x * 1.3 - y), .7, False)
+    for c in ((14, 28, 18, 32), (22, 23, 25, 29), (30, 20, 33, 26), (36, 20, 36, 25)):
+        crease(hide[0], *c)
+    # bristles
+    for i in range(12):
+        x = 11 + i * 2.6 + d * i / 12
+        y = 27 - i * .95
+        line(hide[1], x, y + 1, x - 2.5, y - 4 - (i % 3))
+    # near legs
+    limb([(14, 44), (11, 52), (14, 59)], [9, 5.6, 3.8], hide, .5)
+    limb([(36 + d, 44), (37 + d * 1.6, 52), (35 + d * 2, 59 - 3 * a)], [9, 5.6, 3.8], hide, .55)
+    for x, y in ((14, 0), (35 + d * 2, -3 * a)):
+        paint(poly((x - 3.5, 58 + y), (x + 3.5, 58 + y), (x + 5, 61 + y), (x - 3.5, 61 + y)), BLACK, lambda u, v: .6)
+    # head, lowered to ram
+    h = 3 * a
+    paint(poly((37 + d, 22 + h), (45 + d, 21 + h), (52 + d, 27 + h), (59 + d * .6, 36 + h), (59 + d * .6, 42 + h),
+               (52 + d, 45 + h), (43 + d, 44 + h), (37 + d, 36 + h)), hide,
+          lambda x, y: .6 + (x - 48) / 50 - (y - 31 - h) / 22 + .08 * sin(x + y * 1.2), .5)
+    # ear
+    paint(poly((39 + d, 24 + h), (35 + d, 15 + h), (44 + d, 21 + h)), hide, lambda x, y: .5 - (y - 20 - h) / 16)
+    # snout
+    vol(ell(58 + d * .6, 40 + h, 2.8, 4), hexes('3a201e', '6b3a34', '9a5c4e', 'c08070'), .55)
+    px((20, 10, 12), (58 + int(d * .6), 39 + h), (58 + int(d * .6), 41 + h))
+    # tusks, long and worn, dusted with stone
+    limb([(51 + d, 43 + h), (57 + d * .6, 45 + h), (61 + d * .3, 36 + h)], [4, 3.4, 1.4], BONE, .7)
+    line(STONE[4], 57 + d * .6, 44 + h, 60 + d * .4, 40 + h)
+    # eye
+    eye(47 + int(d), 29 + h, EMBER[3], EMBER[1])
+    crease(hide[0], 44 + d, 26 + h, 50 + d, 28 + h)
+    if a:  # stone thrown up by the charge
+        for x, y in ((54, 56), (58, 52), (50, 59), (61, 57)):
+            vol(ell(x, y, 1.6, 1.4), STONE, .6)
+
+
 CREATURES = {
     'npc_crypt_ghoul': ghoul,
     'npc_iron_sentinel': sentinel, 'npc_hollow_archmage': archmage, 'npc_forge_colossus': colossus,
@@ -785,6 +838,7 @@ CREATURES = {
     'boss_vadric': morgrave, 'boss_vegor': valdrak, 'boss_naruval': solenne, 'boss_sasukar': rhazz,
     'boss_arthorius': hrimvald, 'boss_gerric': dubhan, 'boss_kaibaron': ludrigo, 'boss_saurath': velkor,
     'boss_erendir': grothmaw, 'boss_reinor': ferrhold,
+    'beast_siegeBoar': siege_boar,
 }
 
 
