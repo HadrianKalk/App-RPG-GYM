@@ -33,9 +33,15 @@ Como a regra serviria aos outros chefes já escritos (**sugestão**):
 | **Morgrave** | Faz os outros jurarem sem saber: assinar o contrato é jurar à Brasa | Cada um entrega a vida que prometeu. É daí que vem a maldição |
 | **Lúdrigo** | Nunca pôr em risco o que era do povo. Quebrou numa aposta | Arrisca para sempre e não consegue se levantar da mesa |
 
+**Não vale para o herói (decisão do usuário).** Existem duas Brasas: a dos chefes vem do
+juramento, e a do herói é alimentada pela evolução pessoal. Nada que ele prometa o
+transforma. O juramento escrito na criação continua sendo só o motivo dele para lutar.
+
+**Sugestão, a confirmar:** a Coroa entrega Brasa em troca de um juramento. É assim que ela
+raciona o fogo e prende quem o recebe, e é por isso que não controla o herói.
+
 **Em aberto:** o que acontece com quem quebra o juramento, se dá para jurar de novo
-(Brannoc já faz isso quando vira aliado), quem no mundo conhece a regra e se ela vale
-para o juramento que o jogador escreve na criação do herói.
+(Brannoc já faz isso quando vira aliado) e quem no mundo conhece a regra.
 
 ## 3. O final é do jogador
 Não há um final certo nem um menu para escolhê-lo. Ele é a soma do que o herói fez:
