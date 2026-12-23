@@ -40,6 +40,23 @@ Todo chefe tem as mesmas quatro, com conteúdo próprio:
 - As Marcas pesam: o cruel arranca medo, o honrado recebe confiança.
 - O que foi descoberto fica anotado na ficha do chefe, no mapa.
 
+### Quem sabe conduz (ideia do usuário)
+Quando a chave de um chefe depende de uma informação, **uma pessoa do lugar a tem**, e a
+IA conduz a conversa para o jogador conseguir chegar até ela. Como funcionaria (sugestão):
+
+1. **Sinal.** A pessoa aparece em cena com algo fora do lugar, que se vê sem teste.
+2. **Abertura.** Se o herói fala com ela, ela testa se pode confiar e deixa escapar uma
+   parte. Entre as ações sugeridas, uma sempre leva adiante.
+3. **Revelação.** Conquistada a confiança, ela diz com clareza **o que existe, onde está
+   e o que fazer**. Sem enigma nesta hora.
+
+- O motor guarda quem sabe, o que sabe e em qual dos três passos a conversa está. Manda
+  isso à IA a cada turno, como já faz com o que cada personagem quer e esconde.
+- A IA escolhe as palavras; nunca pula para a revelação nem muda a informação.
+- Se o jogador passa direto, a pessoa volta a aparecer, com um sinal mais forte.
+- Falhar num teste atrasa ou cobra um preço, mas não apaga a informação.
+- Revelado, vira um objetivo escrito na ficha do chefe, no mapa.
+
 ### Treino com cuidado
 Alguns vícios tocam em saúde (gula, treinar machucado, insônia). Nenhum chefe pede
 dieta, treino a mais ou treino com dor. Contra Kaelith e Gorhul, **descansar** é a
@@ -64,7 +81,7 @@ dano pequeno a mais. O resto é sugestão:
 - Na conversa ele também pesa: ajuda a convencer o chefe a se aliar.
 - No máximo um por luta, só na história. No chefe semanal ninguém ajuda.
 
-Cada chefe tem um aliado possível, definido na ficha. A IA nunca inventa um aliado de
+O aliado, quando existe, é definido na ficha do chefe. A IA nunca inventa um aliado de
 luta: o motor libera quando as descobertas certas foram feitas, e ela narra o
 encontro.
 
@@ -418,7 +435,7 @@ jogo diz isso. Nenhuma cena trata o jogador parado ou cansado como culpado.
 | Descoberta | Verdade | Onde aparece | Na luta ou na conversa |
 |---|---|---|---|
 | **Golpe** | Ele suga o fôlego de quem está de guarda aberta | Um lutador que perdeu para ele, em Vigia Torta | Mostra o turno em que isso vem, para se defender |
-| **Fraqueza** | A força dele é a dos contratos: cada um quebrado o enfraquece | As letras do contrato que só aparecem perto do fogo | Menos vida para ele a cada pessoa libertada |
+| **Fraqueza** | A força dele é a dos contratos: cada um quebrado o enfraquece | As letras do contrato que só aparecem perto do fogo. Noêmia as viu | Menos vida para ele a cada pessoa libertada |
 | **Território** | Quem carrega a liteira também assinou, e anda sem vontade própria | O olhar vazio deles, visto de perto quando ele chega a uma vila | Sem eles, ele não foge nem escolhe o lugar da luta |
 | **Motivo** | Sem vida alheia, não consegue nem ficar de pé, e morre de medo de que vejam | A rampa escondida atrás do palanque | Dá poder para negociar ou humilhá-lo |
 
@@ -431,8 +448,28 @@ por vontade própria: a mãe se levanta quando o filho chama. O herói ajuda a a
 motivo, sem ordem nem força. Com três libertados, Morgrave entra na luta já fraco.
 
 **Sem aliado (decisão do usuário).** Ninguém luta ao lado do herói aqui. Todos em volta
-de Morgrave são vítimas ou têm medo dele, e a solidão dele faz parte do personagem. O que
+de Morgrave são vítimas ou têm medo dele, até quem sabe a verdade, e a solidão dele faz parte do personagem. O que
 ajuda na luta são os contratos quebrados: cada pessoa libertada tira força dele.
+
+**Noêmia, a que não assinou (ideia do usuário).** Escreve e lê cartas para quem não sabe
+ler. Na noite do acordo, levou o contrato para perto da vela, e outras letras
+apareceram. Avisou os vizinhos, ninguém acreditou, e no dia seguinte já não ouviam mais.
+Desde então fica sentada à porta como os outros, **fingindo que assinou**, para
+Morgrave não voltar por ela. Não luta: o que ela tem é a informação.
+
+1. **Sinal:** todos têm musgo nos sapatos, menos ela. E a comida dela foi comida.
+2. **Abertura:** com a rua vazia, pergunta baixinho: *"O senhor assinou?"* Quer saber se
+   o herói foi mandado por ele. Mostrar que não, ou ajudar um vizinho, ganha a confiança.
+3. **Revelação:** ela mostra o contrato perto da vela e conta o que viu. *"Ele não guarda
+   os papéis. É um livro só, preso debaixo do assento da liteira. Quando ele cair,
+   queime. Se matar e deixar o livro, vem outro."*
+
+*O objetivo na ficha:* "Queimar o livro debaixo do assento". Ao vencer Morgrave, a escolha
+de queimar ou guardar aparece na cena.
+
+*Se o jogador nunca falou com ela:* depois da luta ninguém se levanta. Noêmia aparece,
+diz o que falta, e a Coroa já está a caminho para buscar o livro. Ainda dá tempo, só que
+com mais gente no caminho.
 
 **O livro.** Todos os contratos estão num livro preso à liteira. A maldição mora nele.
 - **Queimar:** liberta todos de uma vez. A vontade volta; os anos perdidos, não.

@@ -415,6 +415,9 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
       filha de Ferrhold está viva; levá-la até ele conquista a amizade dele.
     - **Nem todo chefe tem aliado** (decisão do usuário): só quando a história pede.
       Morgrave não tem.
+    - **Quem sabe conduz** (ideia do usuário): a informação que decide um chefe está com
+      uma pessoa do lugar, e a IA conduz a conversa até ela. O motor guarda o que é
+      sabido e em que passo está. Com Morgrave, é Noêmia, que recusou o contrato.
     - A recompensa do chefe semanal fica separada da história. Qual será, em aberto.
     - Ainda não implementado.
 71. **Estrelas e Travas dos chefes da história** (pedido do usuário):
