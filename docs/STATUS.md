@@ -113,6 +113,7 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
       camadas e criaturas com corpo próprio (decisão #54).
 - [ ] Polir peças com feedback do usuário; usar o carniçal como oponente.
 - [ ] Fundos do palco e ícones no mesmo nível de detalhe dos personagens.
+      Protótipo em `tool/art/prototypes/stages.py`, aguardando aprovação.
 - [ ] README do projeto.
 - [ ] Upgrade de dependências (Riverpod 3, go_router 18, …) em tarefa própria.
 - [ ] Servidor intermediário da IA (proxy) — adiado: por enquanto o app é de

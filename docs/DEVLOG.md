@@ -3,6 +3,13 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-23 — Claude Code — Protótipo de cenários do palco e ícones
+- Usuário mandou a arte nova para a `main` e pediu para começar pelo palco.
+- `tool/art/prototypes/stages.py`: 3 cenários de 240×100 (coliseu para duelos e
+  torneios, cripta para masmorras, catedral para os chefes da semana) e 14
+  ícones de 20×20 coloridos, com versão apagada para aba não selecionada.
+- **Só protótipo, nada mudou no app.** Aguardando aprovação (decisão #54).
+
 ## 2026-12-23 — Claude Code — Arte nova no app inteiro (lateral 3/4, 64 px) + Flagelos
 - Usuário aprovou o trio ("Pode fazer para tudo já"). A arte chibi foi
   substituída em todas as telas (decisão #54).
