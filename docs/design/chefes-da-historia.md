@@ -669,3 +669,73 @@ o usuário aprovar antes de desenhar o resto.
 
 O protótipo está em `quarto-prototipo.gif`, desenhado por `tool/art/room_sketch.py`. Não
 está no app. **Falta o usuário aprovar.**
+
+## 11. Ficha 5: Grothmaw, o Glutão Colossal
+> **Proposta, falta o usuário aprovar.** Primeira ficha escrita a partir da regra do
+> juramento (`historia-base.md`, seção 2). Nada disto está no jogo.
+
+**Força:** ★★ · **Trava:** não · **Sigilo:** Falado · **Atributo:** Constituição ·
+**Região:** Ponte de Escória
+
+**O que ele jurou.** Cuidava do celeiro da Ponte num inverno em que a comida não dava. A
+Coroa ofereceu Brasa, e ele jurou: *"A fome desta ponte vai ser minha."* Queria dizer que
+cuidaria de todos. A Brasa cumpriu ao pé da letra: **a fome da cidade inteira passou para
+ele**. Uma segunda boca se abriu na barriga, e nunca mais se fechou.
+
+**O mal que ele faz.** Na Ponte ninguém sente fome, e por isso as pessoas esquecem de
+comer. Levam tudo para a mesa dele e vão definhando sem perceber. A Casa do Sal adora:
+quem não sente fome trabalha sem parar e não reclama. No começo ele não sabia. Um dia um
+carregador morreu sentado à mesa, de fome, sem sentir nada. Grothmaw entendeu na hora, e
+comeu o prato dele. Desde então sabe, e continua.
+
+**O contraste.** Ferrhold não sabe o mal que faz. Morgrave sabe e gosta. Grothmaw **sabe,
+tem vergonha e não para**.
+
+**O herói é a única pessoa com fome na cidade.** A Brasa dele é outra, e o juramento não o
+alcança. A barriga dele ronca no mercado, e todos se viram para o som sem lembrar o que é.
+
+| Descoberta | Verdade | Onde aparece | Na luta ou na conversa |
+|---|---|---|---|
+| **Golpe** | As duas bocas se revezam: quando a de cima se cala, a de baixo vai morder | Um copeiro que serve a mesa há anos | Avisa o turno da mordida |
+| **Fraqueza** | A boca da barriga não se fecha nem para se proteger | Marcas de garfo nas bordas dela, vistas por quem senta à mesa | Um golpe certeiro ali fere mais |
+| **Território** | A comida sobe do rio por um elevador de carga | A cozinha, embaixo do salão | Chegar até ele sem passar pelos guardas da Casa do Sal |
+| **Motivo** | O juramento, e o carregador que morreu à mesa | Benta, a cozinheira | Abre a conversa e a ceia |
+
+**O que torna o estudo dele único: a mesa.** Todos falam dele, e qualquer um pode vê-lo
+comer. Difícil é sentar perto. Quem o herói convence a **comer sem ter fome** volta a
+pensar com clareza e se lembra de coisas que tinha perdido.
+
+**Benta, quem sabe e conduz.** Cozinheira do salão. Percebeu o que acontecia quando a filha
+desmaiou, e desde então come pelo relógio.
+1. **Sinal:** um sino toca três vezes por dia, sem igreja por perto. Ninguém sabe para quê.
+2. **Abertura:** ela põe um prato na frente do herói e observa. Quando ele come com fome de
+   verdade, ela precisa se sentar.
+3. **Revelação:** conta do juramento e do carregador. *"Se ele cair hoje, a fome volta toda
+   de uma vez, e não tem um saco de farinha guardado nesta cidade."*
+
+**A luta.** Três pratos cheios na mesa dele. Cada vez que perde um terço da vida, ele come um,
+se recupera e cresce: bate mais forte e fica mais fácil de acertar. Acertar uma técnica no
+turno em que ele vai comer derruba o prato. Os números saem de simulação ao implementar.
+
+**O caminho sem luta: a ceia.** Com o Motivo e o Preparo completos, o herói enche a mesa de
+gente. Cada um come por vontade, sem sentir fome, e alguém empurra um prato para ele. Há
+anos levam comida até ele, e ninguém o convidava para comer junto. A cidade toma a própria
+fome de volta. Ele jura de novo, diante deles: *"Só como quando houver mais alguém na mesa."*
+
+**Sem aliado, sem fera e sem Trava.** Benta não luta. O que ajuda é o que o herói preparou.
+
+**Os três destinos**
+- **Aliado:** a segunda boca se cala, mas não some. A fome volta aos poucos, e ele reparte a
+  comida. É o único da Ponte que sabe quanto cada um precisa.
+- **Submetido:** o herói passa a mandar em quem sente fome. Trabalhadores que não param,
+  soldados que não reclamam. A Casa do Sal faz uma oferta.
+- **Morto:** a fome da cidade volta inteira numa noite só. Se o herói encheu os celeiros
+  antes, com Benta, é uma noite dura. Se não, o mercado é saqueado até o amanhecer.
+
+**Ligação com Lúdrigo.** É por isso que ninguém levanta da mesa de jogo: quem não sente fome
+não percebe que o dia passou. Resolver Grothmaw primeiro torna mais fácil tirar as pessoas
+do salão.
+
+*Cuidado com o tom:* o tamanho dele nunca é a piada nem o defeito. **Comer é bom**, e a cura
+da cidade é voltar a comer junto. Nenhuma cena elogia quem fica sem comer, e nada aqui se
+liga ao registro de alimentação do jogador.

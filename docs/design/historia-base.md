@@ -37,8 +37,11 @@ Como a regra serviria aos outros chefes já escritos (**sugestão**):
 juramento, e a do herói é alimentada pela evolução pessoal. Nada que ele prometa o
 transforma. O juramento escrito na criação continua sendo só o motivo dele para lutar.
 
-**Sugestão, a confirmar:** a Coroa entrega Brasa em troca de um juramento. É assim que ela
-raciona o fogo e prende quem o recebe, e é por isso que não controla o herói.
+**A Coroa entrega Brasa em troca de um juramento (aprovado).** É assim que ela raciona o
+fogo e prende quem o recebe. O herói a assusta porque tem Brasa sem ter jurado nada.
+
+**Candidato a novo segredo (sugestão):** a Coroa sabe o que o juramento faz com as pessoas
+e nunca avisou ninguém.
 
 **Em aberto:** o que acontece com quem quebra o juramento, se dá para jurar de novo
 (Brannoc já faz isso quando vira aliado) e quem no mundo conhece a regra.

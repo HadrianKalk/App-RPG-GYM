@@ -463,5 +463,7 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     destino de quem jura. Ferrhold jurou que nada mais entraria e virou uma muralha viva.
     **Não vale para o herói** (decisão do usuário): a Brasa dele é outra, alimentada pela
     evolução pessoal, e a dos chefes vem do juramento.
+    **A Coroa entrega Brasa em troca de um juramento** (aprovado pelo usuário): é assim que
+    ela raciona o fogo.
     A aplicação aos outros chefes é sugestão, e os limites da regra estão em aberto
     (`historia-base.md`, seção 2). Ainda não está no jogo nem no texto que a IA recebe.

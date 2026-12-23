@@ -22,7 +22,8 @@ ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 - Achado: o narrador offline nunca entrega pistas do segredo, e isso segurava os
   boatos para sempre. Agora o boato vem primeiro.
 - Depois da entrega, o usuário decidiu que Ferrhold virou pedra de verdade (decisão
-  #75) e criou a regra do juramento (#76). Só documentos.
+  #75) e criou a regra do juramento (#76). Só documentos. A ficha de Grothmaw está
+  escrita como proposta (`chefes-da-historia.md`, seção 11), a aprovar.
 - Pendências: 14 fichas de chefe (a próxima é Grothmaw), o segredo novo, e a
   classificação de idade nas lojas por causa do jogo de dados.
 
