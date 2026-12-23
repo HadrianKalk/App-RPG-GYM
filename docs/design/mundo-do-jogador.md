@@ -4,6 +4,8 @@
 > Etapas 1 (motor e salvamento), 2 (IA ligada ao motor), 3 (telas) e 4 (conteúdo
 > e imprevistos) prontas. Próxima: 5 (narrador offline).
 
+> **A premissa da seção 3 está sendo revista** em `historia-base.md` (decisão #67).
+
 ## 1. O que o usuário pediu
 - Mundo sombrio, adulto, como história principal do jogo.
 - Toda ação gera uma consequência e um teste de dado.

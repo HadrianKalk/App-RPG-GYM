@@ -3,6 +3,17 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-23 — Claude Code — Nova base da história (proposta)
+- O mapa foi para a `main` (pedido do usuário) e o site de teste foi publicado.
+- `docs/design/historia-base.md`: o fogo é racionado pela Coroa, chefes que romperam
+  com ela, um herói que reforja o reino e um final aberto. O usuário quer se afastar
+  do drama de sacrifício, parecido com Dark Souls.
+- Achado: chefe vencido volta vivo 18 semanas depois e pode ser enfrentado de novo na
+  mesma semana. A proposta tem uma regra para isso (seção 5).
+- Só documentos; nenhum código mudou.
+- Aviso: não implementar antes de o usuário fechar a seção 7. O segredo e as pistas
+  que estão no jogo ainda são os antigos.
+
 ## 2026-12-23 — Claude Code — Mapa no jogo, viagens, começos e Fornalhas
 - Proposta aprovada pelo usuário e implementada inteira, com um pedido a mais: o
   mapa aparece no jogo para acompanhar o andamento (`docs/design/mapa-do-mundo.md`).

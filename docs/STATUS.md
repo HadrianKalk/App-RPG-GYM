@@ -5,7 +5,7 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
 **Última atualização:** 2026-12-23 (Claude Code) — mapa no jogo, viagens, começos por origem e Fornalhas.
 
 ## Fase atual
-**Fase 2 (Mundo Vivo, 18 Chefes Lendários & Narrador IA) concluída!** Em andamento: **mundo do jogador** (`docs/design/mundo-do-jogador.md`). Etapas 1 (motor), 2 (IA ligada ao motor), 3 (telas) e 4 (conteúdo e imprevistos) prontas: atos geram Marcas, pessoas lembram, consequências voltam, o mundo interrompe o herói e o segredo aparece em pistas. O **mapa do mundo** (`docs/design/mapa-do-mundo.md`) está no jogo: viagens que custam cenas, uma cidade inicial por origem e a escolha sobre a Fornalha de cada Flagelo vencido. **Próximo passo: etapa 5**, o narrador offline no mesmo nível (reações, imprevistos e pistas sem rede).
+**Fase 2 (Mundo Vivo, 18 Chefes Lendários & Narrador IA) concluída!** Em andamento: **mundo do jogador** (`docs/design/mundo-do-jogador.md`). Etapas 1 (motor), 2 (IA ligada ao motor), 3 (telas) e 4 (conteúdo e imprevistos) prontas: atos geram Marcas, pessoas lembram, consequências voltam, o mundo interrompe o herói e o segredo aparece em pistas. O **mapa do mundo** (`docs/design/mapa-do-mundo.md`) está no jogo: viagens que custam cenas, uma cidade inicial por origem e a escolha sobre a Fornalha de cada Flagelo vencido. **Em discussão com o usuário: a nova base da história** (`docs/design/historia-base.md`). **Depois dela: etapa 5**, o narrador offline no mesmo nível (reações, imprevistos e pistas sem rede).
 
 ## Fase 2 — Mundo Vivo, Inimigos Lendários & Narrador IA
 - [x] **Etapa 7A — Backup JSON + 18 Chefes Lendários + Motor de História & `StoryNarrator` Offline:**

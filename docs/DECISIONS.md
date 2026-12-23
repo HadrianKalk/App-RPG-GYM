@@ -381,3 +381,12 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
       semana já perdida.
     - Nem o pop-up nem o prompt dizem do que as outras Fornalhas vivem: é o
       segredo da história.
+67. **Nova base da história** (direção do usuário; `docs/design/historia-base.md`):
+    - O fogo é racionado pela Coroa, em vez de estar morrendo. Alguns chefes vieram
+      do círculo da chama, romperam com ela e fundaram poderes rivais. O herói
+      reforja e unifica o reino com a Brasa do próprio esforço.
+    - O final é aberto e nasce das ações do jogador, de pacifista a novo rei.
+    - Motivo: a base anterior, de sacrifício para manter o fogo, ficou parecida com
+      Dark Souls. Substitui a premissa da #58; as mecânicas continuam.
+    - Ainda em aberto: o novo segredo, a regra da semana de um chefe já resolvido,
+      quais chefes eram da corte e quem é a Coroa.
