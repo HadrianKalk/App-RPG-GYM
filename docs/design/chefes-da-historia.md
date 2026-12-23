@@ -45,6 +45,32 @@ Alguns vícios tocam em saúde (gula, treinar machucado, insônia). Nenhum chefe
 dieta, treino a mais ou treino com dor. Contra Kaelith e Gorhul, **descansar** é a
 força do herói.
 
+### Aliado na luta (ideia do usuário)
+Quem investiga bem pode achar **uma pessoa com motivo para enfrentar aquele chefe**.
+Se ela aceitar, entra na luta em dupla.
+
+Aprovado pelo usuário: o aliado age sozinho, o jogador não o controla, e ele dá um
+dano pequeno a mais. O resto é sugestão:
+
+- **Turno:** depois do herói, o aliado rola o próprio d20 e ataca. O dano fica em
+  torno de um quinto do golpe do herói; o valor certo sai de simulação.
+- **Um momento só dele:** além do ataque, cada aliado faz uma coisa especial, uma vez
+  por luta, ligada à história dele com o chefe.
+- **Pode cair:** às vezes o chefe mira nele. Depois de dois golpes ele sai da luta
+  ferido. Ninguém morre por azar do dado; morte só por escolha, na história.
+- **O chefe não fica mais forte por causa dele.** A ajuda é a recompensa do estudo.
+- **Ele tem vontade própria.** Cada aliado diz antes o que aceita e o que não aceita.
+  Quebrar isso tem consequência.
+- Na conversa ele também pesa: ajuda a convencer o chefe a se aliar.
+- No máximo um por luta, só na história. No chefe semanal ninguém ajuda.
+
+Cada chefe tem um aliado possível, definido na ficha. A IA nunca inventa um aliado de
+luta: o motor libera quando as descobertas certas foram feitas, e ela narra o
+encontro.
+
+No app: o motor de combate hoje é de um contra um e precisa de um terceiro
+participante, e o palco, de mais um boneco ao lado do herói.
+
 ## 2. Os 18, em uma linha
 | Região | Chefe | Vício | Sigilo | O que torna o estudo dele único |
 |---|---|---|---|---|
@@ -70,6 +96,9 @@ força do herói.
 O Portão, primeira região de quem segue a estrada, tem os mais fáceis de estudar.
 
 ## 3. Ficha 1: Brannoc, o Juramento Partido
+> Linha geral aprovada pelo usuário, com a escudeira como possível aliada na luta. Os
+> detalhes ainda podem mudar.
+
 **Sigilo:** Falado · **Atributo:** Força · **Região:** Portão de Obsidiana
 
 **Quem foi.** Capitão da guarda da chama no Portão. Jurou proteger quem batesse na
@@ -83,13 +112,30 @@ triste.
 | Descoberta | Verdade | Onde aparece | Na luta ou na conversa |
 |---|---|---|---|
 | **Golpe** | Treina os homens sempre na mesma ordem: martelo, lança, escudo. O golpe pesado vem no terceiro tempo | Cantina da Guarda, em Vigia Torta; Dago, que treinou com ele | Mostra em que turno vem o golpe forte |
-| **Fraqueza** | Quando está perdendo, larga o escudo. Quer que alguém o pare | Um veterano no Cemitério das Lanças | Vantagem no primeiro golpe depois que ele larga o escudo |
+| **Fraqueza** | Quando está perdendo, larga o escudo. Quer que alguém o pare | Iria, no Cemitério das Lanças | Vantagem no primeiro golpe depois que ele larga o escudo |
 | **Território** | A porta sul nunca é trancada. Ele não consegue mais fechar um portão | Contrabandistas do Muro Torto | Entrar sem enfrentar a guarda |
 | **Motivo** | Guarda os nomes de quem ficou do lado de fora e os lê toda noite | Ilva tem o registro daquela noite, no Pátio da Contagem | Abre a aliança |
 
 **O que torna o estudo dele único: as versões.** Na taverna ele é covarde, traidor ou
 herói, conforme quem conta. Uma descoberta só se confirma com **duas versões que
 batem**; antes disso, aparece como rumor.
+
+**Iria, a escudeira.** O caminho até ela:
+1. Na Cantina da Guarda, as versões daquela noite não batem em nada, menos num detalhe
+   que as pessoas dizem de passagem: uma menina travou o portão com a lança.
+2. Quem junta duas versões descobre que ela existe. Quem ameaça as pessoas só ouve que
+   "não tinha menina nenhuma".
+3. Ela serve no Forte, mas vai escondida ao Cemitério das Lanças. Deixa uma lança para
+   cada nome da lista.
+4. Se o herói conversa, sem atacar nem mentir, ela conta a fraqueza e faz uma
+   proposta: ajuda a **parar** Brannoc, não a executá-lo.
+
+*Na luta:* ataca com a lança. O momento dela é travar o golpe pesado dele uma vez, como
+travou o portão.
+
+*O dilema:* quando ele larga o escudo, ela pede que o herói pare. Poupar mantém Iria
+por perto. Matar ali é possível, com ela olhando: ela vai embora e pode voltar como a
+herdeira que veio cobrar.
 
 **A palavra do herói.** Ele observa se o herói cumpre o que diz. Promessas cumpridas
 na história facilitam a conversa, e as quebradas a fecham. Cumprir a meta semanal
@@ -99,10 +145,14 @@ enquanto ele é o alvo também conta a favor. Não cumprir não pesa contra.
 - **Aliado:** aceita jurar de novo, mas diante de quem sobreviveu àquela noite. Abre
   o Forte como abrigo. Quebrar uma promessa feita a ele rompe a aliança.
 - **Submetido:** ajoelha sem jurar. Obedece até a primeira ordem de abandonar alguém.
-- **Morto:** o Forte se divide. A herdeira é **Iria**, a escudeira que aprendeu a
-  lança com ele. Se ele morreu de escudo no chão, ela viu, e vem cobrar.
+- **Morto:** o Forte se divide. Se ele morreu de escudo no chão, a herdeira é **Iria**,
+  que viu e vem cobrar.
 
-**Em aberto:** o tom está certo? Ele é o primeiro chefe que a maioria vai enfrentar?
+**Primeiro chefe (sugestão).** O usuário quer que se descubra o que ele fez logo ao
+chegar na primeira vila. Como cada origem começa numa cidade diferente, o caso de
+Brannoc chega como rumor nas seis, contado por alguém que perdeu uma pessoa naquela
+noite. O rumor aponta para Vigia Torta, onde o estudo começa. Ele é o alvo sugerido,
+não obrigatório.
 
 ## 4. Recompensa do chefe semanal (sugestão)
 Separada da história, sem XP e sem força extra (decisão #40).

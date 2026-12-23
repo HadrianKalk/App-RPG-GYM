@@ -408,5 +408,8 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     - Cada chefe é estudado na história, com pessoas e lugares, e cada um tem a sua
       mecânica e a sua dificuldade de extrair informação. As fichas são definidas uma
       a uma com o usuário (`chefes-da-historia.md`).
+    - **Aliado na luta** (ideia do usuário): investigar bem pode render uma pessoa que
+      luta ao lado do herói contra aquele chefe. Ela age sozinha e dá um dano pequeno.
+      A primeira é Iria, escudeira de Brannoc. Só na história.
     - A recompensa do chefe semanal fica separada da história. Qual será, em aberto.
     - Ainda não implementado.
