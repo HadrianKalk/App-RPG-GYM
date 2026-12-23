@@ -127,6 +127,32 @@ Regras para ser difícil sem ser injusto:
 - Nenhum chefe de uma estrela tem Trava. A primeira aparece com duas.
 - O motor guarda Trava e Chave; a IA narra e nunca inventa outra saída.
 
+### Itens e tipos de ataque (ideia do usuário)
+Inspiração em mecânicas de jogos do gênero Souls: item certo equipado para a luta,
+fraqueza a um tipo de ataque, e inimigos que largam algo útil contra um chefe.
+Anotado para desenvolver. O que segue é sugestão:
+
+- **Relíquias.** Certos inimigos da história carregam um item. Vencê-los sempre o
+  entrega: sem sorteio e sem repetir a mesma luta. O estudo revela **quem** o tem.
+- **Um espaço para relíquia** por luta. Escolher qual levar é parte do plano.
+- **Tipos de ataque:** corte, impacto, perfuração e fogo. O tipo vem da arma da classe,
+  e uma relíquia pode trocá-lo, para nenhuma classe ficar presa.
+- **Fraqueza a um tipo** dá mais dano em qualquer chefe. **Trava** pode exigir uma
+  relíquia.
+- Relíquia não dá atributo nem XP: a força continua vindo do treino. Ela abre uma
+  porta contra alguém específico.
+
+Com isso, os dois caminhos até a Chave ficam diferentes: **um pelas pessoas, outro
+pela luta**. Exemplos:
+
+| Chefe | Pelas pessoas | Pela luta |
+|---|---|---|
+| **Ferrhold** | Quem mora lá dentro abre a muralha | O Martelo de Cerco, de um desertor da Coroa: impacto quebra as placas |
+| **Hrimvald** | Um fogo dado por alguém | O Lampião do Coveiro, de um Escória do Santuário: mantém o Foco aceso |
+| **Envyra** | O nome dela, nos arquivos | O Espelho Cego, de um imitador dela: não reflete o rosto do herói |
+
+Hoje o jogo não tem itens que mudem a luta, só títulos e visuais. É um sistema novo.
+
 ## 4. Os 18, em uma linha
 | Região | Chefe | Força | Trava | Vício | Sigilo | O que torna o estudo dele único |
 |---|---|---|---|---|---|---|
