@@ -418,6 +418,9 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     - **Quem sabe conduz** (ideia do usuário): a informação que decide um chefe está com
       uma pessoa do lugar, e a IA conduz a conversa até ela. O motor guarda o que é
       sabido e em que passo está. Com Morgrave, é Noêmia, que recusou o contrato.
+    - **Confronto próprio** (ideia do usuário): Lúdrigo pode ser vencido numa partida de
+      dados no lugar do combate, com os dados honestos de Olavo. Não é garantido. Sem
+      dinheiro, moeda, XP nem item em jogo.
     - A recompensa do chefe semanal fica separada da história. Qual será, em aberto.
     - Ainda não implementado.
 71. **Estrelas e Travas dos chefes da história** (pedido do usuário):

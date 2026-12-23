@@ -101,6 +101,11 @@ fez assim. Sugestão para usar em outros:
 - Vale o mesmo que vencer lutando, e o laço que nasce dali é o mais forte.
 - Pede o mesmo Preparo.
 
+### Confronto próprio (ideia do usuário, a partir de Lúdrigo)
+Alguns chefes podem ser enfrentados com **uma mecânica só deles** no lugar do combate.
+Com Lúdrigo, uma partida de dados. É raro, nasce de quem o chefe é, nunca é garantido, e
+o combate continua disponível.
+
 ## 2. Estrelas: a força de cada chefe
 **Pedido do usuário:** níveis de estrela, com os chefes das cidades iniciais e longe da
 Coroa mais fracos em vida e dano, para o primeiro não ser absurdo nem demorado.
@@ -228,7 +233,7 @@ nunca fica disponível só depois dele:
 | Portão | **Brannoc** | ★ | | Promessas quebradas | Falado | Todos têm uma versão da mesma noite, e elas não batem |
 | Portão | **Morgrave** | ★★ | | Sedentarismo | Falado | Suga a vida de quem assina, e deixa um rastro de ferrugem e doença |
 | Portão | **Ferrhold** | ★★★ | Sim | Medo | Reservado | Quem mora atrás da muralha dele não quer que ela caia |
-| Ponte | **Lúdrigo** | ★ | | Jogo e telas | Falado | Todos falam, mas ele paga para que mintam |
+| Ponte | **Lúdrigo** | ★ | | Jogo e telas | Falado | Todos falam, mas ele paga para que mintam. Dá para vencê-lo nos dados |
 | Ponte | **Grothmaw** | ★★ | | Gula | Falado | Impossível não ver. Difícil é chegar perto da mesa dele |
 | Ponte | **Gorhul** | ★★★ | | Dor sem propósito | Reservado | As fontes são os presos dele, e tirá-los de lá tem preço |
 | Acampamento | **Dubhan** | ★ | | Dúvida | Reservado | Cada testemunha jura ter visto outra coisa, e duvida de si |
@@ -518,9 +523,9 @@ criança que entregou.
 sem relógio. Quem está lá jura que chegou há uma hora; a barba diz outra coisa.
 
 *Cuidado com o tom:* quem joga está preso, não é burro nem fraco. E como o assunto é
-aposta, **o jogador nunca aposta nada**: não há tela de jogo, ficha nem prêmio por
-sorte. As partidas são cenas com teste de atributo, como qualquer outra. Isso também
-evita problema com a classificação de idade nas lojas.
+aposta, a partida de dados **nunca envolve dinheiro, compra, moeda do jogo, XP nem item**:
+o que está em jogo é só a história. Não dá para jogar de novo por diversão. Mesmo assim,
+jogo de dados pode pesar na classificação de idade das lojas: conferir antes de publicar.
 
 | Descoberta | Verdade | Onde aparece | Na luta ou na conversa |
 |---|---|---|---|
@@ -542,7 +547,40 @@ O neto dele foi a última aposta de um vizinho.
 3. **Revelação:** conta dos três dados e entrega um jogo honesto, igual por fora. *"Troque
    antes da última rodada. Ele nunca confere, porque nunca achou que alguém fosse."*
 
-**Sem aliado e sem fera.** Olavo não luta. O que compensa são os dados trocados.
+**A partida de dados (ideia do usuário).** Com o Preparo completo, o jogador escolhe
+como enfrentar Lúdrigo: **lutar** ou **sentar à mesa** e vencê-lo no jogo dele. Com os
+dados honestos de Olavo dá para ganhar, mas não é garantido.
+
+*Regras (sugestão):*
+- Ganha quem vencer três rodadas primeiro.
+- Lúdrigo rola três dados à vista. O jogador rola os seus e pode rolar de novo, uma vez,
+  os que quiser. A maior soma leva a rodada, e o empate é da casa.
+- Cada ajuda do estudo dá **uma rolada extra** na partida: conhecer o **Golpe**, conhecer
+  o **Motivo**, e ter tirado alguém da mesa.
+- As chances aparecem na tela antes de cada decisão. O motor rola; a IA só narra as
+  provocações dele.
+
+| Situação | Chance de ganhar a partida |
+|---|---|
+| Com os dados viciados dele | 3% |
+| Com os dados viciados e todo o estudo | 8% |
+| Com os dados de Olavo | 44% |
+| Com os dados de Olavo e uma, duas ou três ajudas | 50%, 56%, 62% |
+
+*Contas exatas*, com o jogador escolhendo sempre bem o que rolar de novo, Lúdrigo
+rolando de novo o que sai até 3, e o seis dos dados viciados saindo cinco vezes mais.
+
+- **Ganhar** vale como vitória completa, sem sangue. Ele cumpre a palavra, a única coisa
+  que nunca trapaceou, e entrega o livro de contas com as famílias. O jogador decide
+  entre aliança e submissão.
+- **Perder** custa metade do Preparo, sem Ferida, e Lúdrigo cobra um favor que volta numa
+  cena futura. Dá para tentar de novo, na mesa ou na luta.
+- **Virar a mesa:** a qualquer momento o jogador pode largar os dados e lutar. Ele já
+  espera por isso, então a troca dos dados não ajuda mais.
+- **Lutar é mais fácil que jogar**, para quem tem força. A mesa dá o melhor final.
+
+**Sem aliado e sem fera.** Olavo não luta. O que compensa são os dados trocados, que
+servem nos dois caminhos.
 
 **As pessoas na mesa.** Ninguém sai por ordem. Sai quem lembra de alguém esperando lá
 fora: um recado, um nome, uma criança na porta. Cada um que sai é uma voz a menos
