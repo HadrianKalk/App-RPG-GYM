@@ -7,7 +7,11 @@ ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 - Etapa 4 e o grupo Chefe foram para a `main` (pedido do usuário).
 - Proposta em discussão: `docs/design/mapa-do-mundo.md`, com rascunho desenhado
   por `tool/art/map_sketch.py`. Nenhum código do app mudou.
-- Aviso: não implementar antes de o usuário responder às decisões da seção 6.
+- 2ª versão, com as respostas do usuário: seis cidades no meio, um começo por
+  origem e o peso de acender uma Fornalha com a própria Brasa.
+- Achado: o juramento do herói é guardado, mas nunca chega à IA, embora a criação
+  prometa isso. Está na proposta (seção 7).
+- Aviso: não implementar antes de o usuário fechar as decisões da seção 8.
 
 ## 2026-12-23 — Claude Code — Chefe semanal fora da tela da cena
 - Pedido do usuário: o chefe da semana não divide mais a tela com a cena. Virou o

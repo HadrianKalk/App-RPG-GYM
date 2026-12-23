@@ -74,15 +74,27 @@ def road(ps,kind):
         acc+=np.hypot(*(p-last)); last=p
         on={'coroa':acc%7<5,'trilha':acc%6<2.4,'fechado':acc%6<2.4}[kind]
         if on: stamp(p,1.0 if kind=='coroa' else .8,col)
-road([(212,262),(250,246),(290,236),(322,222)],'coroa')
-road([(334,208),(352,170),(346,126),(326,96)],'coroa')
-road([(204,264),(164,268),(128,252),(100,238)],'trilha')
-road([(84,224),(62,190),(74,152),(82,128)],'trilha')
-road([(308,84),(280,84),(256,104),(226,128)],'fechado')
-road([(104,104),(140,120),(172,134),(200,134)],'fechado')
+# (points, kind, scenes, where the number goes)
+T=dict(lenha=(212,212),bigorna=(290,152),pena=(252,72),sino=(146,150),brasao=(150,200),vigia=(284,268))
+ROADS=[([(212,262),(208,240),(212,218)],'coroa',1,(200,236)),
+ ([(218,210),(240,190),(262,168),(284,154)],'coroa',1,(238,178)),
+ ([(296,156),(312,178),(324,208)],'coroa',1,(322,184)),
+ ([(222,268),(250,274),(276,270)],'coroa',1,(248,284)),
+ ([(290,264),(312,250),(326,226)],'coroa',1,(300,238)),
+ ([(334,208),(356,170),(350,126),(328,96)],'coroa',2,(364,152)),
+ ([(312,80),(288,82),(260,74)],'coroa',1,(284,92)),
+ ([(204,264),(164,272),(128,254),(100,238)],'trilha',1,(150,258)),
+ ([(204,212),(180,210),(158,202)],'trilha',1,(181,220)),
+ ([(142,202),(122,212),(100,228)],'trilha',1,(122,196)),
+ ([(150,194),(154,176),(148,158)],'trilha',1,(166,176)),
+ ([(138,146),(120,130),(98,112)],'trilha',1,(126,118)),
+ ([(84,224),(62,190),(74,152),(82,128)],'trilha',2,(50,182)),
+ ([(246,78),(240,100),(222,126)],'fechado',2,(252,104)),
+ ([(154,146),(178,142),(202,136)],'fechado',3,(178,126))]
+for r in ROADS: road(r[0],r[1])
 # furnaces: (x, y, lit)
-F=dict(gate=[(190,254,1),(166,238,0),(252,266,0)],bridge=[(350,206,1),(300,250,0),(380,226,0)],sanctum=[(340,72,1),(296,62,0),(372,104,0)],
- camp=[(116,214,0),(58,240,0),(120,250,0)],crypt=[(56,84,0),(112,80,0),(46,124,0)],altar=[(186,152,0),(212,168,0),(242,136,0)])
+F=dict(gate=[(190,254,1),(172,248,0),(252,266,0)],bridge=[(350,206,1),(262,232,0),(380,226,0)],sanctum=[(340,72,1),(300,56,0),(372,104,0)],
+ camp=[(96,204,0),(58,240,0),(120,250,0)],crypt=[(56,84,0),(112,80,0),(46,124,0)],altar=[(192,166,0),(232,164,0),(250,136,0)])
 glow=np.zeros((H,W))
 for r in F.values():
     for x,y,l in r:
@@ -108,16 +120,22 @@ spr(328,218,['.kk.........kk.','kmmk..kkk..kmmk','kmlkkkmmmkkkmlk','kmmmmmlllmmm
 spr(84,106,['......k......','.....kmk.....','.....klk.....','..k.kmmmk.k..','.kmkkmtmkkmk.','.kmmmmtmmmmk.','.kmtmmmmmtmk.','ttttttttttttt','.t.ttt.ttt.t.'],pal)
 spr(322,84,['...kkkkkkk...','..kmmmmmmmk..','.klllllllllk.','.kkkkkkkkkkk.','..kmkmkmkmk..','..klkokokmk..','..kmkmkmkmk..','..klklklklk..','.kmmmmmmmmmk.','.kkkkkkkkkkk.'],pal)
 spr(212,132,['..k.......k..','.kmk.....kmk.','.klk.kkk.klk.','.kmkkdddkkmk.','.kmmdkkkdmmk.','.kmmdkkkdmmk.','kmmmdkkkdmmmk','kllllllllllk.','kkkkkkkkkkkkk'],pal)
+for x,y in T.values():
+    spr(x,y,['......kkk......','.....kbbbk.....','..kkkbbbbbkkk..','.kbbkkkkkkkbbk.','kbbbbkcccckbbbk','kkkkkkcofckkkkk','.kcckkcoockkcck','.kofckcccckcofk','.kcckkckkckkcck','.kkkkkkkkkkkkkk'],pal)
 im=Image.fromarray(img.astype('uint8')).resize((W*K,H*K),Image.NEAREST)
 D=ImageDraw.Draw(im); fp=str(ROOT/'assets/fonts')+'/'
 J=lambda s:ImageFont.truetype(fp+'Jersey10-Regular.ttf',s)
 def txt(x,y,s,size,col,a='mm'): D.text((x*K,y*K),s,font=J(size),fill=col,anchor=a,stroke_width=5,stroke_fill='#0b0b10')
 for k,(x,y),name,who in [('altar',(212,151),'Altar dos Soberanos','sem dono'),('gate',(212,287),'Portão de Obsidiana','Coroa de Ferro'),('camp',(92,277),'Acampamento dos Cinzentos','Cinzentos'),('bridge',(330,238),'Ponte de Escória','Casa do Sal'),('crypt',(84,137),'Cripta Submersa','Vigília Muda'),('sanctum',(322,108),'Santuário das Runas','Coroa de Ferro')]:
-    if k=='altar': y=182
+    if k=='altar': y=147
     txt(x,y,name,46,'#F1DFAE'); txt(x,y+9,who,32,'#A9A3AE')
-for x,y,s in [(268,232,'1'),(358,150,'2'),(150,256,'1'),(56,176,'2'),(270,82,'3'),(146,112,'3')]: 
-    D.rectangle([x*K-20,y*K-22,x*K+20,y*K+20],fill='#181A20',outline='#E0A96D',width=4); D.text((x*K,y*K-2),s,font=J(40),fill='#E0A96D',anchor='mm')
-txt(212,44,'GRINDHEIM',84,'#E0A96D'); txt(330,304,'A Noite',40,'#5b5766')
+for k,name,dy in [('lenha','Última Lenha',12),('bigorna','Bigorna Fria',12),('pena','Pena Quebrada',-11),('sino','Sino Afundado',12),('brasao','Alto Brasão',12),('vigia','Vigia Torta',-11)]:
+    txt(T[k][0],T[k][1]+dy,name,38,'#E0A96D')
+for _,_,s,(x,y) in ROADS:
+    if s==1: continue
+    s=str(s)
+    D.rectangle([x*K-15,y*K-17,x*K+15,y*K+15],fill='#181A20',outline='#E0A96D',width=4); D.text((x*K,y*K-2),s,font=J(32),fill='#E0A96D',anchor='mm')
+txt(212,30,'GRINDHEIM',84,'#E0A96D'); txt(330,304,'A Noite',40,'#5b5766')
 # legend
 L=Image.new('RGB',(W*K,190),'#0F0F12'); im2=Image.new('RGB',(W*K,H*K+190)); im2.paste(im,(0,0)); im2.paste(L,(0,H*K)); D=ImageDraw.Draw(im2); y0=H*K+48
 def crop(x,y): return im.crop(((x-4)*K,(y-4)*K,(x+4)*K,(y+4)*K)).resize((56,56),Image.NEAREST)
@@ -126,7 +144,8 @@ item(50,y0,lambda x,y:im2.paste(crop(190,254),(x,y-28)),'Fornalha acesa (3)')
 item(50,y0+80,lambda x,y:im2.paste(crop(252,266),(x,y-28)),'Fornalha apagada (15)')
 def ln(c,n,w): return lambda x,y:[D.rectangle([x+i*(60//n),y-5,x+i*(60//n)+w,y+5],fill=c) for i in range(n)]
 item(500,y0,ln('#c98f55',2,24),'Estrada da Coroa'); item(500,y0+80,ln('#9a8f80',4,8),'Trilha escondida')
-item(930,y0,ln('#b3453f',4,8),'Caminho fechado no começo')
+item(930,y0,ln('#b3453f',4,8),'Caminho fechado')
 def box(x,y): D.rectangle([x+8,y-22,x+48,y+20],fill='#181A20',outline='#E0A96D',width=4); D.text((x+28,y-2),'2',font=J(40),fill='#E0A96D',anchor='mm')
-item(930,y0+80,box,'Cenas de viagem no trecho')
+item(930,y0+80,box,'Cenas de viagem (sem número: 1)')
+item(1330,y0,lambda x,y:im2.paste(im.crop(((T['lenha'][0]-8)*K,(T['lenha'][1]-6)*K,(T['lenha'][0]+8)*K,(T['lenha'][1]+6)*K)).resize((64,48),Image.NEAREST),(x,y-26)),'Cidade')
 im2.save(ROOT/'docs/design/mapa-do-mundo-rascunho.png')
