@@ -57,7 +57,7 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
   (`D20RollDialog`: toque para rolar, queda quicando, giro e revelação) +
   síntese procedural WAV offline (`WavSynth` + `SoundService`) com toggle nas
   Configurações.
-- 154 testes passando; `flutter analyze` limpo.
+- 157 testes passando; `flutter analyze` limpo.
 
 ## Fechamento da Fase 1 (concluído)
 - [x] Criação do herói (onboarding).
@@ -114,7 +114,7 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
 - [ ] Polir peças com feedback do usuário.
 - [x] Carniçal da Cripta: chefe da primeira masmorra.
 - [x] **Fundos do palco e ícones** no nível de detalhe dos personagens (decisão #56).
-- [ ] README do projeto.
+- [x] README do projeto.
 - [ ] Upgrade de dependências (Riverpod 3, go_router 18, …) em tarefa própria.
 - [ ] Servidor intermediário da IA (proxy) — adiado: por enquanto o app é de
       uso pessoal com BYOK. Distribuição futura: só APK/IPA (sem GitHub Pages).
@@ -123,7 +123,6 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
 - Modo Hardcore: atrofia após 7 dias inativo + memória muscular (2x ao voltar).
 
 ## Avisos / dívidas conhecidas
-- `README.md` ainda é o template padrão do Flutter.
 - Dependências com versão maior disponível (Riverpod 3, go_router 18,
   etc.): upgrade planejado em tarefa separada.
 - Comentários antigos em pt-BR ainda existem em arquivos não tocados

@@ -3,6 +3,10 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-23 — Claude Code — README
+- `README.md` reescrito (antes era o template do Flutter): o que o app faz,
+  como rodar, narrador com IA, comandos e estrutura.
+
 ## 2026-12-23 — Claude Code — Estudo de modelos para a narração
 Mesmos prompts do app (abertura, risco, combate). Preços por 1M tokens
 (entrada/saída) de sites de terceiros, **não** da página oficial.
