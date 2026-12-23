@@ -395,13 +395,13 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     - O jogo deve ser quase infinito e difícil de zerar: mais chefes podem ser
       criados, e haverá herdeiros. Como eles nascem, e as Eras, ainda são sugestão
       (`historia-base.md`, seção 6).
-    - Ainda não implementado: hoje a ordem é a do calendário e o chefe volta.
+    - Implementado na #74, menos herdeiros e Eras.
 69. **Chefe semanal só no Combate** (ideia do usuário; substitui a #63 e a tabela "A
     semana dentro da campanha" da #58 quando for implementada):
     - O modo semanal é igual para todos e não muda a história. A história é
       individual, com os chefes no mapa.
     - O que liga o treino à história é o **Preparo** (#70).
-    - Ainda não implementado.
+    - Implementado na #74.
 70. **Preparo e estudo de cada chefe** (aprovado pelo usuário):
     - Um ponto por dia de treino, até a meta semanal do jogador, abre o confronto. Não
       vence nem diminui com descanso (`historia-base.md`, seção 5).
@@ -423,7 +423,7 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
       dinheiro, moeda, XP nem item em jogo. Lutar continua viável, e mais difícil: os
       dados viciados dão efeitos a ele em cada turno.
     - A recompensa do chefe semanal fica separada da história. Qual será, em aberto.
-    - Ainda não implementado.
+    - Implementado na #74 para os quatro primeiros chefes.
 71. **Estrelas e Travas dos chefes da história** (pedido do usuário):
     - Chefes têm de uma a cinco estrelas, mais fracos longe da Coroa e mais fortes perto
       dela. O estudo facilita qualquer um, até o de uma estrela.
@@ -440,3 +440,18 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     A força continua vindo do treino. Inclui **feras lendárias**: monstros épicos no
     mundo cujo item permite enfrentar certo chefe. Os aldeões falam delas, elas
     aparecem no mapa, e o item necessário nunca fica disponível só depois do chefe.
+74. **Campanha dos chefes no jogo** (pedido do usuário: implementar o combinado). Escolhas
+    feitas na implementação, que ele pode mudar:
+    - Só chefe com ficha escrita pode ser escolhido. Os outros 14 aparecem no mapa com
+      estrelas, e o aviso de Trava onde houver.
+    - Luta contra chefe ou fera só começa por escolha do jogador. A IA não inicia essas
+      lutas nem recebe o que o herói ainda não descobriu.
+    - Não existe luta impossível de verdade: com a Trava fechada passa 10% do dano, e o
+      20 natural atravessa.
+    - Decisões sobre um chefe podem esperar ("Pensar mais um pouco"), mas a história
+      só segue depois delas.
+    - Boatos dos chefes vêm antes das pistas do segredo, para o jogador sem rede
+      também encontrar os chefes.
+    - Só uma Trava funciona (a muralha de Ferrhold) e só uma fera existe (Javali de Cerco).
+    - De fora por enquanto: chefe aliado ajudando em outras lutas, herdeiros e o bônus de
+      persuasão de Brannoc pela meta semanal.

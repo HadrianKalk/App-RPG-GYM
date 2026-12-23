@@ -3,6 +3,27 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-23 — Claude Code — Os chefes entram na história
+- Ficha de Lúdrigo fechada e o combinado implementado (decisões #67 a #74), só na
+  branch. O usuário não autorizou a `main`.
+- **Motor** (`core/game/world/campaign/`, `core/game/dice_match.dart`): Preparo por dia
+  de treino, estudo, Travas e Chaves, aliados, relíquia, destinos e a partida de dados.
+  Conteúdo em `campaign_catalog.dart`; textos em `l10n/content/campaign_*.dart`.
+- **História:** `StoryTurnService` conduz pistas, confronto, mesa de dados e destino. A
+  IA recebe sinais, a verdade a narrar e boatos, e não inicia luta de chefe.
+- **Telas:** `presentation/campaign/` (ficha do chefe, mesa de dados), chefes e alvo no
+  mapa, aliada no palco. O grupo Chefe saiu da História; o chefe semanal ficou só no
+  Combate. O Javali de Cerco, Iria e Mirela têm sprite próprio.
+- **Protótipo do quarto do herói:** `docs/design/quarto-prototipo.gif`, fora do app, à
+  espera de aprovação. Não desenhar o resto antes.
+- 314 testes passando; `flutter analyze` limpo. Conferido no navegador em pt (390 px),
+  com o mapa e a ficha do chefe também em en (330 px), e em 12 turnos com a IA real.
+  Não testado: Android, iOS, Windows, uma campanha inteira jogada do começo ao fim.
+- Achado: o narrador offline nunca entrega pistas do segredo, e isso segurava os
+  boatos para sempre. Agora o boato vem primeiro.
+- Pendências: 14 fichas de chefe (a próxima é Grothmaw), o segredo novo, e a
+  classificação de idade nas lojas por causa do jogo de dados.
+
 ## 2026-12-23 — Claude Code — Nova base da história (proposta)
 - O mapa foi para a `main` (pedido do usuário) e o site de teste foi publicado.
 - `docs/design/historia-base.md`: o fogo é racionado pela Coroa, chefes que romperam

@@ -2,10 +2,10 @@
 
 _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
 
-**Última atualização:** 2026-12-23 (Claude Code) — mapa no jogo, viagens, começos por origem e Fornalhas.
+**Última atualização:** 2026-12-23 (Claude Code) — chefes da história no jogo (quatro fichas), com Preparo, estudo e partida de dados.
 
 ## Fase atual
-**Fase 2 (Mundo Vivo, 18 Chefes Lendários & Narrador IA) concluída!** Em andamento: **mundo do jogador** (`docs/design/mundo-do-jogador.md`). Etapas 1 (motor), 2 (IA ligada ao motor), 3 (telas) e 4 (conteúdo e imprevistos) prontas: atos geram Marcas, pessoas lembram, consequências voltam, o mundo interrompe o herói e o segredo aparece em pistas. O **mapa do mundo** (`docs/design/mapa-do-mundo.md`) está no jogo: viagens que custam cenas, uma cidade inicial por origem e a escolha sobre a Fornalha de cada Flagelo vencido. **Em discussão com o usuário: a nova base da história** (`docs/design/historia-base.md`) e as fichas dos chefes, uma a uma (`docs/design/chefes-da-historia.md`). **Depois dela: etapa 5**, o narrador offline no mesmo nível (reações, imprevistos e pistas sem rede).
+**Fase 2 (Mundo Vivo, 18 Chefes Lendários & Narrador IA) concluída!** Em andamento: **mundo do jogador** (`docs/design/mundo-do-jogador.md`). Etapas 1 (motor), 2 (IA ligada ao motor), 3 (telas) e 4 (conteúdo e imprevistos) prontas: atos geram Marcas, pessoas lembram, consequências voltam, o mundo interrompe o herói e o segredo aparece em pistas. O **mapa do mundo** (`docs/design/mapa-do-mundo.md`) está no jogo: viagens que custam cenas, uma cidade inicial por origem e a escolha sobre a Fornalha de cada Flagelo vencido. Os **chefes da história** estão no jogo, na branch de trabalho (decisão #74): Brannoc, Ferrhold, Morgrave e Lúdrigo, com Preparo, estudo, aliados e destinos permanentes. **Em discussão com o usuário:** as outras 14 fichas, uma a uma (`docs/design/chefes-da-historia.md`), o novo segredo (`docs/design/historia-base.md`) e o protótipo do quarto do herói. **Depois dela: etapa 5**, o narrador offline no mesmo nível (reações, imprevistos e pistas sem rede).
 
 ## Fase 2 — Mundo Vivo, Inimigos Lendários & Narrador IA
 - [x] **Etapa 7A — Backup JSON + 18 Chefes Lendários + Motor de História & `StoryNarrator` Offline:**
@@ -46,7 +46,7 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
      e **Hábitos** (catálogo e atividade personalizada);
   3. **História** em grupos: **Cena** (campanha narrada pelo `StoryTurnService`, d20
      com cinco resultados, mudanças do mundo), **Marcas** (com feridas e segredos),
-     **Pessoas**, **Reino** e **Crônica**;
+     **Pessoas**, **Mapa** (com os chefes da história) e **Crônica**;
   4. **Missões** (3 missões diárias determinísticas + Inspiração);
   5. **Combate** (`ArenaScreen`: **Arena 1v1**, **Torneios**, **Masmorras**,
      **Chefes Semanais**, **dado d20 animado** e **Painel de Tester**).
@@ -60,7 +60,7 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
   (`D20RollDialog`: toque para rolar, queda quicando, giro e revelação) +
   síntese procedural WAV offline (`WavSynth` + `SoundService`) com toggle nas
   Configurações.
-- 232 testes passando; `flutter analyze` limpo.
+- 314 testes passando; `flutter analyze` limpo.
 
 ## Fechamento da Fase 1 (concluído)
 - [x] Criação do herói (onboarding).

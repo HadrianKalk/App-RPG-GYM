@@ -2,8 +2,10 @@
 
 > **Status:** o Preparo e a ideia de estudar cada chefe foram aprovados pelo usuário
 > (2026-12-23, decisão #70). Os detalhes, a tabela dos 18 e as fichas são
-> **sugestões**, definidas com ele uma a uma. Nada está no jogo. Continuação de
-> `historia-base.md`, seção 5.
+> **sugestões**, definidas com ele uma a uma. Continuação de `historia-base.md`, seção 5.
+>
+> **No jogo** (2026-12-23, decisão #74): Brannoc, Ferrhold, Morgrave, Lúdrigo e o Javali
+> de Cerco. Os outros 14 aparecem no mapa, mas ainda não podem ser escolhidos.
 
 ## 1. Preparo e Estudo
 Duas coisas acontecem enquanto o herói se prepara para um chefe:
@@ -500,7 +502,8 @@ Brannoc e de Ferrhold mais fáceis.
 **Sem fera e sem caminho escondido.** Não tem Trava, então não precisa de relíquia.
 
 ## 8. Ficha 4: Lúdrigo, o Crupiê do Abismo
-> Escrita depois de fechado o Portão. Falta o usuário aprovar.
+> Fechada (2026-12-23): o usuário pediu para terminar a história e já implementar. Ele
+> ainda não releu esta versão final.
 
 **Força:** ★★, por causa dos dados · **Trava:** não · **Sigilo:** Falado · **Atributo:** Inteligência ·
 **Região:** Ponte de Escória
@@ -563,9 +566,9 @@ dados honestos de Olavo dá para ganhar, mas não é garantido.
 | Situação | Chance de ganhar a partida |
 |---|---|
 | Com os dados viciados dele | 3% |
-| Com os dados viciados e todo o estudo | 8% |
+| Com os dados viciados e uma, duas ou três ajudas | 7%, 11%, 16% |
 | Com os dados de Olavo | 44% |
-| Com os dados de Olavo e uma, duas ou três ajudas | 50%, 56%, 62% |
+| Com os dados de Olavo e uma, duas ou três ajudas | 59%, 70%, 78% |
 
 *Contas exatas*, com o jogador escolhendo sempre bem o que rolar de novo, Lúdrigo
 rolando de novo o que sai até 3, e o seis dos dados viciados saindo cinco vezes mais.
@@ -593,12 +596,11 @@ qualquer dado, e o azar pesa contra ele também.
 
 | Chance de vencer a luta | Semana 2 | Semana 4 | Semana 6 |
 |---|---|---|---|
-| Às cegas | 30% | 60% | 88% |
-| Conhecendo o Golpe, dados viciados | 44% | 75% | 95% |
-| Conhecendo o Golpe, dados de Olavo | 64% | 91% | 99% |
+| Às cegas | 23% | 53% | 80% |
+| Conhecendo o Golpe, dados viciados | 25% | 64% | 85% |
+| Todo o estudo e os dados de Olavo | 47% | 87% | 97% |
 
-*Simulação* com 71 de vida e 10 de ataque contra um herói de nível 2, crescendo com o
-nível dele, e sem aliado. Mesmas condições da seção 2.
+*Simulação* com o motor do jogo, já implementado.
 
 **Qual escolher.** A mesa não depende da força do herói: é a mesma chance em qualquer
 semana, e termina sem sangue. A luta é difícil no começo e melhora com o treino.
@@ -658,3 +660,6 @@ O resto é sugestão:
 Hoje a tela mostra o herói sem cenário. Precisa de fundo, poses de treino e 18
 troféus, tudo em pixel art. Começar por **um protótipo do quarto com um troféu**, para
 o usuário aprovar antes de desenhar o resto.
+
+O protótipo está em `quarto-prototipo.gif`, desenhado por `tool/art/room_sketch.py`. Não
+está no app. **Falta o usuário aprovar.**

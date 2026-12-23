@@ -86,6 +86,7 @@ lib/app/ui/         kit pixel: PixelFrame, PixelButton, SegmentedBar, PixelTag,
 lib/core/game/      motor de jogo (Dart puro, só ids — sem textos)
 lib/core/game/world/ mundo do jogador: Marcas, pessoas, regiões, Feridas (#58),
                     mapa, viagens e Fornalhas (#64, #66)
+lib/core/game/world/campaign/ chefes da história: Preparo, estudo, Travas, destinos (#74)
 lib/data/           Drift (SQLite), seed/catálogo de exercícios, repositories, providers
 lib/features/<x>/   telas e lógica de cada feature (character, activities,
                     workout [grupo de activities], story, quests, arena,
