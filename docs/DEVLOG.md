@@ -3,6 +3,15 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-23 — Claude Code — Falhas na narração com Gemini
+- Causa provável: `maxOutputTokens` 900 (o "raciocínio" do modelo conta nesse
+  limite) cortava o JSON; prazo de 18 s; resposta ruim não trocava de modelo.
+- Agora: 8192 tokens, 45 s por modelo (para de tentar após 60 s), resposta
+  cortada/ilegível/lenta passa para o próximo modelo, partes de texto unidas e
+  "thought" ignoradas, erro mostrado é o do modelo preferido. 155 testes.
+- **Pendente:** validar contra a API real (falta a chave no ambiente) e
+  conferir se os ids de modelo em `fallbackModels` ainda existem.
+
 ## 2026-12-23 — Claude Code — Conferência visual das telas restantes
 - Treino Concluído e cartão do chefe no Modo História conferidos no navegador:
   sem problemas de layout. Nada mudou no código.

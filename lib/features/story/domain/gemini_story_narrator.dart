@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import '../../../core/game/attributes.dart';
@@ -37,6 +38,17 @@ class GeminiStoryNarrator implements StoryNarrator {
     'gemini-2.5-flash-lite',
     'gemini-2.5-flash',
   ];
+
+  /// Gemini counts its internal "thinking" tokens against this limit, so it
+  /// must be far larger than the scene itself or replies arrive cut off.
+  static const int maxOutputTokens = 8192;
+
+  /// Time allowed for a single model to answer.
+  static const Duration requestTimeout = Duration(seconds: 45);
+
+  /// Once this much time has passed, no further fallback model is tried, so
+  /// the player is never left waiting for the whole model list.
+  static const Duration retryBudget = Duration(seconds: 60);
 
   final String apiKey;
   final String model;
@@ -132,16 +144,19 @@ class GeminiStoryNarrator implements StoryNarrator {
         'generationConfig': {
           'responseMimeType': 'application/json',
           'temperature': 0.85,
-          'maxOutputTokens': 900,
+          'maxOutputTokens': maxOutputTokens,
         },
       };
 
+      // Parsing runs inside the fallback loop: a truncated or malformed reply
+      // moves on to the next model, just like an HTTP error.
       final result = await _postWithModelFallback(
         cleanKey: cleanKey,
         body: body,
-        timeout: const Duration(seconds: 18),
+        timeout: requestTimeout,
+        parse: (raw) => _parseGeminiResponse(raw, context),
       );
-      return _parseGeminiResponse(result.rawBody, context);
+      return result.value;
     } catch (error) {
       final fallbackResponse = await onFallback();
       return fallbackResponse.withFallbackReason(
@@ -169,15 +184,16 @@ class GeminiStoryNarrator implements StoryNarrator {
         ],
         'generationConfig': {
           'temperature': 0.0,
-          'maxOutputTokens': 16,
+          'maxOutputTokens': 1024,
         },
       };
       final result = await _postWithModelFallback(
         cleanKey: cleanKey,
         body: body,
-        timeout: const Duration(seconds: 15),
+        timeout: requestTimeout,
+        parse: (raw) => jsonDecode(raw) as Map<String, dynamic>,
       );
-      final decoded = jsonDecode(result.rawBody) as Map<String, dynamic>;
+      final decoded = result.value;
       final candidates = decoded['candidates'] as List<dynamic>?;
       if (candidates == null || candidates.isEmpty) {
         return (
@@ -196,32 +212,35 @@ class GeminiStoryNarrator implements StoryNarrator {
     }
   }
 
-  Future<({String rawBody, String usedModel})> _postWithModelFallback({
+  Future<({T value, String usedModel})> _postWithModelFallback<T>({
     required String cleanKey,
     required Map<String, dynamic> body,
     required Duration timeout,
+    required T Function(String rawBody) parse,
   }) async {
     final candidates = _candidateModels(model);
+    final elapsed = Stopwatch()..start();
     Object? firstError;
+    StackTrace? firstStack;
 
-    for (var i = 0; i < candidates.length; i++) {
-      final candidateModel = candidates[i];
+    for (final candidateModel in candidates) {
       final url = Uri.parse(
         'https://generativelanguage.googleapis.com/v1beta/models/'
         '$candidateModel:generateContent?key=${Uri.encodeQueryComponent(cleanKey)}',
       );
       try {
         final rawBody = await _poster(url: url, body: body, timeout: timeout);
-        return (rawBody: rawBody, usedModel: candidateModel);
-      } catch (error) {
+        return (value: parse(rawBody), usedModel: candidateModel);
+      } catch (error, stack) {
         firstError ??= error;
-        final isLast = i == candidates.length - 1;
-        if (isLast || !_isModelRecoverableError(error)) {
-          rethrow;
+        firstStack ??= stack;
+        if (!_isModelRecoverableError(error) || elapsed.elapsed >= retryBudget) {
+          break;
         }
       }
     }
-    throw firstError!;
+    // Report the preferred model's failure, not the last fallback's.
+    Error.throwWithStackTrace(firstError!, firstStack!);
   }
 
   static List<String> _candidateModels(String preferred) {
@@ -235,6 +254,12 @@ class GeminiStoryNarrator implements StoryNarrator {
   }
 
   static bool _isModelRecoverableError(Object error) {
+    // Slow model, or a reply that could not be read (cut off / not JSON).
+    if (error is TimeoutException ||
+        error is FormatException ||
+        error is TypeError) {
+      return true;
+    }
     final msg = error.toString();
     return msg.contains('AI HTTP 404') ||
         msg.contains('AI HTTP 429') ||
@@ -292,12 +317,17 @@ class GeminiStoryNarrator implements StoryNarrator {
       throw const FormatException('Missing Gemini candidates.');
     }
     final first = candidates.first as Map<String, dynamic>;
+    if (first['finishReason'] == 'MAX_TOKENS') {
+      throw const FormatException('Gemini reply cut off (MAX_TOKENS).');
+    }
     final content = first['content'] as Map<String, dynamic>?;
-    final parts = content?['parts'] as List<dynamic>?;
-    final text = parts?.isNotEmpty == true
-        ? (parts!.first as Map<String, dynamic>)['text'] as String?
-        : null;
-    if (text == null || text.trim().isEmpty) {
+    final parts = content?['parts'] as List<dynamic>? ?? const [];
+    // Thinking models may split the reply and include "thought" parts.
+    final text = [
+      for (final part in parts.cast<Map<String, dynamic>>())
+        if (part['thought'] != true) part['text'] as String? ?? '',
+    ].join();
+    if (text.trim().isEmpty) {
       throw const FormatException('Empty Gemini candidate text.');
     }
 

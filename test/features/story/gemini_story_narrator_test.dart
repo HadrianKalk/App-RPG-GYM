@@ -286,4 +286,49 @@ void main() {
     expect(loaded.geminiApiKey, 'AIza-local-secret');
     expect(loaded.geminiModel, 'gemini-2.5-pro');
   });
+
+  test('cut off or thought-only replies move on to the next model', () async {
+    final models = <String>[];
+    final narrator = GeminiStoryNarrator(
+      apiKey: 'AIza-test',
+      poster: ({required url, required body, timeout = const Duration(seconds: 18)}) async {
+        models.add(url.pathSegments.last);
+        final budget = (body['generationConfig'] as Map)['maxOutputTokens'];
+        expect(budget, GeminiStoryNarrator.maxOutputTokens);
+        if (models.length == 1) {
+          return jsonEncode({
+            'candidates': [
+              {
+                'finishReason': 'MAX_TOKENS',
+                'content': {
+                  'parts': [
+                    {'text': '{"narration": "Cort'},
+                  ],
+                },
+              },
+            ],
+          });
+        }
+        return jsonEncode({
+          'candidates': [
+            {
+              'content': {
+                'parts': [
+                  {'text': 'pensando...', 'thought': true},
+                  {'text': '{"narration": "A brasa '},
+                  {'text': 'acorda.", "triggerType": "narrative"}'},
+                ],
+              },
+            },
+          ],
+        });
+      },
+    );
+
+    final response = await narrator.advanceScene(sampleContext());
+
+    expect(models, hasLength(2));
+    expect(response.isAiGenerated, isTrue);
+    expect(response.narration, 'A brasa acorda.');
+  });
 }
