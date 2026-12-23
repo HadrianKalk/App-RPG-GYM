@@ -4,8 +4,8 @@
 import 'sprite_data.dart';
 
 /// Opponents with their own bodies, keyed by '{opponent id}.idle' and '{opponent id}.attack'.
-const Map<String, CreatureSprite> creatureSprites = {
-  'ghoul.idle': CreatureSprite(
+const Map<String, ColorSprite> creatureSprites = {
+  'ghoul.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrst',
     colors: [
@@ -81,7 +81,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'ghoul.attack': CreatureSprite(
+  'ghoul.attack': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrst',
     colors: [
@@ -157,7 +157,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'npc_iron_sentinel.idle': CreatureSprite(
+  'npc_iron_sentinel.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrs',
     colors: [
@@ -233,7 +233,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'npc_iron_sentinel.attack': CreatureSprite(
+  'npc_iron_sentinel.attack': ColorSprite(
     width: 68,
     tokens: 'abcdefghijklmnopqrs',
     colors: [
@@ -309,7 +309,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'npc_hollow_archmage.idle': CreatureSprite(
+  'npc_hollow_archmage.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopq',
     colors: [
@@ -384,7 +384,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'npc_hollow_archmage.attack': CreatureSprite(
+  'npc_hollow_archmage.attack': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqr',
     colors: [
@@ -459,7 +459,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'npc_forge_colossus.idle': CreatureSprite(
+  'npc_forge_colossus.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghijk',
     colors: [
@@ -534,7 +534,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '..............aaaaaa...................aaaa',
     ],
   ),
-  'npc_forge_colossus.attack': CreatureSprite(
+  'npc_forge_colossus.attack': ColorSprite(
     width: 64,
     tokens: 'abcdefghijk',
     colors: [
@@ -609,7 +609,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '..............aaaaaa...................aaaa',
     ],
   ),
-  'boss_satorion.idle': CreatureSprite(
+  'boss_satorion.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrstuv',
     colors: [
@@ -685,7 +685,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_satorion.attack': CreatureSprite(
+  'boss_satorion.attack': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrstuv',
     colors: [
@@ -761,7 +761,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_ryomoth.idle': CreatureSprite(
+  'boss_ryomoth.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrstuvwxyz',
     colors: [
@@ -838,7 +838,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_ryomoth.attack': CreatureSprite(
+  'boss_ryomoth.attack': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrstuvwxy',
     colors: [
@@ -915,7 +915,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_gonnir.idle': CreatureSprite(
+  'boss_gonnir.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrstuvwxyzABCD',
     colors: [
@@ -994,7 +994,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '............................................aaaaa',
     ],
   ),
-  'boss_gonnir.attack': CreatureSprite(
+  'boss_gonnir.attack': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrstuvwxyzABC',
     colors: [
@@ -1073,7 +1073,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_netherion.idle': CreatureSprite(
+  'boss_netherion.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrstu',
     colors: [
@@ -1149,7 +1149,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_netherion.attack': CreatureSprite(
+  'boss_netherion.attack': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrstu',
     colors: [
@@ -1225,7 +1225,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_meruvor.idle': CreatureSprite(
+  'boss_meruvor.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrstuvwxy',
     colors: [
@@ -1303,7 +1303,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_meruvor.attack': CreatureSprite(
+  'boss_meruvor.attack': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrstuvwxy',
     colors: [
@@ -1381,7 +1381,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_kakarion.idle': CreatureSprite(
+  'boss_kakarion.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrstuvwx',
     colors: [
@@ -1457,7 +1457,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_kakarion.attack': CreatureSprite(
+  'boss_kakarion.attack': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrstuvwx',
     colors: [
@@ -1533,7 +1533,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_toshirion.idle': CreatureSprite(
+  'boss_toshirion.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopq',
     colors: [
@@ -1609,7 +1609,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_toshirion.attack': CreatureSprite(
+  'boss_toshirion.attack': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopq',
     colors: [
@@ -1685,7 +1685,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_aforion.idle': CreatureSprite(
+  'boss_aforion.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrstuvwxyzABCD',
     colors: [
@@ -1763,7 +1763,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_aforion.attack': CreatureSprite(
+  'boss_aforion.attack': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrstuvwxyzABCD',
     colors: [
@@ -1841,7 +1841,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_vadric.idle': CreatureSprite(
+  'boss_vadric.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrstuv',
     colors: [
@@ -1918,7 +1918,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_vadric.attack': CreatureSprite(
+  'boss_vadric.attack': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrstuv',
     colors: [
@@ -1995,7 +1995,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_vegor.idle': CreatureSprite(
+  'boss_vegor.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrstuvwxy',
     colors: [
@@ -2073,7 +2073,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_vegor.attack': CreatureSprite(
+  'boss_vegor.attack': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrstuvwxy',
     colors: [
@@ -2151,7 +2151,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_naruval.idle': CreatureSprite(
+  'boss_naruval.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrst',
     colors: [
@@ -2228,7 +2228,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '.......acccea...acccca.....................acccea',
     ],
   ),
-  'boss_naruval.attack': CreatureSprite(
+  'boss_naruval.attack': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrst',
     colors: [
@@ -2305,7 +2305,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '....................................accccacea.....acccca',
     ],
   ),
-  'boss_sasukar.idle': CreatureSprite(
+  'boss_sasukar.idle': ColorSprite(
     width: 72,
     tokens: 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJ',
     colors: [
@@ -2383,7 +2383,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_sasukar.attack': CreatureSprite(
+  'boss_sasukar.attack': ColorSprite(
     width: 76,
     tokens: 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJ',
     colors: [
@@ -2461,7 +2461,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_arthorius.idle': CreatureSprite(
+  'boss_arthorius.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqr',
     colors: [
@@ -2538,7 +2538,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_arthorius.attack': CreatureSprite(
+  'boss_arthorius.attack': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopq',
     colors: [
@@ -2615,7 +2615,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_gerric.idle': CreatureSprite(
+  'boss_gerric.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghij',
     colors: [
@@ -2689,7 +2689,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_gerric.attack': CreatureSprite(
+  'boss_gerric.attack': ColorSprite(
     width: 65,
     tokens: 'abcdefghijk',
     colors: [
@@ -2763,7 +2763,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_kaibaron.idle': CreatureSprite(
+  'boss_kaibaron.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqr',
     colors: [
@@ -2839,7 +2839,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_kaibaron.attack': CreatureSprite(
+  'boss_kaibaron.attack': ColorSprite(
     width: 66,
     tokens: 'abcdefghijklmnopqr',
     colors: [
@@ -2915,7 +2915,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_saurath.idle': CreatureSprite(
+  'boss_saurath.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrstuvwxyzABC',
     colors: [
@@ -2993,7 +2993,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_saurath.attack': CreatureSprite(
+  'boss_saurath.attack': ColorSprite(
     width: 69,
     tokens: 'abcdefghijklmnopqrstuvwxyzABC',
     colors: [
@@ -3071,7 +3071,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_erendir.idle': CreatureSprite(
+  'boss_erendir.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrstuvwx',
     colors: [
@@ -3147,7 +3147,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_erendir.attack': CreatureSprite(
+  'boss_erendir.attack': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrstuvwx',
     colors: [
@@ -3226,7 +3226,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_reinor.idle': CreatureSprite(
+  'boss_reinor.idle': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrst',
     colors: [
@@ -3304,7 +3304,7 @@ const Map<String, CreatureSprite> creatureSprites = {
       '',
     ],
   ),
-  'boss_reinor.attack': CreatureSprite(
+  'boss_reinor.attack': ColorSprite(
     width: 64,
     tokens: 'abcdefghijklmnopqrst',
     colors: [

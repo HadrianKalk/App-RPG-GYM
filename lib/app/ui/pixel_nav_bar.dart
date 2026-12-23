@@ -7,7 +7,7 @@ import 'pixel_icon.dart';
 class PixelNavItem {
   const PixelNavItem({required this.icon, required this.label});
 
-  final List<String> icon;
+  final PixelIconData icon;
   final String label;
 }
 
@@ -61,8 +61,8 @@ class PixelNavBar extends StatelessWidget {
                           children: [
                             PixelIcon(
                               items[i].icon,
-                              size: 22,
-                              color: i == selectedIndex ? AppTheme.emberGold : AppTheme.darkAsh,
+                              size: 28,
+                              muted: i != selectedIndex,
                             ),
                             const SizedBox(height: 3),
                             ExcludeSemantics(

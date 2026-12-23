@@ -11,9 +11,9 @@ final class SpriteLayer {
   final List<String> rows;
 }
 
-/// A complete opponent sprite with its own fixed colours, facing right.
-final class CreatureSprite {
-  const CreatureSprite({
+/// A complete picture with its own fixed colours (opponents, icons).
+final class ColorSprite {
+  const ColorSprite({
     required this.width,
     required this.tokens,
     required this.colors,

@@ -280,7 +280,7 @@ class _PrologueStep extends StatelessWidget {
 class _LoreRow extends StatelessWidget {
   const _LoreRow({required this.icon, required this.text});
 
-  final List<String> icon;
+  final PixelIconData icon;
   final String text;
 
   @override

@@ -297,7 +297,7 @@ class _Empty extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const PixelIcon(PixelIcons.scroll, size: 56, color: AppTheme.ironBorder),
+              const PixelIcon(PixelIcons.scroll, size: 56, muted: true),
               const SizedBox(height: 12),
               Text(text, textAlign: TextAlign.center),
             ],

@@ -25,6 +25,7 @@ import '../../../l10n/l10n.dart';
 import '../../settings/presentation/tester_panel_sheet.dart';
 import '../../story/presentation/story_mode_view.dart';
 import 'combat_stage_widget.dart';
+import 'stage_backdrop.dart';
 import 'd20_roll_dialog.dart';
 import 'd20_roller_widget.dart';
 
@@ -42,6 +43,12 @@ class ArenaScreen extends ConsumerStatefulWidget {
 }
 
 class _ArenaScreenState extends ConsumerState<ArenaScreen> {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    StageBackdrops.precache(context);
+  }
+
   CombatHubMode? _selectedMode;
   CombatEncounter? _encounter;
   TournamentRun? _tournamentRun;
@@ -1970,6 +1977,11 @@ class _ActiveCombatView extends StatelessWidget {
           heroAppearance: heroAppearance,
           equippedCosmeticId: equippedCosmeticId,
           animationSeed: rollSeed,
+          setting: dungeonRun != null
+              ? BattleSetting.dungeon
+              : tournamentRun != null
+                  ? BattleSetting.tournament
+                  : BattleSetting.duel,
         ),
         const SizedBox(height: 10),
 

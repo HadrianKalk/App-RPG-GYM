@@ -1,27 +1,88 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Pixel-art icon drawn from a character grid (see [PixelIcons]).
-///
-/// Grid legend: `#` = main color, `+` = accent color, `.` = transparent.
-class PixelIcon extends StatelessWidget {
-  const PixelIcon(this.grid, {super.key, this.size = 24, this.color, this.accent});
+import 'paper_doll/icon_sprites.g.dart';
+import 'pixel_sprite.dart';
 
-  final List<String> grid;
+/// One icon of the [PixelIcons] catalog, in two levels of detail.
+class PixelIconData {
+  const PixelIconData(this.id, this.glyph);
+
+  /// Key of the full-colour 20x20 picture in [iconSprites].
+  final String id;
+
+  /// One-colour version for small sizes, where the picture would blur.
+  /// Legend: `#` = main color, `+` = accent color, `.` = transparent.
+  final List<String> glyph;
+}
+
+/// Pixel-art icon: a full-colour picture from [detailedFrom] up, or the
+/// one-colour glyph (tinted with [color]) below that.
+class PixelIcon extends StatelessWidget {
+  const PixelIcon(
+    this.icon, {
+    super.key,
+    this.size = 24,
+    this.color,
+    this.accent,
+    this.muted = false,
+  });
+
+  static const double detailedFrom = 18;
+
+  final PixelIconData icon;
   final double size;
 
-  /// Main color; defaults to the ambient [IconTheme] color.
+  /// Glyph color; defaults to the ambient [IconTheme] color.
   final Color? color;
 
-  /// Accent color; defaults to a darker shade of [color].
+  /// Glyph accent color; defaults to a darker shade of [color].
   final Color? accent;
+
+  /// Ashen version of the picture, for unselected or empty states.
+  final bool muted;
+
+  static final Map<(String, bool), Map<String, Color>> _palettes = {};
+
+  static Color _ashen(Color c) {
+    final light = 255 * (0.30 * c.r + 0.59 * c.g + 0.11 * c.b);
+    int tone(double k, int base) => (light * k + base).round();
+    return Color.fromARGB(255, tone(0.68, 20), tone(0.69, 21), tone(0.74, 27));
+  }
 
   @override
   Widget build(BuildContext context) {
+    final sprite = iconSprites[icon.id];
+    if (sprite != null && size >= detailedFrom) {
+      final palette = _palettes.putIfAbsent((icon.id, muted), () => {
+            for (var i = 0; i < sprite.colors.length; i++)
+              sprite.tokens[i]: muted
+                  ? _ashen(Color(sprite.colors[i]))
+                  : Color(sprite.colors[i]),
+          });
+      // Whole device pixels per sprite pixel: the picture may end up slightly
+      // larger or smaller than the box, so it is centred and may overflow.
+      return SizedBox.square(
+        dimension: size,
+        child: OverflowBox(
+          minWidth: 0,
+          minHeight: 0,
+          maxWidth: double.infinity,
+          maxHeight: double.infinity,
+          child: PixelSprite(
+            rows: sprite.rows,
+            palette: palette,
+            columns: sprite.width,
+            pixelSize: size / sprite.width,
+          ),
+        ),
+      );
+    }
+
     final main = color ?? IconTheme.of(context).color ?? Colors.white;
     return SizedBox.square(
       dimension: size,
       child: CustomPaint(
-        painter: _GridPainter(grid, main, accent ?? Color.lerp(main, Colors.black, 0.45)!),
+        painter: _GridPainter(icon.glyph, main, accent ?? Color.lerp(main, Colors.black, 0.45)!),
       ),
     );
   }
@@ -60,9 +121,9 @@ class _GridPainter extends CustomPainter {
       old.grid != grid || old.main != main || old.accent != accent;
 }
 
-/// Icon catalog. Add a new icon by adding a grid here (any square size).
+/// Icon catalog. Pictures come from `tool/art/forge/icons.py`.
 abstract final class PixelIcons {
-  static const shield = [
+  static const shield = PixelIconData('shield', [
     '..####..',
     '.######.',
     '.#++++#.',
@@ -71,8 +132,18 @@ abstract final class PixelIcons {
     '..#++#..',
     '...##...',
     '........',
-  ];
-  static const dumbbell = [
+  ]);
+  static const helm = PixelIconData('helm', [
+    '..####..',
+    '.######.',
+    '.######.',
+    '.#++++#.',
+    '.##++##.',
+    '.##++##.',
+    '..#++#..',
+    '........',
+  ]);
+  static const dumbbell = PixelIconData('dumbbell', [
     '........',
     '........',
     '##....##',
@@ -81,8 +152,8 @@ abstract final class PixelIcons {
     '........',
     '........',
     '........',
-  ];
-  static const hourglass = [
+  ]);
+  static const hourglass = PixelIconData('hourglass', [
     '########',
     '.#++++#.',
     '..#++#..',
@@ -91,8 +162,8 @@ abstract final class PixelIcons {
     '.#.++.#.',
     '########',
     '........',
-  ];
-  static const scroll = [
+  ]);
+  static const scroll = PixelIconData('scroll', [
     '.######.',
     '#+....+#',
     '.#.##.#.',
@@ -101,8 +172,8 @@ abstract final class PixelIcons {
     '#+....+#',
     '.######.',
     '........',
-  ];
-  static const flame = [
+  ]);
+  static const flame = PixelIconData('flame', [
     '...#....',
     '..##....',
     '..###.#.',
@@ -111,8 +182,8 @@ abstract final class PixelIcons {
     '.#++++#.',
     '..#++#..',
     '........',
-  ];
-  static const star = [
+  ]);
+  static const star = PixelIconData('star', [
     '...#....',
     '...#....',
     '#######.',
@@ -121,8 +192,8 @@ abstract final class PixelIcons {
     '#.....#.',
     '........',
     '........',
-  ];
-  static const check = [
+  ]);
+  static const check = PixelIconData('check', [
     '........',
     '......#.',
     '.....##.',
@@ -131,8 +202,8 @@ abstract final class PixelIcons {
     '.###....',
     '..#.....',
     '........',
-  ];
-  static const gear = [
+  ]);
+  static const gear = PixelIconData('gear', [
     '...##...',
     '.#.##.#.',
     '..####..',
@@ -141,8 +212,8 @@ abstract final class PixelIcons {
     '..####..',
     '.#.##.#.',
     '...##...',
-  ];
-  static const plus = [
+  ]);
+  static const plus = PixelIconData('plus', [
     '........',
     '...##...',
     '...##...',
@@ -151,8 +222,8 @@ abstract final class PixelIcons {
     '...##...',
     '...##...',
     '........',
-  ];
-  static const back = [
+  ]);
+  static const back = PixelIconData('back', [
     '........',
     '...#....',
     '..##....',
@@ -161,8 +232,8 @@ abstract final class PixelIcons {
     '...#....',
     '........',
     '........',
-  ];
-  static const heart = [
+  ]);
+  static const heart = PixelIconData('heart', [
     '........',
     '.##.##..',
     '#######.',
@@ -171,8 +242,8 @@ abstract final class PixelIcons {
     '..###...',
     '...#....',
     '........',
-  ];
-  static const trophy = [
+  ]);
+  static const trophy = PixelIconData('trophy', [
     '#######.',
     '#.###.#.',
     '.#####..',
@@ -181,8 +252,8 @@ abstract final class PixelIcons {
     '..###...',
     '.#####..',
     '........',
-  ];
-  static const swords = [
+  ]);
+  static const swords = PixelIconData('swords', [
     '#.....#.',
     '##...##.',
     '.##.##..',
@@ -191,5 +262,5 @@ abstract final class PixelIcons {
     '+.#.#.+.',
     '#.....#.',
     '........',
-  ];
+  ]);
 }

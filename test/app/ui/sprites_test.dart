@@ -1,10 +1,17 @@
+import 'dart:io';
+
 import 'package:app/app/ui/paper_doll/creature_sprites.g.dart';
 import 'package:app/app/ui/paper_doll/doll_layers.g.dart';
+import 'package:app/app/ui/paper_doll/icon_sprites.g.dart';
+import 'package:app/app/ui/pixel_icon.dart';
 import 'package:app/app/ui/pixel_sprite.dart';
+import 'package:app/core/game/class_resolver.dart';
 import 'package:app/core/game/combat.dart';
 import 'package:app/core/game/hero_appearance.dart';
 import 'package:app/core/game/legendary_bosses.dart';
+import 'package:app/features/arena/presentation/stage_backdrop.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _regenerate = 'run: python3 tool/art/forge/build.py';
 
@@ -107,5 +114,44 @@ void main() {
       expect(creatureSprites, contains('$id.attack'), reason: _regenerate);
     }
     expect(OpponentSprites.compose('unknown_id').rows, isNotEmpty);
+  });
+
+  test('every battle setting has a picture for each flame phase', () {
+    expect(StageBackdrops.bySetting.keys, containsAll(BattleSetting.values));
+    for (final name in {...StageBackdrops.bySetting.values, ...StageBackdrops.byOpponent.values}) {
+      for (var i = 0; i < StageBackdrops.phases; i++) {
+        final path = StageBackdrops.asset(name, i);
+        expect(File(path).existsSync(), isTrue, reason: '$path: $_regenerate');
+      }
+    }
+  });
+
+  test('weekly bosses bring their own scenery', () {
+    final hero = CombatStats.fromHero(
+      level: 1,
+      characterClass: CharacterClass.adventurer,
+      attributeScores: const {},
+    );
+    final duel = CombatEngine.start(hero: hero, opponent: ArenaCatalog.opponents.first);
+    final boss = CombatEngine.startLegendary(hero: hero, boss: LegendaryBossCatalog.bosses.first);
+    expect(StageBackdrops.resolve(duel, BattleSetting.duel), 'colosseum');
+    expect(StageBackdrops.resolve(duel, BattleSetting.dungeon), 'crypt');
+    expect(StageBackdrops.resolve(boss, BattleSetting.duel), 'cathedral');
+  });
+
+  testWidgets('icons use the picture when large and the glyph when small', (tester) async {
+    const all = [
+      PixelIcons.shield, PixelIcons.helm, PixelIcons.dumbbell, PixelIcons.hourglass,
+      PixelIcons.scroll, PixelIcons.flame, PixelIcons.star, PixelIcons.check,
+      PixelIcons.gear, PixelIcons.plus, PixelIcons.back, PixelIcons.heart,
+      PixelIcons.trophy, PixelIcons.swords,
+    ];
+    for (final icon in all) {
+      expect(iconSprites, contains(icon.id), reason: _regenerate);
+      await tester.pumpWidget(Center(child: PixelIcon(icon, size: 24, muted: true)));
+      expect(find.byType(PixelSprite), findsOneWidget);
+      await tester.pumpWidget(Center(child: PixelIcon(icon, size: 12, color: Colors.white)));
+      expect(find.byType(PixelSprite), findsNothing);
+    }
   });
 }

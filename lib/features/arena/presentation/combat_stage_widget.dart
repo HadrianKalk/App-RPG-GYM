@@ -7,6 +7,7 @@ import '../../../app/ui/pixel_frame.dart';
 import '../../../app/ui/pixel_sprite.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/hero_appearance.dart';
+import 'stage_backdrop.dart';
 
 /// Visual 16-bit side-view Battle Stage displaying the Hero (left) and the
 /// Opponent (right, facing left) on a dark-fantasy stone floor, with
@@ -19,6 +20,7 @@ class CombatStageWidget extends StatefulWidget {
     required this.heroAppearance,
     required this.animationSeed,
     this.equippedCosmeticId,
+    this.setting = BattleSetting.duel,
   });
 
   final CombatEncounter encounter;
@@ -26,13 +28,18 @@ class CombatStageWidget extends StatefulWidget {
   final String? equippedCosmeticId;
   final int animationSeed;
 
+  /// Chooses the scenery (weekly bosses always bring their own).
+  final BattleSetting setting;
+
   @override
   State<CombatStageWidget> createState() => _CombatStageWidgetState();
 }
 
 // Stage geometry, in logical pixels.
 const double _stageHeight = 200;
-const double _floorHeight = 22;
+
+/// The scenery is this wide; larger screens centre the stage.
+const double _maxStageWidth = 480;
 const double _spritePixel = 2.0;
 const double _sideMargin = 8;
 
@@ -41,6 +48,7 @@ const double _feetBottom = 16;
 
 /// Height of the fighters' torso, where hits land.
 const double _hitHeight = 78;
+
 /// Popups float over the heads but stay under the status chips at the top.
 const double _popupBottom = 120;
 
@@ -49,13 +57,11 @@ const double _flashLength = 0.2;
 
 /// Moment of an attack phase (0..1) at which the blow reaches its target.
 double _impactOf(AttackAnimationKind kind) => switch (kind) {
-      AttackAnimationKind.staffArcaneCast ||
-      AttackAnimationKind.bowPiercingShot ||
-      AttackAnimationKind.primalSongWave =>
-        0.68,
-      _ => 0.32,
-    };
-
+  AttackAnimationKind.staffArcaneCast ||
+  AttackAnimationKind.bowPiercingShot ||
+  AttackAnimationKind.primalSongWave => 0.68,
+  _ => 0.32,
+};
 
 class _CombatStageWidgetState extends State<CombatStageWidget>
     with TickerProviderStateMixin {
@@ -125,6 +131,8 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
     final enemyId = widget.encounter.opponent.id;
     final enemyAttackKind = OpponentSprites.attackKindFor(enemyId);
 
+    final backdrop = StageBackdrops.resolve(widget.encounter, widget.setting);
+
     // Inspect what happened on the last turn
     CombatLogEntry? heroAttackEntry;
     CombatLogEntry? enemyAttackEntry;
@@ -171,320 +179,333 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
       }
     }
 
-    return PixelFrame(
-      key: const Key('combat_stage_widget'),
-      padding: EdgeInsets.zero,
-      color: AppTheme.obsidianBlack,
-      child: SizedBox(
-        height: _stageHeight,
-        child: AnimatedBuilder(
-          animation: Listenable.merge([_idleController, _actionController]),
-          builder: (context, _) {
-            final t = _actionController.value;
-            final isAnimating =
-                _actionController.isAnimating || (t > 0.0 && t < 1.0);
-            final idleBob = math.sin(_idleController.value * math.pi) * 2.0;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _maxStageWidth),
+        child: PixelFrame(
+          key: const Key('combat_stage_widget'),
+          padding: EdgeInsets.zero,
+          color: AppTheme.obsidianBlack,
+          child: SizedBox(
+            height: _stageHeight,
+            child: AnimatedBuilder(
+              animation: Listenable.merge([_idleController, _actionController]),
+              builder: (context, _) {
+                final t = _actionController.value;
+                final isAnimating =
+                    _actionController.isAnimating || (t > 0.0 && t < 1.0);
+                final idleBob = math.sin(_idleController.value * math.pi) * 2.0;
 
-            // Phase 1 (0.00 .. 0.55): Hero action
-            final inHeroPhase = isAnimating && t <= 0.55;
-            final heroPhaseT = inHeroPhase ? (t / 0.55).clamp(0.0, 1.0) : 0.0;
+                // Phase 1 (0.00 .. 0.55): Hero action
+                final inHeroPhase = isAnimating && t <= 0.55;
+                final heroPhaseT = inHeroPhase
+                    ? (t / 0.55).clamp(0.0, 1.0)
+                    : 0.0;
 
-            // Phase 2 (0.55 .. 1.00): Enemy counter-attack (if any)
-            final inEnemyPhase = isAnimating &&
-                t > 0.55 &&
-                (enemyAttackEntry != null || heroDodged);
-            final enemyPhaseT =
-                inEnemyPhase ? ((t - 0.55) / 0.45).clamp(0.0, 1.0) : 0.0;
+                // Phase 2 (0.55 .. 1.00): Enemy counter-attack (if any)
+                final inEnemyPhase =
+                    isAnimating &&
+                    t > 0.55 &&
+                    (enemyAttackEntry != null || heroDodged);
+                final enemyPhaseT = inEnemyPhase
+                    ? ((t - 0.55) / 0.45).clamp(0.0, 1.0)
+                    : 0.0;
 
-            // Determine Hero Pose & Offset
-            var heroPose = HeroPose.idle;
-            var heroDx = 0.0;
-            var heroDy = -idleBob;
-            Color? heroFlash;
-            final heroImpact = _impactOf(heroAttackKind);
-            final enemyImpact = _impactOf(enemyAttackKind);
+                // Determine Hero Pose & Offset
+                var heroPose = HeroPose.idle;
+                var heroDx = 0.0;
+                var heroDy = -idleBob;
+                Color? heroFlash;
+                final heroImpact = _impactOf(heroAttackKind);
+                final enemyImpact = _impactOf(enemyAttackKind);
 
-            if (widget.encounter.status == CombatStatus.victory) {
-              heroPose = HeroPose.flex;
-            } else if (inHeroPhase) {
-              heroPose = HeroPose.forAttack(heroAttackKind);
-              final lungeCurve = math.sin(heroPhaseT * math.pi);
-              heroDx = switch (heroAttackKind) {
-                AttackAnimationKind.daggerShadowFlurry => 92.0 * lungeCurve,
-                AttackAnimationKind.greatswordCleave ||
-                AttackAnimationKind.martialKiStrike ||
-                AttackAnimationKind.holyRadiantSmite ||
-                AttackAnimationKind.eldritchRunicSlash =>
-                  54.0 * lungeCurve,
-                AttackAnimationKind.staffArcaneCast ||
-                AttackAnimationKind.primalSongWave =>
-                  14.0 * lungeCurve,
-                AttackAnimationKind.bowPiercingShot ||
-                AttackAnimationKind.defensiveGuard =>
-                  4.0 * lungeCurve,
-              };
-              if (heroFumbled && heroPhaseT > 0.35) {
-                heroFlash = AppTheme.bloodCrimson;
-                heroDx = math.sin(heroPhaseT * math.pi * 10) * 6.0;
-              }
-            } else if (inEnemyPhase) {
-              if (heroDefended) {
-                heroPose = HeroPose.guard;
-              }
-              if (enemyPhaseT > enemyImpact && enemyPhaseT < 0.95) {
-                if (heroDodged) {
-                  heroDx = -18.0 * math.sin(enemyPhaseT * math.pi);
-                } else if (enemyAttackEntry != null &&
-                    enemyAttackEntry.damage > 0) {
-                  if (enemyPhaseT < enemyImpact + _flashLength) {
+                if (widget.encounter.status == CombatStatus.victory) {
+                  heroPose = HeroPose.flex;
+                } else if (inHeroPhase) {
+                  heroPose = HeroPose.forAttack(heroAttackKind);
+                  final lungeCurve = math.sin(heroPhaseT * math.pi);
+                  heroDx = switch (heroAttackKind) {
+                    AttackAnimationKind.daggerShadowFlurry => 92.0 * lungeCurve,
+                    AttackAnimationKind.greatswordCleave ||
+                    AttackAnimationKind.martialKiStrike ||
+                    AttackAnimationKind.holyRadiantSmite ||
+                    AttackAnimationKind.eldritchRunicSlash => 54.0 * lungeCurve,
+                    AttackAnimationKind.staffArcaneCast ||
+                    AttackAnimationKind.primalSongWave => 14.0 * lungeCurve,
+                    AttackAnimationKind.bowPiercingShot ||
+                    AttackAnimationKind.defensiveGuard => 4.0 * lungeCurve,
+                  };
+                  if (heroFumbled && heroPhaseT > 0.35) {
                     heroFlash = AppTheme.bloodCrimson;
+                    heroDx = math.sin(heroPhaseT * math.pi * 10) * 6.0;
                   }
-                  heroDx = math.sin(enemyPhaseT * math.pi * 12) * 5.0;
+                } else if (inEnemyPhase) {
+                  if (heroDefended) {
+                    heroPose = HeroPose.guard;
+                  }
+                  if (enemyPhaseT > enemyImpact && enemyPhaseT < 0.95) {
+                    if (heroDodged) {
+                      heroDx = -18.0 * math.sin(enemyPhaseT * math.pi);
+                    } else if (enemyAttackEntry != null &&
+                        enemyAttackEntry.damage > 0) {
+                      if (enemyPhaseT < enemyImpact + _flashLength) {
+                        heroFlash = AppTheme.bloodCrimson;
+                      }
+                      heroDx = math.sin(enemyPhaseT * math.pi * 12) * 5.0;
+                    }
+                  }
                 }
-              }
-            }
 
-            // Determine Enemy Pose & Offset
-            var enemyPose = HeroPose.idle;
-            var enemyDx = 0.0;
-            var enemyDy = -idleBob;
-            Color? enemyFlash;
+                // Determine Enemy Pose & Offset
+                var enemyPose = HeroPose.idle;
+                var enemyDx = 0.0;
+                var enemyDy = -idleBob;
+                Color? enemyFlash;
 
-            if (inHeroPhase &&
-                !heroDefended &&
-                !heroFumbled &&
-                heroPhaseT > heroImpact &&
-                heroPhaseT < 0.95) {
-              if (enemyDodged) {
-                enemyDx = 18.0 * math.sin(heroPhaseT * math.pi);
-              } else if (heroAttackEntry != null &&
-                  heroAttackEntry.damage > 0) {
-                if (heroPhaseT < heroImpact + _flashLength) {
-                  enemyFlash = heroAttackEntry.isCritical
-                      ? AppTheme.emberGold
-                      : AppTheme.ashWhite;
+                if (inHeroPhase &&
+                    !heroDefended &&
+                    !heroFumbled &&
+                    heroPhaseT > heroImpact &&
+                    heroPhaseT < 0.95) {
+                  if (enemyDodged) {
+                    enemyDx = 18.0 * math.sin(heroPhaseT * math.pi);
+                  } else if (heroAttackEntry != null &&
+                      heroAttackEntry.damage > 0) {
+                    if (heroPhaseT < heroImpact + _flashLength) {
+                      enemyFlash = heroAttackEntry.isCritical
+                          ? AppTheme.emberGold
+                          : AppTheme.ashWhite;
+                    }
+                    enemyDx = math.sin(heroPhaseT * math.pi * 14) * 6.0;
+                  }
+                } else if (inEnemyPhase) {
+                  enemyPose = HeroPose.forAttack(enemyAttackKind);
+                  final lungeCurve = math.sin(enemyPhaseT * math.pi);
+                  enemyDx = -52.0 * lungeCurve;
                 }
-                enemyDx = math.sin(heroPhaseT * math.pi * 14) * 6.0;
-              }
-            } else if (inEnemyPhase) {
-              enemyPose = HeroPose.forAttack(enemyAttackKind);
-              final lungeCurve = math.sin(enemyPhaseT * math.pi);
-              enemyDx = -52.0 * lungeCurve;
-            }
 
-            return Stack(
-              clipBehavior: Clip.hardEdge,
-              children: [
-                // 1. Dark Fantasy Arena / Dungeon Backdrop & Stone Floor
-                Positioned.fill(
-                  child: CustomPaint(
-                    painter: _ArenaBackdropPainter(),
-                  ),
-                ),
+                return Stack(
+                  clipBehavior: Clip.hardEdge,
+                  children: [
+                    // 1. Dark Fantasy Arena / Dungeon Backdrop & Stone Floor
+                    Positioned.fill(
+                      child: StageBackdrop(
+                        name: backdrop,
+                        phase: (_idleController.value * StageBackdrops.phases)
+                            .floor()
+                            .clamp(0, StageBackdrops.phases - 1),
+                        pixelSize: _spritePixel,
+                      ),
+                    ),
 
-                // 2. Hero Sprite (Left side)
-                Positioned(
-                  left: _sideMargin + heroDx,
-                  bottom: _feetBottom - heroDy,
-                  child: HeroAvatar(
-                    key: const Key('stage_hero_avatar'),
-                    appearance: widget.heroAppearance,
-                    equippedCosmeticId: widget.equippedCosmeticId,
-                    pose: heroPose,
-                    pixelSize: _spritePixel,
-                    hitFlashColor: heroFlash,
-                  ),
-                ),
+                    // 2. Hero Sprite (Left side)
+                    Positioned(
+                      left: _sideMargin + heroDx,
+                      bottom: _feetBottom - heroDy,
+                      child: HeroAvatar(
+                        key: const Key('stage_hero_avatar'),
+                        appearance: widget.heroAppearance,
+                        equippedCosmeticId: widget.equippedCosmeticId,
+                        pose: heroPose,
+                        pixelSize: _spritePixel,
+                        hitFlashColor: heroFlash,
+                      ),
+                    ),
 
-                // 3. Opponent Sprite (Right side, flipped horizontally to face Hero)
-                Positioned(
-                  right: _sideMargin - enemyDx,
-                  bottom: _feetBottom - enemyDy,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      if (widget.encounter.legendaryPhase >= 2)
-                        Container(
-                          width: 134,
-                          height: 134,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: (widget.encounter.legendaryPhase >= 3
-                                    ? AppTheme.ashWhite
-                                    : AppTheme.emberGold)
-                                .withValues(alpha: 0.16),
-                            border: Border.all(
-                              color: widget.encounter.legendaryPhase >= 3
-                                  ? AppTheme.ashWhite
-                                  : AppTheme.emberGold,
-                              width: 1.5,
+                    // 3. Opponent Sprite (Right side, flipped horizontally to face Hero)
+                    Positioned(
+                      right: _sideMargin - enemyDx,
+                      bottom: _feetBottom - enemyDy,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          if (widget.encounter.legendaryPhase >= 2)
+                            Container(
+                              width: 134,
+                              height: 134,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color:
+                                    (widget.encounter.legendaryPhase >= 3
+                                            ? AppTheme.ashWhite
+                                            : AppTheme.emberGold)
+                                        .withValues(alpha: 0.16),
+                                border: Border.all(
+                                  color: widget.encounter.legendaryPhase >= 3
+                                      ? AppTheme.ashWhite
+                                      : AppTheme.emberGold,
+                                  width: 1.5,
+                                ),
+                              ),
+                            ),
+                          Opacity(
+                            opacity: widget.encounter.enemyHp <= 0 ? 0.35 : 1.0,
+                            child: OpponentAvatar(
+                              key: const Key('stage_opponent_avatar'),
+                              opponentId: enemyId,
+                              pose: enemyPose,
+                              pixelSize: _spritePixel,
+                              flipHorizontal: true,
+                              hitFlashColor: enemyFlash,
                             ),
                           ),
-                        ),
-                      Opacity(
-                        opacity: widget.encounter.enemyHp <= 0 ? 0.35 : 1.0,
-                        child: OpponentAvatar(
-                          key: const Key('stage_opponent_avatar'),
-                          opponentId: enemyId,
-                          pose: enemyPose,
-                          pixelSize: _spritePixel,
-                          flipHorizontal: true,
-                          hitFlashColor: enemyFlash,
+                          if (widget.encounter.legendaryBarrierTurns > 0)
+                            Container(
+                              width: 134,
+                              height: 134,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: const Color(0xFF7B61FF),
+                                  width: 2,
+                                ),
+                                color: const Color(0xFF7B61FF)
+                                    .withValues(alpha: 0.14),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+
+                    // 3b. Active Legendary / Bleed status badges at top corners
+                    if (widget.encounter.isLegendary)
+                      Positioned(
+                        right: 8,
+                        top: 6,
+                        child: Wrap(
+                          spacing: 4,
+                          children: [
+                            if (widget.encounter.legendaryBarrierTurns > 0)
+                              _StageStatusChip(
+                                text:
+                                    '∞ ${widget.encounter.legendaryBarrierTurns}T',
+                                color: const Color(0xFF7B61FF),
+                              ),
+                            if (widget.encounter.legendaryPlateStacks > 0)
+                              _StageStatusChip(
+                                text:
+                                    'ARM ×${widget.encounter.legendaryPlateStacks}',
+                                color: AppTheme.emberGold,
+                              ),
+                            if (widget.encounter.legendaryPhase >= 2)
+                              _StageStatusChip(
+                                text: 'F${widget.encounter.legendaryPhase}',
+                                color: widget.encounter.legendaryPhase >= 3
+                                    ? AppTheme.ashWhite
+                                    : AppTheme.emberGold,
+                              ),
+                          ],
                         ),
                       ),
-                      if (widget.encounter.legendaryBarrierTurns > 0)
-                        Container(
-                          width: 134,
-                          height: 134,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: const Color(0xFF7B61FF),
-                              width: 2,
-                            ),
-                            color: const Color(0xFF7B61FF)
-                                .withValues(alpha: 0.14),
+                    if (widget.encounter.heroBleedStacks > 0)
+                      Positioned(
+                        left: 8,
+                        top: 6,
+                        child: _StageStatusChip(
+                          text: 'BLEED ×${widget.encounter.heroBleedStacks}',
+                          color: AppTheme.bloodCrimson,
+                        ),
+                      ),
+
+                    // 4. Weapon & Magic VFX Layer (Slashes, Staff Beams, Arrows, Ki, Holy Pillar, Ward)
+                    if (inHeroPhase)
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: _WeaponVfxPainter(
+                            kind: heroAttackKind,
+                            progress: heroPhaseT,
+                            fromLeftToRight: true,
+                            isCritical: heroAttackEntry?.isCritical ?? false,
                           ),
+                        ),
+                      ),
+                    if (inEnemyPhase)
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: _WeaponVfxPainter(
+                            kind: enemyAttackKind,
+                            progress: enemyPhaseT,
+                            fromLeftToRight: false,
+                            isCritical:
+                                enemyAttackEntry?.kind ==
+                                CombatLogKind.enemyHeavyBlow,
+                          ),
+                        ),
+                      ),
+
+                    // 5. Floating Damage / Crit / Heal / Dodge Popups
+                    if (inHeroPhase && heroPhaseT > heroImpact) ...[
+                      if (heroFumbled && heroAttackEntry != null)
+                        _FloatingBattlePopup(
+                          left: 20,
+                          bottom: _popupBottom + 22 * heroPhaseT,
+                          text: 'FALHA 1! -${heroAttackEntry.damage}',
+                          color: AppTheme.bloodCrimson,
+                          display: display,
+                        )
+                      else if (enemyDodged)
+                        _FloatingBattlePopup(
+                          right: 20,
+                          bottom: _popupBottom + 22 * heroPhaseT,
+                          text: 'MISS / ESQUIVA!',
+                          color: AppTheme.dullSilver,
+                          display: display,
+                        )
+                      else if (heroAttackEntry != null &&
+                          heroAttackEntry.damage > 0)
+                        _FloatingBattlePopup(
+                          right: 18,
+                          bottom: _popupBottom + 26 * heroPhaseT,
+                          text: heroAttackEntry.isCritical
+                              ? 'CRIT! -${heroAttackEntry.damage}'
+                              : '-${heroAttackEntry.damage}',
+                          color: heroAttackEntry.isCritical
+                              ? AppTheme.emberGold
+                              : AppTheme.bloodCrimson,
+                          display: display,
+                          fontSize: heroAttackEntry.isCritical ? 26 : 22,
+                        ),
+                      if (heroHeal > 0)
+                        _FloatingBattlePopup(
+                          left: 24,
+                          bottom: _popupBottom + 24 * heroPhaseT,
+                          text: '+$heroHeal PV',
+                          color: const Color(0xFF4CE08D),
+                          display: display,
+                        ),
+                      if (enemyStunned)
+                        _FloatingBattlePopup(
+                          right: 22,
+                          bottom: 106 + 18 * heroPhaseT,
+                          text: '★ ATORDOADO!',
+                          color: AppTheme.emberGold,
+                          display: display,
                         ),
                     ],
-                  ),
-                ),
-
-                // 3b. Active Legendary / Bleed status badges at top corners
-                if (widget.encounter.isLegendary)
-                  Positioned(
-                    right: 8,
-                    top: 6,
-                    child: Wrap(
-                      spacing: 4,
-                      children: [
-                        if (widget.encounter.legendaryBarrierTurns > 0)
-                          _StageStatusChip(
-                            text: '∞ ${widget.encounter.legendaryBarrierTurns}T',
-                            color: const Color(0xFF7B61FF),
-                          ),
-                        if (widget.encounter.legendaryPlateStacks > 0)
-                          _StageStatusChip(
-                            text:
-                                'ARM ×${widget.encounter.legendaryPlateStacks}',
-                            color: AppTheme.emberGold,
-                          ),
-                        if (widget.encounter.legendaryPhase >= 2)
-                          _StageStatusChip(
-                            text: 'F${widget.encounter.legendaryPhase}',
-                            color: widget.encounter.legendaryPhase >= 3
-                                ? AppTheme.ashWhite
-                                : AppTheme.emberGold,
-                          ),
-                      ],
-                    ),
-                  ),
-                if (widget.encounter.heroBleedStacks > 0)
-                  Positioned(
-                    left: 8,
-                    top: 6,
-                    child: _StageStatusChip(
-                      text: 'BLEED ×${widget.encounter.heroBleedStacks}',
-                      color: AppTheme.bloodCrimson,
-                    ),
-                  ),
-
-                // 4. Weapon & Magic VFX Layer (Slashes, Staff Beams, Arrows, Ki, Holy Pillar, Ward)
-                if (inHeroPhase)
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: _WeaponVfxPainter(
-                        kind: heroAttackKind,
-                        progress: heroPhaseT,
-                        fromLeftToRight: true,
-                        isCritical: heroAttackEntry?.isCritical ?? false,
-                      ),
-                    ),
-                  ),
-                if (inEnemyPhase)
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: _WeaponVfxPainter(
-                        kind: enemyAttackKind,
-                        progress: enemyPhaseT,
-                        fromLeftToRight: false,
-                        isCritical:
-                            enemyAttackEntry?.kind == CombatLogKind.enemyHeavyBlow,
-                      ),
-                    ),
-                  ),
-
-                // 5. Floating Damage / Crit / Heal / Dodge Popups
-                if (inHeroPhase && heroPhaseT > heroImpact) ...[
-                  if (heroFumbled && heroAttackEntry != null)
-                    _FloatingBattlePopup(
-                      left: 20,
-                      bottom: _popupBottom + 22 * heroPhaseT,
-                      text: 'FALHA 1! -${heroAttackEntry.damage}',
-                      color: AppTheme.bloodCrimson,
-                      display: display,
-                    )
-                  else if (enemyDodged)
-                    _FloatingBattlePopup(
-                      right: 20,
-                      bottom: _popupBottom + 22 * heroPhaseT,
-                      text: 'MISS / ESQUIVA!',
-                      color: AppTheme.dullSilver,
-                      display: display,
-                    )
-                  else if (heroAttackEntry != null &&
-                      heroAttackEntry.damage > 0)
-                    _FloatingBattlePopup(
-                      right: 18,
-                      bottom: _popupBottom + 26 * heroPhaseT,
-                      text: heroAttackEntry.isCritical
-                          ? 'CRIT! -${heroAttackEntry.damage}'
-                          : '-${heroAttackEntry.damage}',
-                      color: heroAttackEntry.isCritical
-                          ? AppTheme.emberGold
-                          : AppTheme.bloodCrimson,
-                      display: display,
-                      fontSize: heroAttackEntry.isCritical ? 26 : 22,
-                    ),
-                  if (heroHeal > 0)
-                    _FloatingBattlePopup(
-                      left: 24,
-                      bottom: _popupBottom + 24 * heroPhaseT,
-                      text: '+$heroHeal PV',
-                      color: const Color(0xFF4CE08D),
-                      display: display,
-                    ),
-                  if (enemyStunned)
-                    _FloatingBattlePopup(
-                      right: 22,
-                      bottom: 106 + 18 * heroPhaseT,
-                      text: '★ ATORDOADO!',
-                      color: AppTheme.emberGold,
-                      display: display,
-                    ),
-                ],
-                if (inEnemyPhase && enemyPhaseT > enemyImpact) ...[
-                  if (heroDodged)
-                    _FloatingBattlePopup(
-                      left: 20,
-                      bottom: _popupBottom + 22 * enemyPhaseT,
-                      text: 'ESQUIVOU!',
-                      color: AppTheme.emberGold,
-                      display: display,
-                    )
-                  else if (enemyAttackEntry != null &&
-                      enemyAttackEntry.damage > 0)
-                    _FloatingBattlePopup(
-                      left: 22,
-                      bottom: _popupBottom + 24 * enemyPhaseT,
-                      text: '-${enemyAttackEntry.damage}',
-                      color: AppTheme.bloodCrimson,
-                      display: display,
-                    ),
-                ],
-              ],
-            );
-          },
+                    if (inEnemyPhase && enemyPhaseT > enemyImpact) ...[
+                      if (heroDodged)
+                        _FloatingBattlePopup(
+                          left: 20,
+                          bottom: _popupBottom + 22 * enemyPhaseT,
+                          text: 'ESQUIVOU!',
+                          color: AppTheme.emberGold,
+                          display: display,
+                        )
+                      else if (enemyAttackEntry != null &&
+                          enemyAttackEntry.damage > 0)
+                        _FloatingBattlePopup(
+                          left: 22,
+                          bottom: _popupBottom + 24 * enemyPhaseT,
+                          text: '-${enemyAttackEntry.damage}',
+                          color: AppTheme.bloodCrimson,
+                          display: display,
+                        ),
+                    ],
+                  ],
+                );
+              },
+            ),
+          ),
         ),
       ),
     );
@@ -529,51 +550,6 @@ class _FloatingBattlePopup extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Paints the dark-fantasy stone arena floor and night sky.
-class _ArenaBackdropPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint();
-
-    // 1. Night / Twilight Forge Sky bands
-    paint.color = const Color(0xFF141820);
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), paint);
-
-    paint.color = const Color(0xFF1B222C);
-    canvas.drawRect(
-      Rect.fromLTWH(0, size.height * 0.35, size.width, size.height * 0.45),
-      paint,
-    );
-
-    // Subtle pixel stars & crescent moon on top-right
-    paint.color = const Color(0xFF3A4659);
-    for (var i = 0; i < 6; i++) {
-      final sx = (size.width * (0.12 + i * 0.14));
-      final sy = 14.0 + (i.isEven ? 6.0 : 18.0);
-      canvas.drawRect(Rect.fromLTWH(sx, sy, 3, 3), paint);
-    }
-
-    // 2. Stonebrick Platform Floor
-    final floorTop = size.height - _floorHeight;
-    paint.color = const Color(0xFF3E3D4A);
-    canvas.drawRect(Rect.fromLTWH(0, floorTop, size.width, 4), paint);
-
-    paint.color = const Color(0xFF23222B);
-    canvas.drawRect(Rect.fromLTWH(0, floorTop + 4, size.width, 18), paint);
-
-    // Pixel stone tile joints
-    paint.color = const Color(0xFF0F0F12);
-    for (var x = 0.0; x < size.width; x += 24) {
-      canvas.drawRect(Rect.fromLTWH(x, floorTop, 2, 10), paint);
-      canvas.drawRect(Rect.fromLTWH(x + 12, floorTop + 10, 2, 12), paint);
-    }
-    canvas.drawRect(Rect.fromLTWH(0, floorTop + 10, size.width, 2), paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// Paints weapon-specific and class-specific pixel-art VFX across the stage:
@@ -622,7 +598,14 @@ class _WeaponVfxPainter extends CustomPainter {
       case AttackAnimationKind.eldritchRunicSlash:
         _paintEldritchLightningSlash(canvas, startX, endX, centerY);
       case AttackAnimationKind.primalSongWave:
-        _paintPrimalSongWave(canvas, startX, currentX, endX, centerY, size.height);
+        _paintPrimalSongWave(
+          canvas,
+          startX,
+          currentX,
+          endX,
+          centerY,
+          size.height,
+        );
       case AttackAnimationKind.defensiveGuard:
         _paintDefensiveWard(canvas, startX, centerY);
     }
@@ -670,15 +653,18 @@ class _WeaponVfxPainter extends CustomPainter {
     double centerY,
   ) {
     final paint = Paint();
-    final primaryColor =
-        isCritical ? AppTheme.emberGold : const Color(0xFF6CD4FF);
+    final primaryColor = isCritical
+        ? AppTheme.emberGold
+        : const Color(0xFF6CD4FF);
     final coreColor = AppTheme.ashWhite;
 
     // 1. Casting rune circle near the staff tip
     paint
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0
-      ..color = primaryColor.withValues(alpha: (1.0 - progress * 0.5).clamp(0.2, 1.0));
+      ..color = primaryColor.withValues(
+        alpha: (1.0 - progress * 0.5).clamp(0.2, 1.0),
+      );
     canvas.drawCircle(Offset(startX, centerY - 10), 12 + 4 * progress, paint);
 
     // 2. Travelling arcane spell bolt + glowing trail
@@ -687,20 +673,25 @@ class _WeaponVfxPainter extends CustomPainter {
       ..color = primaryColor.withValues(alpha: 0.45);
     final beamLeft = math.min(startX, currentX);
     final beamWidth = (currentX - startX).abs().clamp(8.0, 90.0);
-    canvas.drawRect(
-      Rect.fromLTWH(beamLeft, centerY - 12, beamWidth, 6),
-      paint,
-    );
+    canvas.drawRect(Rect.fromLTWH(beamLeft, centerY - 12, beamWidth, 6), paint);
 
     // Pixelated arcane orb head
     paint.color = primaryColor;
     canvas.drawRect(
-      Rect.fromCenter(center: Offset(currentX, centerY - 9), width: 16, height: 16),
+      Rect.fromCenter(
+        center: Offset(currentX, centerY - 9),
+        width: 16,
+        height: 16,
+      ),
       paint,
     );
     paint.color = coreColor;
     canvas.drawRect(
-      Rect.fromCenter(center: Offset(currentX, centerY - 9), width: 8, height: 8),
+      Rect.fromCenter(
+        center: Offset(currentX, centerY - 9),
+        width: 8,
+        height: 8,
+      ),
       paint,
     );
 
@@ -777,7 +768,11 @@ class _WeaponVfxPainter extends CustomPainter {
       ..style = PaintingStyle.fill
       ..color = AppTheme.ashWhite;
     canvas.drawRect(
-      Rect.fromCenter(center: Offset(currentX, centerY - 6), width: 8, height: 6),
+      Rect.fromCenter(
+        center: Offset(currentX, centerY - 6),
+        width: 8,
+        height: 6,
+      ),
       paint,
     );
 
@@ -808,7 +803,11 @@ class _WeaponVfxPainter extends CustomPainter {
     canvas.drawCircle(Offset(targetX, centerY - 4), r2, paint);
   }
 
-  void _paintHolyRadiantSmite(Canvas canvas, double targetX, double stageHeight) {
+  void _paintHolyRadiantSmite(
+    Canvas canvas,
+    double targetX,
+    double stageHeight,
+  ) {
     final paint = Paint()..style = PaintingStyle.fill;
     final alpha = math.sin(progress * math.pi).clamp(0.15, 0.85);
 
@@ -820,10 +819,7 @@ class _WeaponVfxPainter extends CustomPainter {
     );
 
     paint.color = AppTheme.ashWhite.withValues(alpha: alpha * 0.85);
-    canvas.drawRect(
-      Rect.fromLTWH(targetX - 6, 0, 12, stageHeight - 22),
-      paint,
-    );
+    canvas.drawRect(Rect.fromLTWH(targetX - 6, 0, 12, stageHeight - 22), paint);
 
     // Radiant cross sigil at impact height
     paint.color = AppTheme.emberGold;
@@ -907,7 +903,11 @@ class _WeaponVfxPainter extends CustomPainter {
       ..color = AppTheme.emberGold.withValues(alpha: 0.85);
 
     canvas.drawArc(
-      Rect.fromCenter(center: Offset(heroX - 6, centerY), width: 60, height: 112),
+      Rect.fromCenter(
+        center: Offset(heroX - 6, centerY),
+        width: 60,
+        height: 112,
+      ),
       -1.3,
       2.6,
       false,

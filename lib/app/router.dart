@@ -95,7 +95,7 @@ class ScaffoldWithNavBar extends StatelessWidget {
           initialLocation: index == navigationShell.currentIndex,
         ),
         items: [
-          PixelNavItem(icon: PixelIcons.shield, label: l10n.navHero),
+          PixelNavItem(icon: PixelIcons.helm, label: l10n.navHero),
           PixelNavItem(icon: PixelIcons.dumbbell, label: l10n.navWorkout),
           PixelNavItem(icon: PixelIcons.hourglass, label: l10n.navActivities),
           PixelNavItem(icon: PixelIcons.scroll, label: l10n.navQuests),

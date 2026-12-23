@@ -3,6 +3,19 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-23 — Claude Code — Cenários do palco e ícones no app
+- Usuário aprovou o protótipo abaixo. Decisão #56.
+- Cenários: `tool/art/forge/backdrops.py` → `assets/stages/*.png` (3 cenários ×
+  3 fases das chamas). Catálogo em `features/arena/presentation/stage_backdrop.dart`:
+  duelo/torneio = coliseu, masmorra = cripta, chefe da semana = catedral.
+- Palco limitado a 480 px de largura e centralizado em telas grandes.
+- Ícones: `tool/art/forge/icons.py` → `icon_sprites.g.dart`. `PixelIcon` usa a
+  arte 20×20 a partir de 18 px e o traço 8×8 (tingível) abaixo disso;
+  `muted: true` dá a versão apagada. Aba Herói agora é um elmo.
+- `CreatureSprite` virou `ColorSprite` (serve para criaturas e ícones).
+- 154 testes. Verificado no navegador: ficha, Central, duelo e chefe. A cripta
+  foi vista só no protótipo, não dentro de uma masmorra jogada.
+
 ## 2026-12-23 — Claude Code — Protótipo de cenários do palco e ícones
 - Usuário mandou a arte nova para a `main` e pediu para começar pelo palco.
 - `tool/art/prototypes/stages.py`: 3 cenários de 240×100 (coliseu para duelos e

@@ -27,7 +27,7 @@ class _RewardLine {
 
   /// Bonus lines are highlighted in gold (they are the "dopamine" part).
   final bool bonus;
-  final List<String>? icon;
+  final PixelIconData? icon;
 }
 
 /// "Workout Complete!" — every XP gain is listed with its reason, revealed
@@ -330,7 +330,7 @@ class _LineView extends StatelessWidget {
 class _Banner extends StatelessWidget {
   const _Banner({required this.icon, required this.text, this.color = AppTheme.emberGold});
 
-  final List<String> icon;
+  final PixelIconData icon;
   final String text;
   final Color color;
 

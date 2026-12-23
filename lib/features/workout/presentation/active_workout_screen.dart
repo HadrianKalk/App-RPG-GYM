@@ -241,7 +241,7 @@ class _ActiveWorkoutScreenState extends ConsumerState<ActiveWorkoutScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const PixelIcon(PixelIcons.dumbbell, size: 64, color: AppTheme.ironBorder),
+              const PixelIcon(PixelIcons.dumbbell, size: 64, muted: true),
               const SizedBox(height: 12),
               Text(l10n.activeEmpty),
               const SizedBox(height: 16),

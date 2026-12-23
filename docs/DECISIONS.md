@@ -286,3 +286,10 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     originais; atualiza os nomes da #50): cada um encarna um vício que afasta a
     pessoa do treino. Mecânicas e números não mudaram. Os ids internos
     (`boss_satorion`…) ficam, porque o progresso salvo aponta para eles.
+56. **Cenários e ícones seguem a arte da #54** (protótipo aprovado):
+    - Cenários de 240×100 px sem contorno preto e com pouco contraste, para os
+      lutadores se destacarem. São PNG (redesenhar 24 mil pixels por quadro
+      pesaria); a fase 0 é a imagem inteira e as outras só o que muda.
+    - O cenário vem do tipo de batalha (`StageBackdrops.bySetting`), com exceção
+      possível por oponente (`byOpponent`).
+    - Ícones têm dois níveis: arte 20×20 (18 px ou mais) e traço 8×8 (menores).

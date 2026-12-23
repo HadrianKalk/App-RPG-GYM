@@ -37,7 +37,7 @@ class StreakCard extends ConsumerWidget {
       children: [
         Row(
           children: [
-            PixelIcon(PixelIcons.flame, size: 18, color: streak > 0 ? AppTheme.emberOrange : AppTheme.darkAsh, accent: AppTheme.emberGold),
+            PixelIcon(PixelIcons.flame, size: 18, muted: streak == 0),
             const SizedBox(width: 8),
             Expanded(child: Text(l10n.streakTitle, style: const TextStyle(color: AppTheme.ashWhite, fontSize: 13, fontWeight: FontWeight.w600))),
             Text(l10n.streakWeeks(streak), style: display.style(18, color: AppTheme.emberGold)),

@@ -87,8 +87,9 @@ lib/features/<x>/   telas e lógica de cada feature (character, workout,
 lib/l10n/arb/       textos de interface (app_pt.arb = modelo, app_en.arb)
 lib/l10n/content/   conteúdo de jogo traduzido (mapas por idioma, chaves estáveis)
 lib/l10n/generated/ gerado pelo `flutter gen-l10n` (commitado)
+assets/stages/      cenários de batalha (PNG gerado por tool/art/forge)
 assets/fonts/       Jersey 10, Inter, Cinzel (+ licenças OFL)
-tool/art/forge/     gerador da arte dos personagens (Python) — ver decisão #54
+tool/art/forge/     gerador da arte dos personagens (Python) — ver decisões #54 e #56
 test/               motor, repositórios (SQLite em memória), widgets, l10n
 docs/               STATUS, DEVLOG, DECISIONS, design/
 ```
