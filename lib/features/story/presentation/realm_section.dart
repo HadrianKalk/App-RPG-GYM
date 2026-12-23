@@ -4,6 +4,7 @@ import '../../../app/theme.dart';
 import '../../../app/ui/pixel_frame.dart';
 import '../../../app/ui/pixel_tag.dart';
 import '../../../core/game/world/world_catalog.dart';
+import '../../../core/game/world/world_events.dart';
 import '../../../core/game/world/world_state.dart';
 import '../../../l10n/l10n.dart';
 import 'world_section_view.dart';
@@ -19,6 +20,7 @@ class RealmSection extends StatelessWidget {
           final world = view.world;
           final facts = world.facts.reversed.where((f) => f.region == null);
           return [
+            _SecretCard(clues: world.clues),
             WorldSectionTitle(l10n.realmRegions),
             // The hero's place first.
             for (final r in [
@@ -41,6 +43,43 @@ class RealmSection extends StatelessWidget {
           ];
         },
       );
+}
+
+/// Clues of the main mystery found so far. It only says how many are left.
+class _SecretCard extends StatelessWidget {
+  const _SecretCard({required this.clues});
+
+  final List<SecretClue> clues;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return PixelFrame(
+      key: const Key('realm_secret'),
+      color: AppTheme.darkBlood,
+      highlight: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.secretTitle,
+            style: DisplayFont.from(context).style(22, height: 1.1, color: AppTheme.emberGold),
+          ),
+          const SizedBox(height: 4),
+          if (clues.isEmpty) WorldText(l10n.secretNone),
+          for (final c in clues)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: WorldText('• ${context.game.clue(c)}'),
+            ),
+          Text(
+            l10n.secretProgress(clues.length, SecretClue.values.length),
+            style: DisplayFont.from(context).style(16, color: AppTheme.emberGoldLight),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _RegionCard extends StatelessWidget {
@@ -86,6 +125,8 @@ class _RegionCard extends StatelessWidget {
             ),
           const SizedBox(height: 4),
           WorldText(game.regionLore(region)),
+          const SizedBox(height: 4),
+          WorldText(l10n.realmPlaces(game.regionPlaces(region)), color: AppTheme.dullSilver),
           const SizedBox(height: 4),
           WorldText(
             switch (state) {

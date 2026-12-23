@@ -1,8 +1,8 @@
 # O mundo do jogador — proposta de escopo
 
 > **Status: escopo aprovado pelo usuário em 2026-12-23** (decisões #58 e #59).
-> Etapas 1 (motor e salvamento), 2 (IA ligada ao motor) e 3 (telas) prontas.
-> Próxima: 4 (conteúdo).
+> Etapas 1 (motor e salvamento), 2 (IA ligada ao motor), 3 (telas) e 4 (conteúdo
+> e imprevistos) prontas. Próxima: 5 (narrador offline).
 
 ## 1. O que o usuário pediu
 - Mundo sombrio, adulto, como história principal do jogo.
@@ -199,10 +199,12 @@ problema do momento, sempre ligado a uma região:
    resultados, em Dart puro e com testes. Banco v11, backup incluído.
 2. **(Pronta) IA:** novo contrato de resposta, bíblia do mundo, filtros e recusa.
 3. **(Pronta) Telas:** ficha de Marcas, pessoas conhecidas, regiões e crônica contínua.
-4. **Conteúdo:** facções, regiões, NPCs fixos, abertura e segredo revelado aos poucos.
-5. **Narrador offline** no mesmo nível de reação.
+4. **(Pronta) Conteúdo e imprevistos:** 12 pessoas fixas, lugares por região,
+   abertura, segredo em sete pistas e eventos aleatórios que combinam com o que o
+   jogador faz (decisão #62).
+5. **Narrador offline** no mesmo nível de reação, com imprevistos e pistas.
 
-As etapas 1 a 3 já entregam o que foi pedido; as outras dão profundidade.
+As etapas 1 a 4 já entregam o que foi pedido; a última dá o mesmo sem rede.
 
 ## 11. Decisões
 | # | Pergunta | Decisão do usuário |

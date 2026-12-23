@@ -233,4 +233,21 @@ void main() {
     expect(all.every((e) => e.bossId != null), isTrue);
     expect(await story.watchChronicle(limit: 2).first, hasLength(2));
   });
+
+  test('screens that watch different tables do not share the same trigger', () async {
+    var heroes = 0;
+    var worlds = 0;
+    // The first listener used to decide the tables of everyone after it.
+    final hero = CharacterRepository(db).watchCharacter().listen((_) => heroes++);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    final world = repo.watch().listen((_) => worlds++);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    final before = (heroes, worlds);
+    await repo.update((w) => WorldEngine.meetNpc(w, id: 'mira', name: 'Mira'), now: now);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(heroes, before.$1);
+    expect(worlds, greaterThan(before.$2));
+    await hero.cancel();
+    await world.cancel();
+  });
 }

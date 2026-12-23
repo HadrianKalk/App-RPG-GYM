@@ -1448,5 +1448,14 @@
   "@chronicleBossDefeated": {"placeholders": {"name": {"type": "String"}}},
   "chronicleMore": "Mostrar mais antigas",
   "marksKnownAs": "Para os outros: {name}",
-  "@marksKnownAs": {"placeholders": {"name": {"type": "String"}}}
+  "@marksKnownAs": {"placeholders": {"name": {"type": "String"}}},
+  "storyEventBadge": "Imprevisto",
+  "secretTitle": "O segredo das Fornalhas",
+  "secretNone": "Algo nas Fornalhas não fecha. Preste atenção ao que as pessoas evitam dizer.",
+  "secretProgress": "{found} de {total} pistas",
+  "@secretProgress": {"placeholders": {"found": {"type": "int"}, "total": {"type": "int"}}},
+  "realmPlaces": "Lugares: {places}",
+  "@realmPlaces": {"placeholders": {"places": {"type": "String"}}},
+  "storyChangeClue": "Você descobriu: {clue}",
+  "@storyChangeClue": {"placeholders": {"clue": {"type": "String"}}}
 }

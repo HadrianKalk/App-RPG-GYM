@@ -28,16 +28,13 @@ class StoryRepository {
   Stream<({StoryArcState arc, StoryHabitDigest habits})> watchWeeklyArc({
     DateTime? now,
   }) {
-    final trigger = _db.customSelect(
-      'SELECT 1',
-      readsFrom: {
-        _db.storyRuns,
-        _db.workoutSessions,
-        _db.workoutSets,
-        _db.dailyQuestsTable,
-        _db.dailyHealthLogs,
-      },
-    ).watch();
+    final trigger = _db.changesOf({
+      _db.storyRuns,
+      _db.workoutSessions,
+      _db.workoutSets,
+      _db.dailyQuestsTable,
+      _db.dailyHealthLogs,
+    });
 
     return trigger.asyncMap((_) => getOrSyncWeeklyArc(now: now));
   }

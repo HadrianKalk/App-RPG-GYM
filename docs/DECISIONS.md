@@ -341,3 +341,17 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
       Marca. De pessoas e poderes vê só palavras ("desconfia de você"), nunca os
       pontos de confiança, medo ou reputação.
     - Sementes não aparecem: a consequência deve surpreender.
+62. **Imprevistos, segredo e pessoas fixas** (etapa 4 da #58; imprevistos são
+    pedido do usuário):
+    - O motor decide **se** e **quais** eventos cabem (lugar, fama, inimigos, os
+      últimos usados); a IA escolhe um entre três e o narra. Nunca há dois
+      seguidos, e a chance sobe a cada cena calma.
+    - Por cena entra uma coisa só, nesta ordem: consequência que volta, pista,
+      imprevisto. Nada interrompe uma luta que o jogador pediu.
+    - Oferta que a IA não usou volta depois. O evento para no momento em que o
+      herói precisa reagir; a IA não decide por ele.
+    - O segredo tem sete pistas em ordem, cada uma ligada a uma região ou a uma
+      espera máxima. A IA nunca recebe a pista seguinte.
+    - Temperamento e poder das pessoas fixas vêm do catálogo, não da IA.
+    - A abertura é escrita à mão, igual com ou sem IA, e muda um parágrafo pela
+      origem do herói.

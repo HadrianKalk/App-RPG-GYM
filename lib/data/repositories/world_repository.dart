@@ -26,16 +26,12 @@ class WorldRepository {
   /// The world, again after every scene and every real activity (which may heal
   /// a Wound), with how many activities each open Wound already has.
   Stream<WorldView> watch() => _db
-      .customSelect(
-        'SELECT 1',
-        readsFrom: {
-          _db.worldRecords,
-          _db.workoutSessions,
-          _db.workoutSets,
-          _db.activities,
-        },
-      )
-      .watch()
+      .changesOf({
+        _db.worldRecords,
+        _db.workoutSessions,
+        _db.workoutSets,
+        _db.activities,
+      })
       .asyncMap((_) async {
         final now = DateTime.now();
         final world = await load(now: now);

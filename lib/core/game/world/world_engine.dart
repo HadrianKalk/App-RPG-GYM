@@ -6,6 +6,7 @@ import '../legendary_bosses.dart';
 import '../story.dart';
 import '../xp_rules.dart';
 import 'world_catalog.dart';
+import 'world_events.dart';
 import 'world_proposal.dart';
 import 'world_state.dart';
 
@@ -60,6 +61,12 @@ final class StoryCheckResult {
   int get total => natural + attributeModifier + proficiencyBonus + markBonus;
 }
 
+/// What the engine puts in the next scene: a clue to be found, or the random
+/// events the narrator may choose from.
+typedef StoryTwist = ({SecretClue? clue, List<StoryEventKind> events});
+
+const StoryTwist noTwist = (clue: null, events: []);
+
 /// Rules of the player's world: Marks, witnesses, people, regions,
 /// consequences and wounds.
 ///
@@ -69,15 +76,98 @@ abstract final class WorldEngine {
   // --- Scenes and weeks ------------------------------------------------------
 
   /// Starts a new scene in [region] (or where the hero already is).
-  static WorldState beginScene(WorldState world, {WorldRegion? region}) {
+  static WorldState beginScene(
+    WorldState world, {
+    WorldRegion? region,
+    SceneSetting? setting,
+  }) {
     final scene = world.sceneCount + 1;
     final moved = region != null && region != world.currentRegion;
     return world.copyWith(
       sceneCount: scene,
       currentRegion: region,
+      setting: setting,
       regionEnteredScene: moved ? scene : null,
     );
   }
+
+  // --- Twists: what happens without the hero asking --------------------------
+
+  /// Decides what breaks into the next scene. One thing at a time: a returning
+  /// consequence comes first, then a clue of the secret, then a random event.
+  static StoryTwist planTwist(WorldState world, math.Random random) {
+    if (dueSeeds(world).isNotEmpty) return noTwist;
+    if (dueClue(world) case final clue?) return (clue: clue, events: const []);
+    if (random.nextInt(100) >= eventChance(world)) return noTwist;
+    return (clue: null, events: _drawEvents(world, random));
+  }
+
+  /// Chance, in percent, of a random event in the next scene.
+  static int eventChance(WorldState world) {
+    final waited = world.sceneCount - world.lastEventScene - XpRules.storyEventRestScenes;
+    if (waited < 0) return 0;
+    final isTense = world.region(world.currentRegion).status != RegionStatus.safe;
+    return XpRules.storyEventChance +
+        waited * XpRules.storyEventChanceStep +
+        (isTense ? XpRules.storyEventTenseBonus : 0);
+  }
+
+  /// Events that suit where the hero is and what people say about them.
+  static List<StoryEventKind> fittingEvents(WorldState world) {
+    final known = {for (final m in world.knownMarks) m.trait};
+    final hasEnemy =
+        Faction.values.any((f) => world.standing(f) == FactionStanding.hunted);
+    return [
+      for (final e in StoryEventKind.values)
+        if (!world.recentEvents.contains(e) &&
+            (e.settings.isEmpty || e.isOnTheWay || e.settings.contains(world.setting)) &&
+            (e.trait == null || known.contains(e.trait)) &&
+            (!e.needsEnemy || hasEnemy))
+          e,
+    ];
+  }
+
+  /// Draws the options: at most one that depends on the hero travelling, so
+  /// there is always something that suits standing still.
+  static List<StoryEventKind> _drawEvents(WorldState world, math.Random random) {
+    final fitting = fittingEvents(world)..shuffle(random);
+    bool needsTrip(StoryEventKind e) =>
+        e.isOnTheWay && !e.settings.contains(world.setting);
+    final trip = fitting.where(needsTrip).take(1).toList();
+    return [
+      ...fitting.where((e) => !needsTrip(e)).take(XpRules.storyEventOptions - trip.length),
+      ...trip,
+    ];
+  }
+
+  /// Registers that [event] happened in the current scene.
+  static WorldState recordEvent(WorldState world, StoryEventKind event) {
+    final recent = [...world.recentEvents, event];
+    return world.copyWith(
+      recentEvents: recent
+          .skip(math.max(0, recent.length - XpRules.storyEventMemory))
+          .toList(),
+      lastEventScene: world.sceneCount,
+    );
+  }
+
+  /// Next clue of the secret, once it is time and the hero is in the right
+  /// place, or has waited too long for it.
+  static SecretClue? dueClue(WorldState world) {
+    final waited = world.sceneCount - world.lastClueScene;
+    if (waited < XpRules.secretMinScenes) return null;
+    final next = SecretClue.values.where((c) => !world.clues.contains(c)).firstOrNull;
+    final isHere = next?.region == null || next?.region == world.currentRegion;
+    return isHere || waited >= XpRules.secretMaxScenes ? next : null;
+  }
+
+  static WorldState recordClue(WorldState world, SecretClue clue) =>
+      world.clues.contains(clue)
+          ? world
+          : world.copyWith(
+              clues: [...world.clues, clue],
+              lastClueScene: world.sceneCount,
+            );
 
   /// Moves the campaign to the week of [arc]. Skipped weeks do not pile up:
   /// time only passes when the player plays.
@@ -348,12 +438,16 @@ abstract final class WorldEngine {
   }) {
     var next = world;
     for (final n in proposal.npcs) {
+      // An opponent id is a kind of enemy, not a person.
+      if (_isOpponent(n.id)) continue;
+      // The cast is who the catalog says, whatever the narrator claims.
+      final cast = CastMember.byId(n.id);
       next = meetNpc(
         next,
         id: n.id,
         name: n.name,
-        temper: n.temper,
-        faction: n.faction,
+        temper: cast?.temper ?? n.temper,
+        faction: cast == null ? n.faction : cast.faction,
         note: n.note,
       );
     }
@@ -381,6 +475,11 @@ abstract final class WorldEngine {
     }
     return next;
   }
+
+  static bool _isOpponent(String id) =>
+      ArenaCatalog.byId(id) != null ||
+      LegendaryBossCatalog.byId(id) != null ||
+      DungeonMonsterCatalog.monsters.any((m) => m.id == id);
 
   static bool _isRepeated(WorldState world, ProposedDeed deed) =>
       deed.targetId != null &&

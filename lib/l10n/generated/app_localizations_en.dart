@@ -1918,4 +1918,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String marksKnownAs(String name) {
     return 'To others: $name';
   }
+
+  @override
+  String get storyEventBadge => 'Unexpected';
+
+  @override
+  String get secretTitle => 'The secret of the Furnaces';
+
+  @override
+  String get secretNone =>
+      'Something about the Furnaces does not add up. Notice what people avoid saying.';
+
+  @override
+  String secretProgress(int found, int total) {
+    return '$found of $total clues';
+  }
+
+  @override
+  String realmPlaces(String places) {
+    return 'Places: $places';
+  }
+
+  @override
+  String storyChangeClue(String clue) {
+    return 'You found out: $clue';
+  }
 }

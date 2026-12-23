@@ -5,6 +5,7 @@ import '../core/game/hero_appearance.dart';
 import '../core/game/hero_profile.dart';
 import '../core/game/routine.dart';
 import '../core/game/world/world_catalog.dart';
+import '../core/game/world/world_events.dart';
 import '../core/game/world/world_state.dart';
 import 'content/game_content_en.dart';
 import 'content/game_content_pt.dart';
@@ -142,6 +143,13 @@ class GameText {
   String regionLore(WorldRegion r) => t('region.${r.name}.lore');
   String regionStatus(RegionStatus s) => t('regionStatus.${s.name}');
   String factionName(Faction f) => t('faction.${f.name}.name');
+  /// Named places of a region, separated by commas.
+  String regionPlaces(WorldRegion r) => t('region.${r.name}.places');
+  String castName(CastMember c) => t('cast.${c.name}.name');
+  String castRole(CastMember c) => t('cast.${c.name}.role');
+
+  /// What the hero learned about the Furnaces.
+  String clue(SecretClue c) => t('clue.${c.name}');
   String markAxis(MarkAxis a) => t('markAxis.${a.name}');
   String markTrait(MarkTrait trait) => t('markTrait.${trait.name}');
   String checkIntent(CheckIntent i) => t('checkIntent.${i.name}');

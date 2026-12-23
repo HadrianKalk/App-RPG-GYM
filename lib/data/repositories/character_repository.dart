@@ -115,10 +115,7 @@ class CharacterRepository {
 
   /// Watches the complete hero state (XP, Level, Attributes, and active/unlocked Classes).
   Stream<CharacterState> watchCharacter() {
-    final trigger = _db.customSelect(
-      'SELECT 1',
-      readsFrom: {_db.xpLedger, _db.heroes},
-    ).watch();
+    final trigger = _db.changesOf({_db.xpLedger, _db.heroes});
 
     return trigger.asyncMap((_) async {
       final events = await _db.select(_db.xpLedger).get();

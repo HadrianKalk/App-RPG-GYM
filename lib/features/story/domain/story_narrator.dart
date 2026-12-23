@@ -5,6 +5,7 @@ import '../../../core/game/hero_profile.dart';
 import '../../../core/game/story.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_engine.dart';
+import '../../../core/game/world/world_events.dart';
 import '../../../core/game/world/world_proposal.dart';
 import '../../../core/game/world/world_state.dart';
 
@@ -22,6 +23,7 @@ final class StoryNarrationContext {
     required this.arc,
     required this.habits,
     this.world = const WorldState(),
+    this.twist = noTwist,
     this.intensity = StoryIntensity.brutal,
     this.previousNarration,
     this.playerInput,
@@ -38,6 +40,9 @@ final class StoryNarrationContext {
 
   /// The player's world as this turn starts.
   final WorldState world;
+
+  /// What the engine decided should break into this turn.
+  final StoryTwist twist;
   final StoryIntensity intensity;
 
   /// Text of the scene the player is leaving, if any.
@@ -59,6 +64,7 @@ final class StoryNarrationContext {
         arc: arc,
         habits: habits,
         world: world,
+        twist: twist,
         intensity: intensity,
         previousNarration: [?previousNarration, text].join('\n\n'),
         playerInput: playerInput,
@@ -81,6 +87,8 @@ final class StorySceneResponse {
     this.isAiGenerated = false,
     this.fallbackReason,
     this.aiRefused = false,
+    this.isAuthored = false,
+    this.event,
   });
 
   final String narration;
@@ -93,6 +101,9 @@ final class StorySceneResponse {
 
   /// What the narrator says changed. The engine decides its weight.
   final WorldProposal world;
+
+  /// Random event that broke into this scene, if any.
+  final StoryEventKind? event;
   final String? memorySummary;
 
   /// Fight that must be played before the story goes on.
@@ -119,6 +130,8 @@ final class StorySceneResponse {
               reason: fight['reason'] as String,
             ),
       isAiGenerated: json['isAiGenerated'] == true,
+      isAuthored: json['isAuthored'] == true,
+      event: StoryEventKind.tryParse(json['event'] as String?),
       choices: [
         for (final c in (json['choices'] as List? ?? const []).cast<Map<String, dynamic>>())
           StoryChoiceOption(
@@ -143,6 +156,8 @@ final class StorySceneResponse {
         'narration': narration,
         'locationName': locationName,
         'isAiGenerated': isAiGenerated,
+        'isAuthored': isAuthored,
+        'event': event?.name,
         if (pendingFight case final fight?)
           'fight': {
             'tier': fight.tier.name,
@@ -168,6 +183,9 @@ final class StorySceneResponse {
 
   /// True when authored by the live AI Game Master; false for offline templates.
   final bool isAiGenerated;
+
+  /// True for the scenes written by hand, which no narrator should replace.
+  final bool isAuthored;
 
   /// Sanitized diagnostic note when AI narration failed and fell back to offline.
   final String? fallbackReason;
@@ -211,6 +229,8 @@ final class StorySceneResponse {
         isAiGenerated: isAiGenerated,
         fallbackReason: fallbackReason ?? this.fallbackReason,
         aiRefused: aiRefused ?? this.aiRefused,
+        isAuthored: isAuthored,
+        event: event,
       );
 }
 

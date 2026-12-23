@@ -39,6 +39,7 @@ class WorldChangesList extends StatelessWidget {
     const good = AppTheme.emberGold;
     const bad = AppTheme.dangerRed;
     final (icon, color, text) = switch (change) {
+      ClueFound(:final clue) => (PixelIcons.flame, bad, l10n.storyChangeClue(game.clue(clue))),
       MarkEarned(:final mark) => (
           PixelIcons.star,
           good,

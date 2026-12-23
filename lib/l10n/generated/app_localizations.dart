@@ -3144,6 +3144,42 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Para os outros: {name}'**
   String marksKnownAs(String name);
+
+  /// No description provided for @storyEventBadge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Imprevisto'**
+  String get storyEventBadge;
+
+  /// No description provided for @secretTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O segredo das Fornalhas'**
+  String get secretTitle;
+
+  /// No description provided for @secretNone.
+  ///
+  /// In pt, this message translates to:
+  /// **'Algo nas Fornalhas não fecha. Preste atenção ao que as pessoas evitam dizer.'**
+  String get secretNone;
+
+  /// No description provided for @secretProgress.
+  ///
+  /// In pt, this message translates to:
+  /// **'{found} de {total} pistas'**
+  String secretProgress(int found, int total);
+
+  /// No description provided for @realmPlaces.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lugares: {places}'**
+  String realmPlaces(String places);
+
+  /// No description provided for @storyChangeClue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você descobriu: {clue}'**
+  String storyChangeClue(String clue);
 }
 
 class _AppLocalizationsDelegate

@@ -2,6 +2,7 @@ import 'package:app/app/theme.dart';
 import 'package:app/core/game/hero_profile.dart';
 import 'package:app/core/game/story.dart';
 import 'package:app/core/game/world/world_change.dart';
+import 'package:app/core/game/world/world_events.dart';
 import 'package:app/core/game/world/world_state.dart';
 import 'package:app/data/database.dart';
 import 'package:app/data/repositories/hero_repository.dart';
@@ -9,6 +10,7 @@ import 'package:app/data/repositories/providers.dart';
 import 'package:app/data/repositories/story_repository.dart';
 import 'package:app/data/repositories/world_repository.dart';
 import 'package:app/features/character/presentation/character_screen.dart';
+import 'package:app/features/story/domain/story_narrator.dart';
 import 'package:app/features/story/presentation/story_screen.dart';
 import 'package:app/features/story/presentation/story_section.dart';
 import 'package:app/features/story/presentation/world_changes_list.dart';
@@ -32,7 +34,13 @@ void main() {
   }
 
   /// Opens [home] over a database with a hero and, optionally, a lived world.
-  Future<AppDatabase> open(WidgetTester tester, Widget home, {bool lived = true, String language = 'pt'}) async {
+  /// [seed] writes the rest before the screens start watching: a write from
+  /// `runAsync` under a watching screen waits forever for the fake clock.
+  Future<AppDatabase> open(WidgetTester tester, Widget home, {
+    bool lived = true,
+    String language = 'pt',
+    Future<void> Function(AppDatabase db)? seed,
+  }) async {
     // Tall enough to build every card of the lazy lists.
     tester.view.physicalSize = const Size(800, 3000);
     tester.view.devicePixelRatio = 1;
@@ -44,6 +52,7 @@ void main() {
         final now = DateTime.now();
         await WorldRepository(db, StoryRepository(db)).update((w) => livedWorld(w, now: now));
       }
+      await seed?.call(db);
     });
     await tester.pumpWidget(
       ProviderScope(
@@ -101,13 +110,39 @@ void main() {
     await close(tester, db);
   });
 
+  testWidgets('a scene interrupted by an event says so', (tester) async {
+    final db = await open(tester, const StoryScreen(), seed: (db) async {
+      final story = StoryRepository(db);
+      final (:arc, habits: _) = await story.getOrSyncWeeklyArc();
+      await WorldRepository(db, story).saveScene(
+        const StorySceneResponse(
+          narration: 'Um bêbado derruba a sua caneca.',
+          locationName: 'Taverna',
+          triggerType: StoryTriggerType.narrative,
+          isAiGenerated: true,
+          event: StoryEventKind.tavernBrawl,
+          choices: [],
+        ).toSaved(arc.weekKey),
+      );
+    });
+    expect(inside('story_event_tag', 'Imprevisto'), findsOneWidget);
+    await close(tester, db);
+  });
+
   testWidgets('a new world explains its empty groups, in English too', (tester) async {
     final db = await open(tester, const StoryScreen(), lived: false, language: 'en');
+    // The opening is written by hand: neither AI nor offline narrator.
+    expect(find.textContaining('His name is Bento'), findsOneWidget);
+    expect(find.byKey(const Key('story_narrator_source_tag')), findsNothing);
+    expect(find.byKey(const Key('story_event_tag')), findsNothing);
     await go(tester, StorySection.marks);
     expect(find.text('No Mark'), findsNWidgets(5));
     expect(find.textContaining('Your body carries nothing'), findsOneWidget);
     await go(tester, StorySection.people);
-    expect(find.textContaining('Nobody has crossed your path'), findsOneWidget);
+    // Whoever is in the opening scene is already known.
+    expect(inside('npc_ilva', 'Registrar of the Counting'), findsOneWidget);
+    await go(tester, StorySection.realm);
+    expect(inside('realm_secret', '0 of 7 clues'), findsOneWidget);
     await go(tester, StorySection.chronicle);
     expect(find.textContaining('No scenes logged yet'), findsOneWidget);
     await close(tester, db);
@@ -123,8 +158,7 @@ void main() {
   });
 
   testWidgets('the chronicle loads older scenes on demand', (tester) async {
-    final db = await open(tester, const StoryScreen());
-    await tester.runAsync(() async {
+    final db = await open(tester, const StoryScreen(), seed: (db) async {
       final story = StoryRepository(db);
       final now = DateTime.now();
       for (var i = 0; i < ChronicleLimit.pageSize + 1; i++) {

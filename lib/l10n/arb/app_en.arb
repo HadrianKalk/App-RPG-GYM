@@ -608,5 +608,14 @@
   "@chronicleBossDefeated": {"placeholders": {"name": {"type": "String"}}},
   "chronicleMore": "Show older",
   "marksKnownAs": "To others: {name}",
-  "@marksKnownAs": {"placeholders": {"name": {"type": "String"}}}
+  "@marksKnownAs": {"placeholders": {"name": {"type": "String"}}},
+  "storyEventBadge": "Unexpected",
+  "secretTitle": "The secret of the Furnaces",
+  "secretNone": "Something about the Furnaces does not add up. Notice what people avoid saying.",
+  "secretProgress": "{found} of {total} clues",
+  "@secretProgress": {"placeholders": {"found": {"type": "int"}, "total": {"type": "int"}}},
+  "realmPlaces": "Places: {places}",
+  "@realmPlaces": {"placeholders": {"places": {"type": "String"}}},
+  "storyChangeClue": "You found out: {clue}",
+  "@storyChangeClue": {"placeholders": {"clue": {"type": "String"}}}
 }

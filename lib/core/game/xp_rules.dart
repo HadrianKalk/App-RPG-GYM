@@ -135,6 +135,24 @@ abstract final class XpRules {
   /// The same deed on the same person this soon is the narrator repeating it.
   static const int worldDeedRepeatScenes = 2;
 
+  /// Random events: scenes of rest after one, the chance (in percent) once the
+  /// rest is over, what each further scene adds, and the extra while the
+  /// region is not at peace. On average, one every three or four scenes.
+  static const int storyEventRestScenes = 2;
+  static const int storyEventChance = 25;
+  static const int storyEventChanceStep = 15;
+  static const int storyEventTenseBonus = 10;
+
+  /// Events offered to the narrator at once, and how many of the latest ones
+  /// are not repeated.
+  static const int storyEventOptions = 3;
+  static const int storyEventMemory = 5;
+
+  /// Scenes between two clues of the Furnace secret. After the longer wait the
+  /// clue comes to the hero wherever they are.
+  static const int secretMinScenes = 8;
+  static const int secretMaxScenes = 16;
+
   /// Reputation from which a faction hates, resents, values or relies on the
   /// hero.
   static const int factionHuntedReputation = -50;

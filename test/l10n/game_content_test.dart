@@ -7,9 +7,11 @@ import 'package:app/core/game/hero_profile.dart';
 import 'package:app/core/game/legendary_bosses.dart';
 import 'package:app/core/game/quest_generator.dart';
 import 'package:app/core/game/world/world_catalog.dart';
+import 'package:app/core/game/world/world_events.dart';
 import 'package:app/core/game/world/world_state.dart';
 import 'package:app/core/game/xp_rules.dart';
 import 'package:app/data/seed/exercise_seed.dart';
+import 'package:app/features/story/domain/story_opening.dart';
 import 'package:app/l10n/content/game_content_en.dart';
 import 'package:app/l10n/content/game_content_pt.dart';
 import 'package:app/l10n/game_text.dart';
@@ -76,6 +78,11 @@ void main() {
       for (final s in RegionStatus.values) 'regionStatus.${s.name}',
       for (final d in NpcDisposition.values) 'npcMood.${d.name}',
       for (final a in MarkAxis.values) 'markAxis.${a.name}',
+      for (final r in WorldRegion.values) 'region.${r.name}.places',
+      for (final c in CastMember.values) ...['cast.${c.name}.name', 'cast.${c.name}.role'],
+      for (final c in SecretClue.values) 'clue.${c.name}',
+      for (final o in HeroOrigin.values) 'opening.origin.${o.name}',
+      for (final id in StoryOpening.choiceIds) ...['opening.choice.$id.label', 'opening.choice.$id.action'],
       for (final t in MarkTrait.values) 'markTrait.${t.name}',
       for (final i in CheckIntent.values) 'checkIntent.${i.name}',
       for (final n in NpcTemper.values) 'npcTemper.${n.name}',

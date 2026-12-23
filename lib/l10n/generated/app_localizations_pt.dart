@@ -1924,4 +1924,29 @@ class AppLocalizationsPt extends AppLocalizations {
   String marksKnownAs(String name) {
     return 'Para os outros: $name';
   }
+
+  @override
+  String get storyEventBadge => 'Imprevisto';
+
+  @override
+  String get secretTitle => 'O segredo das Fornalhas';
+
+  @override
+  String get secretNone =>
+      'Algo nas Fornalhas não fecha. Preste atenção ao que as pessoas evitam dizer.';
+
+  @override
+  String secretProgress(int found, int total) {
+    return '$found de $total pistas';
+  }
+
+  @override
+  String realmPlaces(String places) {
+    return 'Lugares: $places';
+  }
+
+  @override
+  String storyChangeClue(String clue) {
+    return 'Você descobriu: $clue';
+  }
 }

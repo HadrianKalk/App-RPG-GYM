@@ -59,6 +59,8 @@ Sangue Carmesim `#9E2A2B`.
 - O nome do app vive **só** em `lib/app/brand.dart`. Nunca escrever "Grindheim"
   ou "RPGym" literal em outro lugar. Pacote Dart é `package:app/...`.
 - **Toda recusa da IA abre um pop-up** para o jogador (decisão #59).
+- **Vigiar tabelas:** usar `AppDatabase.changesOf({...})`. Nunca `customSelect` com
+  texto repetido: o Drift junta consultas de texto igual e perde avisos.
 - Offline-first: o app deve funcionar sem rede. Rede (IA, sync) é opcional.
 - Provedores externos (IA etc.) ficam atrás de uma interface, trocáveis.
 - **Flexibilidade e modularidade acima de velocidade.** Preferir a solução

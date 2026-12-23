@@ -1,11 +1,17 @@
 import '../attributes.dart';
 import '../xp_rules.dart';
 import 'world_catalog.dart';
+import 'world_events.dart';
 
 // Immutable records of the player's world. Only `WorldEngine` changes them.
 
 T _enum<T extends Enum>(List<T> values, Object? raw, T fallback) =>
     values.asNameMap()[raw] ?? fallback;
+
+List<T> _enums<T extends Enum>(List<T> values, Object? raw) => [
+      if (raw is List)
+        for (final name in raw) ?values.asNameMap()[name],
+    ];
 
 DateTime _date(Object? raw) =>
     DateTime.tryParse(raw as String? ?? '')?.toLocal() ??
@@ -393,6 +399,11 @@ final class WorldState {
     this.facts = const [],
     this.seeds = const [],
     this.wounds = const [],
+    this.setting = SceneSetting.street,
+    this.recentEvents = const [],
+    this.lastEventScene = 0,
+    this.clues = const [],
+    this.lastClueScene = 0,
   });
 
   /// Who the hero really is: every deed counts.
@@ -416,6 +427,17 @@ final class WorldState {
   final List<WorldFact> facts;
   final List<WorldSeed> seeds;
   final List<HeroWound> wounds;
+
+  /// Kind of place the hero is in.
+  final SceneSetting setting;
+
+  /// Latest random events, oldest first, and the scene of the last one.
+  final List<StoryEventKind> recentEvents;
+  final int lastEventScene;
+
+  /// What the hero found out about the Furnaces, and when.
+  final List<SecretClue> clues;
+  final int lastClueScene;
 
   FactionStanding standing(Faction faction) =>
       FactionStanding.of(reputation[faction] ?? 0);
@@ -469,6 +491,11 @@ final class WorldState {
     List<WorldFact>? facts,
     List<WorldSeed>? seeds,
     List<HeroWound>? wounds,
+    SceneSetting? setting,
+    List<StoryEventKind>? recentEvents,
+    int? lastEventScene,
+    List<SecretClue>? clues,
+    int? lastClueScene,
   }) =>
       WorldState(
         marks: marks ?? this.marks,
@@ -486,6 +513,11 @@ final class WorldState {
         facts: facts ?? this.facts,
         seeds: seeds ?? this.seeds,
         wounds: wounds ?? this.wounds,
+        setting: setting ?? this.setting,
+        recentEvents: recentEvents ?? this.recentEvents,
+        lastEventScene: lastEventScene ?? this.lastEventScene,
+        clues: clues ?? this.clues,
+        lastClueScene: lastClueScene ?? this.lastClueScene,
       );
 
   /// Splits the world into small records, so saving a scene only rewrites
@@ -505,6 +537,11 @@ final class WorldState {
           'weekKey': weekKey,
           'weekBossId': weekBossId,
           'foughtWeekBoss': foughtWeekBoss,
+          'setting': setting.name,
+          'recentEvents': [for (final e in recentEvents) e.name],
+          'lastEventScene': lastEventScene,
+          'clues': [for (final c in clues) c.name],
+          'lastClueScene': lastClueScene,
         },
         for (final d in deeds) (kind: WorldRecordKind.deed, id: d.id): d.toJson(),
         for (final n in npcs.values) (kind: WorldRecordKind.npc, id: n.id): n.toJson(),
@@ -543,6 +580,11 @@ final class WorldState {
       facts: all(WorldRecordKind.fact, WorldFact.fromJson),
       seeds: all(WorldRecordKind.seed, WorldSeed.fromJson),
       wounds: all(WorldRecordKind.wound, HeroWound.fromJson),
+      setting: _enum(SceneSetting.values, core['setting'], SceneSetting.street),
+      recentEvents: _enums(StoryEventKind.values, core['recentEvents']),
+      lastEventScene: (core['lastEventScene'] as num?)?.toInt() ?? 0,
+      clues: _enums(SecretClue.values, core['clues']),
+      lastClueScene: (core['lastClueScene'] as num?)?.toInt() ?? 0,
     );
   }
 }

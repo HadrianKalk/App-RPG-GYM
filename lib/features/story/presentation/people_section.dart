@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme.dart';
 import '../../../app/ui/pixel_frame.dart';
 import '../../../app/ui/pixel_tag.dart';
+import '../../../core/game/world/world_events.dart';
 import '../../../core/game/world/world_state.dart';
 import '../../../l10n/l10n.dart';
 import 'world_section_view.dart';
@@ -94,6 +95,8 @@ class _PersonCardState extends State<_PersonCard> {
               ),
             ],
           ),
+          if (CastMember.byId(npc.id) case final cast?)
+            WorldText(game.castRole(cast), color: AppTheme.dullSilver),
           const SizedBox(height: 2),
           if (npc.isAlive)
             Text(

@@ -3,6 +3,32 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-23 — Claude Code — Mundo do jogador (etapa 4): conteúdo e imprevistos
+- **Imprevistos:** `WorldEngine.planTwist` decide se algo interrompe a cena e
+  oferece à IA três opções que cabem no lugar (`StoryEventKind`, 32 tipos em
+  `core/game/world/world_events.dart`). A IA escolhe a que combina com o que o
+  jogador faz e só ela conta como usada. A cena ganha a etiqueta "Imprevisto".
+- **Segredo:** sete pistas (`SecretClue`), liberadas uma a uma pelo motor. A IA
+  só recebe as já descobertas e a da vez. Aparecem na aba Reino.
+- **Conteúdo:** 12 pessoas fixas (`CastMember`), três lugares por região e
+  abertura escrita à mão (`story_opening.dart`), com um parágrafo por origem.
+  Só campanhas novas veem a abertura.
+- Dicas que só a IA lê ficam em `story_hints.dart` (inglês); o que o jogador lê
+  fica no conteúdo traduzido. As ordens da vez vão no **fim** do prompt: no
+  começo, a IA deixava o evento só como clima de fundo.
+- **Correção importante:** quatro telas vigiavam o banco com o mesmo texto
+  `SELECT 1`, e o Drift junta consultas de texto igual. Só as tabelas da primeira
+  tela valiam, e as outras ficavam desatualizadas (a aba Pessoas aparecia vazia).
+  Usar sempre `AppDatabase.changesOf({...})`.
+- Oponentes de luta não viram mais "pessoas conhecidas". Temperamentos em pt sem
+  gênero ("Inflexível", "Sem piedade", "Atrás de lucro").
+- 232 testes passando; `flutter analyze` limpo. Conferido com o Gemini real
+  (taverna, rua, estrada, ameaça com dado e pista) e no navegador em pt e en.
+- Aviso: em texto livre que pede dado, a IA às vezes já começa o imprevisto antes
+  da rolagem. O prompt manda continuar o mesmo depois do resultado.
+- Não testado: Android, iOS, Windows. Offline não há imprevistos nem pistas
+  (etapa 5).
+
 ## 2026-12-23 — Claude Code — Mundo do jogador (etapa 3): as telas
 - A aba História ganhou grupos (`StorySection`, dados como em Atividades):
   **Cena, Marcas, Pessoas, Reino e Crônica**, com `/story?section=…`. A cena

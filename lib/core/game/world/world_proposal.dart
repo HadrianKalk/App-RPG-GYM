@@ -1,4 +1,5 @@
 import 'world_catalog.dart';
+import 'world_events.dart';
 import 'world_state.dart';
 
 // What a narrator says happened in a scene. It is only a proposal: anything
@@ -56,6 +57,8 @@ final class ProposedBond {
 final class WorldProposal {
   const WorldProposal({
     this.region,
+    this.setting,
+    this.isClueFound = false,
     this.npcs = const [],
     this.deeds = const [],
     this.facts = const [],
@@ -76,6 +79,8 @@ final class WorldProposal {
 
     return WorldProposal(
       region: WorldRegion.tryParse(_text(json['region'])),
+      setting: SceneSetting.tryParse(_text(json['setting'])),
+      isClueFound: json['clueFound'] == true,
       npcs: read('npcs', maxNpcs, (j) {
         final id = npcId(j['id']);
         final name = _text(j['name'], 48);
@@ -128,6 +133,10 @@ final class WorldProposal {
   static const int maxNoteLength = 160;
 
   final WorldRegion? region;
+  final SceneSetting? setting;
+
+  /// The clue due in this turn was found by the hero.
+  final bool isClueFound;
   final List<ProposedNpc> npcs;
   final List<ProposedDeed> deeds;
   final List<ProposedFact> facts;

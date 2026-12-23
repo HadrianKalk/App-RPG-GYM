@@ -7,6 +7,7 @@ import '../../../core/game/legendary_bosses.dart';
 import '../../../core/game/story.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_engine.dart';
+import '../../../core/game/world/world_events.dart';
 import '../../../core/game/world/world_proposal.dart';
 import '../data/ai_http_stub.dart'
     if (dart.library.io) '../data/ai_http_io.dart'
@@ -558,6 +559,7 @@ class GeminiStoryNarrator implements StoryNarrator {
       );
     }
 
+    final event = _parseNullableEnum(StoryEventKind.values, payload['event'] as String?);
     return StorySceneResponse(
       narration: narration,
       locationName: safeLocation,
@@ -569,6 +571,8 @@ class GeminiStoryNarrator implements StoryNarrator {
       world: WorldProposal.fromJson(payload),
       memorySummary: (payload['memorySummary'] as String?)?.trim(),
       isAiGenerated: true,
+      // Only what the engine offered in this turn.
+      event: context.twist.events.contains(event) ? event : null,
     );
   }
 

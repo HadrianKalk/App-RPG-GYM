@@ -1,5 +1,6 @@
 import '../attributes.dart';
 import 'world_catalog.dart';
+import 'world_events.dart';
 import 'world_state.dart';
 
 /// Something the player should be told after a turn.
@@ -14,6 +15,8 @@ sealed class WorldChange {
         if (d.isSecret) d.id,
     };
     return [
+      for (final c in after.clues)
+        if (!before.clues.contains(c)) ClueFound(c),
       for (final w in after.activeWounds)
         if (!before.activeWounds.any((o) => o.id == w.id && o.takenAt == w.takenAt))
           WoundTaken(w.attribute),
@@ -36,6 +39,12 @@ sealed class WorldChange {
           NpcMoodChanged(n),
     ];
   }
+}
+
+final class ClueFound extends WorldChange {
+  const ClueFound(this.clue);
+
+  final SecretClue clue;
 }
 
 final class MarkEarned extends WorldChange {

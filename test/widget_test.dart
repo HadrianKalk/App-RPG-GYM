@@ -130,6 +130,25 @@ void main() {
     await disposeApp(tester, db);
   });
 
+  testWidgets('people met in the story show up when coming from the hero tab', (tester) async {
+    final db = await pumpApp(tester);
+    await tester.runAsync(
+      () => HeroRepository(db).createHero(
+        name: 'Guts',
+        form: HeroForm.masculine,
+        origin: HeroOrigin.soldier,
+      ),
+    );
+    await settle(tester);
+    // The hero sheet watches the world too, and is paused behind this tab.
+    await tester.tap(find.bySemanticsLabel('História'));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('section_people')));
+    await settle(tester);
+    expect(find.byKey(const Key('npc_ilva')), findsOneWidget);
+    await disposeApp(tester, db);
+  });
+
   testWidgets('the whole flow also works in English', (tester) async {
     final db = await pumpApp(tester, language: 'en');
     await settle(tester);

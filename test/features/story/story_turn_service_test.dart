@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:app/core/game/attributes.dart';
 import 'package:app/core/game/class_resolver.dart';
 import 'package:app/core/game/combat.dart';
@@ -6,6 +8,7 @@ import 'package:app/core/game/story.dart';
 import 'package:app/core/game/world/world_catalog.dart';
 import 'package:app/core/game/world/world_change.dart';
 import 'package:app/core/game/world/world_engine.dart';
+import 'package:app/core/game/world/world_events.dart';
 import 'package:app/core/game/world/world_proposal.dart';
 import 'package:app/core/game/world/world_state.dart';
 import 'package:app/data/database.dart';
@@ -49,6 +52,7 @@ void main() {
       world: world,
       narrator: narrator,
       clock: () => now,
+      random: Random(1),
     );
   });
   tearDown(() => db.close());
@@ -115,6 +119,70 @@ void main() {
     narrator.next = _scene();
     await turns.resume(hero);
     expect(narrator.last!.previousNarration, 'cena');
+  });
+
+  test('the campaign starts with the written opening, without the narrator', () async {
+    final turn = await turns.resume(hero);
+    expect(narrator.last, isNull);
+    expect(turn.scene.isAuthored, isTrue);
+    expect(turn.scene.narration, contains('biblioteca')); // The scholar's paragraph.
+    expect(turn.scene.narration, isNot(contains('{')));
+    expect(turn.world.npcs.keys, containsAll(['ilva', 'bento', 'nara']));
+    expect(turn.world.npcs['ilva']!.faction, Faction.ironCrown);
+    expect((await turns.resume(hero)).scene.isAuthored, isTrue);
+
+    // The first answer of the narrator follows from it.
+    await turns.act(hero, text: 'Olho em volta');
+    expect(narrator.last!.previousNarration, contains('Bento'));
+  });
+
+  test('an event is offered until used, then shown and remembered', () async {
+    await world.update(
+      (w) => w.copyWith(sceneCount: 7, setting: SceneSetting.tavern, lastClueScene: 7),
+      now: now,
+    );
+    await turns.act(hero, text: 'Peço uma cerveja');
+    final offered = narrator.last!.twist.events;
+    expect(offered, hasLength(3));
+    final prompt = WorldLorePrompt.buildTurnPrompt(narrator.last!);
+    for (final e in offered) {
+      expect(prompt, contains('`${e.name}`'));
+    }
+    expect((await world.load(now: now)).recentEvents, isEmpty);
+
+    // With a roll in between, the offer of the turn is kept.
+    narrator.next = _scene(check: true);
+    final step = await turns.act(hero, text: 'Provoco o bêbado') as StoryCheckNeeded;
+    final event = step.context.twist.events.first;
+    narrator.next = _scene(event: event);
+    final turn = await turns.resolveCheck(step, _result, usedInspiration: false);
+    expect(narrator.last!.twist, step.context.twist);
+    expect(turn.world.recentEvents, [event]);
+    expect((await turns.resume(hero)).scene.event, event);
+
+    // And the hero gets some rest.
+    await turns.act(hero, text: 'Respiro');
+    expect(narrator.last!.twist, noTwist);
+  });
+
+  test('a clue is recorded only when the hero finds it', () async {
+    await world.update((w) => w.copyWith(sceneCount: 10), now: now);
+    await turns.act(hero, text: 'Procuro o livro');
+    expect(narrator.last!.twist.clue, SecretClue.secondBook);
+    final prompt = WorldLorePrompt.buildTurnPrompt(narrator.last!);
+    expect(prompt, contains('A Contagem tem dois livros'));
+    // The AI is never told what comes later.
+    expect(prompt, isNot(contains('queimam gente')));
+    expect((await world.load(now: now)).clues, isEmpty);
+
+    narrator.next = _scene(world: const WorldProposal(isClueFound: true));
+    final turn = await turns.act(hero, text: 'Procuro o livro') as StoryTurn;
+    expect(turn.changes.whereType<ClueFound>().single.clue, SecretClue.secondBook);
+    await turns.act(hero, text: 'Fujo');
+    expect(
+      WorldLorePrompt.buildTurnPrompt(narrator.last!),
+      contains('THE SECRET SO FAR'),
+    );
   });
 
   test('losing a fight wounds the hero, and it counts in the next check', () async {
@@ -216,6 +284,7 @@ StorySceneResponse _scene({
   bool check = false,
   bool fight = false,
   bool isAi = true,
+  StoryEventKind? event,
 }) =>
     StorySceneResponse(
       narration: 'cena',
@@ -228,6 +297,7 @@ StorySceneResponse _scene({
       choices: const [],
       world: world,
       isAiGenerated: isAi,
+      event: event,
       skillCheck: check
           ? const StorySkillCheckSpec(
               attribute: Attribute.charisma,

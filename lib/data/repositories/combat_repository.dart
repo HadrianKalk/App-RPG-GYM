@@ -95,16 +95,13 @@ class CombatRepository {
   /// usage, and today's real-world habits (workouts, quests, health).
   Stream<ArenaState> watchArenaState() {
     // Recompute whenever any relevant table changes.
-    final trigger = _db.customSelect(
-      'SELECT 1',
-      readsFrom: {
-        _db.arenaProgress,
-        _db.dailyArenaLogs,
-        _db.workoutSessions,
-        _db.dailyQuestsTable,
-        _db.dailyHealthLogs,
-      },
-    ).watch();
+    final trigger = _db.changesOf({
+      _db.arenaProgress,
+      _db.dailyArenaLogs,
+      _db.workoutSessions,
+      _db.dailyQuestsTable,
+      _db.dailyHealthLogs,
+    });
 
     return trigger.asyncMap((_) => getArenaState());
   }

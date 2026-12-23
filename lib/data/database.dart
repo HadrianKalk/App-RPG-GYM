@@ -272,6 +272,15 @@ class WorldRecords extends Table {
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? _openConnection());
 
+  /// Emits now and again whenever one of [tables] changes.
+  ///
+  /// Drift shares one stream between queries with the same text, whatever the
+  /// tables they read, so the text must name the tables.
+  Stream<void> changesOf(Set<TableInfo> tables) {
+    final names = [for (final t in tables) t.actualTableName]..sort();
+    return customSelect('SELECT 1 /* ${names.join(' ')} */', readsFrom: tables).watch();
+  }
+
   @override
   int get schemaVersion => 11;
 

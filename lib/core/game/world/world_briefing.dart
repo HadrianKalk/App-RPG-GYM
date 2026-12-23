@@ -1,5 +1,6 @@
 import '../xp_rules.dart';
 import 'world_engine.dart';
+import 'world_events.dart';
 import 'world_state.dart';
 
 /// The slice of the world that matters to the current scene. Its size is
@@ -40,6 +41,10 @@ final class WorldBriefing {
       dead: dead.take(XpRules.briefingPeople).toList(),
       realmFacts: last((f) => f.region == null),
       localFacts: last((f) => f.region == world.currentRegion),
+      castNearby: [
+        for (final c in CastMember.values)
+          if (c.home == world.currentRegion && !world.npcs.containsKey(c.id)) c,
+      ],
       due: [
         for (final s in due)
           if (deedsById[s.deedId] case final deed?) (seed: s, deed: deed),
@@ -52,6 +57,7 @@ final class WorldBriefing {
     required this.dead,
     required this.realmFacts,
     required this.localFacts,
+    required this.castNearby,
     required this.due,
   });
 
@@ -61,6 +67,9 @@ final class WorldBriefing {
   final List<WorldNpc> dead;
   final List<WorldFact> realmFacts;
   final List<WorldFact> localFacts;
+
+  /// Fixed people of the region the hero has not met.
+  final List<CastMember> castNearby;
 
   /// Consequences that return in this scene.
   final List<({WorldSeed seed, WorldDeed deed})> due;

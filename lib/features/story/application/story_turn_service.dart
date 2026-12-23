@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/game/attributes.dart';
@@ -14,6 +16,7 @@ import '../../../data/repositories/story_repository.dart';
 import '../../../data/repositories/world_repository.dart';
 import '../../settings/data/settings_providers.dart';
 import '../domain/story_narrator.dart';
+import '../domain/story_opening.dart';
 
 /// The hero as the story sees it. [scores] are the real ones, before wounds.
 final class StoryHero {
@@ -92,13 +95,16 @@ class StoryTurnService {
     required this.narrator,
     this.intensity = StoryIntensity.brutal,
     DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+    math.Random? random,
+  })  : _clock = clock ?? DateTime.now,
+        _random = random ?? math.Random();
 
   final StoryRepository story;
   final WorldRepository world;
   final StoryNarrator narrator;
   final StoryIntensity intensity;
   final DateTime Function() _clock;
+  final math.Random _random;
 
   /// Returns to the saved scene, or opens a new one when there is none, the
   /// week turned, or [refresh] asks for it.
@@ -111,7 +117,10 @@ class StoryTurnService {
         world: context.world,
       );
     }
-    final scene = await narrator.advanceScene(context);
+    // The campaign begins with the scene written for it.
+    final scene = saved == null && context.world.sceneCount == 0
+        ? StoryOpening.scene(hero.profile, hero.languageCode)
+        : await narrator.advanceScene(context);
     return _commit(context, scene.settled(keepFight: true), before: context.world);
   }
 
@@ -121,7 +130,13 @@ class StoryTurnService {
     String? text,
     StoryChoiceOption? choice,
   }) async {
-    final context = await _context(hero, text: text, choice: choice);
+    final context = await _context(
+      hero,
+      text: text,
+      choice: choice,
+      // Nothing gets in the way of a fight the player asked for.
+      hasTwist: choice?.triggerType != StoryTriggerType.combatTrigger,
+    );
     final label = choice?.label ?? text ?? '';
 
     // A choice already says what is at stake: roll first, ask the AI once.
@@ -241,6 +256,7 @@ class StoryTurnService {
     StoryHero hero, {
     String? text,
     StoryChoiceOption? choice,
+    bool hasTwist = false,
   }) async {
     final now = _clock();
     final state = await world.load(now: now);
@@ -255,6 +271,7 @@ class StoryTurnService {
       arc: arc,
       habits: habits,
       world: state,
+      twist: hasTwist ? WorldEngine.planTwist(state, _random) : noTwist,
       intensity: intensity,
       previousNarration: saved?['narration'] as String?,
       playerInput: text,
@@ -277,9 +294,18 @@ class StoryTurnService {
         ? [for (final d in WorldBriefing.of(context.world).due) d.seed.id]
         : const <String>[];
     final after = await world.update((w) {
-      var next = WorldEngine.beginScene(w, region: scene.world.region);
+      var next = WorldEngine.beginScene(
+        w,
+        region: scene.world.region,
+        setting: scene.world.setting,
+      );
       for (final id in told) {
         next = WorldEngine.fireSeed(next, id);
+      }
+      // An offer the narrator did not use is made again in another turn.
+      if (scene.event case final event?) next = WorldEngine.recordEvent(next, event);
+      if (context.twist.clue case final clue? when scene.world.isClueFound) {
+        next = WorldEngine.recordClue(next, clue);
       }
       return WorldEngine.applyProposal(next, scene.world, now: now);
     }, now: now);

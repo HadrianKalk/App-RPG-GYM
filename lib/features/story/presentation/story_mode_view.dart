@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme.dart';
 import '../../../app/ui/pixel_button.dart';
 import '../../../app/ui/pixel_frame.dart';
+import '../../../app/ui/pixel_icon.dart';
 import '../../../app/ui/pixel_sprite.dart';
 import '../../../app/ui/pixel_tag.dart';
 import '../../../app/ui/segmented_bar.dart';
@@ -117,6 +118,7 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
     // The AI was just configured: let it take over an offline scene.
     final shouldAutoUpgradeToAi = _scene != null &&
         !_scene!.isAiGenerated &&
+        !_scene!.isAuthored &&
         _scene!.pendingFight == null &&
         narrator is GeminiStoryNarrator &&
         _sceneSourceFingerprint != _narratorFingerprint(narrator);
@@ -334,15 +336,16 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
                               color: AppTheme.emberGold,
                             ),
                             const Spacer(),
-                            PixelTag(
-                              key: const Key('story_narrator_source_tag'),
-                              text: _scene!.isAiGenerated
-                                  ? l10n.storyModeAiBadge
-                                  : l10n.storyModeOfflineBadge,
-                              color: _scene!.isAiGenerated
-                                  ? AppTheme.emberGold
-                                  : AppTheme.dullSilver,
-                            ),
+                            if (!_scene!.isAuthored)
+                              PixelTag(
+                                key: const Key('story_narrator_source_tag'),
+                                text: _scene!.isAiGenerated
+                                    ? l10n.storyModeAiBadge
+                                    : l10n.storyModeOfflineBadge,
+                                color: _scene!.isAiGenerated
+                                    ? AppTheme.emberGold
+                                    : AppTheme.dullSilver,
+                              ),
                           ],
                         ),
                         if (!_scene!.isAiGenerated &&
@@ -384,6 +387,19 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
                                   ),
                                 ),
                               ],
+                            ),
+                          ),
+                        ],
+                        if (_scene!.event != null) ...[
+                          const SizedBox(height: 8),
+                          PixelTag(
+                            key: const Key('story_event_tag'),
+                            text: l10n.storyEventBadge,
+                            color: AppTheme.dangerRed,
+                            leading: const PixelIcon(
+                              PixelIcons.flame,
+                              size: 14,
+                              color: AppTheme.dangerRed,
                             ),
                           ),
                         ],
