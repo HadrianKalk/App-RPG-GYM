@@ -17,7 +17,7 @@ ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
   #69). Proposta de ligação pelo treino na seção 5.
 - Preparo aprovado, com estudo próprio de cada chefe (decisão #70):
   `docs/design/chefes-da-historia.md`, com a ficha de Brannoc
-  aprovada em linhas gerais e o aliado que luta junto (Iria). Achado: o
+  aprovada e o aliado que luta junto (Iria). Ficha de Ferrhold escrita, a aprovar. Achado: o
   visual ganho no chefe semanal só muda a cor do brilho do herói.
 - Estrelas, Travas, quarto do herói, relíquias e feras lendárias (decisões #71 a #73). Simulação: com a força
   atual, o herói vence 0% dos chefes no primeiro mês sem Selos.

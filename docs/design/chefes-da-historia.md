@@ -218,8 +218,8 @@ Toda região fora do Altar tem um chefe de uma ou duas estrelas, para quem come�
 qualquer lado. O Altar já é fechado no mapa e fica para o fim.
 
 ## 5. Ficha 1: Brannoc, o Juramento Partido
-> Linha geral aprovada pelo usuário, com a escudeira como possível aliada na luta. Os
-> detalhes ainda podem mudar.
+> **Aprovado pelo usuário** como primeiro chefe, com a escudeira como possível aliada na
+> luta. Detalhes ainda podem mudar.
 
 **Força:** ★ · **Trava:** não · **Sigilo:** Falado · **Atributo:** Força · **Região:** Portão de Obsidiana
 
@@ -276,7 +276,75 @@ Brannoc chega como rumor nas seis, contado por alguém que perdeu uma pessoa naq
 noite. O rumor aponta para Vigia Torta, onde o estudo começa. Ele é o alvo sugerido,
 não obrigatório.
 
-## 6. Recompensa do chefe semanal (sugestão)
+## 6. Ficha 2: Ferrhold, a Muralha Ambulante
+> Escrita a pedido do usuário. Falta ele aprovar.
+
+**Força:** ★★★ · **Trava:** a muralha · **Sigilo:** Reservado · **Atributo:**
+Constituição · **Região:** Portão de Obsidiana
+
+**Quem foi.** O mestre de obras que ergueu o Portão. Na noite em que Brannoc fechou a
+passagem, doze anos atrás, a filha dele ficou do lado de fora. Ele jurou que nada mais
+entraria. Foi vestindo pedra sobre pedra, até ninguém mais saber onde acaba o homem e
+começa o muro.
+
+*Os dois se espelham:* Brannoc não consegue mais fechar um portão, e Ferrhold não
+consegue abrir.
+
+**O domínio dele.** O Recinto, um bairro inteiro dentro da muralha. Há comida, luz e
+silêncio. Ninguém passa fome, ninguém é atacado, ninguém sai. As crianças não sabem o
+que é uma estrada, e o que se planta não cresce. A Coroa sustenta o lugar: quem tem
+medo de sair obedece sem precisar de guarda.
+
+| Descoberta | Verdade | Onde aparece | Na luta ou na conversa |
+|---|---|---|---|
+| **Golpe** | Só ataca pesado quando a muralha está inteira | Jonas, o pedreiro que o ajudou a construir | Mostra em que turno vem o golpe forte |
+| **Fraqueza** | A pedra aguenta lâmina, mas racha com pancada | Marcas na face norte do muro | Impacto dá mais dano |
+| **Território** | A água entra por uma vala que ninguém vigia | Amparo, a parteira, que já tirou gente por ali | Entrar sem passar pelos guardas |
+| **Motivo** | Ele não sabe o que houve com a filha e nunca teve coragem de perguntar | O nome dela está na lista que Brannoc lê toda noite | Abre a aliança |
+
+**O que torna o estudo dele único: os medos.** Os moradores não são prisioneiros; eles
+querem ficar. Cada um tem um medo próprio, e ninguém ajuda por ordem ou dinheiro. O
+herói precisa ouvir e responder a esse medo com um ato: trazer notícia de um parente,
+levar alguém até o lado de fora e de volta, provar que a estrada está segura.
+
+**A Trava e as duas Chaves**
+- **Trava:** as placas da muralha voltam todas a cada turno.
+- **Pelas pessoas:** ganhar a confiança de dois dos três moradores (Jonas, Amparo e
+  Mirela). Eles abrem as portas por dentro, e a muralha deixa de se refazer.
+- **Pela caça:** a Presa de Cerco. Cada golpe quebra duas placas, e elas não voltam.
+- **O atalho cruel:** ameaçar os moradores faz Ferrhold se virar para protegê-los e
+  baixar a guarda. Funciona, vira Marca de Sangue, e o Recinto inteiro vê.
+
+**A fera: o Javali de Cerco** ★★ (estrada de Vigia Torta)
+- *Rumor:* "Não mando mais o menino buscar água. Tem um javali na estrada que derrubou
+  a carroça com o ferreiro dentro."
+- *A verdade:* a muralha cortou o caminho dele até a água. Toda noite ele bate no muro
+  para passar. **É esse barulho que os moradores ouvem**, e é dele que Ferrhold diz
+  protegê-los.
+- *Caçar:* a luta é direta, e a presa é do herói. As batidas param, e o Recinto
+  agradece à muralha.
+- *Ajudar:* reabrir o caminho da água. Ele vai embora e deixa uma presa partida cravada
+  no muro. Quem conta isso aos moradores responde ao medo de todos de uma vez.
+
+**Mirela, a aliada.** Entrou no Recinto com oito anos e hoje tem vinte. Quer ver a
+estrada, mas não quer que ninguém ali se machuque. Luta com uma marreta de pedreiro. O
+momento dela: chama Ferrhold pelo nome de antes, e ele perde um turno. Só aceita ir se
+o herói prometer que os moradores poderão escolher entre sair e ficar.
+
+**Os três destinos**
+- **Aliado:** ouve o que houve com a filha e abre a primeira porta com as próprias
+  mãos. O Recinto continua de pé, agora com saída. Se Brannoc ainda vive, os dois
+  precisam se encarar.
+- **Submetido:** a muralha passa a servir ao herói. É o lugar mais seguro do reino, e
+  a chave está com ele. Mirela não perdoa.
+- **Morto:** o muro cai de uma vez. Uns saem e descobrem a estrada; outros não estavam
+  prontos, e nem todos sobrevivem ao primeiro inverno. **Jonas** pode erguer outro muro,
+  mais alto, e virar o herdeiro.
+
+**Ligação com o primeiro chefe.** Quem poupou Brannoc consegue a lista de nomes e o
+Motivo com facilidade. Quem o matou precisa achar a lista no Forte, com quem sobrou.
+
+## 7. Recompensa do chefe semanal (sugestão)
 Separada da história, sem XP e sem força extra (decisão #40).
 
 **Hoje:** a primeira vitória dá um título e um visual, mas o visual só muda a cor do
@@ -285,7 +353,7 @@ brilho do herói. Vencer de novo não dá nada novo.
 1. **Peça que aparece no boneco.** Cada chefe dá uma peça de verdade: as Manoplas de
    Brannoc, o Casaco de Lúdrigo, o Elmo de Hrimvald. É o motivo mais forte para
    jogar, e o que mais custa em arte.
-2. **Troféu na parede** do quarto do herói (seção 7). Cada um tem três níveis: vencer,
+2. **Troféu na parede** do quarto do herói (seção 8). Cada um tem três níveis: vencer,
    vencer com mais da metade da vida e vencer sem levar o golpe principal.
 3. **Só nesta semana:** a cor especial da peça só sai na semana daquele chefe, e volta
    quando ele voltar.
@@ -293,7 +361,7 @@ brilho do herói. Vencer de novo não dá nada novo.
 
 Os níveis dependem de como se luta, nunca de treinar menos ou mais.
 
-## 7. O quarto do herói (ideia do usuário)
+## 8. O quarto do herói (ideia do usuário)
 O menu do personagem ganha um lugar: o quarto dele, uma sala de treinamento. O herói
 aparece ali numa animação curta, como se estivesse treinando, e os troféus dos chefes
 vencidos ficam na parede.
