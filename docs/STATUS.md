@@ -33,7 +33,7 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
   - 6 NPCs da Arena (`ArenaCatalog`), **4 Torneios (`TournamentCatalog`)** e
     **3 Masmorras multi-salas (`DungeonCatalog`)** testando os 6 atributos
     (zero XP; recompensas de títulos e cosméticos).
-- Persistência Drift/SQLite (schema v9): exercícios (seed 64 pt-BR + en com guia
+- Persistência Drift/SQLite (schema v9): exercícios (seed 71 pt-BR + en com guia
   passo a passo), treinos, séries, PRs (1RM Epley), atividades, saúde diária
   (água, dieta, sono), progresso de Arena, Torneios e Dungeons (`arena_progress`),
   fichas diárias (`daily_arena_logs`), classe selecionada (`heroes.selected_class`),
