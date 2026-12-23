@@ -56,7 +56,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   }
 
-  testWidgets('Combat Hub displays locked Story Mode at top, Tester Mode forces Nat 20 on D20 banner, and equipping rewards updates Hero sheet', (tester) async {
+  testWidgets('Combat Hub lists the battle modes, Tester Mode forces Nat 20 on D20 banner, and equipping rewards updates Hero sheet', (tester) async {
     final db = await seedHeroDb(tester);
 
     await tester.pumpWidget(
@@ -72,9 +72,7 @@ void main() {
     );
     await settle(tester);
 
-    // 1. Verify Combat Hub shows playable Story Mode at top, 1v1 Duels, and Legendary Bosses card
-    expect(find.byKey(const Key('combat_mode_story_card')), findsOneWidget);
-    expect(find.byKey(const Key('combat_mode_story_btn')), findsOneWidget);
+    // 1. Verify Combat Hub shows 1v1 Duels and the Legendary Bosses card
     expect(find.byKey(const Key('combat_mode_duels_card')), findsOneWidget);
     await tester.scrollUntilVisible(
       find.byKey(const Key('combat_mode_legendary_card')),

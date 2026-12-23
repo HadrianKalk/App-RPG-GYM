@@ -293,3 +293,11 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     - O cenário vem do tipo de batalha (`StageBackdrops.bySetting`), com exceção
       possível por oponente (`byOpponent`).
     - Ícones têm dois níveis: arte 20×20 (18 px ou mais) e traço 8×8 (menores).
+57. **Navegação: tudo que evolui o herói fica em Atividades; a história tem aba
+    própria** (pedido do usuário; atualiza a #44 e a #49):
+    - Abas: Herói · Atividades · História · Missões · Combate.
+    - Grupos de Atividades são dados (`ActivitySection`): novo grupo = um valor
+      no enum + seu conteúdo. `ActivitySection.forAttribute` diz onde cada
+      atributo evolui.
+    - A Central de Combate fica só com batalhas avulsas. Lutas da história são
+      abertas e narradas pela aba História.

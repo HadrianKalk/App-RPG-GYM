@@ -8,6 +8,7 @@ import '../../../app/ui/game_app_bar.dart';
 import '../../../app/ui/pixel_button.dart';
 import '../../../app/ui/pixel_frame.dart';
 import '../../../app/ui/pixel_icon.dart';
+import '../../../app/ui/pixel_section_bar.dart';
 import '../../../app/ui/pixel_tag.dart';
 import '../../../app/ui/segmented_bar.dart';
 import '../../../core/game/activity_catalog.dart';
@@ -16,16 +17,32 @@ import '../../../core/game/xp_rules.dart';
 import '../../../data/repositories/activity_repository.dart';
 import '../../../data/repositories/providers.dart';
 import '../../../l10n/l10n.dart';
+import '../../workout/presentation/workout_screen.dart';
+import 'activity_section.dart';
 
+/// Everything that raises the hero in real life, split into
+/// [ActivitySection] groups: training, health, focus and habits.
 class ActivitiesScreen extends ConsumerStatefulWidget {
-  const ActivitiesScreen({super.key});
+  const ActivitiesScreen({
+    super.key,
+    this.section = ActivitySection.training,
+    this.onSectionChanged,
+  });
+
+  /// Group requested by the current route.
+  final ActivitySection section;
+
+  /// Lets the router keep the location in step with the visible group.
+  final ValueChanged<ActivitySection>? onSectionChanged;
 
   @override
   ConsumerState<ActivitiesScreen> createState() => _ActivitiesScreenState();
 }
 
 class _ActivitiesScreenState extends ConsumerState<ActivitiesScreen> {
-  // Pomodoro timer state.
+  late ActivitySection _section = widget.section;
+
+  // Pomodoro timer state (kept here so it survives switching groups).
   Timer? _pomodoroTimer;
   int _pomodoroSeconds = 25 * 60;
   int _initialSeconds = 25 * 60;
@@ -37,6 +54,17 @@ class _ActivitiesScreenState extends ConsumerState<ActivitiesScreen> {
 
   // Catalog attribute filter (null = All).
   Attribute? _selectedAttribute;
+
+  @override
+  void didUpdateWidget(ActivitiesScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.section != oldWidget.section) _section = widget.section;
+  }
+
+  void _selectSection(ActivitySection section) {
+    setState(() => _section = section);
+    widget.onSectionChanged?.call(section);
+  }
 
   @override
   void dispose() {
@@ -236,10 +264,126 @@ class _ActivitiesScreenState extends ConsumerState<ActivitiesScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    return Scaffold(
+      appBar: GameAppBar(title: l10n.activitiesTitle),
+      body: Column(
+        children: [
+          PixelSectionBar(
+            items: [
+              for (final s in ActivitySection.values)
+                PixelSectionItem(id: s.name, icon: s.icon, label: s.label(l10n)),
+            ],
+            selectedIndex: _section.index,
+            onSelected: (i) => _selectSection(ActivitySection.values[i]),
+          ),
+          Expanded(
+            child: KeyedSubtree(
+              key: ValueKey(_section),
+              child: switch (_section) {
+                ActivitySection.training => const WorkoutSection(),
+                ActivitySection.health => _buildHealth(context),
+                ActivitySection.focus => _buildFocus(context),
+                ActivitySection.habits => _buildHabits(context),
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Study timer (INT).
+  Widget _buildFocus(BuildContext context) {
+    final l10n = context.l10n;
     final game = context.game;
     final display = DisplayFont.from(context);
     final progress = (_initialSeconds - _pomodoroSeconds) / _initialSeconds;
     final intColor = AppTheme.attributeColor(Attribute.intelligence);
+
+    return ListView(
+      padding: const EdgeInsets.all(12),
+      children: [
+      // --- Pomodoro (INT) ---
+      PixelFrame(
+        borderColor: intColor,
+        child: Column(
+          children: [
+            _header(
+              '${l10n.pomodoroTitle} · ${game.attributeCode(Attribute.intelligence)}',
+              Attribute.intelligence,
+              trailing: Text(
+                l10n.minutesShort((_initialSeconds / 60).round()),
+                style: display.style(17, color: AppTheme.dullSilver),
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _subjectController,
+              style: const TextStyle(color: AppTheme.ashWhite, fontSize: 14),
+              decoration: InputDecoration(
+                hintText: l10n.pomodoroSubjectHint,
+                isDense: true,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              _formatTimer(_pomodoroSeconds),
+              style: display.style(72, height: 1),
+            ),
+            const SizedBox(height: 8),
+            SegmentedBar(
+              value: progress,
+              segments: 25,
+              color: intColor,
+              height: 10,
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                for (final m in const [25, 50]) ...[
+                  if (m != 25) const SizedBox(width: 8),
+                  Expanded(
+                    child: PixelButton(
+                      label: l10n.minutesShort(m),
+                      variant: (_initialSeconds == m * 60)
+                          ? PixelButtonVariant.primary
+                          : PixelButtonVariant.secondary,
+                      onPressed:
+                          _isRunning ? null : () => _resetPomodoro(m),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 8),
+            PixelButton(
+              label: _isRunning ? l10n.timerPause : l10n.timerStart,
+              icon: Icon(_isRunning ? Icons.pause : Icons.play_arrow),
+              variant: _isRunning
+                  ? PixelButtonVariant.danger
+                  : PixelButtonVariant.primary,
+              onPressed: _togglePomodoro,
+            ),
+            if (_pomodoroSeconds < _initialSeconds)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: _completePomodoroSession,
+                  child: Text(l10n.timerFinishNow),
+                ),
+              ),
+          ],
+        ),
+      ),
+      ],
+    );
+  }
+
+  /// Water, diet and sleep (CON).
+  Widget _buildHealth(BuildContext context) {
+    final l10n = context.l10n;
+    final game = context.game;
+    final display = DisplayFont.from(context);
     final conColor = AppTheme.attributeColor(Attribute.constitution);
 
     final waterGoal = ref.watch(heroStreamProvider).value?.waterGoalCups ??
@@ -250,364 +394,289 @@ class _ActivitiesScreenState extends ConsumerState<ActivitiesScreen> {
     final dietAdherence = todayHealth?.dietAdherence;
     final lastSleep = todayHealth?.lastSleepHours;
 
+    return ListView(
+      padding: const EdgeInsets.all(12),
+      children: [
+      // --- Hydration (CON) ---
+      PixelFrame(
+        borderColor: waterGoalMet ? AppTheme.emberGold : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _header(
+              '${l10n.hydrationTitle} · ${game.attributeCode(Attribute.constitution)}',
+              Attribute.constitution,
+              trailing: Text(
+                l10n.hydrationProgress(
+                  waterCups,
+                  waterGoal,
+                  waterCups * XpRules.waterCupMl,
+                ),
+                style: display.style(
+                  18,
+                  color: waterGoalMet ? AppTheme.emberGold : conColor,
+                ),
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              l10n.hydrationSubtitle,
+              style: const TextStyle(
+                color: AppTheme.dullSilver,
+                fontSize: 12,
+              ),
+            ),
+            const SizedBox(height: 10),
+            SegmentedBar(
+              value: waterGoal > 0
+                  ? (waterCups / waterGoal).clamp(0.0, 1.0)
+                  : 0.0,
+              segments: waterGoal.clamp(4, 16),
+              color: waterGoalMet ? AppTheme.emberGold : conColor,
+              height: 10,
+            ),
+            if (waterGoalMet) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const PixelIcon(
+                    PixelIcons.check,
+                    size: 14,
+                    color: AppTheme.emberGold,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    l10n.hydrationGoalMetBadge,
+                    style: display.style(16, color: AppTheme.emberGold),
+                  ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                InkWell(
+                  key: const Key('water_minus_btn'),
+                  onTap: waterCups > 0
+                      ? () => _changeWater(-1, waterGoal)
+                      : null,
+                  child: Container(
+                    width: 44,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color: AppTheme.ironBorder,
+                        width: 2,
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.remove,
+                      size: 18,
+                      color: waterCups > 0
+                          ? AppTheme.ashWhite
+                          : AppTheme.forgedSteel,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: PixelButton(
+                    key: const Key('water_add_btn'),
+                    label: l10n.hydrationAddCup,
+                    variant: PixelButtonVariant.secondary,
+                    icon: PixelIcon(
+                      PixelIcons.plus,
+                      size: 14,
+                      color: conColor,
+                    ),
+                    onPressed: waterCups < XpRules.waterMaxDailyCups
+                        ? () => _changeWater(1, waterGoal)
+                        : null,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+
+      const SizedBox(height: 10),
+
+      // --- Nutrition / Diet Check-in (CON) ---
+      PixelFrame(
+        borderColor: dietAdherence != null ? AppTheme.emberGold : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _header(
+              '${l10n.dietTitle} · ${game.attributeCode(Attribute.constitution)}',
+              Attribute.constitution,
+            ),
+            const SizedBox(height: 2),
+            Text(
+              l10n.dietSubtitle,
+              style: const TextStyle(
+                color: AppTheme.dullSilver,
+                fontSize: 12,
+              ),
+            ),
+            const SizedBox(height: 10),
+            if (dietAdherence != null)
+              Row(
+                children: [
+                  const PixelIcon(
+                    PixelIcons.check,
+                    size: 16,
+                    color: AppTheme.emberGold,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      dietAdherence == DietAdherence.onTrack
+                          ? l10n.dietDoneOnTrack
+                          : l10n.dietDonePartial,
+                      style: display.style(18, color: AppTheme.emberGold),
+                    ),
+                  ),
+                ],
+              )
+            else
+              Row(
+                children: [
+                  Expanded(
+                    child: PixelButton(
+                      key: const Key('diet_on_track_btn'),
+                      label: l10n.dietOnTrackButton,
+                      variant: PixelButtonVariant.primary,
+                      onPressed: () => _logDiet(DietAdherence.onTrack),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: PixelButton(
+                      key: const Key('diet_partial_btn'),
+                      label: l10n.dietPartialButton,
+                      variant: PixelButtonVariant.secondary,
+                      onPressed: () => _logDiet(DietAdherence.partial),
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
+
+      const SizedBox(height: 10),
+
+      // --- Sleep (CON) ---
+      PixelFrame(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _header(
+              '${l10n.sleepTitle} · ${game.attributeCode(Attribute.constitution)}',
+              Attribute.constitution,
+              trailing: Text(
+                l10n.hoursValue(_hoursSlept.toStringAsFixed(1)),
+                style: display.style(24, color: conColor),
+              ),
+            ),
+            if (lastSleep != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                l10n.sleepLoggedToday(lastSleep.toStringAsFixed(1)),
+                style: const TextStyle(
+                  color: AppTheme.emberGold,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+            Slider(
+              value: _hoursSlept,
+              min: 4.0,
+              max: 12.0,
+              divisions: 16,
+              activeColor: conColor,
+              thumbColor: conColor,
+              onChanged: (val) => setState(() => _hoursSlept = val),
+            ),
+            PixelButton(
+              label: l10n.sleepLog,
+              variant: PixelButtonVariant.secondary,
+              onPressed: _logSleep,
+            ),
+          ],
+        ),
+      ),
+      ],
+    );
+  }
+
+  /// Activity catalog plus the custom activity.
+  Widget _buildHabits(BuildContext context) {
+    final l10n = context.l10n;
+    final game = context.game;
     final catalogActivities = ActivityCatalog.durationActivities(
       attribute: _selectedAttribute,
     );
 
-    return Scaffold(
-      appBar: GameAppBar(title: l10n.activitiesTitle),
-      body: ListView(
-        padding: const EdgeInsets.all(12),
-        children: [
-          // --- Pomodoro (INT) ---
-          PixelFrame(
-            borderColor: intColor,
-            child: Column(
-              children: [
-                _header(
-                  '${l10n.pomodoroTitle} · ${game.attributeCode(Attribute.intelligence)}',
-                  Attribute.intelligence,
-                  trailing: Text(
-                    l10n.minutesShort((_initialSeconds / 60).round()),
-                    style: display.style(17, color: AppTheme.dullSilver),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: _subjectController,
-                  style: const TextStyle(color: AppTheme.ashWhite, fontSize: 14),
-                  decoration: InputDecoration(
-                    hintText: l10n.pomodoroSubjectHint,
-                    isDense: true,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  _formatTimer(_pomodoroSeconds),
-                  style: display.style(72, height: 1),
-                ),
-                const SizedBox(height: 8),
-                SegmentedBar(
-                  value: progress,
-                  segments: 25,
-                  color: intColor,
-                  height: 10,
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    for (final m in const [25, 50]) ...[
-                      if (m != 25) const SizedBox(width: 8),
-                      Expanded(
-                        child: PixelButton(
-                          label: l10n.minutesShort(m),
-                          variant: (_initialSeconds == m * 60)
-                              ? PixelButtonVariant.primary
-                              : PixelButtonVariant.secondary,
-                          onPressed:
-                              _isRunning ? null : () => _resetPomodoro(m),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 8),
-                PixelButton(
-                  label: _isRunning ? l10n.timerPause : l10n.timerStart,
-                  icon: Icon(_isRunning ? Icons.pause : Icons.play_arrow),
-                  variant: _isRunning
-                      ? PixelButtonVariant.danger
-                      : PixelButtonVariant.primary,
-                  onPressed: _togglePomodoro,
-                ),
-                if (_pomodoroSeconds < _initialSeconds)
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: _completePomodoroSession,
-                      child: Text(l10n.timerFinishNow),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 16),
-          Text(
-            l10n.healthSection,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 6),
-
-          // --- Hydration (CON) ---
-          PixelFrame(
-            borderColor: waterGoalMet ? AppTheme.emberGold : null,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _header(
-                  '${l10n.hydrationTitle} · ${game.attributeCode(Attribute.constitution)}',
-                  Attribute.constitution,
-                  trailing: Text(
-                    l10n.hydrationProgress(
-                      waterCups,
-                      waterGoal,
-                      waterCups * XpRules.waterCupMl,
-                    ),
-                    style: display.style(
-                      18,
-                      color: waterGoalMet ? AppTheme.emberGold : conColor,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  l10n.hydrationSubtitle,
-                  style: const TextStyle(
-                    color: AppTheme.dullSilver,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                SegmentedBar(
-                  value: waterGoal > 0
-                      ? (waterCups / waterGoal).clamp(0.0, 1.0)
-                      : 0.0,
-                  segments: waterGoal.clamp(4, 16),
-                  color: waterGoalMet ? AppTheme.emberGold : conColor,
-                  height: 10,
-                ),
-                if (waterGoalMet) ...[
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      const PixelIcon(
-                        PixelIcons.check,
-                        size: 14,
-                        color: AppTheme.emberGold,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        l10n.hydrationGoalMetBadge,
-                        style: display.style(16, color: AppTheme.emberGold),
-                      ),
-                    ],
-                  ),
-                ],
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    InkWell(
-                      key: const Key('water_minus_btn'),
-                      onTap: waterCups > 0
-                          ? () => _changeWater(-1, waterGoal)
-                          : null,
-                      child: Container(
-                        width: 44,
-                        height: 42,
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: AppTheme.ironBorder,
-                            width: 2,
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.remove,
-                          size: 18,
-                          color: waterCups > 0
-                              ? AppTheme.ashWhite
-                              : AppTheme.forgedSteel,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: PixelButton(
-                        key: const Key('water_add_btn'),
-                        label: l10n.hydrationAddCup,
-                        variant: PixelButtonVariant.secondary,
-                        icon: PixelIcon(
-                          PixelIcons.plus,
-                          size: 14,
-                          color: conColor,
-                        ),
-                        onPressed: waterCups < XpRules.waterMaxDailyCups
-                            ? () => _changeWater(1, waterGoal)
-                            : null,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 10),
-
-          // --- Nutrition / Diet Check-in (CON) ---
-          PixelFrame(
-            borderColor: dietAdherence != null ? AppTheme.emberGold : null,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _header(
-                  '${l10n.dietTitle} · ${game.attributeCode(Attribute.constitution)}',
-                  Attribute.constitution,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  l10n.dietSubtitle,
-                  style: const TextStyle(
-                    color: AppTheme.dullSilver,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                if (dietAdherence != null)
-                  Row(
-                    children: [
-                      const PixelIcon(
-                        PixelIcons.check,
-                        size: 16,
-                        color: AppTheme.emberGold,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          dietAdherence == DietAdherence.onTrack
-                              ? l10n.dietDoneOnTrack
-                              : l10n.dietDonePartial,
-                          style: display.style(18, color: AppTheme.emberGold),
-                        ),
-                      ),
-                    ],
-                  )
-                else
-                  Row(
-                    children: [
-                      Expanded(
-                        child: PixelButton(
-                          key: const Key('diet_on_track_btn'),
-                          label: l10n.dietOnTrackButton,
-                          variant: PixelButtonVariant.primary,
-                          onPressed: () => _logDiet(DietAdherence.onTrack),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: PixelButton(
-                          key: const Key('diet_partial_btn'),
-                          label: l10n.dietPartialButton,
-                          variant: PixelButtonVariant.secondary,
-                          onPressed: () => _logDiet(DietAdherence.partial),
-                        ),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 10),
-
-          // --- Sleep (CON) ---
-          PixelFrame(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _header(
-                  '${l10n.sleepTitle} · ${game.attributeCode(Attribute.constitution)}',
-                  Attribute.constitution,
-                  trailing: Text(
-                    l10n.hoursValue(_hoursSlept.toStringAsFixed(1)),
-                    style: display.style(24, color: conColor),
-                  ),
-                ),
-                if (lastSleep != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    l10n.sleepLoggedToday(lastSleep.toStringAsFixed(1)),
-                    style: const TextStyle(
-                      color: AppTheme.emberGold,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-                Slider(
-                  value: _hoursSlept,
-                  min: 4.0,
-                  max: 12.0,
-                  divisions: 16,
-                  activeColor: conColor,
-                  thumbColor: conColor,
-                  onChanged: (val) => setState(() => _hoursSlept = val),
-                ),
-                PixelButton(
-                  label: l10n.sleepLog,
-                  variant: PixelButtonVariant.secondary,
-                  onPressed: _logSleep,
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 16),
-          Text(
-            l10n.activitiesCatalogSection,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 8),
-
-          // --- Attribute Filter Bar ---
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _FilterChip(
-                  label: l10n.pickerAll,
-                  selected: _selectedAttribute == null,
-                  color: AppTheme.emberGold,
-                  onTap: () => setState(() => _selectedAttribute = null),
-                ),
-                for (final attr in ActivityCatalog.catalogAttributes) ...[
-                  const SizedBox(width: 6),
-                  _FilterChip(
-                    key: Key('filter_${attr.name}'),
-                    label:
-                        '${game.attributeCode(attr)} · ${game.attributeName(attr)}',
-                    selected: _selectedAttribute == attr,
-                    color: AppTheme.attributeColor(attr),
-                    onTap: () => setState(() => _selectedAttribute = attr),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          // --- Catalog Activity Cards ---
-          for (final activity in catalogActivities) ...[
-            _CatalogActivityCard(
-              activity: activity,
-              onSelectMinutes: (m) => _logCatalogActivity(activity, m),
-            ),
-            const SizedBox(height: 10),
-          ],
-
-          const SizedBox(height: 4),
-          PixelButton(
-            key: const Key('open_custom_activity_btn'),
-            label: l10n.activitiesCustomButton,
-            icon: const PixelIcon(
-              PixelIcons.plus,
-              size: 14,
-              color: AppTheme.obsidianBlack,
-            ),
-            onPressed: _openCustomActivitySheet,
-          ),
-          const SizedBox(height: 16),
-        ],
+    return ListView(
+      padding: const EdgeInsets.all(12),
+      children: [
+      Text(
+        l10n.activitiesCatalogSection,
+        style: Theme.of(context).textTheme.titleLarge,
       ),
+      const SizedBox(height: 8),
+
+      // --- Attribute Filter Bar ---
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            _FilterChip(
+              label: l10n.pickerAll,
+              selected: _selectedAttribute == null,
+              color: AppTheme.emberGold,
+              onTap: () => setState(() => _selectedAttribute = null),
+            ),
+            for (final attr in ActivityCatalog.catalogAttributes) ...[
+              const SizedBox(width: 6),
+              _FilterChip(
+                key: Key('filter_${attr.name}'),
+                label:
+                    '${game.attributeCode(attr)} · ${game.attributeName(attr)}',
+                selected: _selectedAttribute == attr,
+                color: AppTheme.attributeColor(attr),
+                onTap: () => setState(() => _selectedAttribute = attr),
+              ),
+            ],
+          ],
+        ),
+      ),
+      const SizedBox(height: 10),
+
+      // --- Catalog Activity Cards ---
+      for (final activity in catalogActivities) ...[
+        _CatalogActivityCard(
+          activity: activity,
+          onSelectMinutes: (m) => _logCatalogActivity(activity, m),
+        ),
+        const SizedBox(height: 10),
+      ],
+
+      const SizedBox(height: 4),
+      PixelButton(
+        key: const Key('open_custom_activity_btn'),
+        label: l10n.activitiesCustomButton,
+        icon: const PixelIcon(
+          PixelIcons.plus,
+          size: 14,
+          color: AppTheme.obsidianBlack,
+        ),
+        onPressed: _openCustomActivitySheet,
+      ),
+      ],
     );
   }
 }

@@ -28,15 +28,15 @@ class StoryModeView extends ConsumerStatefulWidget {
     required this.char,
     required this.hero,
     required this.testerEnabled,
-    required this.onBackToHub,
-    required this.onStartStoryCombat,
+    required this.onStoryCombat,
   });
 
   final CharacterState char;
   final HeroProfile hero;
   final bool testerEnabled;
-  final VoidCallback onBackToHub;
-  final ValueChanged<StoryCombatSpec> onStartStoryCombat;
+
+  /// Plays the fight and returns it decided, or `null` if it was not finished.
+  final Future<CombatEncounter?> Function(StoryCombatSpec spec) onStoryCombat;
 
   @override
   ConsumerState<StoryModeView> createState() => _StoryModeViewState();
@@ -132,45 +132,41 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
     });
   }
 
-  Future<void> _consumeCombatOutcomeIfPending(
-    StoryArcState arc,
-    StoryHabitDigest habits,
-  ) async {
-    final pending = ref.read(storyPendingCombatOutcomeProvider);
-    if (pending == null || _loading) return;
-    // Clear provider immediately after current frame so it isn't re-consumed.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        ref.read(storyPendingCombatOutcomeProvider.notifier).clear();
-      }
-    });
-
-    _loading = true;
-    final narrator = ref.read(storyNarratorProvider);
-    final outcomeScene = await narrator.narrateCombatOutcome(
-      context: _buildContext(arc, habits),
-      combat: pending.spec,
-      finishedEncounter: pending.encounter,
-    );
-    final wonBoss = pending.spec.tier == StoryCombatTier.legendary &&
-        pending.encounter.status == CombatStatus.victory;
-    await ref.read(storyRepositoryProvider).recordChapterBeat(
-          currentArc: arc,
-          locationName: outcomeScene.locationName,
-          playerAction: pending.spec.reason,
-          narration: outcomeScene.narration,
-          triggerType: outcomeScene.triggerType,
-          outcomeSummary: outcomeScene.memorySummary,
-          memorySummary: outcomeScene.memorySummary,
-          markBossDefeated: wonBoss,
-        );
-    if (!mounted) return;
-    setState(() {
-      _scene = outcomeScene;
-      _lastSkillCheck = null;
-      _lastSkillRoll = null;
-      _loading = false;
-    });
+  /// Plays [spec] and has the narrator tell its aftermath.
+  Future<void> _playStoryCombat(StoryCombatSpec spec) async {
+    final encounter = await widget.onStoryCombat(spec);
+    if (encounter == null || !mounted) return;
+    setState(() => _loading = true);
+    try {
+      // Read again: the beat that led to the fight already changed the arc.
+      final repo = ref.read(storyRepositoryProvider);
+      final (:arc, :habits) = await repo.getOrSyncWeeklyArc();
+      if (!mounted) return;
+      final outcomeScene = await ref.read(storyNarratorProvider).narrateCombatOutcome(
+            context: _buildContext(arc, habits),
+            combat: spec,
+            finishedEncounter: encounter,
+          );
+      await repo.recordChapterBeat(
+        currentArc: arc,
+        locationName: outcomeScene.locationName,
+        playerAction: spec.reason,
+        narration: outcomeScene.narration,
+        triggerType: outcomeScene.triggerType,
+        outcomeSummary: outcomeScene.memorySummary,
+        memorySummary: outcomeScene.memorySummary,
+        markBossDefeated: spec.tier == StoryCombatTier.legendary &&
+            encounter.status == CombatStatus.victory,
+      );
+      if (!mounted) return;
+      setState(() {
+        _scene = outcomeScene;
+        _lastSkillCheck = null;
+        _lastSkillRoll = null;
+      });
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   Future<void> _submitAction({
@@ -228,7 +224,7 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
           _lastSkillRoll = null;
           _loading = false;
         });
-        widget.onStartStoryCombat(response.combatTrigger!);
+        await _playStoryCombat(response.combatTrigger!);
         return;
       }
 
@@ -339,7 +335,7 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
 
     if (afterCheck.triggerType == StoryTriggerType.combatTrigger &&
         afterCheck.combatTrigger != null) {
-      widget.onStartStoryCombat(afterCheck.combatTrigger!);
+      await _playStoryCombat(afterCheck.combatTrigger!);
     }
   }
 
@@ -463,7 +459,6 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
             0;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _consumeCombatOutcomeIfPending(arc, habits);
       _ensureOpeningScene(arc, habits);
     });
 
@@ -481,12 +476,6 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
             // --- Top Navigation & Chronicle Log -----------------------------
             Row(
               children: [
-                TextButton.icon(
-                  key: const Key('story_back_to_hub_btn'),
-                  onPressed: widget.onBackToHub,
-                  icon: const Icon(Icons.arrow_back, size: 18),
-                  label: Text(l10n.combatBackToHub),
-                ),
                 const Spacer(),
                 PixelFrame(
                   key: const Key('story_chronicle_btn'),
@@ -598,7 +587,7 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
                     label: l10n.storyChallengeWeeklyBoss,
                     onPressed: _loading
                         ? null
-                        : () => widget.onStartStoryCombat(
+                        : () => _playStoryCombat(
                               StoryCombatSpec(
                                 tier: StoryCombatTier.legendary,
                                 opponentId: boss.id,

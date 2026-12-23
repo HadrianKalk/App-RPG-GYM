@@ -3,8 +3,8 @@ import 'package:app/data/database.dart';
 import 'package:app/data/repositories/hero_repository.dart';
 import 'package:app/data/repositories/providers.dart';
 import 'package:app/data/seed/exercise_seed.dart';
+import 'package:app/features/activities/presentation/activities_screen.dart';
 import 'package:app/features/workout/application/active_workout_controller.dart';
-import 'package:app/features/workout/presentation/workout_screen.dart';
 import 'package:app/l10n/l10n.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -84,7 +84,7 @@ void main() {
             locale: Locale('pt'),
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: WorkoutScreen(),
+            home: ActivitiesScreen(),
           ),
         ),
       );
@@ -101,7 +101,7 @@ void main() {
       expect(find.byKey(const Key('workout_minimize_btn')), findsOneWidget);
       expect(find.textContaining('82.5'), findsOneWidget);
 
-      // Minimize back to WorkoutScreen without losing the active workout!
+      // Minimize back to the training group without losing the active workout!
       await tester.tap(find.byKey(const Key('workout_minimize_btn')));
       await settle(tester);
       expect(find.byKey(const Key('active_workout_resume_card')), findsOneWidget);

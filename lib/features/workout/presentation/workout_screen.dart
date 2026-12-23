@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme.dart';
-import '../../../app/ui/game_app_bar.dart';
 import '../../../app/ui/pixel_button.dart';
 import '../../../app/ui/pixel_border.dart';
 import '../../../app/ui/pixel_frame.dart';
@@ -17,9 +16,10 @@ import 'active_workout_screen.dart';
 import 'routine_editor_screen.dart';
 import 'workout_format.dart';
 
-/// Workout hub: empty workout, starter templates and the user's routines.
-class WorkoutScreen extends ConsumerWidget {
-  const WorkoutScreen({super.key});
+/// Training group of the Activities tab: empty workout, history, starter
+/// templates and the user's routines.
+class WorkoutSection extends ConsumerWidget {
+  const WorkoutSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,92 +40,89 @@ class WorkoutScreen extends ConsumerWidget {
       return null;
     }
 
-    return Scaffold(
-      appBar: GameAppBar(title: l10n.workoutTitle),
-      body: ListView(
-        padding: const EdgeInsets.all(12),
-        children: [
-          if (activeSession != null) ...[
-            _ResumeWorkoutBanner(
-              session: activeSession,
-              onResume: () => resumeWorkout(
-                context,
-                activeSession,
-                routine: resolveRoutine(activeSession.routineId),
-              ),
-              onDiscard: () => _confirmDiscardActive(context, ref, activeSession),
+    return ListView(
+      padding: const EdgeInsets.all(12),
+      children: [
+        if (activeSession != null) ...[
+          _ResumeWorkoutBanner(
+            session: activeSession,
+            onResume: () => resumeWorkout(
+              context,
+              activeSession,
+              routine: resolveRoutine(activeSession.routineId),
             ),
-            const SizedBox(height: 12),
-          ],
-          PixelFrame(
-            highlight: true,
-            color: AppTheme.darkBlood,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+            onDiscard: () => _confirmDiscardActive(context, ref, activeSession),
+          ),
+          const SizedBox(height: 12),
+        ],
+        PixelFrame(
+          highlight: true,
+          color: AppTheme.darkBlood,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const PixelIcon(PixelIcons.flame, size: 26, color: AppTheme.emberGold),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(l10n.workoutForgeTitle, style: display.style(28))),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(l10n.workoutForgeBody, style: const TextStyle(color: AppTheme.ashWhite, fontSize: 13)),
+              const SizedBox(height: 14),
+              PixelButton(
+                label: l10n.workoutStartEmpty,
+                icon: const Icon(Icons.play_arrow),
+                onPressed: () => startWorkout(context, ref, title: l10n.workoutDefaultTitle),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        PixelFrame(
+          onTap: () => Navigator.of(context, rootNavigator: true).push(
+            MaterialPageRoute(builder: (_) => const HistoryScreen()),
+          ),
+          child: Row(
+            children: [
+              const PixelIcon(PixelIcons.trophy, size: 24, color: AppTheme.emberGold),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const PixelIcon(PixelIcons.flame, size: 26, color: AppTheme.emberGold),
-                    const SizedBox(width: 10),
-                    Expanded(child: Text(l10n.workoutForgeTitle, style: display.style(28))),
+                    Text(l10n.historyOpen, style: display.style(21)),
+                    Text(l10n.historyOpenSubtitle, style: const TextStyle(color: AppTheme.dullSilver, fontSize: 12)),
                   ],
                 ),
-                const SizedBox(height: 6),
-                Text(l10n.workoutForgeBody, style: const TextStyle(color: AppTheme.ashWhite, fontSize: 13)),
-                const SizedBox(height: 14),
-                PixelButton(
-                  label: l10n.workoutStartEmpty,
-                  icon: const Icon(Icons.play_arrow),
-                  onPressed: () => startWorkout(context, ref, title: l10n.workoutDefaultTitle),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          PixelFrame(
-            onTap: () => Navigator.of(context, rootNavigator: true).push(
-              MaterialPageRoute(builder: (_) => const HistoryScreen()),
-            ),
-            child: Row(
-              children: [
-                const PixelIcon(PixelIcons.trophy, size: 24, color: AppTheme.emberGold),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l10n.historyOpen, style: display.style(21)),
-                      Text(l10n.historyOpenSubtitle, style: const TextStyle(color: AppTheme.dullSilver, fontSize: 12)),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.chevron_right, color: AppTheme.emberGold, size: 28),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          _SectionHeader(
-            title: l10n.routinesMine,
-            action: TextButton.icon(
-              icon: const PixelIcon(PixelIcons.plus, size: 14, color: AppTheme.emberGold),
-              label: Text(l10n.routinesNew),
-              onPressed: () => Navigator.of(context, rootNavigator: true).push(
-                MaterialPageRoute(builder: (_) => const RoutineEditorScreen()),
               ),
+              const Icon(Icons.chevron_right, color: AppTheme.emberGold, size: 28),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        _SectionHeader(
+          title: l10n.routinesMine,
+          action: TextButton.icon(
+            icon: const PixelIcon(PixelIcons.plus, size: 14, color: AppTheme.emberGold),
+            label: Text(l10n.routinesNew),
+            onPressed: () => Navigator.of(context, rootNavigator: true).push(
+              MaterialPageRoute(builder: (_) => const RoutineEditorScreen()),
             ),
           ),
-          customAsync.when(
-            data: (routines) => routines.isEmpty
-                ? PixelFrame(child: Text(l10n.routinesEmpty, style: const TextStyle(color: AppTheme.dullSilver, fontSize: 13)))
-                : Column(children: [for (final r in routines) _RoutineCard(routine: r)]),
-            loading: () => const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator())),
-            error: (e, _) => Text(l10n.loadError('$e')),
-          ),
-          const SizedBox(height: 14),
-          _SectionHeader(title: l10n.routinesTemplates),
-          for (final t in templates) _RoutineCard(routine: t),
-        ],
-      ),
+        ),
+        customAsync.when(
+          data: (routines) => routines.isEmpty
+              ? PixelFrame(child: Text(l10n.routinesEmpty, style: const TextStyle(color: AppTheme.dullSilver, fontSize: 13)))
+              : Column(children: [for (final r in routines) _RoutineCard(routine: r)]),
+          loading: () => const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator())),
+          error: (e, _) => Text(l10n.loadError('$e')),
+        ),
+        const SizedBox(height: 14),
+        _SectionHeader(title: l10n.routinesTemplates),
+        for (final t in templates) _RoutineCard(routine: t),
+      ],
     );
   }
 }

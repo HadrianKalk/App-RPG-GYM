@@ -54,9 +54,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navHero => 'Hero';
 
   @override
-  String get navWorkout => 'Workout';
-
-  @override
   String get navActivities => 'Activities';
 
   @override
@@ -165,9 +162,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get workoutTitle => 'Workout';
-
-  @override
   String get workoutForgeTitle => 'Forge the Body';
 
   @override
@@ -255,9 +249,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timerFinishNow => 'Finish now';
 
   @override
-  String get healthSection => 'Rest & Health';
-
-  @override
   String get sleepTitle => 'Restful Sleep';
 
   @override
@@ -334,7 +325,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get questHintWisdom => 'Advances by logging meditation.';
 
   @override
-  String get questHintCharisma => 'Charisma logging is coming soon.';
+  String get questHintCharisma =>
+      'Advances with Charisma activities in Habits.';
 
   @override
   String get settingsLanguage => 'Language';
@@ -1162,16 +1154,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get combatBackToHub => 'Back to Modes';
 
   @override
-  String get combatModeStoryTitle => 'Story Mode · Forge Chronicles';
-
-  @override
-  String get combatModeStoryBadge => 'PHASE 2 · PLAYABLE';
-
-  @override
-  String get combatModeStoryDescription =>
-      'Dark narrative campaign guided by the Game Master. Your choices, your origin, and the real level of your 6 attributes will unlock unique paths, dialogues, and trials.';
-
-  @override
   String get combatModeDuelsTitle => 'Duel Arena (1v1)';
 
   @override
@@ -1513,9 +1495,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get combatModeStoryEnterButton => 'Enter Chronicles of the Forge';
-
-  @override
   String get combatModeLegendaryTitle => 'Weekly Legendary Bosses (18)';
 
   @override
@@ -1664,4 +1643,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storyAiRetryButton => 'Retry AI';
+
+  @override
+  String get navStory => 'Story';
+
+  @override
+  String get storyTitle => 'Forge Chronicles';
+
+  @override
+  String get storyCombatContinue => 'Continue the story';
+
+  @override
+  String get activitySectionTraining => 'Workout';
+
+  @override
+  String get activitySectionHealth => 'Health';
+
+  @override
+  String get activitySectionFocus => 'Focus';
+
+  @override
+  String get activitySectionHabits => 'Habits';
 }

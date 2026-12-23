@@ -1,7 +1,11 @@
+import 'package:app/core/game/hero_profile.dart';
 import 'package:app/data/database.dart';
+import 'package:app/data/repositories/hero_repository.dart';
 import 'package:app/data/repositories/providers.dart';
+import 'package:app/features/activities/presentation/activities_screen.dart';
 import 'package:app/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:app/features/settings/data/settings_providers.dart';
+import 'package:app/features/workout/presentation/workout_screen.dart';
 import 'package:app/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -87,6 +91,42 @@ void main() {
     expect(find.byType(OnboardingScreen), findsNothing);
     expect(find.text('Guts'), findsOneWidget);
     expect(find.textContaining('Ex-Soldado'), findsOneWidget);
+    await disposeApp(tester, db);
+  });
+
+  testWidgets('tabs: training lives in activities and quests open the right group', (tester) async {
+    final db = await pumpApp(tester);
+    await tester.runAsync(
+      () => HeroRepository(db).createHero(
+        name: 'Guts',
+        form: HeroForm.masculine,
+        origin: HeroOrigin.soldier,
+      ),
+    );
+    await settle(tester);
+
+    for (final label in ['Herói', 'Atividades', 'História', 'Missões', 'Combate']) {
+      expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
+    }
+
+    await tester.tap(find.bySemanticsLabel('Atividades'));
+    await settle(tester);
+    expect(find.byType(WorkoutSection), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('section_focus')));
+    await settle(tester);
+    expect(find.text('25:00'), findsOneWidget);
+
+    // Every quest links to a group of the activities tab.
+    await tester.tap(find.bySemanticsLabel('Missões'));
+    await settle(tester);
+    await tester.tap(find.text('Ir').first);
+    await settle(tester);
+    expect(find.byType(ActivitiesScreen), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('História'));
+    await settle(tester);
+    expect(find.byKey(const Key('story_scene_card')), findsOneWidget);
     await disposeApp(tester, db);
   });
 

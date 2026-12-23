@@ -7,6 +7,7 @@ import 'package:app/data/repositories/character_repository.dart';
 import 'package:app/data/repositories/hero_repository.dart';
 import 'package:app/data/repositories/providers.dart';
 import 'package:app/features/arena/presentation/arena_screen.dart';
+import 'package:app/features/story/presentation/story_screen.dart';
 import 'package:app/l10n/l10n.dart';
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
@@ -78,15 +79,12 @@ void main() {
             locale: Locale('pt'),
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: ArenaScreen(),
+            home: StoryScreen(),
           ),
         ),
       );
       await settle(tester);
 
-      // Enter Story Mode from the top Combat Hub card.
-      await tester.tap(find.byKey(const Key('combat_mode_story_btn')));
-      await settle(tester);
       expect(find.byKey(const Key('story_scene_card')), findsOneWidget);
       expect(find.byKey(const Key('story_challenge_boss_btn')), findsOneWidget);
 
@@ -126,7 +124,7 @@ void main() {
       final headlineText =
           tester.widget<Text>(find.byKey(const Key('d20_outcome_headline'))).data;
       final charInsp = ProviderScope.containerOf(
-        tester.element(find.byType(ArenaScreen)),
+        tester.element(find.byType(StoryScreen)),
       ).read(characterStreamProvider).value?.inspirationCount;
       expect(natText, '2', reason: 'headline=$headlineText insp=$charInsp');
       expect(charInsp, greaterThan(0), reason: 'headline=$headlineText nat=$natText');
@@ -138,7 +136,7 @@ void main() {
 
       // After failure, Inspiration re-roll button is shown -> spend Inspiration to re-roll 20.
       ProviderScope.containerOf(
-        tester.element(find.byType(ArenaScreen)),
+        tester.element(find.byType(StoryScreen)),
       ).read(testerModeProvider.notifier).setForcedD20(20);
       final rerollBtn = find.byKey(const Key('story_reroll_inspiration_btn'));
       await tester.scrollUntilVisible(
@@ -188,6 +186,72 @@ void main() {
       await settle(tester);
       expect(find.textContaining('Diário de Crônicas'), findsOneWidget);
       expect(find.textContaining('persuadir o guarda'), findsWidgets);
+
+      await disposeApp(tester, db);
+    },
+  );
+
+  testWidgets(
+    'a story fight opens over the story, cannot be left half-way and is narrated',
+    (tester) async {
+      final db = await seedHeroDb(tester);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [databaseProvider.overrideWithValue(db)],
+          child: const MaterialApp(
+            locale: Locale('pt'),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: StoryScreen(),
+          ),
+        ),
+      );
+      await settle(tester);
+
+      await tester.tap(find.byKey(const Key('story_challenge_boss_btn')));
+      await settle(tester);
+      expect(find.byKey(const Key('combat_stage_widget')), findsOneWidget);
+
+      // The system back button does not skip the consequences.
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(find.byKey(const Key('combat_stage_widget')), findsOneWidget);
+
+      // Fight until somebody falls.
+      final leave = find.byKey(const Key('combat_back_to_arena_btn'));
+      final strike = find.byKey(const Key('combat_action_basic'));
+      final list = find.byType(Scrollable).first;
+      for (var turn = 0; turn < 40; turn++) {
+        // The list is lazy: the buttons only exist once scrolled to.
+        for (var i = 0;
+            i < 10 && strike.evaluate().isEmpty && leave.evaluate().isEmpty;
+            i++) {
+          await tester.drag(list, const Offset(0, -200));
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        if (leave.evaluate().isNotEmpty) break;
+        await tester.ensureVisible(strike);
+        await tester.pump();
+        await tester.tap(strike);
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.tap(find.byKey(const Key('d20_dialog_tap_area')));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 700));
+        await tester.pump();
+        await tester.tap(find.byKey(const Key('d20_dialog_continue_hint')));
+        await settle(tester);
+      }
+      await tester.ensureVisible(leave);
+      await tester.pump();
+      await tester.tap(leave);
+      await settle(tester);
+
+      // Back in the story, with the aftermath in the chronicle.
+      expect(find.byKey(const Key('combat_stage_widget')), findsNothing);
+      expect(find.byKey(const Key('story_scene_card')), findsOneWidget);
+      final chapters = await tester.runAsync(() => db.select(db.storyChapters).get());
+      expect(chapters, hasLength(1));
+      expect(tester.takeException(), isNull);
 
       await disposeApp(tester, db);
     },

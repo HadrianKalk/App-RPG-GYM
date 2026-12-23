@@ -12,7 +12,6 @@
   "plusMinutes": "+{minutes} min",
   "loadError": "Failed to load: {error}",
   "navHero": "Hero",
-  "navWorkout": "Workout",
   "navActivities": "Activities",
   "navQuests": "Quests",
   "characterExperience": "Experience",
@@ -42,7 +41,6 @@
   "nameErrorEmpty": "Every hero needs a name.",
   "nameErrorTooShort": "Name too short.",
   "nameErrorTooLong": "Maximum of {max} characters.",
-  "workoutTitle": "Workout",
   "workoutForgeTitle": "Forge the Body",
   "workoutForgeBody": "Every set feeds Strength, Dexterity and Constitution. Personal Records grant instant bonus XP.",
   "workoutStartEmpty": "Start empty workout",
@@ -71,7 +69,6 @@
   "timerStart": "Start",
   "timerPause": "Pause",
   "timerFinishNow": "Finish now",
-  "healthSection": "Rest & Health",
   "sleepTitle": "Restful Sleep",
   "hoursValue": "{hours} h",
   "sleepLog": "Log last night's sleep",
@@ -93,7 +90,7 @@
   "questHintConstitution": "Advances with cardio in a workout or 8h+ of sleep.",
   "questHintIntelligence": "Advances with Pomodoro sessions.",
   "questHintWisdom": "Advances by logging meditation.",
-  "questHintCharisma": "Charisma logging is coming soon.",
+  "questHintCharisma": "Advances with Charisma activities in Habits.",
   "settingsLanguage": "Language",
   "languageSystem": "Device default",
   "settingsFont": "Font style",
@@ -302,9 +299,6 @@
   "combatHubTitle": "Combat Hub",
   "combatHubSubtitle": "Put your real-world attributes to the test in duels, tournaments, and dungeons (zero XP — prestige rewards).",
   "combatBackToHub": "Back to Modes",
-  "combatModeStoryTitle": "Story Mode · Forge Chronicles",
-  "combatModeStoryBadge": "PHASE 2 · PLAYABLE",
-  "combatModeStoryDescription": "Dark narrative campaign guided by the Game Master. Your choices, your origin, and the real level of your 6 attributes will unlock unique paths, dialogues, and trials.",
   "combatModeDuelsTitle": "Duel Arena (1v1)",
   "combatModeDuelsDescription": "Tactical turn-based 1v1 duels against Forge champions. Roll d20 + your primary attribute against the enemy's Armor Class (AC), unleash your class skill, and claim exclusive titles and cosmetics.",
   "combatModeDuelsButton": "Enter 1v1 Arena",
@@ -445,7 +439,6 @@
       "dmg": { "type": "int" }
     }
   },
-  "combatModeStoryEnterButton": "Enter Chronicles of the Forge",
   "combatModeLegendaryTitle": "Weekly Legendary Bosses (18)",
   "combatModeLegendaryBadge": "18 BOSSES · 0 XP",
   "combatModeLegendaryDescription": "Face this week's Legendary Sovereign with unique D&D 5e mechanics. Real-world workouts and habits weaken the boss. Enable Tester Mode to spar all 18!",
@@ -523,5 +516,12 @@
       "reason": { "type": "String" }
     }
   },
-  "storyAiRetryButton": "Retry AI"
+  "storyAiRetryButton": "Retry AI",
+  "navStory": "Story",
+  "storyTitle": "Forge Chronicles",
+  "storyCombatContinue": "Continue the story",
+  "activitySectionTraining": "Workout",
+  "activitySectionHealth": "Health",
+  "activitySectionFocus": "Focus",
+  "activitySectionHabits": "Habits"
 }

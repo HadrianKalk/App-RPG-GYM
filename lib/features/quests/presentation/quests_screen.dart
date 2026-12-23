@@ -12,6 +12,7 @@ import '../../../core/game/attributes.dart';
 import '../../../data/database.dart';
 import '../../../data/repositories/providers.dart';
 import '../../../l10n/l10n.dart';
+import '../../activities/presentation/activity_section.dart';
 
 /// Today's three quests. Progress is automatic (fed by workouts and
 /// activities); this screen only displays it.
@@ -135,13 +136,13 @@ class _QuestHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final (String hint, String? route) = switch (attribute) {
-      Attribute.strength => (l10n.questHintStrength, '/workout'),
-      Attribute.dexterity => (l10n.questHintDexterity, '/workout'),
-      Attribute.constitution => (l10n.questHintConstitution, '/activities'),
-      Attribute.intelligence => (l10n.questHintIntelligence, '/activities'),
-      Attribute.wisdom => (l10n.questHintWisdom, '/activities'),
-      Attribute.charisma => (l10n.questHintCharisma, null),
+    final hint = switch (attribute) {
+      Attribute.strength => l10n.questHintStrength,
+      Attribute.dexterity => l10n.questHintDexterity,
+      Attribute.constitution => l10n.questHintConstitution,
+      Attribute.intelligence => l10n.questHintIntelligence,
+      Attribute.wisdom => l10n.questHintWisdom,
+      Attribute.charisma => l10n.questHintCharisma,
     };
 
     return Row(
@@ -149,8 +150,10 @@ class _QuestHint extends StatelessWidget {
         const Icon(Icons.auto_mode, size: 14, color: AppTheme.darkAsh),
         const SizedBox(width: 6),
         Expanded(child: Text(hint, style: const TextStyle(color: AppTheme.darkAsh, fontSize: 12))),
-        if (route != null)
-          TextButton(onPressed: () => context.go(route), child: Text(l10n.commonGo)),
+        TextButton(
+          onPressed: () => context.go(ActivitySection.forAttribute(attribute).location),
+          child: Text(l10n.commonGo),
+        ),
       ],
     );
   }

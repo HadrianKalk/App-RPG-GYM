@@ -167,12 +167,6 @@ abstract class AppLocalizations {
   /// **'Herói'**
   String get navHero;
 
-  /// No description provided for @navWorkout.
-  ///
-  /// In pt, this message translates to:
-  /// **'Treino'**
-  String get navWorkout;
-
   /// No description provided for @navActivities.
   ///
   /// In pt, this message translates to:
@@ -347,12 +341,6 @@ abstract class AppLocalizations {
   /// **'Máximo de {max} caracteres.'**
   String nameErrorTooLong(int max);
 
-  /// No description provided for @workoutTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Treino'**
-  String get workoutTitle;
-
   /// No description provided for @workoutForgeTitle.
   ///
   /// In pt, this message translates to:
@@ -521,12 +509,6 @@ abstract class AppLocalizations {
   /// **'Concluir agora'**
   String get timerFinishNow;
 
-  /// No description provided for @healthSection.
-  ///
-  /// In pt, this message translates to:
-  /// **'Descanso & Saúde'**
-  String get healthSection;
-
   /// No description provided for @sleepTitle.
   ///
   /// In pt, this message translates to:
@@ -656,7 +638,7 @@ abstract class AppLocalizations {
   /// No description provided for @questHintCharisma.
   ///
   /// In pt, this message translates to:
-  /// **'Registro de Carisma chega em breve.'**
+  /// **'Avança com atividades de Carisma em Hábitos.'**
   String get questHintCharisma;
 
   /// No description provided for @settingsLanguage.
@@ -1907,24 +1889,6 @@ abstract class AppLocalizations {
   /// **'Voltar aos Modos'**
   String get combatBackToHub;
 
-  /// No description provided for @combatModeStoryTitle.
-  ///
-  /// In pt, this message translates to:
-  /// **'Modo História · Crônicas da Forja'**
-  String get combatModeStoryTitle;
-
-  /// No description provided for @combatModeStoryBadge.
-  ///
-  /// In pt, this message translates to:
-  /// **'FASE 2 · JOGÁVEL'**
-  String get combatModeStoryBadge;
-
-  /// No description provided for @combatModeStoryDescription.
-  ///
-  /// In pt, this message translates to:
-  /// **'Campanha narrativa sombria conduzida pelo Mestre de Jogo. Suas escolhas, sua origem e o nível real dos seus 6 atributos abrirão caminhos, diálogos e provações únicas.'**
-  String get combatModeStoryDescription;
-
   /// No description provided for @combatModeDuelsTitle.
   ///
   /// In pt, this message translates to:
@@ -2479,12 +2443,6 @@ abstract class AppLocalizations {
   /// **'T{turn}: Surto Lendário! O chefe desencadeou {dmg} de dano massivo!'**
   String combatLogLegendarySurge(int turn, int dmg);
 
-  /// No description provided for @combatModeStoryEnterButton.
-  ///
-  /// In pt, this message translates to:
-  /// **'Entrar nas Crônicas da Forja'**
-  String get combatModeStoryEnterButton;
-
   /// No description provided for @combatModeLegendaryTitle.
   ///
   /// In pt, this message translates to:
@@ -2742,6 +2700,48 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Tentar IA'**
   String get storyAiRetryButton;
+
+  /// No description provided for @navStory.
+  ///
+  /// In pt, this message translates to:
+  /// **'História'**
+  String get navStory;
+
+  /// No description provided for @storyTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Crônicas da Forja'**
+  String get storyTitle;
+
+  /// No description provided for @storyCombatContinue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Continuar a história'**
+  String get storyCombatContinue;
+
+  /// No description provided for @activitySectionTraining.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treino'**
+  String get activitySectionTraining;
+
+  /// No description provided for @activitySectionHealth.
+  ///
+  /// In pt, this message translates to:
+  /// **'Saúde'**
+  String get activitySectionHealth;
+
+  /// No description provided for @activitySectionFocus.
+  ///
+  /// In pt, this message translates to:
+  /// **'Foco'**
+  String get activitySectionFocus;
+
+  /// No description provided for @activitySectionHabits.
+  ///
+  /// In pt, this message translates to:
+  /// **'Hábitos'**
+  String get activitySectionHabits;
 }
 
 class _AppLocalizationsDelegate

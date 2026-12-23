@@ -82,8 +82,9 @@ lib/app/ui/         kit pixel: PixelFrame, PixelButton, SegmentedBar, PixelTag,
                     PixelIcon(s), PixelSprite, PixelNavBar, GameAppBar
 lib/core/game/      motor de jogo (Dart puro, só ids — sem textos)
 lib/data/           Drift (SQLite), seed/catálogo de exercícios, repositories, providers
-lib/features/<x>/   telas e lógica de cada feature (character, workout,
-                    activities, quests, onboarding, settings)
+lib/features/<x>/   telas e lógica de cada feature (character, activities,
+                    workout [grupo de activities], story, quests, arena,
+                    onboarding, settings)
 lib/l10n/arb/       textos de interface (app_pt.arb = modelo, app_en.arb)
 lib/l10n/content/   conteúdo de jogo traduzido (mapas por idioma, chaves estáveis)
 lib/l10n/generated/ gerado pelo `flutter gen-l10n` (commitado)

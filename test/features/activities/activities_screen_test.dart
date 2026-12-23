@@ -52,6 +52,11 @@ void main() {
     final db = await pumpActivities(tester);
     await settle(tester);
 
+    // Training is the first group; health sits next to it.
+    expect(find.text('Forjar o Corpo'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('section_health')));
+    await settle(tester);
+
     expect(find.textContaining('0/8 copos'), findsOneWidget);
     await tester.tap(find.byKey(const Key('water_add_btn')));
     await settle(tester);
@@ -91,6 +96,8 @@ void main() {
 
   testWidgets('logs a Charisma catalog activity and a custom activity', (tester) async {
     final db = await pumpActivities(tester);
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('section_habits')));
     await settle(tester);
 
     final oratoryBtn = find.byKey(const Key('act_oratory_20'));

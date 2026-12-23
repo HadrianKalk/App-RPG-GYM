@@ -3,6 +3,24 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-23 — Claude Code — Treino dentro de Atividades e aba História
+- Barra: Herói · Atividades · História · Missões · Combate (decisão #57).
+- Atividades agora tem grupos (`ActivitySection`): Treino, Saúde, Foco e
+  Hábitos. `WorkoutScreen` virou `WorkoutSection`; `PixelSectionBar` é a barra
+  de grupos reutilizável. O endereço guarda o grupo
+  (`/activities?section=health`) e o antigo `/workout` redireciona.
+- O "Ir" das missões abre o grupo certo; a de Carisma também ganhou o botão e o
+  texto antigo ("chega em breve") foi corrigido.
+- Aba História (`StoryScreen`) com ícone próprio (`PixelIcons.grimoire`). A luta
+  da história abre `ArenaScreen(storyCombat: …)` por cima e devolve o resultado;
+  `storyPendingCombatOutcomeProvider` foi removido. Não dá para sair no meio da
+  luta pelo voltar do aparelho.
+- Corrigido: equipar a recompensa ao vencer uma luta da história descartava o
+  resultado, e o narrador nunca contava a vitória.
+- 159 testes; conferido no navegador. Não testado em Android/iOS/Windows.
+- **Proposta, não implementada:** `docs/design/mundo-do-jogador.md` (mundo
+  persistente, Marcas, consequências). Aguarda cinco decisões do usuário.
+
 ## 2026-12-23 — Claude Code — Atualização das bibliotecas
 - Riverpod 2.6 → 3.5, go_router 14.8 → 18.2, drift 2.35 → 2.36, material_ui
   1.11 → 1.14, cupertino_icons 1 → 2 e dependências indiretas.

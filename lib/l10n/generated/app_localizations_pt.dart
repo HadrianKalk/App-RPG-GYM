@@ -54,9 +54,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get navHero => 'Herói';
 
   @override
-  String get navWorkout => 'Treino';
-
-  @override
   String get navActivities => 'Atividades';
 
   @override
@@ -166,9 +163,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get workoutTitle => 'Treino';
-
-  @override
   String get workoutForgeTitle => 'Forjar o Corpo';
 
   @override
@@ -256,9 +250,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get timerFinishNow => 'Concluir agora';
 
   @override
-  String get healthSection => 'Descanso & Saúde';
-
-  @override
   String get sleepTitle => 'Sono Reparador';
 
   @override
@@ -335,7 +326,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get questHintWisdom => 'Avança registrando meditação.';
 
   @override
-  String get questHintCharisma => 'Registro de Carisma chega em breve.';
+  String get questHintCharisma =>
+      'Avança com atividades de Carisma em Hábitos.';
 
   @override
   String get settingsLanguage => 'Idioma';
@@ -1166,16 +1158,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get combatBackToHub => 'Voltar aos Modos';
 
   @override
-  String get combatModeStoryTitle => 'Modo História · Crônicas da Forja';
-
-  @override
-  String get combatModeStoryBadge => 'FASE 2 · JOGÁVEL';
-
-  @override
-  String get combatModeStoryDescription =>
-      'Campanha narrativa sombria conduzida pelo Mestre de Jogo. Suas escolhas, sua origem e o nível real dos seus 6 atributos abrirão caminhos, diálogos e provações únicas.';
-
-  @override
   String get combatModeDuelsTitle => 'Arena de Duelos (1v1)';
 
   @override
@@ -1519,9 +1501,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get combatModeStoryEnterButton => 'Entrar nas Crônicas da Forja';
-
-  @override
   String get combatModeLegendaryTitle => 'Chefes Semanais Lendários (18)';
 
   @override
@@ -1670,4 +1649,25 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get storyAiRetryButton => 'Tentar IA';
+
+  @override
+  String get navStory => 'História';
+
+  @override
+  String get storyTitle => 'Crônicas da Forja';
+
+  @override
+  String get storyCombatContinue => 'Continuar a história';
+
+  @override
+  String get activitySectionTraining => 'Treino';
+
+  @override
+  String get activitySectionHealth => 'Saúde';
+
+  @override
+  String get activitySectionFocus => 'Foco';
+
+  @override
+  String get activitySectionHabits => 'Hábitos';
 }

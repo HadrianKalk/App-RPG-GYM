@@ -2,10 +2,10 @@
 
 _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
 
-**Última atualização:** 2026-12-23 (Claude Code) — arte lateral 3/4 de 64 px em todo o app e 18 chefes originais (Flagelos).
+**Última atualização:** 2026-12-23 (Claude Code) — Treino dentro de Atividades, aba História e proposta do mundo do jogador.
 
 ## Fase atual
-**Fase 2 (Mundo Vivo, 18 Chefes Lendários & Narrador IA) concluída!** Pronto para testes de campanha com IA ao vivo ou iniciar a **Fase 3**.
+**Fase 2 (Mundo Vivo, 18 Chefes Lendários & Narrador IA) concluída!** Próximo passo: fechar o escopo do **mundo do jogador** (`docs/design/mundo-do-jogador.md`, proposta aguardando cinco decisões) e implementar a etapa 1.
 
 ## Fase 2 — Mundo Vivo, Inimigos Lendários & Narrador IA
 - [x] **Etapa 7A — Backup JSON + 18 Chefes Lendários + Motor de História & `StoryNarrator` Offline:**
@@ -41,12 +41,13 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
   livro-razão de XP (incluindo `inspirationSpend`), missões.
 - Telas (5 abas na `PixelNavBar`):
   1. **Herói** (ficha limpa, seletor de classe desbloqueada, títulos e cosméticos);
-  2. **Treino** (estilo Hevy, timer de descanso, botão "?" de execução);
-  3. **Atividades** (Pomodoro, hidratação, nutrição, sono, catálogo e atividade personalizada);
+  2. **Atividades** em grupos: **Treino** (estilo Hevy, timer de descanso, botão
+     "?" de execução), **Saúde** (hidratação, nutrição, sono), **Foco** (Pomodoro)
+     e **Hábitos** (catálogo e atividade personalizada);
+  3. **História** (`StoryScreen`: campanha narrada, d20, Diário de Crônicas);
   4. **Missões** (3 missões diárias determinísticas + Inspiração);
-  5. **Combate** (`ArenaScreen`: Central de Combate com retângulos de seleção para
-     **Modo História** bloqueado no topo, **Arena 1v1**, **Torneios**,
-     **Masmorras / Dungeons**, **dado d20 animado** e **Painel de Tester**).
+  5. **Combate** (`ArenaScreen`: **Arena 1v1**, **Torneios**, **Masmorras**,
+     **Chefes Semanais**, **dado d20 animado** e **Painel de Tester**).
 - **Modo Tester / Sandbox (`TesterPanelSheet`):** edição ao vivo dos 6 atributos
   (8–30), presets rápidos, fichas infinitas e forçar rolagem `20` ou `1` no d20
   sem tocar no `xp_ledger`.
@@ -57,7 +58,7 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
   (`D20RollDialog`: toque para rolar, queda quicando, giro e revelação) +
   síntese procedural WAV offline (`WavSynth` + `SoundService`) com toggle nas
   Configurações.
-- 157 testes passando; `flutter analyze` limpo.
+- 159 testes passando; `flutter analyze` limpo.
 
 ## Fechamento da Fase 1 (concluído)
 - [x] Criação do herói (onboarding).

@@ -5,13 +5,14 @@ import 'package:go_router/go_router.dart';
 import '../core/game/hero_profile.dart';
 import '../data/repositories/providers.dart';
 import '../features/activities/presentation/activities_screen.dart';
+import '../features/activities/presentation/activity_section.dart';
 import '../features/arena/presentation/arena_screen.dart';
 import '../features/character/presentation/character_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/quests/presentation/quests_screen.dart';
 import '../features/settings/presentation/credits_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
-import '../features/workout/presentation/workout_screen.dart';
+import '../features/story/presentation/story_screen.dart';
 import '../l10n/l10n.dart';
 import 'ui/pixel_icon.dart';
 import 'ui/pixel_nav_bar.dart';
@@ -58,13 +59,27 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: 'credits', builder: (context, state) => const CreditsScreen()),
         ],
       ),
+      // Address used before training moved into Activities.
+      GoRoute(path: '/workout', redirect: (_, _) => ActivitySection.training.location),
       // Main tabs keep their own navigation stacks.
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => ScaffoldWithNavBar(navigationShell: shell),
         branches: [
           _tab('/character', const CharacterScreen()),
-          _tab('/workout', const WorkoutScreen()),
-          _tab('/activities', const ActivitiesScreen()),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: ActivitySection.path,
+                pageBuilder: (context, state) => NoTransitionPage(
+                  child: ActivitiesScreen(
+                    section: ActivitySection.fromName(state.uri.queryParameters['section']),
+                    onSectionChanged: (section) => context.go(section.location),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          _tab('/story', const StoryScreen()),
           _tab('/quests', const QuestsScreen()),
           _tab('/combat', const ArenaScreen()),
         ],
@@ -96,8 +111,8 @@ class ScaffoldWithNavBar extends StatelessWidget {
         ),
         items: [
           PixelNavItem(icon: PixelIcons.helm, label: l10n.navHero),
-          PixelNavItem(icon: PixelIcons.dumbbell, label: l10n.navWorkout),
-          PixelNavItem(icon: PixelIcons.hourglass, label: l10n.navActivities),
+          PixelNavItem(icon: PixelIcons.dumbbell, label: l10n.navActivities),
+          PixelNavItem(icon: PixelIcons.grimoire, label: l10n.navStory),
           PixelNavItem(icon: PixelIcons.scroll, label: l10n.navQuests),
           PixelNavItem(icon: PixelIcons.swords, label: l10n.navCombat),
         ],

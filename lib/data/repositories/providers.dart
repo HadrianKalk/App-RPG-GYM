@@ -13,7 +13,6 @@ import 'history_repository.dart';
 import 'combat_repository.dart';
 import 'story_repository.dart';
 import '../../core/game/attributes.dart';
-import '../../core/game/combat.dart';
 import '../../core/game/routine.dart';
 import '../../core/game/hero_profile.dart';
 import '../../core/game/story.dart';
@@ -308,26 +307,3 @@ final storyNarratorProvider = Provider<StoryNarrator>((ref) {
   }
   return const TemplateStoryNarrator();
 });
-
-/// A finished combat that was started by the story, with its original spec.
-typedef StoryCombatOutcome = ({
-  StoryCombatSpec spec,
-  CombatEncounter encounter,
-});
-
-/// Carries a finished Story-triggered combat encounter back to StoryModeView.
-final storyPendingCombatOutcomeProvider =
-    NotifierProvider<StoryPendingCombatOutcomeNotifier, StoryCombatOutcome?>(
-      StoryPendingCombatOutcomeNotifier.new,
-    );
-
-class StoryPendingCombatOutcomeNotifier extends Notifier<StoryCombatOutcome?> {
-  @override
-  StoryCombatOutcome? build() => null;
-
-  /// Stores the fight the story still has to narrate.
-  void deliver(StoryCombatOutcome outcome) => state = outcome;
-
-  /// Clears it once the story has taken it.
-  void clear() => state = null;
-}

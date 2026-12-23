@@ -15,7 +15,6 @@ import '../../../core/audio/sound_service.dart';
 import '../../../core/game/attributes.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/hero_appearance.dart';
-import '../../../core/game/hero_profile.dart';
 import '../../../core/game/legendary_bosses.dart';
 import '../../../core/game/story.dart';
 import '../../../data/repositories/character_repository.dart';
@@ -23,20 +22,23 @@ import '../../../data/repositories/combat_repository.dart';
 import '../../../data/repositories/providers.dart';
 import '../../../l10n/l10n.dart';
 import '../../settings/presentation/tester_panel_sheet.dart';
-import '../../story/presentation/story_mode_view.dart';
 import 'combat_stage_widget.dart';
 import 'stage_backdrop.dart';
 import 'd20_roll_dialog.dart';
 import 'd20_roller_widget.dart';
 
 /// Sub-modes selectable from the Combat Hub.
-enum CombatHubMode { story, duels, tournaments, dungeons, legendary }
+enum CombatHubMode { duels, tournaments, dungeons, legendary }
 
 /// Dedicated Combat Tab: Combat Hub with Mode Selection rectangles (Story Mode
 /// at top, 1v1 Duels, Tournaments, Dungeons, and 18 Weekly Legendary Bosses),
 /// animated D20 combat, and quick access to the Tester Mode sandbox.
 class ArenaScreen extends ConsumerStatefulWidget {
-  const ArenaScreen({super.key});
+  const ArenaScreen({super.key, this.storyCombat});
+
+  /// When set, the screen only plays this Story fight and pops with the
+  /// decided [CombatEncounter].
+  final StoryCombatSpec? storyCombat;
 
   @override
   ConsumerState<ArenaScreen> createState() => _ArenaScreenState();
@@ -53,7 +55,6 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
   CombatEncounter? _encounter;
   TournamentRun? _tournamentRun;
   DungeonRun? _dungeonRun;
-  StoryCombatSpec? _activeStoryCombat;
   bool _firstUnlockOnLastVictory = false;
   bool _busy = false;
   int _rollAnimationCounter = 0;
@@ -104,7 +105,6 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
         setState(() {
           _tournamentRun = null;
           _dungeonRun = null;
-          _activeStoryCombat = null;
           _encounter = started;
           _firstUnlockOnLastVictory = false;
         });
@@ -143,7 +143,6 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
         setState(() {
           _tournamentRun = null;
           _dungeonRun = null;
-          _activeStoryCombat = null;
           _encounter = started;
           _firstUnlockOnLastVictory = false;
         });
@@ -151,21 +150,6 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-  }
-
-  void _startStoryCombat(StoryCombatSpec spec, CharacterState char) {
-    final started = StoryEngine.startStoryCombat(
-      hero: _buildHeroStats(char),
-      spec: spec,
-      availableInspiration: char.inspirationCount,
-    );
-    setState(() {
-      _tournamentRun = null;
-      _dungeonRun = null;
-      _activeStoryCombat = spec;
-      _encounter = started;
-      _firstUnlockOnLastVictory = false;
-    });
   }
 
   Future<void> _startTournament(
@@ -457,6 +441,10 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
     await heroRepo.setEquippedTitle(reward.titleId);
     await heroRepo.setEquippedCosmetic(reward.cosmeticId);
     if (mounted) {
+      if (widget.storyCombat != null) {
+        Navigator.of(context).pop(_encounter);
+        return;
+      }
       setState(() {
         _encounter = null;
         _tournamentRun = null;
@@ -476,8 +464,20 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
     final char = charAsync.value;
     final arena = arenaAsync.value;
 
-    return Scaffold(
-      appBar: GameAppBar(title: l10n.combatHubTitle),
+    final storyCombat = widget.storyCombat;
+    if (storyCombat != null && char != null) {
+      // Starts once: later rebuilds keep the running fight.
+      _encounter ??= StoryEngine.startStoryCombat(
+        hero: _buildHeroStats(char),
+        spec: storyCombat,
+        availableInspiration: char.inspirationCount,
+      );
+    }
+
+    final scaffold = Scaffold(
+      appBar: storyCombat == null
+          ? GameAppBar(title: l10n.combatHubTitle)
+          : AppBar(title: Text(l10n.storyTitle), automaticallyImplyLeading: false),
       body: Builder(
         builder: (context) {
           if (charAsync.hasError && char == null) {
@@ -520,41 +520,20 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
                 onAction: _executeAction,
                 onNextTournamentRound: _advanceTournamentRound,
                 onEquipReward: () => _equipReward(_encounter!.opponent.reward),
+                backLabel: storyCombat == null
+                    ? l10n.combatBackToArena
+                    : l10n.storyCombatContinue,
                 onBackToRoster: () {
-                  final finished = _encounter;
-                  final storySpec = _activeStoryCombat;
-                  if (storySpec != null &&
-                      finished != null &&
-                      finished.status != CombatStatus.ongoing) {
-                    ref.read(storyPendingCombatOutcomeProvider.notifier).deliver((
-                      spec: storySpec,
-                      encounter: finished,
-                    ));
+                  if (widget.storyCombat != null) {
+                    Navigator.of(context).pop(_encounter);
+                    return;
                   }
                   setState(() {
                     _encounter = null;
                     _tournamentRun = null;
                     _dungeonRun = null;
-                    _activeStoryCombat = null;
                   });
                 },
-              );
-            }
-
-            if (_selectedMode == CombatHubMode.story) {
-              final effectiveHero = hero ??
-                  HeroProfile(
-                    name: l10n.navHero,
-                    form: HeroForm.masculine,
-                    origin: HeroOrigin.soldier,
-                    createdAt: DateTime.now(),
-                  );
-              return StoryModeView(
-                char: char,
-                hero: effectiveHero,
-                testerEnabled: tester.enabled,
-                onBackToHub: () => setState(() => _selectedMode = null),
-                onStartStoryCombat: (spec) => _startStoryCombat(spec, char),
               );
             }
 
@@ -600,15 +579,22 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
         },
       ),
     );
+    if (storyCombat == null) return scaffold;
+    // A story fight has consequences, so it cannot be left half-way.
+    return PopScope(
+      canPop: _encounter != null && _encounter!.status != CombatStatus.ongoing,
+      child: scaffold,
+    );
   }
 }
 
 /// Top-level Combat Hub presenting the Mode Selection rectangles:
-/// 1. Story Mode (top, highlighted, live Phase 2)
-/// 2. 1v1 Duel Arena
-/// 3. Forge Tournaments (Gauntlet)
-/// 4. Deep Dungeons
-/// 5. Weekly Legendary Bosses (18)
+/// 1. 1v1 Duel Arena
+/// 2. Forge Tournaments (Gauntlet)
+/// 3. Deep Dungeons
+/// 4. Weekly Legendary Bosses (18)
+///
+/// The campaign has its own tab (`StoryScreen`).
 class _CombatHubView extends StatelessWidget {
   const _CombatHubView({
     required this.arena,
@@ -738,58 +724,7 @@ class _CombatHubView extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        // --- 1. STORY MODE (Top, Emphasized, Live Phase 2) -------------------
-        PixelFrame(
-          key: const Key('combat_mode_story_card'),
-          highlight: true,
-          color: AppTheme.darkBlood,
-          onTap: () => onSelectMode(CombatHubMode.story),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const PixelIcon(
-                    PixelIcons.scroll,
-                    size: 26,
-                    color: AppTheme.emberGold,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      l10n.combatModeStoryTitle,
-                      style: display.style(26, color: AppTheme.emberGold),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  PixelTag(
-                    text: l10n.combatModeStoryBadge,
-                    color: AppTheme.emberGold,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                l10n.combatModeStoryDescription,
-                style: const TextStyle(
-                  color: AppTheme.ashWhite,
-                  fontSize: 12,
-                  height: 1.35,
-                ),
-              ),
-              const SizedBox(height: 10),
-              PixelButton(
-                key: const Key('combat_mode_story_btn'),
-                label: l10n.combatModeStoryEnterButton,
-                onPressed: () => onSelectMode(CombatHubMode.story),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-
-        // --- 2. DUEL ARENA (1v1) -------------------------------------------
+        // --- 1. DUEL ARENA (1v1) -------------------------------------------
         PixelFrame(
           key: const Key('combat_mode_duels_card'),
           onTap: () => onSelectMode(CombatHubMode.duels),
@@ -839,7 +774,7 @@ class _CombatHubView extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        // --- 3. FORGE TOURNAMENTS (Gauntlet) -------------------------------
+        // --- 2. FORGE TOURNAMENTS (Gauntlet) -------------------------------
         PixelFrame(
           key: const Key('combat_mode_tournaments_card'),
           onTap: () => onSelectMode(CombatHubMode.tournaments),
@@ -890,7 +825,7 @@ class _CombatHubView extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        // --- 4. DEEP DUNGEONS (Exploration + 6-Attribute D20 Checks) -------
+        // --- 3. DEEP DUNGEONS (Exploration + 6-Attribute D20 Checks) -------
         PixelFrame(
           key: const Key('combat_mode_dungeons_card'),
           onTap: () => onSelectMode(CombatHubMode.dungeons),
@@ -941,7 +876,7 @@ class _CombatHubView extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        // --- 5. WEEKLY LEGENDARY BOSSES (18) --------------------------------
+        // --- 4. WEEKLY LEGENDARY BOSSES (18) --------------------------------
         PixelFrame(
           key: const Key('combat_mode_legendary_card'),
           onTap: () => onSelectMode(CombatHubMode.legendary),
@@ -1789,6 +1724,7 @@ class _ActiveCombatView extends StatelessWidget {
     required this.onNextTournamentRound,
     required this.onEquipReward,
     required this.onBackToRoster,
+    required this.backLabel,
   });
 
   final CombatEncounter encounter;
@@ -1804,6 +1740,9 @@ class _ActiveCombatView extends StatelessWidget {
   final VoidCallback onNextTournamentRound;
   final VoidCallback onEquipReward;
   final VoidCallback onBackToRoster;
+
+  /// Text of the button that leaves a finished fight.
+  final String backLabel;
 
   String _intentText(BuildContext context, EnemyIntent intent) {
     final l10n = context.l10n;
@@ -2198,7 +2137,7 @@ class _ActiveCombatView extends StatelessWidget {
                 const SizedBox(height: 8),
                 PixelButton(
                   key: const Key('combat_back_to_arena_btn'),
-                  label: l10n.combatBackToArena,
+                  label: backLabel,
                   variant: PixelButtonVariant.secondary,
                   onPressed: busy ? null : onBackToRoster,
                 ),
@@ -2226,7 +2165,7 @@ class _ActiveCombatView extends StatelessWidget {
                 const SizedBox(height: 12),
                 PixelButton(
                   key: const Key('combat_back_to_arena_btn'),
-                  label: l10n.combatBackToArena,
+                  label: backLabel,
                   onPressed: busy ? null : onBackToRoster,
                 ),
               ],
