@@ -1,7 +1,12 @@
+import '../../../core/game/attributes.dart';
 import '../../../core/game/class_resolver.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/hero_profile.dart';
 import '../../../core/game/story.dart';
+import '../../../core/game/world/world_catalog.dart';
+import '../../../core/game/world/world_engine.dart';
+import '../../../core/game/world/world_proposal.dart';
+import '../../../core/game/world/world_state.dart';
 
 /// Read-only context handed to any [StoryNarrator] (offline or AI).
 ///
@@ -16,6 +21,9 @@ final class StoryNarrationContext {
     required this.heroStats,
     required this.arc,
     required this.habits,
+    this.world = const WorldState(),
+    this.intensity = StoryIntensity.brutal,
+    this.previousNarration,
     this.playerInput,
     this.selectedChoice,
   });
@@ -28,11 +36,34 @@ final class StoryNarrationContext {
   final StoryArcState arc;
   final StoryHabitDigest habits;
 
+  /// The player's world as this turn starts.
+  final WorldState world;
+  final StoryIntensity intensity;
+
+  /// Text of the scene the player is leaving, if any.
+  final String? previousNarration;
+
   /// Free-text action typed by the player (e.g. "I confront the hooded figure").
   final String? playerInput;
 
   /// Choice button tapped by the player, if they chose a preset option.
   final StoryChoiceOption? selectedChoice;
+
+  /// Same turn, after the narrator told [text] and asked for a roll.
+  StoryNarrationContext continuedBy(String text) => StoryNarrationContext(
+        languageCode: languageCode,
+        heroProfile: heroProfile,
+        heroLevel: heroLevel,
+        effectiveClass: effectiveClass,
+        heroStats: heroStats,
+        arc: arc,
+        habits: habits,
+        world: world,
+        intensity: intensity,
+        previousNarration: [?previousNarration, text].join('\n\n'),
+        playerInput: playerInput,
+        selectedChoice: selectedChoice,
+      );
 }
 
 /// Structured output returned by a [StoryNarrator] for a scene turn.
@@ -45,7 +76,7 @@ final class StorySceneResponse {
     this.skillCheck,
     this.combatTrigger,
     this.placeVisited,
-    this.npcUpdate,
+    this.world = const WorldProposal(),
     this.memorySummary,
     this.isAiGenerated = false,
     this.fallbackReason,
@@ -59,8 +90,81 @@ final class StorySceneResponse {
   final StorySkillCheckSpec? skillCheck;
   final StoryCombatSpec? combatTrigger;
   final String? placeVisited;
-  final StoryNpcMemory? npcUpdate;
+
+  /// What the narrator says changed. The engine decides its weight.
+  final WorldProposal world;
   final String? memorySummary;
+
+  /// Fight that must be played before the story goes on.
+  StoryCombatSpec? get pendingFight =>
+      triggerType == StoryTriggerType.combatTrigger ? combatTrigger : null;
+
+  /// Rebuilds a scene stored by [toSaved], so the player resumes where they
+  /// stopped without asking the narrator again.
+  factory StorySceneResponse.fromSaved(Map<String, dynamic> json) {
+    T? pick<T extends Enum>(List<T> values, Object? name) => values.asNameMap()[name];
+    final fight = json['fight'] as Map<String, dynamic>?;
+    return StorySceneResponse(
+      narration: json['narration'] as String? ?? '',
+      locationName: json['locationName'] as String? ?? '',
+      triggerType: fight == null
+          ? StoryTriggerType.narrative
+          : StoryTriggerType.combatTrigger,
+      combatTrigger: fight == null
+          ? null
+          : StoryCombatSpec(
+              tier: pick(StoryCombatTier.values, fight['tier']) ?? StoryCombatTier.normal,
+              opponentId: fight['opponentId'] as String,
+              weaknessStacks: fight['weaknessStacks'] as int,
+              reason: fight['reason'] as String,
+            ),
+      isAiGenerated: json['isAiGenerated'] == true,
+      choices: [
+        for (final c in (json['choices'] as List? ?? const []).cast<Map<String, dynamic>>())
+          StoryChoiceOption(
+            id: c['id'] as String,
+            label: c['label'] as String,
+            actionPrompt: c['actionPrompt'] as String,
+            triggerType: pick(StoryTriggerType.values, c['triggerType']) ??
+                StoryTriggerType.narrative,
+            attribute: pick(Attribute.values, c['attribute']),
+            difficulty: pick(StoryCheckDifficulty.values, c['difficulty']),
+            intent: pick(CheckIntent.values, c['intent']) ?? CheckIntent.other,
+            combatTier: pick(StoryCombatTier.values, c['combatTier']),
+            opponentId: c['opponentId'] as String?,
+          ),
+      ],
+    );
+  }
+
+  /// What is needed to show this scene again. Its effects are already saved.
+  Map<String, dynamic> toSaved(String weekKey) => {
+        'weekKey': weekKey,
+        'narration': narration,
+        'locationName': locationName,
+        'isAiGenerated': isAiGenerated,
+        if (pendingFight case final fight?)
+          'fight': {
+            'tier': fight.tier.name,
+            'opponentId': fight.opponentId,
+            'weaknessStacks': fight.weaknessStacks,
+            'reason': fight.reason,
+          },
+        'choices': [
+          for (final c in choices)
+            {
+              'id': c.id,
+              'label': c.label,
+              'actionPrompt': c.actionPrompt,
+              'triggerType': c.triggerType.name,
+              'attribute': c.attribute?.name,
+              'difficulty': c.difficulty?.name,
+              'intent': c.intent.name,
+              'combatTier': c.combatTier?.name,
+              'opponentId': c.opponentId,
+            },
+        ],
+      };
 
   /// True when authored by the live AI Game Master; false for offline templates.
   final bool isAiGenerated;
@@ -73,33 +177,40 @@ final class StorySceneResponse {
   final bool aiRefused;
 
   /// Returns a copy carrying [reason] (used when annotating offline fallbacks).
-  StorySceneResponse withFallbackReason(String reason) => StorySceneResponse(
-        narration: narration,
-        locationName: locationName,
-        triggerType: triggerType,
-        choices: choices,
-        skillCheck: skillCheck,
-        combatTrigger: combatTrigger,
-        placeVisited: placeVisited,
-        npcUpdate: npcUpdate,
-        memorySummary: memorySummary,
-        isAiGenerated: isAiGenerated,
-        fallbackReason: reason,
-      );
+  StorySceneResponse withFallbackReason(String reason) =>
+      _copy(fallbackReason: reason);
 
   /// Returns a copy marked as refused by the AI.
-  StorySceneResponse asRefused() => StorySceneResponse(
+  StorySceneResponse asRefused() => _copy(aiRefused: true);
+
+  /// Returns a copy that asks for no roll, nor for a fight unless [keepFight].
+  /// Used once the outcome of the turn is already decided.
+  StorySceneResponse settled({required bool keepFight}) =>
+      switch (triggerType) {
+        StoryTriggerType.skillCheck => _copy(triggerType: StoryTriggerType.narrative),
+        StoryTriggerType.combatTrigger when !keepFight =>
+          _copy(triggerType: StoryTriggerType.narrative),
+        _ => this,
+      };
+
+  StorySceneResponse _copy({
+    StoryTriggerType? triggerType,
+    String? fallbackReason,
+    bool? aiRefused,
+  }) =>
+      StorySceneResponse(
         narration: narration,
         locationName: locationName,
-        triggerType: triggerType,
+        triggerType: triggerType ?? this.triggerType,
         choices: choices,
-        skillCheck: skillCheck,
-        combatTrigger: combatTrigger,
+        skillCheck: triggerType == null ? skillCheck : null,
+        combatTrigger: triggerType == null ? combatTrigger : null,
         placeVisited: placeVisited,
-        npcUpdate: npcUpdate,
+        world: world,
         memorySummary: memorySummary,
         isAiGenerated: isAiGenerated,
-        aiRefused: true,
+        fallbackReason: fallbackReason ?? this.fallbackReason,
+        aiRefused: aiRefused ?? this.aiRefused,
       );
 }
 
@@ -112,7 +223,7 @@ abstract interface class StoryNarrator {
   Future<StorySceneResponse> narrateSkillCheckOutcome({
     required StoryNarrationContext context,
     required StorySkillCheckSpec check,
-    required D20RollResult roll,
+    required StoryCheckResult result,
     required bool usedInspirationReroll,
   });
 

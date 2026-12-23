@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'attributes.dart';
 import 'combat.dart';
 import 'legendary_bosses.dart';
+import 'world/world_catalog.dart';
 
 /// Product access tier controlling Story Mode turn quotas.
 ///
@@ -33,6 +34,9 @@ final class StoryQuotaPolicy {
     return math.max(0, freeDailyTurnLimit - turnsUsedToday);
   }
 }
+
+/// How raw the narration may be (player setting).
+enum StoryIntensity { grim, brutal }
 
 /// Type of engine action requested by the Story Narrator on a scene turn.
 enum StoryTriggerType {
@@ -64,6 +68,7 @@ final class StoryChoiceOption {
     required this.triggerType,
     this.attribute,
     this.difficulty,
+    this.intent = CheckIntent.other,
     this.combatTier,
     this.opponentId,
   });
@@ -74,6 +79,7 @@ final class StoryChoiceOption {
   final StoryTriggerType triggerType;
   final Attribute? attribute;
   final StoryCheckDifficulty? difficulty;
+  final CheckIntent intent;
   final StoryCombatTier? combatTier;
   final String? opponentId;
 }
@@ -85,12 +91,16 @@ final class StorySkillCheckSpec {
     required this.difficulty,
     required this.difficultyClass,
     required this.reason,
+    this.intent = CheckIntent.other,
   });
 
   final Attribute attribute;
   final StoryCheckDifficulty difficulty;
   final int difficultyClass;
   final String reason;
+
+  /// Lets the hero's Marks help or hinder the roll.
+  final CheckIntent intent;
 }
 
 /// Engine-owned parameters to launch a live 16-bit combat encounter from Story Mode.
@@ -360,49 +370,6 @@ abstract final class StoryEngine {
       bossDefeated: false,
       memory: existing?.memory ?? const CampaignMemory(),
     );
-  }
-
-  /// Resolves a Story Mode `1d20 + attributeModifier + proficiencyBonus` check.
-  static D20RollResult resolveSkillCheck({
-    required CombatStats hero,
-    required Attribute attribute,
-    required int difficultyClass,
-    int? forcedD20,
-    math.Random? random,
-  }) {
-    final nat = forcedD20 ?? CombatEngine.rollD20(random);
-    return CombatEngine.resolveD20Check(
-      hero: hero,
-      attribute: attribute,
-      targetNumber: difficultyClass,
-      naturalRoll: nat,
-    );
-  }
-
-  /// Spends 1 real-world Inspiration to re-roll a Story Mode D20 check.
-  ///
-  /// Returns `(roll, spentInspiration)`. If `availableInspiration <= 0`, does not
-  /// consume Inspiration and returns `spentInspiration = false`.
-  static ({D20RollResult roll, bool spentInspiration}) rerollWithInspiration({
-    required CombatStats hero,
-    required Attribute attribute,
-    required int difficultyClass,
-    required int availableInspiration,
-    required D20RollResult previousRoll,
-    int? forcedD20,
-    math.Random? random,
-  }) {
-    if (availableInspiration <= 0) {
-      return (roll: previousRoll, spentInspiration: false);
-    }
-    final next = resolveSkillCheck(
-      hero: hero,
-      attribute: attribute,
-      difficultyClass: difficultyClass,
-      forcedD20: forcedD20,
-      random: random,
-    );
-    return (roll: next, spentInspiration: true);
   }
 
   /// Instantiates a live [CombatEncounter] triggered directly by a Story beat.

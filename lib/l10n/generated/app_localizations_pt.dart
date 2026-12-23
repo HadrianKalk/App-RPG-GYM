@@ -1687,4 +1687,88 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aiRefusedConfirm => 'Entendi';
+
+  @override
+  String get storyGradeDisaster => '1 NATURAL! DESASTRE';
+
+  @override
+  String get storyGradeFailure => 'Falha';
+
+  @override
+  String get storyGradeCostlySuccess => 'Sucesso, com um preço';
+
+  @override
+  String get storyGradeSuccess => 'Sucesso';
+
+  @override
+  String get storyGradeTriumph => '20 NATURAL! TRIUNFO';
+
+  @override
+  String get storyCheckMark => 'Marca';
+
+  @override
+  String storyCheckOtherDie(int roll) {
+    return 'o outro dado deu $roll';
+  }
+
+  @override
+  String get storyCheckAdvantage =>
+      'VANTAGEM: sua fama ajuda (2 dados, vale o maior)';
+
+  @override
+  String get storyCheckDisadvantage =>
+      'DESVANTAGEM: sua fama pesa (2 dados, vale o menor)';
+
+  @override
+  String get storyCheckContinue => 'Toque para ver o que acontece';
+
+  @override
+  String get storyCheckAccept => 'Aceitar o resultado';
+
+  @override
+  String get storyFightButton => 'Entrar na luta';
+
+  @override
+  String storyChangeMark(String name) {
+    return 'Nova Marca: $name';
+  }
+
+  @override
+  String storyChangeMood(String name, String mood) {
+    return '$name $mood';
+  }
+
+  @override
+  String storyChangeDied(String name) {
+    return '$name morreu';
+  }
+
+  @override
+  String storyChangeSecret(String note) {
+    return 'Descobriram um segredo seu: $note';
+  }
+
+  @override
+  String storyChangeRegion(String region, String status) {
+    return '$region: $status';
+  }
+
+  @override
+  String storyChangeWound(int penalty, String attribute) {
+    return 'Ferida: −$penalty em $attribute até você se recuperar';
+  }
+
+  @override
+  String get settingsIntensity => 'Intensidade da história';
+
+  @override
+  String get settingsIntensityHint =>
+      'Vale para as cenas narradas pela IA. O sexo nunca é explícito.';
+
+  @override
+  String get intensityGrim => 'Sombrio: a crueldade existe, mas é só sugerida';
+
+  @override
+  String get intensityBrutal =>
+      'Brutal: violência e horror descritos sem filtro';
 }

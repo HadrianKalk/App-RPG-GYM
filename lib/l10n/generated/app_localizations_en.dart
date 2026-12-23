@@ -1681,4 +1681,88 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiRefusedConfirm => 'Got it';
+
+  @override
+  String get storyGradeDisaster => 'NATURAL 1! DISASTER';
+
+  @override
+  String get storyGradeFailure => 'Failure';
+
+  @override
+  String get storyGradeCostlySuccess => 'Success, at a price';
+
+  @override
+  String get storyGradeSuccess => 'Success';
+
+  @override
+  String get storyGradeTriumph => 'NATURAL 20! TRIUMPH';
+
+  @override
+  String get storyCheckMark => 'Mark';
+
+  @override
+  String storyCheckOtherDie(int roll) {
+    return 'the other die was $roll';
+  }
+
+  @override
+  String get storyCheckAdvantage =>
+      'ADVANTAGE: your fame helps (2 dice, keep the highest)';
+
+  @override
+  String get storyCheckDisadvantage =>
+      'DISADVANTAGE: your fame weighs on you (2 dice, keep the lowest)';
+
+  @override
+  String get storyCheckContinue => 'Tap to see what happens';
+
+  @override
+  String get storyCheckAccept => 'Accept the result';
+
+  @override
+  String get storyFightButton => 'Enter the fight';
+
+  @override
+  String storyChangeMark(String name) {
+    return 'New Mark: $name';
+  }
+
+  @override
+  String storyChangeMood(String name, String mood) {
+    return '$name $mood';
+  }
+
+  @override
+  String storyChangeDied(String name) {
+    return '$name is dead';
+  }
+
+  @override
+  String storyChangeSecret(String note) {
+    return 'One of your secrets is out: $note';
+  }
+
+  @override
+  String storyChangeRegion(String region, String status) {
+    return '$region: $status';
+  }
+
+  @override
+  String storyChangeWound(int penalty, String attribute) {
+    return 'Wound: −$penalty $attribute until you recover';
+  }
+
+  @override
+  String get settingsIntensity => 'Story intensity';
+
+  @override
+  String get settingsIntensityHint =>
+      'Applies to scenes told by the AI. Sex is never explicit.';
+
+  @override
+  String get intensityGrim => 'Grim: cruelty is real, but only suggested';
+
+  @override
+  String get intensityBrutal =>
+      'Brutal: violence and horror told without a filter';
 }

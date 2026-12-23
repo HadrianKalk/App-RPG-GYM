@@ -1,3 +1,4 @@
+import 'package:app/core/game/story.dart';
 import 'package:app/features/settings/data/settings_providers.dart';
 import 'package:app/features/settings/data/settings_repository.dart';
 import 'package:app/features/settings/domain/app_settings.dart';
@@ -19,10 +20,12 @@ void main() {
 
     await container.read(settingsProvider.notifier).setLanguage('en');
     await container.read(settingsProvider.notifier).setFontStyle(AppFontStyle.classic);
+    await container.read(settingsProvider.notifier).setStoryIntensity(StoryIntensity.grim);
 
     final reloaded = SettingsRepository(prefs).load();
     expect(reloaded.languageCode, 'en');
     expect(reloaded.fontStyle, AppFontStyle.classic);
+    expect(reloaded.storyIntensity, StoryIntensity.grim);
 
     await container.read(settingsProvider.notifier).setLanguage(null);
     expect(SettingsRepository(prefs).load().languageCode, isNull);

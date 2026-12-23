@@ -2772,6 +2772,138 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Entendi'**
   String get aiRefusedConfirm;
+
+  /// No description provided for @storyGradeDisaster.
+  ///
+  /// In pt, this message translates to:
+  /// **'1 NATURAL! DESASTRE'**
+  String get storyGradeDisaster;
+
+  /// No description provided for @storyGradeFailure.
+  ///
+  /// In pt, this message translates to:
+  /// **'Falha'**
+  String get storyGradeFailure;
+
+  /// No description provided for @storyGradeCostlySuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sucesso, com um preço'**
+  String get storyGradeCostlySuccess;
+
+  /// No description provided for @storyGradeSuccess.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sucesso'**
+  String get storyGradeSuccess;
+
+  /// No description provided for @storyGradeTriumph.
+  ///
+  /// In pt, this message translates to:
+  /// **'20 NATURAL! TRIUNFO'**
+  String get storyGradeTriumph;
+
+  /// No description provided for @storyCheckMark.
+  ///
+  /// In pt, this message translates to:
+  /// **'Marca'**
+  String get storyCheckMark;
+
+  /// No description provided for @storyCheckOtherDie.
+  ///
+  /// In pt, this message translates to:
+  /// **'o outro dado deu {roll}'**
+  String storyCheckOtherDie(int roll);
+
+  /// No description provided for @storyCheckAdvantage.
+  ///
+  /// In pt, this message translates to:
+  /// **'VANTAGEM: sua fama ajuda (2 dados, vale o maior)'**
+  String get storyCheckAdvantage;
+
+  /// No description provided for @storyCheckDisadvantage.
+  ///
+  /// In pt, this message translates to:
+  /// **'DESVANTAGEM: sua fama pesa (2 dados, vale o menor)'**
+  String get storyCheckDisadvantage;
+
+  /// No description provided for @storyCheckContinue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque para ver o que acontece'**
+  String get storyCheckContinue;
+
+  /// No description provided for @storyCheckAccept.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceitar o resultado'**
+  String get storyCheckAccept;
+
+  /// No description provided for @storyFightButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Entrar na luta'**
+  String get storyFightButton;
+
+  /// No description provided for @storyChangeMark.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nova Marca: {name}'**
+  String storyChangeMark(String name);
+
+  /// No description provided for @storyChangeMood.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} {mood}'**
+  String storyChangeMood(String name, String mood);
+
+  /// No description provided for @storyChangeDied.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} morreu'**
+  String storyChangeDied(String name);
+
+  /// No description provided for @storyChangeSecret.
+  ///
+  /// In pt, this message translates to:
+  /// **'Descobriram um segredo seu: {note}'**
+  String storyChangeSecret(String note);
+
+  /// No description provided for @storyChangeRegion.
+  ///
+  /// In pt, this message translates to:
+  /// **'{region}: {status}'**
+  String storyChangeRegion(String region, String status);
+
+  /// No description provided for @storyChangeWound.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ferida: −{penalty} em {attribute} até você se recuperar'**
+  String storyChangeWound(int penalty, String attribute);
+
+  /// No description provided for @settingsIntensity.
+  ///
+  /// In pt, this message translates to:
+  /// **'Intensidade da história'**
+  String get settingsIntensity;
+
+  /// No description provided for @settingsIntensityHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vale para as cenas narradas pela IA. O sexo nunca é explícito.'**
+  String get settingsIntensityHint;
+
+  /// No description provided for @intensityGrim.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sombrio: a crueldade existe, mas é só sugerida'**
+  String get intensityGrim;
+
+  /// No description provided for @intensityBrutal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Brutal: violência e horror descritos sem filtro'**
+  String get intensityBrutal;
 }
 
 class _AppLocalizationsDelegate

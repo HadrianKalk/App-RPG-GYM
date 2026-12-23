@@ -322,3 +322,15 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     - Resultado recusado: o dado ou a luta vale e o narrador offline conta.
     - Recusa não é falha: não tenta outro modelo. O narrador devolve
       `aiRefused` e a tela chama `showAiRefusalDialog`.
+60. **Como a IA conversa com o mundo** (etapa 2 da #58):
+    - A IA **não recebe a resposta do segredo** das Fornalhas, só a ordem de
+      deixar sinais. Com a resposta no texto, ela a entregou na segunda cena. Quem
+      decide a hora de revelar será o motor (etapa 4).
+    - Escolha com teste rola primeiro e chama a IA uma vez. Texto livre usa duas
+      chamadas: a primeira diz o que testar, a segunda conta o resultado.
+    - A Inspiração é gasta antes de a cena ser contada, porque a cena já traz
+      consequências. Dado lançado não pode ser evitado.
+    - Vítima que não percebeu (`targetUnaware`) só reage quando o ato é revelado.
+    - Semente vencida só é gasta quando a IA narra; offline ela espera.
+    - Perder para o Flagelo fere o atributo dele; para outro oponente, o atributo
+      com que o herói ataca.

@@ -16,6 +16,7 @@ import '../../../core/game/xp_rules.dart';
 import '../../../data/repositories/providers.dart';
 import '../data/settings_providers.dart';
 import '../domain/app_settings.dart';
+import '../../../core/game/story.dart';
 import '../../story/domain/gemini_story_narrator.dart';
 import 'tester_panel_sheet.dart';
 
@@ -106,6 +107,33 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
+          _SectionTitle(l10n.settingsIntensity),
+          PixelFrame(
+            padding: EdgeInsets.zero,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final intensity in StoryIntensity.values)
+                  _OptionTile(
+                    key: Key('settings_intensity_${intensity.name}'),
+                    label: switch (intensity) {
+                      StoryIntensity.grim => l10n.intensityGrim,
+                      StoryIntensity.brutal => l10n.intensityBrutal,
+                    },
+                    selected: settings.storyIntensity == intensity,
+                    onTap: () => notifier.setStoryIntensity(intensity),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+                  child: Text(
+                    l10n.settingsIntensityHint,
+                    style: const TextStyle(color: AppTheme.darkAsh, fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
           _SectionTitle(l10n.settingsTraining),
           const _WeeklyGoalTile(),
           const SizedBox(height: 10),
@@ -186,7 +214,12 @@ class _SectionTitle extends StatelessWidget {
 
 /// Radio-like row used for the language list.
 class _OptionTile extends StatelessWidget {
-  const _OptionTile({required this.label, required this.selected, required this.onTap});
+  const _OptionTile({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final bool selected;
@@ -514,6 +547,7 @@ class _RestoreBackupDialogState extends State<_RestoreBackupDialog> {
         await settingsNotifier.setLanguage(restoredSettings.languageCode);
         await settingsNotifier.setFontStyle(restoredSettings.fontStyle);
         await settingsNotifier.setSoundEnabled(restoredSettings.soundEnabled);
+        await settingsNotifier.setStoryIntensity(restoredSettings.storyIntensity);
       }
       if (!mounted) return;
       Navigator.of(context).pop(true);

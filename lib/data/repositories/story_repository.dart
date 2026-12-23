@@ -208,7 +208,6 @@ class StoryRepository {
     required StoryTriggerType triggerType,
     String? outcomeSummary,
     String? placeVisited,
-    StoryNpcMemory? npcUpdate,
     String? memorySummary,
     bool markBossDefeated = false,
     DateTime? now,
@@ -216,7 +215,6 @@ class StoryRepository {
     final ts = now ?? DateTime.now();
     final updatedMemory = currentArc.memory.append(
       visitedPlace: placeVisited ?? locationName,
-      npcUpdate: npcUpdate,
       summary: memorySummary ?? outcomeSummary,
     );
     final incrementChapter =

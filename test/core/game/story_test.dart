@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 
 import 'package:app/core/game/attributes.dart';
 import 'package:app/core/game/class_resolver.dart';
@@ -52,40 +51,6 @@ void main() {
       expect(arc.weekKey, '2026-W47');
       expect(arc.weaknessStacks, 6);
       expect(LegendaryBossCatalog.byId(arc.weeklyBossId), isNotNull);
-    });
-
-    test('rerollWithInspiration consumes Inspiration only when available', () {
-      final stats = sampleStats();
-      final failed = StoryEngine.resolveSkillCheck(
-        hero: stats,
-        attribute: Attribute.charisma,
-        difficultyClass: 20,
-        forcedD20: 2,
-      );
-      expect(failed.isHit, isFalse);
-
-      final noInsp = StoryEngine.rerollWithInspiration(
-        hero: stats,
-        attribute: Attribute.charisma,
-        difficultyClass: 20,
-        availableInspiration: 0,
-        previousRoll: failed,
-        forcedD20: 20,
-      );
-      expect(noInsp.spentInspiration, isFalse);
-      expect(noInsp.roll.naturalRoll, 2);
-
-      final withInsp = StoryEngine.rerollWithInspiration(
-        hero: stats,
-        attribute: Attribute.charisma,
-        difficultyClass: 20,
-        availableInspiration: 2,
-        previousRoll: failed,
-        forcedD20: 19,
-        random: math.Random(1),
-      );
-      expect(withInsp.spentInspiration, isTrue);
-      expect(withInsp.roll.isHit, isTrue);
     });
 
     test('startStoryCombat launches weakened Legendary Boss encounters (0 XP)', () {

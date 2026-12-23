@@ -2,9 +2,11 @@ import 'dart:math' as math;
 
 import '../attributes.dart';
 import '../combat.dart';
+import '../legendary_bosses.dart';
 import '../story.dart';
 import '../xp_rules.dart';
 import 'world_catalog.dart';
+import 'world_proposal.dart';
 import 'world_state.dart';
 
 /// Whether a check rolls one die, the best of two or the worst of two.
@@ -153,13 +155,15 @@ abstract final class WorldEngine {
 
   /// Records something the hero did and applies everything it causes.
   ///
-  /// Unknown or dead people in [targetId] and [witnessIds] are ignored.
+  /// Unknown or dead people in [targetId] and [witnessIds] are ignored. With
+  /// [targetUnaware] the target does not know yet: see [revealDeed].
   static WorldState recordDeed(
     WorldState world, {
     required DeedKind kind,
     required DateTime now,
     String? targetId,
     Iterable<String> witnessIds = const [],
+    bool targetUnaware = false,
     String note = '',
   }) {
     final target = _living(world, targetId);
@@ -168,7 +172,7 @@ abstract final class WorldEngine {
         if (id != target?.id && _living(world, id) != null) id,
     };
     // It is only known if somebody who saw it is still alive to tell.
-    final survivorKnows = target != null && !kind.killsTarget;
+    final survivorKnows = target != null && !kind.killsTarget && !targetUnaware;
     final deed = WorldDeed(
       id: 'deed_${world.deeds.length + 1}',
       kind: kind,
@@ -182,12 +186,9 @@ abstract final class WorldEngine {
     );
 
     final npcs = {...world.npcs};
-    if (target != null) {
-      npcs[target.id] = target.copyWith(
-        trust: target.trust + kind.targetTrust,
-        fear: target.fear + kind.fear,
+    if (target != null && (survivorKnows || kind.killsTarget)) {
+      npcs[target.id] = _suffered(target, deed).copyWith(
         isAlive: !kind.killsTarget,
-        knownDeedIds: [...target.knownDeedIds, deed.id],
         lastSeenScene: world.sceneCount,
       );
     }
@@ -222,10 +223,23 @@ abstract final class WorldEngine {
     return next;
   }
 
-  /// Makes a secret deed public. Does nothing if it already is.
+  static WorldNpc _suffered(WorldNpc target, WorldDeed deed) => target.copyWith(
+        trust: target.trust + deed.kind.targetTrust,
+        fear: target.fear + deed.kind.fear,
+        knownDeedIds: [...target.knownDeedIds, deed.id],
+      );
+
+  /// Makes a secret deed public, and its target finds out if they had not.
   static WorldState revealDeed(WorldState world, String deedId) {
     final deed = world.deeds.where((d) => d.id == deedId).firstOrNull;
-    if (deed == null || !deed.isSecret) return world;
+    if (deed == null) return world;
+    final target = _living(world, deed.targetId);
+    if (target != null && !target.knownDeedIds.contains(deed.id)) {
+      world = world.copyWith(
+        npcs: {...world.npcs, target.id: _suffered(target, deed)},
+      );
+    }
+    if (!deed.isSecret) return world;
     return _spread(
       world.copyWith(
         deeds: [
@@ -325,6 +339,57 @@ abstract final class WorldEngine {
       ],
     );
   }
+
+  /// Applies what the narrator said happened in the current scene.
+  static WorldState applyProposal(
+    WorldState world,
+    WorldProposal proposal, {
+    required DateTime now,
+  }) {
+    var next = world;
+    for (final n in proposal.npcs) {
+      next = meetNpc(
+        next,
+        id: n.id,
+        name: n.name,
+        temper: n.temper,
+        faction: n.faction,
+        note: n.note,
+      );
+    }
+    for (final d in proposal.deeds) {
+      if (_isRepeated(next, d)) continue;
+      next = recordDeed(
+        next,
+        kind: d.kind,
+        now: now,
+        targetId: d.targetId,
+        witnessIds: d.witnessIds,
+        targetUnaware: d.targetUnaware,
+        note: d.note,
+      );
+    }
+    for (final f in proposal.facts) {
+      next = addFact(next, f.text, region: f.region);
+    }
+    // Settled first: the indexes refer to the bonds the narrator was shown.
+    for (final b in proposal.settledBonds) {
+      next = settleBond(next, b.npcId, b.index);
+    }
+    for (final b in proposal.bonds) {
+      next = addBond(next, npcId: b.npcId, kind: b.kind, note: b.note);
+    }
+    return next;
+  }
+
+  static bool _isRepeated(WorldState world, ProposedDeed deed) =>
+      deed.targetId != null &&
+      world.deeds.any(
+        (d) =>
+            d.kind == deed.kind &&
+            d.targetId == deed.targetId &&
+            world.sceneCount - d.scene <= XpRules.worldDeedRepeatScenes,
+      );
 
   static WorldNpc? _living(WorldState world, String? id) {
     final npc = world.npcs[id];
@@ -485,6 +550,12 @@ abstract final class WorldEngine {
           : [for (final w in world.wounds) w.id == open.id ? fresh : w],
     );
   }
+
+  /// Attribute hurt by losing [fight]: the Scourge's own, or the one the hero
+  /// was fighting with.
+  static Attribute woundedBy(CombatEncounter fight) =>
+      LegendaryBossCatalog.byId(fight.opponent.id)?.primaryAttribute ??
+      fight.hero.primaryAttackAttribute;
 
   /// Heals every wound that had enough time or enough real activities.
   ///

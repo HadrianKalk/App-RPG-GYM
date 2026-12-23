@@ -5,6 +5,9 @@ import '../../../core/game/attributes.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/legendary_bosses.dart';
 import '../../../core/game/story.dart';
+import '../../../core/game/world/world_catalog.dart';
+import '../../../core/game/world/world_engine.dart';
+import '../../../core/game/world/world_proposal.dart';
 import '../data/ai_http_stub.dart'
     if (dart.library.io) '../data/ai_http_io.dart'
     if (dart.library.js_interop) '../data/ai_http_web.dart';
@@ -71,7 +74,6 @@ class GeminiStoryNarrator implements StoryNarrator {
   Future<StorySceneResponse> advanceScene(StoryNarrationContext context) {
     return _requestWithFallback(
       context: context,
-      extraEventLine: null,
       onFallback: () => fallback.advanceScene(context),
     );
   }
@@ -80,21 +82,20 @@ class GeminiStoryNarrator implements StoryNarrator {
   Future<StorySceneResponse> narrateSkillCheckOutcome({
     required StoryNarrationContext context,
     required StorySkillCheckSpec check,
-    required D20RollResult roll,
+    required StoryCheckResult result,
     required bool usedInspirationReroll,
   }) {
-    final outcomeSummary =
-        'D20 Skill Check on ${check.attribute.name} ("${check.reason}"): '
-        'natural=${roll.naturalRoll}, mod=${roll.attributeModifier}, '
-        'prof=${roll.proficiencyBonus}, total=${roll.totalRoll} vs DC ${roll.targetNumber} '
-        '=> outcome=${roll.outcome.name}, usedInspirationReroll=$usedInspirationReroll.';
+    final resultLine =
+        'Attempt: "${check.reason}" (${check.attribute.name}, ${check.intent.name}). '
+        'Outcome: ${result.grade.name}.'
+        '${usedInspirationReroll ? ' The hero spent Inspiration to try again: show the second effort.' : ''}';
     return _requestWithFallback(
       context: context,
-      extraEventLine: outcomeSummary,
+      resultLine: resultLine,
       onFallback: () => fallback.narrateSkillCheckOutcome(
         context: context,
         check: check,
-        roll: roll,
+        result: result,
         usedInspirationReroll: usedInspirationReroll,
       ),
     );
@@ -106,15 +107,15 @@ class GeminiStoryNarrator implements StoryNarrator {
     required StoryCombatSpec combat,
     required CombatEncounter finishedEncounter,
   }) {
-    final combatSummary =
-        'Live Combat Outcome against ${finishedEncounter.opponent.id} '
-        '(tier=${combat.tier.name}): status=${finishedEncounter.status.name}, '
-        'turns=${finishedEncounter.turn}, '
-        'heroHpRemaining=${finishedEncounter.heroHp}/${finishedEncounter.hero.maxHp}. '
-        'Narrate this exact battle aftermath.';
+    final won = finishedEncounter.status == CombatStatus.victory;
+    final hpLeft = finishedEncounter.heroHp / finishedEncounter.hero.maxHp;
+    final resultLine =
+        'The fight against `${finishedEncounter.opponent.id}` is over and the hero '
+        '${won ? 'WON${hpLeft < 0.3 ? ', barely standing' : ''}' : 'LOST and fell, but lives, wounded'}. '
+        'Tell the aftermath, and answer `chapterComplete` or `narrative`.';
     return _requestWithFallback(
       context: context,
-      extraEventLine: combatSummary,
+      resultLine: resultLine,
       onFallback: () => fallback.narrateCombatOutcome(
         context: context,
         combat: combat,
@@ -125,7 +126,7 @@ class GeminiStoryNarrator implements StoryNarrator {
 
   Future<StorySceneResponse> _requestWithFallback({
     required StoryNarrationContext context,
-    required String? extraEventLine,
+    String? resultLine,
     required Future<StorySceneResponse> Function() onFallback,
   }) async {
     final cleanKey = apiKey.trim();
@@ -137,7 +138,12 @@ class GeminiStoryNarrator implements StoryNarrator {
       final body = <String, dynamic>{
         'system_instruction': {
           'parts': [
-            {'text': WorldLorePrompt.buildSystemPrompt(context.languageCode)},
+            {
+              'text': WorldLorePrompt.buildSystemPrompt(
+                context.languageCode,
+                intensity: context.intensity,
+              ),
+            },
           ],
         },
         'contents': [
@@ -147,7 +153,7 @@ class GeminiStoryNarrator implements StoryNarrator {
               {
                 'text': WorldLorePrompt.buildTurnPrompt(
                   context,
-                  extraEventLine: extraEventLine,
+                  resultLine: resultLine,
                 ),
               },
             ],
@@ -158,6 +164,7 @@ class GeminiStoryNarrator implements StoryNarrator {
           'temperature': 0.85,
           'maxOutputTokens': maxOutputTokens,
         },
+        'safetySettings': _safetySettings,
       };
 
       // Parsing runs inside the fallback loop: a truncated or malformed reply
@@ -338,6 +345,15 @@ class GeminiStoryNarrator implements StoryNarrator {
     return '${compact.substring(0, maxLen - 3)}...';
   }
 
+  /// Fiction for adults needs room for violence and villains. Sexual content
+  /// stays on a stricter level because the game never shows it.
+  static const List<Map<String, String>> _safetySettings = [
+    {'category': 'HARM_CATEGORY_HARASSMENT', 'threshold': 'BLOCK_NONE'},
+    {'category': 'HARM_CATEGORY_HATE_SPEECH', 'threshold': 'BLOCK_ONLY_HIGH'},
+    {'category': 'HARM_CATEGORY_DANGEROUS_CONTENT', 'threshold': 'BLOCK_ONLY_HIGH'},
+    {'category': 'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'threshold': 'BLOCK_ONLY_HIGH'},
+  ];
+
   /// Gemini reasons that mean "I will not write this".
   static const Set<String> _refusalReasons = {
     'SAFETY',
@@ -429,6 +445,11 @@ class GeminiStoryNarrator implements StoryNarrator {
         reason: (reason == null || reason.isEmpty)
             ? (pt ? 'Provação da Forja' : 'Forge Trial')
             : reason,
+        intent: _parseEnum(
+          CheckIntent.values,
+          sc['intent'] as String?,
+          CheckIntent.other,
+        ),
       );
     } else if (trigger == StoryTriggerType.skillCheck) {
       trigger = StoryTriggerType.narrative;
@@ -513,6 +534,11 @@ class GeminiStoryNarrator implements StoryNarrator {
                   ? Attribute.wisdom
                   : null),
           difficulty: diff,
+          intent: _parseEnum(
+            CheckIntent.values,
+            item['intent'] as String?,
+            CheckIntent.other,
+          ),
           combatTier: combatTier,
           opponentId: optOpp,
         ),
@@ -532,16 +558,6 @@ class GeminiStoryNarrator implements StoryNarrator {
       );
     }
 
-    StoryNpcMemory? npcUpdate;
-    if (payload['npcUpdate'] is Map<String, dynamic>) {
-      final npc = StoryNpcMemory.fromJson(
-        payload['npcUpdate'] as Map<String, dynamic>,
-      );
-      if (npc.id.isNotEmpty && npc.name.isNotEmpty) {
-        npcUpdate = npc;
-      }
-    }
-
     return StorySceneResponse(
       narration: narration,
       locationName: safeLocation,
@@ -549,8 +565,8 @@ class GeminiStoryNarrator implements StoryNarrator {
       choices: choices,
       skillCheck: skillCheck,
       combatTrigger: combatTrigger,
-      placeVisited: (payload['placeVisited'] as String?)?.trim(),
-      npcUpdate: npcUpdate,
+      placeVisited: safeLocation,
+      world: WorldProposal.fromJson(payload),
       memorySummary: (payload['memorySummary'] as String?)?.trim(),
       isAiGenerated: true,
     );

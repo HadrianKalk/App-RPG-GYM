@@ -39,6 +39,24 @@ class WorldRepository {
     });
   }
 
+  /// Scene the player was in, as saved by [saveScene].
+  Future<Map<String, dynamic>?> loadScene() async {
+    final row = await (_db.select(_db.worldRecords)
+          ..where((t) => t.kind.equalsValue(WorldRecordKind.scene)))
+        .getSingleOrNull();
+    return row == null ? null : jsonDecode(row.dataJson) as Map<String, dynamic>;
+  }
+
+  Future<void> saveScene(Map<String, dynamic> scene, {DateTime? now}) =>
+      _db.into(_db.worldRecords).insertOnConflictUpdate(
+            WorldRecordsCompanion.insert(
+              kind: WorldRecordKind.scene,
+              id: 'current',
+              dataJson: jsonEncode(scene),
+              updatedAt: now ?? DateTime.now(),
+            ),
+          );
+
   /// Saved records in creation order, or `null` before the first save.
   Future<Map<WorldRecordKey, (WorldRecordKind, Map<String, dynamic>)>?> _read() async {
     final rows = await (_db.select(_db.worldRecords)

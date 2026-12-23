@@ -12,17 +12,21 @@ import '../../../core/audio/sound_service.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/hero_profile.dart';
 import '../../../core/game/story.dart';
+import '../../../core/game/world/world_change.dart';
+import '../../../core/game/world/world_engine.dart';
 import '../../../data/repositories/character_repository.dart';
 import '../../../data/repositories/providers.dart';
 import '../../../l10n/l10n.dart';
 import '../../arena/presentation/d20_roll_dialog.dart';
 import '../../arena/presentation/d20_roller_widget.dart';
+import '../application/story_turn_service.dart';
 import '../domain/gemini_story_narrator.dart';
 import '../domain/story_narrator.dart';
 import 'ai_refusal_dialog.dart';
+import 'world_changes_list.dart';
 
-/// Interactive Dark Fantasy Story Mode screen driven by [StoryEngine] and
-/// [StoryNarrator] (Offline Template in 7B; Remote AI in 7C).
+/// Shows the campaign and collects what the player does. Each turn is conducted
+/// by [StoryTurnService].
 class StoryModeView extends ConsumerStatefulWidget {
   const StoryModeView({
     super.key,
@@ -37,7 +41,10 @@ class StoryModeView extends ConsumerStatefulWidget {
   final bool testerEnabled;
 
   /// Plays the fight and returns it decided, or `null` if it was not finished.
-  final Future<CombatEncounter?> Function(StoryCombatSpec spec) onStoryCombat;
+  final Future<CombatEncounter?> Function(
+    StoryCombatSpec spec,
+    CombatStats fighter,
+  ) onStoryCombat;
 
   @override
   ConsumerState<StoryModeView> createState() => _StoryModeViewState();
@@ -46,9 +53,8 @@ class StoryModeView extends ConsumerStatefulWidget {
 class _StoryModeViewState extends ConsumerState<StoryModeView> {
   final _inputController = TextEditingController();
   StorySceneResponse? _scene;
-  StorySkillCheckSpec? _lastSkillCheck;
-  D20RollResult? _lastSkillRoll;
-  bool _lastSkillUsedInspiration = false;
+  List<WorldChange> _changes = const [];
+  StoryCheckResult? _lastCheck;
   int _rollSeed = 0;
   bool _loading = false;
   bool _initialized = false;
@@ -65,293 +71,114 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
     super.dispose();
   }
 
-  CombatStats _heroStats() => CombatStats.fromHero(
+  StoryTurnService get _turns => ref.read(storyTurnServiceProvider);
+
+  StoryHero _hero() => StoryHero(
+        profile: widget.hero,
         level: widget.char.levelInfo.level,
         characterClass: widget.char.characterClass,
-        attributeScores: {
+        scores: {
           for (final entry in widget.char.attributeProgressions.entries)
             entry.key: entry.value.score,
         },
+        languageCode: Localizations.localeOf(context).languageCode,
       );
 
-  StoryNarrationContext _buildContext(
-    StoryArcState arc,
-    StoryHabitDigest habits, {
-    String? playerInput,
-    StoryChoiceOption? selectedChoice,
-  }) {
-    final lang = Localizations.localeOf(context).languageCode;
-    return StoryNarrationContext(
-      languageCode: lang,
-      heroProfile: widget.hero,
-      heroLevel: widget.char.levelInfo.level,
-      effectiveClass: widget.char.characterClass,
-      heroStats: _heroStats(),
-      arc: arc,
-      habits: habits,
-      playerInput: playerInput,
-      selectedChoice: selectedChoice,
-    );
-  }
-
-  Future<void> _ensureOpeningScene(
-    StoryArcState arc,
-    StoryHabitDigest habits,
-  ) async {
-    final narrator = ref.read(storyNarratorProvider);
-    final fp = _narratorFingerprint(narrator);
-    final shouldAutoUpgradeToAi = _initialized &&
-        !_loading &&
-        _scene != null &&
-        !_scene!.isAiGenerated &&
-        narrator is GeminiStoryNarrator &&
-        _sceneSourceFingerprint != fp;
-
-    if ((_initialized && !shouldAutoUpgradeToAi) || _loading) return;
-    await _loadOpeningScene(arc, habits);
-  }
-
-  Future<void> _loadOpeningScene(
-    StoryArcState arc,
-    StoryHabitDigest habits,
-  ) async {
-    if (_loading) return;
-    _initialized = true;
-    final narrator = ref.read(storyNarratorProvider);
-    final fp = _narratorFingerprint(narrator);
-    if (mounted) {
-      setState(() => _loading = true);
-    } else {
-      _loading = true;
-    }
-    final response = await narrator.advanceScene(_buildContext(arc, habits));
-    if (!mounted) return;
-    setState(() {
-      _scene = response;
-      _sceneSourceFingerprint = fp;
-      _loading = false;
-    });
-    if (response.aiRefused) await showAiRefusalDialog(context, isCommand: false);
-  }
-
-  /// Plays [spec] and has the narrator tell its aftermath.
-  Future<void> _playStoryCombat(StoryCombatSpec spec) async {
-    final encounter = await widget.onStoryCombat(spec);
-    if (encounter == null || !mounted) return;
+  /// Runs one step of the story with the scene marked as loading.
+  Future<void> _busy(Future<void> Function() step) async {
+    if (_loading || !mounted) return;
     setState(() => _loading = true);
     try {
-      // Read again: the beat that led to the fight already changed the arc.
-      final repo = ref.read(storyRepositoryProvider);
-      final (:arc, :habits) = await repo.getOrSyncWeeklyArc();
-      if (!mounted) return;
-      final outcomeScene = await ref.read(storyNarratorProvider).narrateCombatOutcome(
-            context: _buildContext(arc, habits),
-            combat: spec,
-            finishedEncounter: encounter,
-          );
-      await repo.recordChapterBeat(
-        currentArc: arc,
-        locationName: outcomeScene.locationName,
-        playerAction: spec.reason,
-        narration: outcomeScene.narration,
-        triggerType: outcomeScene.triggerType,
-        outcomeSummary: outcomeScene.memorySummary,
-        memorySummary: outcomeScene.memorySummary,
-        markBossDefeated: spec.tier == StoryCombatTier.legendary &&
-            encounter.status == CombatStatus.victory,
-      );
-      if (!mounted) return;
-      setState(() {
-        _scene = outcomeScene;
-        _lastSkillCheck = null;
-        _lastSkillRoll = null;
-      });
-      if (outcomeScene.aiRefused) {
-        await showAiRefusalDialog(context, isCommand: false);
-      }
+      await step();
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
 
-  Future<void> _submitAction({
-    required StoryArcState arc,
-    required StoryHabitDigest habits,
-    String? freeText,
-    StoryChoiceOption? choice,
-  }) async {
-    if (_loading) return;
-    final actionText = (freeText ?? choice?.actionPrompt ?? choice?.label ?? '')
-        .trim();
-    if (actionText.isEmpty && choice == null) return;
-
-    setState(() => _loading = true);
-    try {
-      final narrator = ref.read(storyNarratorProvider);
-      final response = await narrator.advanceScene(
-        _buildContext(
-          arc,
-          habits,
-          playerInput: freeText,
-          selectedChoice: choice,
-        ),
-      );
-      if (!mounted) return;
-      if (response.aiRefused) {
-        // Nothing happens in the story, and the text stays to be rewritten.
-        setState(() => _loading = false);
-        await showAiRefusalDialog(context, isCommand: true);
-        return;
-      }
-      _inputController.clear();
-
-      if (response.triggerType == StoryTriggerType.skillCheck &&
-          response.skillCheck != null) {
-        await _runSkillCheckFlow(
-          arc: arc,
-          habits: habits,
-          check: response.skillCheck!,
-          actionLabel: choice?.label ?? actionText,
-        );
-        return;
-      }
-
-      if (response.triggerType == StoryTriggerType.combatTrigger &&
-          response.combatTrigger != null) {
-        await ref.read(storyRepositoryProvider).recordChapterBeat(
-              currentArc: arc,
-              locationName: response.locationName,
-              playerAction: choice?.label ?? actionText,
-              narration: response.narration,
-              triggerType: response.triggerType,
-              placeVisited: response.placeVisited,
-              npcUpdate: response.npcUpdate,
-              memorySummary: response.memorySummary,
-            );
-        if (!mounted) return;
-        setState(() {
-          _scene = response;
-          _lastSkillCheck = null;
-          _lastSkillRoll = null;
-          _loading = false;
-        });
-        await _playStoryCombat(response.combatTrigger!);
-        return;
-      }
-
-      await ref.read(storyRepositoryProvider).recordChapterBeat(
-            currentArc: arc,
-            locationName: response.locationName,
-            playerAction: choice?.label ?? actionText,
-            narration: response.narration,
-            triggerType: response.triggerType,
-            placeVisited: response.placeVisited,
-            npcUpdate: response.npcUpdate,
-            memorySummary: response.memorySummary,
-          );
-      if (!mounted) return;
-      setState(() {
-        _scene = response;
-        _lastSkillCheck = null;
-        _lastSkillRoll = null;
-        _loading = false;
-      });
-    } finally {
-      if (mounted && _loading) {
-        setState(() => _loading = false);
-      }
-    }
-  }
-
-  Future<void> _runSkillCheckFlow({
-    required StoryArcState arc,
-    required StoryHabitDigest habits,
-    required StorySkillCheckSpec check,
-    required String actionLabel,
-    bool isInspirationReroll = false,
-  }) async {
-    final sound = ref.read(soundServiceProvider);
-    final forcedD20 = ref.read(testerModeProvider).forcedD20;
-    final stats = _heroStats();
-
-    final rolledNatural = await showInteractiveD20RollDialog(
-      context: context,
-      actionTitle: actionLabel,
-      attribute: check.attribute,
-      attributeModifier: stats.attackModifierFor(check.attribute),
-      proficiencyBonus: stats.proficiencyBonus,
-      targetNumber: check.difficultyClass,
-      soundService: sound,
-      isDifficultyClass: true,
-      forcedD20: forcedD20,
-    );
-    if (rolledNatural == null || !mounted) {
-      setState(() => _loading = false);
-      return;
-    }
-
-    D20RollResult roll;
-    if (isInspirationReroll && _lastSkillRoll != null) {
-      final res = StoryEngine.rerollWithInspiration(
-        hero: stats,
-        attribute: check.attribute,
-        difficultyClass: check.difficultyClass,
-        availableInspiration: widget.char.inspirationCount,
-        previousRoll: _lastSkillRoll!,
-        forcedD20: rolledNatural,
-      );
-      roll = res.roll;
-      if (res.spentInspiration && !widget.testerEnabled) {
-        await ref
-            .read(storyRepositoryProvider)
-            .spendInspirationForReroll(check.attribute);
-      }
-    } else {
-      roll = StoryEngine.resolveSkillCheck(
-        hero: stats,
-        attribute: check.attribute,
-        difficultyClass: check.difficultyClass,
-        forcedD20: rolledNatural,
-      );
-    }
-
+  /// Puts [turn] on screen and warns the player if the AI refused to tell it.
+  Future<void> _show(StoryTurn turn, {StoryCheckResult? check}) async {
     if (!mounted) return;
-    final narrator = ref.read(storyNarratorProvider);
-    final afterCheck = await narrator.narrateSkillCheckOutcome(
-      context: _buildContext(arc, habits),
-      check: check,
-      roll: roll,
-      usedInspirationReroll: isInspirationReroll,
-    );
-
-    await ref.read(storyRepositoryProvider).recordChapterBeat(
-          currentArc: arc,
-          locationName: afterCheck.locationName,
-          playerAction: actionLabel,
-          narration: afterCheck.narration,
-          triggerType: afterCheck.triggerType,
-          outcomeSummary: afterCheck.memorySummary,
-          memorySummary: afterCheck.memorySummary,
-        );
-    if (!mounted) return;
-
     setState(() {
-      _scene = afterCheck;
-      _lastSkillCheck = check;
-      _lastSkillRoll = roll;
-      _lastSkillUsedInspiration = isInspirationReroll;
+      _scene = turn.scene;
+      _changes = turn.changes;
+      _lastCheck = check;
       _rollSeed++;
       _loading = false;
     });
-    if (afterCheck.aiRefused) {
-      await showAiRefusalDialog(context, isCommand: false);
-      if (!mounted) return;
-    }
+    if (turn.scene.aiRefused) await showAiRefusalDialog(context, isCommand: false);
+  }
 
-    if (afterCheck.triggerType == StoryTriggerType.combatTrigger &&
-        afterCheck.combatTrigger != null) {
-      await _playStoryCombat(afterCheck.combatTrigger!);
+  Future<void> _ensureOpeningScene() async {
+    final narrator = ref.read(storyNarratorProvider);
+    // The AI was just configured: let it take over an offline scene.
+    final shouldAutoUpgradeToAi = _scene != null &&
+        !_scene!.isAiGenerated &&
+        _scene!.pendingFight == null &&
+        narrator is GeminiStoryNarrator &&
+        _sceneSourceFingerprint != _narratorFingerprint(narrator);
+    if (_initialized && !shouldAutoUpgradeToAi) return;
+    await _loadOpeningScene(refresh: shouldAutoUpgradeToAi);
+  }
+
+  Future<void> _loadOpeningScene({required bool refresh}) => _busy(() async {
+        _initialized = true;
+        _sceneSourceFingerprint = _narratorFingerprint(ref.read(storyNarratorProvider));
+        await _show(await _turns.resume(_hero(), refresh: refresh));
+      });
+
+  /// Plays [spec] and has the narrator tell its aftermath.
+  Future<void> _playFight(StoryCombatSpec spec) => _busy(() async {
+        final fighter = await _turns.fightStats(_hero());
+        if (!mounted) return;
+        final fight = await widget.onStoryCombat(spec, fighter);
+        if (fight == null || !mounted) return;
+        await _show(await _turns.resolveFight(_hero(), spec, fight));
+      });
+
+  Future<void> _submitAction({String? freeText, StoryChoiceOption? choice}) =>
+      _busy(() async {
+        final text = freeText?.trim();
+        if (choice == null && (text ?? '').isEmpty) return;
+        final step = await _turns.act(_hero(), text: text, choice: choice);
+        if (!mounted) return;
+        switch (step) {
+          case StoryRefused():
+            // Nothing happens in the story, and the text stays to be rewritten.
+            setState(() => _loading = false);
+            await showAiRefusalDialog(context, isCommand: true);
+          case StoryTurn():
+            _inputController.clear();
+            await _show(step);
+          case StoryCheckNeeded():
+            await _rollCheck(step);
+        }
+      });
+
+  Future<void> _rollCheck(StoryCheckNeeded step) async {
+    final rolled = await showStoryCheckDialog(
+      context: context,
+      actionTitle: step.label,
+      lead: step.lead,
+      hero: step.context.heroStats,
+      check: step.check,
+      modifier: step.modifier,
+      inspiration: widget.char.inspirationCount,
+      soundService: ref.read(soundServiceProvider),
+      forcedD20: ref.read(testerModeProvider).forcedD20,
+    );
+    if (rolled == null || !mounted) return;
+    _inputController.clear();
+    if (rolled.usedInspiration && !widget.testerEnabled) {
+      await ref
+          .read(storyRepositoryProvider)
+          .spendInspirationForReroll(step.check.attribute);
     }
+    final turn = await _turns.resolveCheck(
+      step,
+      rolled.result,
+      usedInspiration: rolled.usedInspiration,
+    );
+    await _show(turn, check: rolled.result);
   }
 
   void _openChronicleSheet(BuildContext context, String weekKey) {
@@ -467,23 +294,16 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
       return const Center(child: CircularProgressIndicator());
     }
     final arc = bundle.arc;
-    final habits = bundle.habits;
     final narrator = ref.watch(storyNarratorProvider);
     final chaptersCount =
         ref.watch(weeklyStoryChaptersProvider(arc.weekKey)).value?.length ??
             0;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _ensureOpeningScene(arc, habits);
+      _ensureOpeningScene();
     });
 
     final boss = arc.weeklyBoss;
-    final canReroll = _lastSkillCheck != null &&
-        _lastSkillRoll != null &&
-        !_lastSkillRoll!.isHit &&
-        !_lastSkillUsedInspiration &&
-        widget.char.inspirationCount > 0;
-
     return ListView(
           scrollCacheExtent: const ScrollCacheExtent.pixels(1800),
           padding: const EdgeInsets.all(12),
@@ -600,9 +420,9 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
                   PixelButton(
                     key: const Key('story_challenge_boss_btn'),
                     label: l10n.storyChallengeWeeklyBoss,
-                    onPressed: _loading
+                    onPressed: _loading || _scene?.pendingFight != null
                         ? null
-                        : () => _playStoryCombat(
+                        : () => _playFight(
                               StoryCombatSpec(
                                 tier: StoryCombatTier.legendary,
                                 opponentId: boss.id,
@@ -616,31 +436,12 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
             ),
             const SizedBox(height: 12),
 
-            // --- Latest Story D20 Check Banner + Inspiration Re-roll --------
-            if (_lastSkillRoll != null) ...[
+            // --- Latest Story D20 Check -------------------------------------
+            if (_lastCheck case final check?) ...[
               D20RollerBanner(
-                roll: _lastSkillRoll!,
+                reading: D20Reading.story(context, check),
                 animationSeed: _rollSeed,
-                isDifficultyClass: true,
               ),
-              if (canReroll) ...[
-                const SizedBox(height: 8),
-                PixelButton(
-                  key: const Key('story_reroll_inspiration_btn'),
-                  label: l10n.storyRerollInspiration(
-                    widget.char.inspirationCount,
-                  ),
-                  onPressed: _loading
-                      ? null
-                      : () => _runSkillCheckFlow(
-                            arc: arc,
-                            habits: habits,
-                            check: _lastSkillCheck!,
-                            actionLabel: _lastSkillCheck!.reason,
-                            isInspirationReroll: true,
-                          ),
-                ),
-              ],
               const SizedBox(height: 12),
             ],
 
@@ -675,6 +476,7 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
                         ),
                         if (!_scene!.isAiGenerated &&
                             narrator is GeminiStoryNarrator &&
+                            _scene!.pendingFight == null &&
                             _scene!.fallbackReason != null) ...[
                           const SizedBox(height: 8),
                           PixelFrame(
@@ -701,7 +503,7 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
                                 TextButton(
                                   key: const Key('story_ai_retry_btn'),
                                   onPressed: () =>
-                                      _loadOpeningScene(arc, habits),
+                                      _loadOpeningScene(refresh: true),
                                   child: Text(
                                     l10n.storyAiRetryButton,
                                     style: const TextStyle(
@@ -724,78 +526,79 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
                             height: 1.45,
                           ),
                         ),
+                        if (_changes.isNotEmpty) ...[
+                          const SizedBox(height: 12),
+                          WorldChangesList(changes: _changes),
+                        ],
                         const SizedBox(height: 14),
-                        for (final opt in _scene!.choices) ...[
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: PixelFrame(
-                              key: Key('story_choice_${opt.id}'),
-                              color: AppTheme.obsidianBlack,
-                              onTap: () => _submitAction(
-                                arc: arc,
-                                habits: habits,
-                                choice: opt,
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Text(
-                                      opt.label,
-                                      style: const TextStyle(
-                                        color: AppTheme.emberGold,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
+                        if (_scene!.pendingFight case final fight?)
+                          PixelButton(
+                            key: const Key('story_fight_btn'),
+                            label: l10n.storyFightButton,
+                            onPressed: () => _playFight(fight),
+                          )
+                        else ...[
+                          for (final opt in _scene!.choices) ...[
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: PixelFrame(
+                                key: Key('story_choice_${opt.id}'),
+                                color: AppTheme.obsidianBlack,
+                                onTap: () => _submitAction(choice: opt),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        opt.label,
+                                        style: const TextStyle(
+                                          color: AppTheme.emberGold,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  const Icon(
-                                    Icons.chevron_right,
-                                    color: AppTheme.dullSilver,
-                                    size: 18,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                key: const Key('story_free_input'),
-                                controller: _inputController,
-                                style: const TextStyle(
-                                  color: AppTheme.ashWhite,
-                                  fontSize: 13,
-                                ),
-                                decoration: InputDecoration(
-                                  hintText: l10n.storyInputHint,
-                                  isDense: true,
-                                  border: const OutlineInputBorder(),
-                                ),
-                                onSubmitted: (txt) => _submitAction(
-                                  arc: arc,
-                                  habits: habits,
-                                  freeText: txt,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            SizedBox(
-                              width: 78,
-                              child: PixelButton(
-                                key: const Key('story_send_action_btn'),
-                                label: l10n.storySendAction,
-                                onPressed: () => _submitAction(
-                                  arc: arc,
-                                  habits: habits,
-                                  freeText: _inputController.text,
+                                    const Icon(
+                                      Icons.chevron_right,
+                                      color: AppTheme.dullSilver,
+                                      size: 18,
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
                           ],
-                        ),
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: TextField(
+                                  key: const Key('story_free_input'),
+                                  controller: _inputController,
+                                  style: const TextStyle(
+                                    color: AppTheme.ashWhite,
+                                    fontSize: 13,
+                                  ),
+                                  decoration: InputDecoration(
+                                    hintText: l10n.storyInputHint,
+                                    isDense: true,
+                                    border: const OutlineInputBorder(),
+                                  ),
+                                  onSubmitted: (txt) => _submitAction(freeText: txt),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              SizedBox(
+                                width: 78,
+                                child: PixelButton(
+                                  key: const Key('story_send_action_btn'),
+                                  label: l10n.storySendAction,
+                                  onPressed: () =>
+                                      _submitAction(freeText: _inputController.text),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ],
                     ),
             ),

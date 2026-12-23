@@ -4,6 +4,8 @@ import '../core/game/exercise_taxonomy.dart';
 import '../core/game/hero_appearance.dart';
 import '../core/game/hero_profile.dart';
 import '../core/game/routine.dart';
+import '../core/game/world/world_catalog.dart';
+import '../core/game/world/world_state.dart';
 import 'content/game_content_en.dart';
 import 'content/game_content_pt.dart';
 
@@ -133,6 +135,17 @@ class GameText {
   String legendaryBossName(String bossId) => t('legendary.$bossId.name');
   String legendaryBossClass(String bossId) => t('legendary.$bossId.dndClass');
   String legendaryBossLore(String bossId) => t('legendary.$bossId.lore');
+
+  // --- Player's world --------------------------------------------------------
+  String markName(Mark mark) => t('mark.${mark.trait.name}.${mark.grade}');
+  String regionName(WorldRegion r) => t('region.${r.name}.name');
+  String regionLore(WorldRegion r) => t('region.${r.name}.lore');
+  String regionStatus(RegionStatus s) => t('regionStatus.${s.name}');
+  String factionName(Faction f) => t('faction.${f.name}.name');
+  String factionCreed(Faction f) => t('faction.${f.name}.creed');
+
+  /// Completes "NAME ..." with how they treat the hero.
+  String npcMood(NpcDisposition d) => t('npcMood.${d.name}');
 
   // --- Hero Paper-Doll Appearance -------------------------------------------
   String appearancePreset(HeroAppearancePreset p) =>

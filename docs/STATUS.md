@@ -2,10 +2,10 @@
 
 _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
 
-**Última atualização:** 2026-12-23 (Claude Code) — motor do mundo do jogador (etapa 1) e aviso de recusa da IA.
+**Última atualização:** 2026-12-23 (Claude Code) — mundo do jogador, etapa 2: a IA ligada ao motor.
 
 ## Fase atual
-**Fase 2 (Mundo Vivo, 18 Chefes Lendários & Narrador IA) concluída!** Em andamento: **mundo do jogador** (`docs/design/mundo-do-jogador.md`). Etapa 1 (motor e salvamento) pronta, ainda sem efeito no jogo. **Próximo passo: etapa 2**, ligar o motor à IA.
+**Fase 2 (Mundo Vivo, 18 Chefes Lendários & Narrador IA) concluída!** Em andamento: **mundo do jogador** (`docs/design/mundo-do-jogador.md`). Etapas 1 (motor) e 2 (IA ligada ao motor) prontas: atos geram Marcas, pessoas lembram e consequências voltam. **Próximo passo: etapa 3**, as telas de Marcas, pessoas e regiões.
 
 ## Fase 2 — Mundo Vivo, Inimigos Lendários & Narrador IA
 - [x] **Etapa 7A — Backup JSON + 18 Chefes Lendários + Motor de História & `StoryNarrator` Offline:**
@@ -44,7 +44,7 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
   2. **Atividades** em grupos: **Treino** (estilo Hevy, timer de descanso, botão
      "?" de execução), **Saúde** (hidratação, nutrição, sono), **Foco** (Pomodoro)
      e **Hábitos** (catálogo e atividade personalizada);
-  3. **História** (`StoryScreen`: campanha narrada, d20, Diário de Crônicas);
+  3. **História** (`StoryScreen`: campanha narrada pelo `StoryTurnService`, d20 com cinco resultados, mudanças do mundo sob a cena, Diário de Crônicas);
   4. **Missões** (3 missões diárias determinísticas + Inspiração);
   5. **Combate** (`ArenaScreen`: **Arena 1v1**, **Torneios**, **Masmorras**,
      **Chefes Semanais**, **dado d20 animado** e **Painel de Tester**).

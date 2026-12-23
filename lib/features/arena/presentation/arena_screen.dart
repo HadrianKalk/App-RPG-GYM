@@ -34,11 +34,15 @@ enum CombatHubMode { duels, tournaments, dungeons, legendary }
 /// at top, 1v1 Duels, Tournaments, Dungeons, and 18 Weekly Legendary Bosses),
 /// animated D20 combat, and quick access to the Tester Mode sandbox.
 class ArenaScreen extends ConsumerStatefulWidget {
-  const ArenaScreen({super.key, this.storyCombat});
+  const ArenaScreen({super.key, this.storyCombat, this.storyHero})
+      : assert((storyCombat == null) == (storyHero == null));
 
   /// When set, the screen only plays this Story fight and pops with the
   /// decided [CombatEncounter].
   final StoryCombatSpec? storyCombat;
+
+  /// Hero as the story sees it, with wounds.
+  final CombatStats? storyHero;
 
   @override
   ConsumerState<ArenaScreen> createState() => _ArenaScreenState();
@@ -468,7 +472,7 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
     if (storyCombat != null && char != null) {
       // Starts once: later rebuilds keep the running fight.
       _encounter ??= StoryEngine.startStoryCombat(
-        hero: _buildHeroStats(char),
+        hero: widget.storyHero!,
         spec: storyCombat,
         availableInspiration: char.inspirationCount,
       );
@@ -1568,9 +1572,12 @@ class _ActiveDungeonRoomView extends StatelessWidget {
         // --- Animated D20 Banner (after rolling the room check) -------------
         if (run.lastRoomRoll != null) ...[
           D20RollerBanner(
-            roll: run.lastRoomRoll!,
+            reading: D20Reading.of(
+              context,
+              run.lastRoomRoll!,
+              isDifficultyClass: true,
+            ),
             animationSeed: 'dungeon_${run.roomIndex}_$rollSeed',
-            isDifficultyClass: true,
           ),
           const SizedBox(height: 10),
         ],
@@ -1927,7 +1934,7 @@ class _ActiveCombatView extends StatelessWidget {
         // --- Animated D20 Roll Banner ---------------------------------------
         if (encounter.lastRoll != null) ...[
           D20RollerBanner(
-            roll: encounter.lastRoll!,
+            reading: D20Reading.of(context, encounter.lastRoll!),
             animationSeed: 'combat_${encounter.turn}_$rollSeed',
           ),
           const SizedBox(height: 10),

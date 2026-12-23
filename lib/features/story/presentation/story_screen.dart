@@ -31,7 +31,7 @@ class StoryScreen extends ConsumerWidget {
         char: char,
         hero: hero,
         testerEnabled: tester.enabled,
-        onStoryCombat: (spec) => _fight(context, spec),
+        onStoryCombat: (spec, fighter) => _fight(context, spec, fighter),
       );
     }
     return Scaffold(
@@ -41,8 +41,12 @@ class StoryScreen extends ConsumerWidget {
   }
 
   /// Plays the fight over the story and returns it once it is decided.
-  Future<CombatEncounter?> _fight(BuildContext context, StoryCombatSpec spec) =>
+  Future<CombatEncounter?> _fight(
+    BuildContext context,
+    StoryCombatSpec spec,
+    CombatStats fighter,
+  ) =>
       Navigator.of(context, rootNavigator: true).push<CombatEncounter>(
-        MaterialPageRoute(builder: (_) => ArenaScreen(storyCombat: spec)),
+        MaterialPageRoute(builder: (_) => ArenaScreen(storyCombat: spec, storyHero: fighter)),
       );
 }

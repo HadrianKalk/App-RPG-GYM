@@ -3,6 +3,30 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-23 — Claude Code — Mundo do jogador (etapa 2): a IA ligada ao motor
+- Os turnos saíram da tela: `StoryTurnService`
+  (`features/story/application/`) junta os fatos, chama o narrador, aplica a
+  resposta e salva. Nada é salvo antes de o turno ter um resultado.
+- Contrato novo (`WorldProposal`): a IA devolve `region`, `npcs`, `deeds`,
+  `facts`, `bonds` e `settledBonds`, sempre com nomes das listas fechadas.
+  `WorldEngine.applyProposal` calcula o peso. `StoryNpcMemory` só serve para
+  importar campanhas antigas.
+- Bíblia de A Última Fornalha em `world_lore_prompt.dart`; `WorldBriefing`
+  limita o que vai em cada cena. A IA recebe palavras, nunca pontos.
+- Testes da história: cinco resultados, bônus de Marca, dois dados e
+  Inspiração **antes** de narrar. Depois de lançado, o dado não pode ser evitado
+  (tocar fora da janela cancelava a rolagem, também no Combate).
+- A cena fica salva: reabrir o app volta nela, sem nova chamada à IA. Luta
+  pendente espera no botão "Entrar na luta".
+- Derrota na história gera Ferida; `WorldChangesList` mostra o que mudou.
+- Ajuste "Intensidade da história" (Sombrio/Brutal, padrão Brutal), no backup.
+- Conferido com o Gemini real (3.1 Flash-Lite): tortura, furto, romance com
+  corte e recusa de cena explícita. No navegador, sem erro no console.
+- Não testado: Android, iOS, Windows, consequência que volta e luta narrada com
+  o Gemini real (essas têm teste automático).
+- Pendências: o narrador offline ainda não reage às Marcas (etapa 5); inimigos
+  comuns podem aparecer como pessoa com o id do oponente e se misturar.
+
 ## 2026-12-23 — Claude Code — Mundo do jogador (etapa 1) e aviso de recusa da IA
 - Escopo aprovado pelo usuário: decisões #58 e #59 e
   `docs/design/mundo-do-jogador.md`.

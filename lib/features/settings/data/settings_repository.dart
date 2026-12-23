@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/game/story.dart';
 import '../domain/app_settings.dart';
 
 /// Persists [AppSettings] in SharedPreferences (small key/value store,
@@ -12,6 +13,7 @@ class SettingsRepository {
   static const _kLanguage = 'settings.languageCode';
   static const _kFontStyle = 'settings.fontStyle';
   static const _kSoundEnabled = 'settings.soundEnabled';
+  static const _kStoryIntensity = 'settings.storyIntensity';
   static const _kGeminiApiKey = 'settings.geminiApiKey';
   // "v2" keeps a later, deliberate choice of an outdated model, while the value
   // saved automatically by older versions is migrated once.
@@ -26,6 +28,9 @@ class SettingsRepository {
       languageCode: _prefs.getString(_kLanguage),
       fontStyle: font ?? AppFontStyle.pixel,
       soundEnabled: _prefs.getBool(_kSoundEnabled) ?? true,
+      storyIntensity:
+          StoryIntensity.values.asNameMap()[_prefs.getString(_kStoryIntensity)] ??
+              StoryIntensity.brutal,
       geminiApiKey: _prefs.getString(_kGeminiApiKey),
       geminiModel: _loadGeminiModel(),
     );
@@ -51,6 +56,7 @@ class SettingsRepository {
     }
     await _prefs.setString(_kFontStyle, settings.fontStyle.name);
     await _prefs.setBool(_kSoundEnabled, settings.soundEnabled);
+    await _prefs.setString(_kStoryIntensity, settings.storyIntensity.name);
     final key = settings.geminiApiKey?.trim();
     if (key == null || key.isEmpty) {
       await _prefs.remove(_kGeminiApiKey);

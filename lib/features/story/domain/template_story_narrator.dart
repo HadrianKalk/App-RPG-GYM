@@ -1,6 +1,9 @@
 import '../../../core/game/attributes.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/story.dart';
+import '../../../core/game/world/world_catalog.dart';
+import '../../../core/game/world/world_engine.dart';
+import '../../../core/game/world/world_proposal.dart';
 import '../../../l10n/game_text.dart';
 import 'story_narrator.dart';
 
@@ -48,30 +51,6 @@ class TemplateStoryNarrator implements StoryNarrator {
           memorySummary: pt
               ? 'Entrou em combate (${choice.label}).'
               : 'Entered combat (${choice.label}).',
-        );
-      }
-
-      if (choice.triggerType == StoryTriggerType.skillCheck &&
-          choice.attribute != null) {
-        final difficulty = choice.difficulty ?? StoryCheckDifficulty.medium;
-        final dc = StoryEngine.computeDifficultyClass(
-          context.heroLevel,
-          difficulty,
-        );
-        final attrName = game.attributeName(choice.attribute!);
-        return StorySceneResponse(
-          narration: pt
-              ? 'O destino prende a respiração. Você põe seu $attrName à prova diante do desafio.'
-              : 'Fate holds its breath. You put your $attrName to the test before the obstacle.',
-          locationName: pt ? 'Encruzilhada da Forja' : 'Forge Crossroads',
-          triggerType: StoryTriggerType.skillCheck,
-          skillCheck: StorySkillCheckSpec(
-            attribute: choice.attribute!,
-            difficulty: difficulty,
-            difficultyClass: dc,
-            reason: choice.label,
-          ),
-          choices: _defaultChoices(pt, bossName, boss.id),
         );
       }
     }
@@ -162,11 +141,15 @@ class TemplateStoryNarrator implements StoryNarrator {
         triggerType: StoryTriggerType.narrative,
         choices: _defaultChoices(pt, bossName, boss.id),
         placeVisited: pt ? 'Acampamento dos Cinzentos' : 'Ashen Camp',
-        npcUpdate: StoryNpcMemory(
-          id: 'npc_smith_eldon',
-          name: pt ? 'Eldon, Ferreiro das Cinzas' : 'Eldon, Ashen Smith',
-          attitude: 'ally',
-          lastNote: pt ? 'Deu pistas sobre o Chefe da Semana.' : 'Shared clues on the Weekly Boss.',
+        world: WorldProposal(
+          npcs: [
+            ProposedNpc(
+              id: 'npc_smith_eldon',
+              name: pt ? 'Eldon, Ferreiro das Cinzas' : 'Eldon, Ashen Smith',
+              faction: Faction.ashen,
+              note: pt ? 'Deu pistas sobre o Chefe da Semana.' : 'Shared clues on the Weekly Boss.',
+            ),
+          ],
         ),
         memorySummary: pt
             ? 'Explorou as pistas rumo a $bossName.'
@@ -197,7 +180,7 @@ class TemplateStoryNarrator implements StoryNarrator {
   Future<StorySceneResponse> narrateSkillCheckOutcome({
     required StoryNarrationContext context,
     required StorySkillCheckSpec check,
-    required D20RollResult roll,
+    required StoryCheckResult result,
     required bool usedInspirationReroll,
   }) async {
     final pt = _isPt(context.languageCode);
@@ -207,7 +190,7 @@ class TemplateStoryNarrator implements StoryNarrator {
     final rerollNotePt = usedInspirationReroll ? ' (com Inspiração Heroica!) ' : ' ';
     final rerollNoteEn = usedInspirationReroll ? ' (with Heroic Inspiration!) ' : ' ';
 
-    if (roll.isCriticalHit) {
+    if (result.grade == CheckGrade.triumph) {
       return StorySceneResponse(
         narration: pt
             ? 'CRÍTICO NATURAL (20)$rerollNotePt— ${check.reason}! Um brilho dourado corta a névoa: você domina a situação com perfeição e descobre uma brecha na guarda de $bossName.'
@@ -221,18 +204,29 @@ class TemplateStoryNarrator implements StoryNarrator {
       );
     }
 
-    if (roll.isHit) {
+    if (result.grade == CheckGrade.success) {
       return StorySceneResponse(
         narration: pt
-            ? 'Sucesso (${roll.totalRoll} vs CD ${roll.targetNumber})$rerollNotePt— você supera a provação com firmeza e abre caminho pelas sombras.'
-            : 'Success (${roll.totalRoll} vs DC ${roll.targetNumber})$rerollNoteEn— you overcome the trial cleanly and carve a path through the dark.',
+            ? 'Sucesso (${result.total} vs CD ${result.target})$rerollNotePt— você supera a provação com firmeza e abre caminho pelas sombras.'
+            : 'Success (${result.total} vs DC ${result.target})$rerollNoteEn— you overcome the trial cleanly and carve a path through the dark.',
         locationName: pt ? 'Corredor das Runas' : 'Runed Corridor',
         triggerType: StoryTriggerType.narrative,
         choices: _defaultChoices(pt, bossName, boss.id),
       );
     }
 
-    if (roll.isCriticalFumble) {
+    if (result.grade == CheckGrade.costlySuccess) {
+      return StorySceneResponse(
+        narration: pt
+            ? 'Por um fio (${result.total} vs CD ${result.target})$rerollNotePt— você consegue, mas paga por isso: sangue nas pedras, um rastro que qualquer um seguiria e olhos novos nas suas costas.'
+            : 'By a thread (${result.total} vs DC ${result.target})$rerollNoteEn— you make it, and you pay for it: blood on the stones, a trail anyone could follow, and new eyes on your back.',
+        locationName: pt ? 'Corredor das Runas' : 'Runed Corridor',
+        triggerType: StoryTriggerType.narrative,
+        choices: _defaultChoices(pt, bossName, boss.id),
+      );
+    }
+
+    if (result.grade == CheckGrade.disaster) {
       return StorySceneResponse(
         narration: pt
             ? 'FALHA CRÍTICA (1) — A sorte vira as costas e o estrondo ecoa pelas pedras, atraindo um guardião hostil direto para você!'
@@ -251,8 +245,8 @@ class TemplateStoryNarrator implements StoryNarrator {
 
     return StorySceneResponse(
       narration: pt
-          ? 'Falha (${roll.totalRoll} vs CD ${roll.targetNumber}) — O obstáculo resiste ao seu avanço, obrigando um recuo tático para encontrar outra brecha.'
-          : 'Failed (${roll.totalRoll} vs DC ${roll.targetNumber}) — The obstacle holds firm, forcing a tactical step back to seek another angle.',
+          ? 'Falha (${result.total} vs CD ${result.target}) — O obstáculo resiste ao seu avanço, obrigando um recuo tático para encontrar outra brecha.'
+          : 'Failed (${result.total} vs DC ${result.target}) — The obstacle holds firm, forcing a tactical step back to seek another angle.',
       locationName: pt ? 'Pátio da Forja' : 'Forge Courtyard',
       triggerType: StoryTriggerType.narrative,
       choices: _defaultChoices(pt, bossName, boss.id),
@@ -326,6 +320,7 @@ class TemplateStoryNarrator implements StoryNarrator {
         triggerType: StoryTriggerType.skillCheck,
         attribute: Attribute.charisma,
         difficulty: StoryCheckDifficulty.medium,
+        intent: CheckIntent.intimidate,
       ),
       StoryChoiceOption(
         id: 'choice_ambush',

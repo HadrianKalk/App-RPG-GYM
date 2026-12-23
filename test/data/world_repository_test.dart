@@ -77,16 +77,13 @@ void main() {
 
   test('people met before the world existed keep their attitude', () async {
     final story = StoryRepository(db);
-    final (:arc, habits: _) = await story.getOrSyncWeeklyArc(now: now);
-    await story.recordChapterBeat(
-      currentArc: arc,
-      locationName: 'Gate',
-      playerAction: 'a',
-      narration: 'b',
-      triggerType: StoryTriggerType.narrative,
-      npcUpdate: const StoryNpcMemory(id: 'eldon', name: 'Eldon', attitude: 'ally', lastNote: 'smith'),
-      now: now,
+    await story.getOrSyncWeeklyArc(now: now);
+    const memory = CampaignMemory(
+      npcs: [
+        StoryNpcMemory(id: 'eldon', name: 'Eldon', attitude: 'ally', lastNote: 'smith'),
+      ],
     );
+    await db.update(db.storyRuns).write(StoryRunsCompanion(memoryJson: Value(memory.encode())));
     final world = await repo.load(now: now);
     expect(world.npcs['eldon']!.disposition, NpcDisposition.friendly);
   });

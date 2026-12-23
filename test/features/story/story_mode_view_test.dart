@@ -3,6 +3,7 @@ import 'package:app/core/game/combat.dart';
 import 'package:app/core/game/hero_profile.dart';
 import 'package:app/core/game/legendary_bosses.dart';
 import 'package:app/core/game/story.dart';
+import 'package:app/core/game/world/world_engine.dart';
 import 'package:app/core/game/xp_event.dart';
 import 'package:app/data/database.dart';
 import 'package:app/data/repositories/character_repository.dart';
@@ -56,7 +57,7 @@ void main() {
   }
 
   Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 6; i++) {
+    for (var i = 0; i < 10; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 20)),
       );
@@ -110,61 +111,37 @@ void main() {
       await tester.tap(sendBtn);
       await settle(tester);
 
-      // Interactive D20 modal opens -> tap die -> wait -> tap continue.
+      // The die fails: the player may accept it or spend Inspiration.
+      Future<void> throwDie(Key button) async {
+        await tester.tap(find.byKey(button));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 700));
+        await tester.pump();
+      }
+
       expect(find.byKey(const Key('d20_interactive_dialog')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('d20_dialog_tap_area')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 700));
-      await tester.pump();
+      await throwDie(const Key('d20_dialog_tap_area'));
+      expect(find.text('Falha'), findsOneWidget);
+      expect(find.text('Aceitar o resultado'), findsOneWidget);
+
+      await throwDie(const Key('story_reroll_inspiration_btn'));
+
+      // Only one second chance per check.
+      expect(find.byKey(const Key('story_reroll_inspiration_btn')), findsNothing);
       await tester.tap(find.byKey(const Key('d20_dialog_continue_hint')));
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 120)),
       );
       await settle(tester);
-
-      // Verify D20 banner rendered with the rolled 20 after Inspiration re-roll.
-      final natText =
-          tester.widget<Text>(find.byKey(const Key('d20_natural_value'))).data;
-      final headlineText =
-          tester.widget<Text>(find.byKey(const Key('d20_outcome_headline'))).data;
-      final charInsp = ProviderScope.containerOf(
-        tester.element(find.byType(StoryScreen)),
-      ).read(characterStreamProvider).value?.inspirationCount;
-      expect(natText, '2', reason: 'headline=$headlineText insp=$charInsp');
-      expect(charInsp, greaterThan(0), reason: 'headline=$headlineText nat=$natText');
       expect(
-        find.byKey(const Key('story_reroll_inspiration_btn')),
-        findsOneWidget,
-        reason: 'BEFORE scroll/setForcedD20: headline=$headlineText insp=$charInsp',
+        ProviderScope.containerOf(tester.element(find.byType(StoryScreen)))
+            .read(characterStreamProvider)
+            .value
+            ?.inspirationCount,
+        0,
       );
 
-      // After failure, Inspiration re-roll button is shown -> spend Inspiration to re-roll 20.
-      ProviderScope.containerOf(
-        tester.element(find.byType(StoryScreen)),
-      ).read(testerModeProvider.notifier).setForcedD20(20);
-      final rerollBtn = find.byKey(const Key('story_reroll_inspiration_btn'));
-      await tester.scrollUntilVisible(
-        rerollBtn,
-        -150,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await settle(tester);
-      expect(rerollBtn, findsOneWidget);
-      await tester.tap(rerollBtn);
-      await settle(tester);
-
-      expect(find.byKey(const Key('d20_interactive_dialog')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('d20_dialog_tap_area')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 700));
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('d20_dialog_continue_hint')));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 120)),
-      );
-      await settle(tester);
-
-      // Verify D20 banner rendered with the rolled 20 after Inspiration re-roll.
+      // Verify D20 banner rendered with the accepted roll.
       // The list is lazy, so walk it from the top until the banner is built.
       final banner = find.byKey(const Key('d20_roller_banner'));
       final list = find.byType(Scrollable).first;
@@ -175,7 +152,7 @@ void main() {
       expect(banner, findsOneWidget);
       expect(
         tester.widget<Text>(find.byKey(const Key('d20_natural_value'))).data,
-        '20',
+        '2',
       );
 
       // Open Chronicle Log and confirm the beat + Inspiration crit were persisted.
@@ -262,6 +239,62 @@ void main() {
   );
 
   testWidgets(
+    'a thrown die cannot be dodged by tapping outside the dialog',
+    (tester) async {
+      final db = await seedHeroDb(tester);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [databaseProvider.overrideWithValue(db)],
+          child: const MaterialApp(
+            locale: Locale('pt'),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: StoryScreen(),
+          ),
+        ),
+      );
+      await settle(tester);
+      ProviderScope.containerOf(tester.element(find.byType(StoryScreen)))
+          .read(testerModeProvider.notifier)
+          .setForcedD20(1);
+      final choice = find.byKey(const Key('story_choice_choice_persuade'));
+      await tester.scrollUntilVisible(choice, 200, scrollable: find.byType(Scrollable).first);
+      await settle(tester);
+      await tester.tap(choice);
+      await settle(tester);
+
+      // Before the throw, backing off is free.
+      await tester.tapAt(const Offset(5, 5));
+      await settle(tester);
+      expect(find.byKey(const Key('d20_interactive_dialog')), findsNothing);
+      expect(await tester.runAsync(() => db.select(db.storyChapters).get()), isEmpty);
+
+      await tester.ensureVisible(choice);
+      await tester.pump();
+      await tester.tap(choice);
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('d20_dialog_tap_area')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
+      expect(find.text('1 NATURAL! DESASTRE'), findsOneWidget);
+      await tester.tapAt(const Offset(5, 5));
+      await settle(tester);
+      expect(await tester.runAsync(() => db.select(db.storyChapters).get()), hasLength(1));
+
+      // Offline, a disaster starts a fight: it waits for the player to read.
+      final fight = find.byKey(const Key('story_fight_btn'));
+      await tester.ensureVisible(fight);
+      await tester.pump();
+      expect(find.byKey(const Key('story_free_input')), findsNothing);
+      await tester.tap(fight);
+      await settle(tester);
+      expect(find.byKey(const Key('combat_stage_widget')), findsOneWidget);
+      await disposeApp(tester, db);
+    },
+  );
+
+  testWidgets(
     'a refused command warns the player and changes nothing',
     (tester) async {
       final db = await seedHeroDb(tester);
@@ -312,6 +345,9 @@ void main() {
       // If only the result is refused, the roll stands and is still told.
       narrator.refuse = false;
       narrator.refuseOutcome = true;
+      ProviderScope.containerOf(tester.element(find.byType(StoryScreen)))
+          .read(testerModeProvider.notifier)
+          .setForcedD20(15);
       await tester.enterText(input, 'Vou persuadir o guarda');
       await send();
       await tester.tap(find.byKey(const Key('d20_dialog_tap_area')));
@@ -404,14 +440,14 @@ class _RefusingNarrator implements StoryNarrator {
   Future<StorySceneResponse> narrateSkillCheckOutcome({
     required StoryNarrationContext context,
     required StorySkillCheckSpec check,
-    required D20RollResult roll,
+    required StoryCheckResult result,
     required bool usedInspirationReroll,
   }) =>
       _maybe(
         _offline.narrateSkillCheckOutcome(
           context: context,
           check: check,
-          roll: roll,
+          result: result,
           usedInspirationReroll: usedInspirationReroll,
         ),
         refuseOutcome,

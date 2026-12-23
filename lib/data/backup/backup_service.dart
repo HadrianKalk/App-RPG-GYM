@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../../features/settings/domain/app_settings.dart';
+import '../../core/game/story.dart';
 import '../database.dart';
 import '../seed/exercise_seed.dart';
 import 'backup_export_stub.dart'
@@ -70,6 +71,7 @@ class BackupService {
           'languageCode': settings.languageCode,
           'fontStyle': settings.fontStyle.name,
           'soundEnabled': settings.soundEnabled,
+          'storyIntensity': settings.storyIntensity.name,
         },
       'tables': {
         'heroes': [for (final r in heroesRows) r.toJson()],
@@ -257,6 +259,9 @@ class BackupService {
         languageCode: settingsJson['languageCode'] as String?,
         fontStyle: fontStyle,
         soundEnabled: (settingsJson['soundEnabled'] as bool?) ?? true,
+        storyIntensity:
+            StoryIntensity.values.asNameMap()[settingsJson['storyIntensity']] ??
+                StoryIntensity.brutal,
       );
     }
     return null;

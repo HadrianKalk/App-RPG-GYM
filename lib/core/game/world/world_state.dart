@@ -524,6 +524,9 @@ final class WorldState {
 }
 
 /// Kinds of saved record. A new kind needs no database migration.
-enum WorldRecordKind { core, deed, npc, fact, seed, wound }
+///
+/// [scene] is the scene on screen; it is stored with the world but is not part
+/// of [WorldState].
+enum WorldRecordKind { core, deed, npc, fact, seed, wound, scene }
 
 typedef WorldRecordKey = ({WorldRecordKind kind, String id});

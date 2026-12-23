@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/game/story.dart';
 import '../domain/app_settings.dart';
 import 'settings_repository.dart';
 
@@ -30,6 +31,9 @@ class SettingsNotifier extends Notifier<AppSettings> {
 
   Future<void> setSoundEnabled(bool enabled) =>
       _update(state.copyWith(soundEnabled: enabled));
+
+  Future<void> setStoryIntensity(StoryIntensity intensity) =>
+      _update(state.copyWith(storyIntensity: intensity));
 
   Future<void> setGeminiConfig({String? apiKey, String? model}) =>
       _update(

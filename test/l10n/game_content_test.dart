@@ -6,6 +6,9 @@ import 'package:app/core/game/exercise_taxonomy.dart';
 import 'package:app/core/game/hero_profile.dart';
 import 'package:app/core/game/legendary_bosses.dart';
 import 'package:app/core/game/quest_generator.dart';
+import 'package:app/core/game/world/world_catalog.dart';
+import 'package:app/core/game/world/world_state.dart';
+import 'package:app/core/game/xp_rules.dart';
 import 'package:app/data/seed/exercise_seed.dart';
 import 'package:app/l10n/content/game_content_en.dart';
 import 'package:app/l10n/content/game_content_pt.dart';
@@ -65,6 +68,13 @@ void main() {
         'combatTitle.${b.reward.titleId}',
         'combatCosmetic.${b.reward.cosmeticId}',
       ],
+      for (final t in MarkTrait.values)
+        for (var grade = 1; grade <= XpRules.markGradeThresholds.length; grade++)
+          'mark.${t.name}.$grade',
+      for (final r in WorldRegion.values) ...['region.${r.name}.name', 'region.${r.name}.lore'],
+      for (final f in Faction.values) ...['faction.${f.name}.name', 'faction.${f.name}.creed'],
+      for (final s in RegionStatus.values) 'regionStatus.${s.name}',
+      for (final d in NpcDisposition.values) 'npcMood.${d.name}',
     ];
     for (final lang in GameText.supportedLanguages) {
       final text = GameText(lang);

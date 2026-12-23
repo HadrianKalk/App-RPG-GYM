@@ -5,6 +5,7 @@ import 'package:app/core/game/class_resolver.dart';
 import 'package:app/core/game/combat.dart';
 import 'package:app/core/game/hero_profile.dart';
 import 'package:app/core/game/story.dart';
+import 'package:app/core/game/world/world_catalog.dart';
 import 'package:app/features/settings/data/settings_repository.dart';
 import 'package:app/features/settings/domain/app_settings.dart';
 import 'package:app/features/story/domain/gemini_story_narrator.dart';
@@ -105,15 +106,17 @@ void main() {
           'triggerType': 'skillCheck',
           'attribute': 'strength',
           'difficulty': 'medium',
+          'intent': 'dare',
         },
       ],
       'placeVisited': 'Santuário das Runas',
-      'npcUpdate': {
-        'id': 'eldon',
-        'name': 'Eldon',
-        'attitude': 'ally',
-        'lastNote': 'Ajudou na decifração.',
-      },
+      'region': 'runedSanctum',
+      'npcs': [
+        {'id': 'eldon', 'name': 'Eldon', 'temper': 'stern', 'faction': 'ashen'},
+      ],
+      'deeds': [
+        {'kind': 'lied', 'targetId': 'eldon', 'targetUnaware': true},
+      ],
       'memorySummary': 'Encontrou o Santuário das Runas.',
     };
 
@@ -148,7 +151,10 @@ void main() {
       res.skillCheck?.difficultyClass,
       StoryEngine.computeDifficultyClass(8, StoryCheckDifficulty.hard),
     );
-    expect(res.npcUpdate?.id, 'eldon');
+    expect(res.world.region, WorldRegion.runedSanctum);
+    expect(res.world.npcs.single.faction, Faction.ashen);
+    expect(res.world.deeds.single.targetUnaware, isTrue);
+    expect(res.choices.single.intent, CheckIntent.dare);
     expect(res.choices.single.attribute, Attribute.strength);
   });
 

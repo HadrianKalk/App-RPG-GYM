@@ -1,3 +1,5 @@
+import '../../../core/game/story.dart';
+
 /// Display-font family used for titles, numbers and buttons.
 /// Body text always uses the readable sans-serif font.
 enum AppFontStyle {
@@ -14,6 +16,7 @@ final class AppSettings {
     this.languageCode,
     this.fontStyle = AppFontStyle.pixel,
     this.soundEnabled = true,
+    this.storyIntensity = StoryIntensity.brutal,
     this.geminiApiKey,
     this.geminiModel = defaultGeminiModel,
   });
@@ -33,6 +36,9 @@ final class AppSettings {
   final AppFontStyle fontStyle;
   final bool soundEnabled;
 
+  /// How raw the AI may narrate the story.
+  final StoryIntensity storyIntensity;
+
   /// Optional user-provided Gemini API key (BYOK), stored locally only.
   final String? geminiApiKey;
   final String geminiModel;
@@ -43,6 +49,7 @@ final class AppSettings {
     String? Function()? languageCode,
     AppFontStyle? fontStyle,
     bool? soundEnabled,
+    StoryIntensity? storyIntensity,
     String? Function()? geminiApiKey,
     String? geminiModel,
   }) {
@@ -50,6 +57,7 @@ final class AppSettings {
       languageCode: languageCode != null ? languageCode() : this.languageCode,
       fontStyle: fontStyle ?? this.fontStyle,
       soundEnabled: soundEnabled ?? this.soundEnabled,
+      storyIntensity: storyIntensity ?? this.storyIntensity,
       geminiApiKey: geminiApiKey != null ? geminiApiKey() : this.geminiApiKey,
       geminiModel: geminiModel ?? this.geminiModel,
     );

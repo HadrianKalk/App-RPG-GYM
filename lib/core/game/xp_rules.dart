@@ -132,6 +132,13 @@ abstract final class XpRules {
   /// Scenes before a "some scenes later" consequence returns.
   static const int worldSeedSceneDelay = 6;
 
+  /// The same deed on the same person this soon is the narrator repeating it.
+  static const int worldDeedRepeatScenes = 2;
+
+  /// People and facts of each kind described to the AI in one scene.
+  static const int briefingPeople = 6;
+  static const int briefingFacts = 5;
+
   /// Wound: penalty in Story checks and fights after the hero falls. It heals
   /// with real activities of that attribute or with time, whichever is first.
   static const int woundAttributePenalty = 2;

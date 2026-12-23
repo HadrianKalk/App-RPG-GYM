@@ -1,6 +1,7 @@
 import 'package:app/core/game/attributes.dart';
 import 'package:app/core/game/hero_profile.dart';
 import 'package:app/core/game/xp_event.dart';
+import 'package:app/core/game/story.dart';
 import 'package:app/data/backup/backup_service.dart';
 import 'package:app/data/database.dart';
 import 'package:app/data/repositories/hero_repository.dart';
@@ -68,6 +69,7 @@ void main() {
       languageCode: 'en',
       fontStyle: AppFontStyle.classic,
       soundEnabled: false,
+      storyIntensity: StoryIntensity.grim,
     );
 
     final json = await backupService.exportJson(settings: exportedSettings);
@@ -85,6 +87,7 @@ void main() {
     expect(restoredSettings?.languageCode, 'en');
     expect(restoredSettings?.fontStyle, AppFontStyle.classic);
     expect(restoredSettings?.soundEnabled, isFalse);
+    expect(restoredSettings?.storyIntensity, StoryIntensity.grim);
 
     final restoredHero = await heroRepo.watchHero().first;
     expect(restoredHero?.name, 'Guts');

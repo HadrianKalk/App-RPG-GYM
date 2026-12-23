@@ -87,6 +87,7 @@ lib/data/           Drift (SQLite), seed/catálogo de exercícios, repositories,
 lib/features/<x>/   telas e lógica de cada feature (character, activities,
                     workout [grupo de activities], story, quests, arena,
                     onboarding, settings)
+lib/features/story/application/ StoryTurnService: conduz cada turno da história (#60)
 lib/l10n/arb/       textos de interface (app_pt.arb = modelo, app_en.arb)
 lib/l10n/content/   conteúdo de jogo traduzido (mapas por idioma, chaves estáveis)
 lib/l10n/generated/ gerado pelo `flutter gen-l10n` (commitado)

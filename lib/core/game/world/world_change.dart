@@ -1,0 +1,76 @@
+import '../attributes.dart';
+import 'world_catalog.dart';
+import 'world_state.dart';
+
+/// Something the player should be told after a turn.
+sealed class WorldChange {
+  const WorldChange();
+
+  /// Compares the world before and after a turn, most important first.
+  static List<WorldChange> between(WorldState before, WorldState after) {
+    final oldMarks = {for (final m in before.earnedMarks) m.trait: m.grade};
+    final oldSecrets = {
+      for (final d in before.deeds)
+        if (d.isSecret) d.id,
+    };
+    return [
+      for (final w in after.activeWounds)
+        if (!before.activeWounds.any((o) => o.id == w.id && o.takenAt == w.takenAt))
+          WoundTaken(w.attribute),
+      for (final r in WorldRegion.values)
+        if (before.region(r).status != after.region(r).status)
+          RegionChanged(r, after.region(r).status),
+      for (final m in after.earnedMarks)
+        if (m.grade > (oldMarks[m.trait] ?? 0)) MarkEarned(m),
+      for (final d in after.deeds)
+        if (!d.isSecret && oldSecrets.contains(d.id)) SecretRevealed(d),
+      for (final n in after.npcs.values)
+        if (before.npcs[n.id] case final old?) ...[
+          if (old.isAlive && !n.isAlive)
+            NpcDied(n)
+          else if (old.disposition != n.disposition)
+            NpcMoodChanged(n),
+        ] else if (!n.isAlive)
+          NpcDied(n)
+        else if (n.knownDeedIds.isNotEmpty && n.disposition != NpcDisposition.neutral)
+          NpcMoodChanged(n),
+    ];
+  }
+}
+
+final class MarkEarned extends WorldChange {
+  const MarkEarned(this.mark);
+
+  final Mark mark;
+}
+
+final class NpcMoodChanged extends WorldChange {
+  const NpcMoodChanged(this.npc);
+
+  final WorldNpc npc;
+}
+
+final class NpcDied extends WorldChange {
+  const NpcDied(this.npc);
+
+  final WorldNpc npc;
+}
+
+final class SecretRevealed extends WorldChange {
+  const SecretRevealed(this.deed);
+
+  final WorldDeed deed;
+}
+
+final class RegionChanged extends WorldChange {
+  const RegionChanged(this.region, this.status);
+
+  final WorldRegion region;
+  final RegionStatus status;
+}
+
+final class WoundTaken extends WorldChange {
+  const WoundTaken(this.attribute);
+
+  final Attribute attribute;
+}
