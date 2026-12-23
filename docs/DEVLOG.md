@@ -21,6 +21,8 @@ ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
   Não testado: Android, iOS, Windows, uma campanha inteira jogada do começo ao fim.
 - Achado: o narrador offline nunca entrega pistas do segredo, e isso segurava os
   boatos para sempre. Agora o boato vem primeiro.
+- Depois da entrega, o usuário decidiu que Ferrhold virou pedra de verdade (decisão
+  #75). Só documentos.
 - Pendências: 14 fichas de chefe (a próxima é Grothmaw), o segredo novo, e a
   classificação de idade nas lojas por causa do jogo de dados.
 

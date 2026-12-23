@@ -455,3 +455,7 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     - Só uma Trava funciona (a muralha de Ferrhold) e só uma fera existe (Javali de Cerco).
     - De fora por enquanto: chefe aliado ajudando em outras lutas, herdeiros e o bônus de
       persuasão de Brannoc pela meta semanal.
+75. **Ferrhold virou pedra de verdade** (decisão do usuário): nasceu humano, o medo o
+    transformou, e ele não volta a ser homem nem com a filha. O arco lembra Darth Vader.
+    Alda é humana. Os textos do jogo já combinam com isso; como a transformação aconteceu
+    e o que muda no reencontro ainda estão em aberto.

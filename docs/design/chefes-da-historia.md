@@ -324,6 +324,11 @@ passagem, doze anos atrás, a filha dele ficou do lado de fora. Ele jurou que na
 entraria. Foi vestindo pedra sobre pedra, até ninguém mais saber onde acaba o homem e
 começa o muro.
 
+**O que ele é hoje (decisão do usuário).** Nasceu humano e virou pedra de verdade: não há
+um homem inteiro lá dentro, nem volta. A referência é Darth Vader, no arco e não na
+aparência: um pai que o medo transformou em outra coisa, e que o filho ainda alcança. Alda
+é humana.
+
 *Os dois se espelham:* Brannoc não consegue mais fechar um portão, e Ferrhold não
 consegue abrir.
 
