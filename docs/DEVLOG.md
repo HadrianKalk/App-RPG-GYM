@@ -11,6 +11,9 @@ ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 - Feedback: "muito duro, queria algo mais relaxado". Nova versão em
   `tool/art/prototypes/relaxed_hero.py` (54×62): peso numa perna, joelho dobrado,
   braço solto, mais tecido; pose A apoiado na espada, pose B espada nas costas.
+- Usuário escolheu a **pose B** (espada nas costas, braço solto) como padrão.
+  `tool/art/prototypes/trio.py` (54×64): guerreiro, bruxa e carniçal, para
+  validar o estilo com silhuetas bem diferentes.
 - Pendência: aprovação do usuário antes de redesenhar qualquer peça (decisão #53).
 
 ## 2026-11-17 — Claude Code — Arte chibi aplicada a todo o paper-doll
