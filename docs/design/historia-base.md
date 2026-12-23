@@ -48,7 +48,7 @@ Um chefe pode oferecer apoio **antes** da luta. Aceitar resolve a semana sem com
 Recusar e matá-lo é possível, e os outros chefes ficam sabendo.
 
 ## 5. Dois modos, um treino só
-**Ideia do usuário** (separação aprovada; o jeito de ligar é sugestão): o chefe semanal
+**Ideia do usuário** (aprovada, junto com o Preparo): o chefe semanal
 fica só no modo Combate, igual para todo mundo. A história é individual, e a luta da
 semana não mexe mais nela.
 
@@ -63,7 +63,7 @@ semana não mexe mais nela.
 O modo semanal **já existe** na aba Combate, com o mesmo calendário e os Selos.
 Se o jogador matou alguém na história, enfrentá-lo no Combate é só uma lembrança.
 
-### O que liga os dois: o treino (sugestão)
+### O que liga os dois: o treino
 Um mesmo treino vale nos dois lugares, sem registrar nada duas vezes:
 
 | O treino real dá | No Combate | Na história |
@@ -73,7 +73,10 @@ Um mesmo treino vale nos dois lugares, sem registrar nada duas vezes:
 | Dias de treino | — | **Preparo** contra o chefe escolhido |
 | Meta semanal | — | Mantém as Fornalhas acesas (já existe) |
 
-### Preparo (sugestão)
+### Preparo (aprovado)
+O usuário vê o Preparo como o herói **estudando** o chefe. Como se descobre golpe,
+fraqueza, território e motivo está em `chefes-da-historia.md`.
+
 Sem o calendário, algo precisa impedir que se resolvam 18 chefes numa tarde. Esse
 algo é o treino:
 
@@ -174,8 +177,7 @@ os dois livros, as carroças e as listas passam a esconder para onde vai o fogo.
 ## 8. Em aberto
 1. O segredo novo substitui o antigo?
 2. O final fecha uma Era e o mundo continua (seção 6)?
-3. O Preparo é um bom jeito de ligar o treino à história (seção 5)?
-4. Quais chefes eram da corte? Sugestão: um por região, o que fundou o poder rival
+3. Quais chefes eram da corte? Sugestão: um por região, o que fundou o poder rival
    dali. Brannoc (Portão), Velkor (Acampamento), Solenne (Cripta), Lúdrigo (Ponte),
    Hrimvald (Santuário) e Valdrak (Altar). Os outros doze têm origens próprias.
-5. Quem é a Coroa? Falta um rosto: rei, rainha, conselho ou trono vazio.
+4. Quem é a Coroa? Falta um rosto: rei, rainha, conselho ou trono vazio.

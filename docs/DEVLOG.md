@@ -15,6 +15,9 @@ ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
   infinito, com herdeiros e mais chefes (decisão #68, seção 6 da proposta).
 - Ideia do usuário: chefe semanal só no Combate, sem impacto na história (decisão
   #69). Proposta de ligação pelo treino na seção 5.
+- Preparo aprovado, com estudo próprio de cada chefe (decisão #70):
+  `docs/design/chefes-da-historia.md`, com a ficha de Brannoc para aprovar. Achado: o
+  visual ganho no chefe semanal só muda a cor do brilho do herói.
 - Aviso: não implementar antes de o usuário fechar a seção 8. O segredo e as pistas
   que estão no jogo ainda são os antigos.
 

@@ -400,7 +400,13 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     semana dentro da campanha" da #58 quando for implementada):
     - O modo semanal é igual para todos e não muda a história. A história é
       individual, com os chefes no mapa.
-    - Em aberto: o que liga o treino à história no lugar da semana. Sugestão:
-      **Preparo**, um ponto por dia de treino até a meta semanal do jogador, sem
-      prazo e sem perder pontos por descanso (`historia-base.md`, seção 5).
+    - O que liga o treino à história é o **Preparo** (#70).
+    - Ainda não implementado.
+70. **Preparo e estudo de cada chefe** (aprovado pelo usuário):
+    - Um ponto por dia de treino, até a meta semanal do jogador, abre o confronto. Não
+      vence nem diminui com descanso (`historia-base.md`, seção 5).
+    - Cada chefe é estudado na história, com pessoas e lugares, e cada um tem a sua
+      mecânica e a sua dificuldade de extrair informação. As fichas são definidas uma
+      a uma com o usuário (`chefes-da-historia.md`).
+    - A recompensa do chefe semanal fica separada da história. Qual será, em aberto.
     - Ainda não implementado.
