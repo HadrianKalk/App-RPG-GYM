@@ -29,15 +29,15 @@ class GeminiStoryNarrator implements StoryNarrator {
     AiJsonPoster? poster,
   }) : _poster = poster ?? postJsonPayload;
 
-  static const String defaultModel = 'gemini-3.5-flash-lite';
+  static const String defaultModel = 'gemini-3.1-flash-lite';
 
   /// Ordered fallback models tried automatically on transient HTTP 503/429/404.
-  /// Fast and dependable ones come first; the last two are slower backups.
+  /// Ordered by cost-benefit (see docs/DEVLOG.md); the last one is the richer
+  /// and pricier backup.
   static const List<String> fallbackModels = [
-    'gemini-3.5-flash-lite',
     'gemini-3.1-flash-lite',
+    'gemini-3.5-flash-lite',
     'gemini-4-hydrogen',
-    'gemini-3.8-flash',
   ];
 
   /// Gemini counts its internal "thinking" tokens against this limit, so it
@@ -230,7 +230,11 @@ class GeminiStoryNarrator implements StoryNarrator {
         '$candidateModel:generateContent?key=${Uri.encodeQueryComponent(cleanKey)}',
       );
       try {
-        final rawBody = await _poster(url: url, body: body, timeout: timeout);
+        final rawBody = await _poster(
+          url: url,
+          body: _bodyFor(candidateModel, body),
+          timeout: timeout,
+        );
         return (value: parse(rawBody), usedModel: candidateModel);
       } catch (error, stack) {
         firstError ??= error;
@@ -242,6 +246,19 @@ class GeminiStoryNarrator implements StoryNarrator {
     }
     // Report the preferred model's failure, not the last fallback's.
     Error.throwWithStackTrace(firstError!, firstStack!);
+  }
+
+  /// Gemini 4 models think at length by default; a low level keeps the scene
+  /// fast and cheap. Other models do not take this setting.
+  static Map<String, dynamic> _bodyFor(String model, Map<String, dynamic> body) {
+    if (!model.startsWith('gemini-4-')) return body;
+    return {
+      ...body,
+      'generationConfig': {
+        ...body['generationConfig'] as Map<String, dynamic>,
+        'thinkingConfig': {'thinkingLevel': 'low'},
+      },
+    };
   }
 
   static List<String> _candidateModels(String preferred) {

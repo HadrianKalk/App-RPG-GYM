@@ -18,7 +18,7 @@ final class AppSettings {
     this.geminiModel = defaultGeminiModel,
   });
 
-  static const String defaultGeminiModel = 'gemini-3.5-flash-lite';
+  static const String defaultGeminiModel = 'gemini-3.1-flash-lite';
 
   /// Former default and retired models: saved copies of these move to
   /// [defaultGeminiModel].

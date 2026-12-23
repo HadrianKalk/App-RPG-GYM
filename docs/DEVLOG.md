@@ -14,7 +14,7 @@ Mesmos prompts do app (abertura, risco, combate). Preços por 1M tokens
 | 3.8-flash | 2/7 (503/cota) | 25 s | 0,75/3,75 | 4,50 |
 | 4-hydrogen (thinking low) | 5/6 | 6 s | 1,50/7,50 | 9 |
 
-- Recomendado, **ainda não aplicado**: padrão `3.1-flash-lite`, reservas
+- **Aplicado** (a pedido do usuário): padrão `3.1-flash-lite`, reservas
   `3.5-flash-lite` e `4-hydrogen` com `thinkingLevel: low`.
 - Um site informa desligamento do 3.1-flash-lite em 07/05/2027 (não confirmado).
 

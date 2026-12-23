@@ -265,7 +265,7 @@ void main() {
 
     final res = await failoverNarrator.testConnection();
     expect(res.ok, isTrue);
-    expect(res.usedModel, 'gemini-3.5-flash-lite');
+    expect(res.usedModel, 'gemini-3.1-flash-lite');
     expect(attemptedUrls.length, 2);
   });
 
@@ -342,5 +342,25 @@ void main() {
     // Choosing it again on purpose is respected.
     await repo.save(const AppSettings(geminiModel: 'gemini-3.8-flash'));
     expect(repo.load().geminiModel, 'gemini-3.8-flash');
+  });
+
+  test('only Gemini 4 models are asked to think less', () async {
+    final sent = <String, Object?>{};
+    final narrator = GeminiStoryNarrator(
+      apiKey: 'AIza-test',
+      poster: ({required url, required body, timeout = const Duration(seconds: 18)}) async {
+        sent[url.pathSegments.last.split(':').first] =
+            (body['generationConfig'] as Map)['thinkingConfig'];
+        throw StateError('AI HTTP 503: busy');
+      },
+    );
+
+    await narrator.advanceScene(sampleContext());
+
+    expect(sent, {
+      'gemini-3.1-flash-lite': null,
+      'gemini-3.5-flash-lite': null,
+      'gemini-4-hydrogen': {'thinkingLevel': 'low'},
+    });
   });
 }
