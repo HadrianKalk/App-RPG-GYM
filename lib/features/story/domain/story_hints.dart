@@ -69,3 +69,9 @@ String factionHint(Faction faction) => switch (faction) {
 const String secretEndgameHint =
     'The hero now knows everything. The question left is what they accept to sacrifice to keep the light: '
     'the Crown wants them as fuel that never ends, the Vigil wants them to let it all go out, others want a new keeper.';
+
+/// What waits for the hero the first time they reach the Obsidian Gate.
+const String gateArrivalHint =
+    'It is Counting day there. In the line, an old man named Bento (`bento`) barely lights the rod and two guards take him; '
+    'his daughter Nara (`nara`) grabs the arm of the hero and begs them to say he is with them. '
+    'The registrar Ilva (`ilva`) already has the name of the hero in the second, smaller book.';

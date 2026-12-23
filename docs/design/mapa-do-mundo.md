@@ -1,13 +1,12 @@
-# O mapa do mundo — proposta
+# O mapa do mundo
 
-> **Status: em discussão com o usuário** (2026-12-23, 2ª versão). Nada daqui está
-> no jogo. Continuação de `mundo-do-jogador.md`. O que falta decidir está na
-> seção 8.
+> **Status: aprovado pelo usuário e implementado** (2026-12-23). Continuação de
+> `mundo-do-jogador.md`. Como ficou no código: decisões #64 a #66 e seção 9.
 
 ![Rascunho do mapa](mapa-do-mundo-rascunho.png)
 
-O desenho é um rascunho para conversar (`tool/art/map_sketch.py`), não a arte
-final.
+O desenho sai de `tool/art/map_sketch.py`, que também gera o fundo usado no jogo
+(`assets/map/realm.png`).
 
 ## 1. O problema
 As seis regiões existem no motor (`WorldRegion`), mas não têm posição, vizinhos,
@@ -77,7 +76,7 @@ sentido (três por região):
 
 O jogo não avisa o preço de entregar à Coroa. Quem achou as pistas já desconfia.
 
-## 6. O peso de usar a própria Brasa (proposta)
+## 6. O peso de usar a própria Brasa
 A Brasa do herói cresce com treino, então a Fornalha acesa passa a viver do
 treino dele.
 
@@ -93,10 +92,10 @@ treino dele.
    acendeu uma Fornalha com a própria Brasa e um dia desistiu.
 
 Cuidados: a meta é a mesma para uma ou três Fornalhas, então o jogo nunca pede
-treino a mais. Falta uma **pausa por lesão, doença ou viagem**, que congela tudo
-sem punição. XP e atributos conquistados nunca são tirados.
+treino a mais. Há uma **pausa por lesão, doença ou viagem**, que congela as
+Fornalhas sem punição (a sequência semanal de treinos ainda não tem pausa). XP e atributos conquistados nunca são tirados.
 
-## 7. O começo de cada herói (proposta)
+## 7. O começo de cada herói
 Cada origem começa na sua cidade, com alguém conhecido, um problema e um primeiro
 rumo. Os começos têm um ponto em comum: a Contagem chega, a vara estala na Brasa
 do herói, e a registradora abre o segundo livro. Daí em diante ele precisa sair.
@@ -120,9 +119,24 @@ do herói, e a registradora abre o segundo livro. Daí em diante ele precisa sai
 ## 8. Decisões
 | # | Pergunta | Situação |
 |---|---|---|
-| 1 | Forma do mundo | Meio preenchido com seis cidades: **falta o usuário aprovar** |
+| 1 | Forma do mundo | Aprovado, com seis cidades no meio |
 | 2 | Viajar custa de 1 a 3 cenas, só para vizinhos | Aprovado |
 | 3 | O mapa começa coberto | Aprovado |
 | 4 | Fornalha do Flagelo caído: as três escolhas | Aprovado |
-| 5 | O peso da própria Brasa (seção 6) | **Falta aprovar** |
-| 6 | Uma cidade inicial por origem (seção 7) | **Falta aprovar** |
+| 5 | O peso da própria Brasa (seção 6) | Aprovado |
+| 6 | Uma cidade inicial por origem (seção 7) | Aprovado |
+
+## 9. O mapa dentro do jogo
+Pedido do usuário: ver no jogo como está o andamento. O grupo **Mapa** da aba
+História mostra:
+- o desenho do mundo, que se arrasta e amplia, coberto pela Noite onde ninguém
+  falou nada ao herói;
+- onde o herói está, ou em que ponto da estrada;
+- cada Fornalha acesa ou apagada, com moldura nas que vivem da Brasa dele;
+- ao tocar num lugar: descrição, quem manda, fatos, Fornalhas e o botão Viajar;
+- lugares descobertos, Fornalhas acesas de 18, pistas do segredo, poderes e o
+  cartão "A sua Brasa no mundo", com a pausa.
+
+A Fornalha pode ser decidida de qualquer lugar, a partir do aviso na Cena ou do
+mapa. O texto da escolha **não diz** do que as outras Fornalhas vivem: isso é o
+segredo.

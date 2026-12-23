@@ -171,6 +171,30 @@ abstract final class XpRules {
   static const int woundDaysToHeal = 7;
   static const int woundMaxActive = 3;
 
+  // --- Map and Furnaces (see world/) ---
+  /// Scenes in the same place until somebody shows another hidden trail.
+  static const int trailRevealScenes = 3;
+
+  /// Extra chance (in percent) of a random event while on the road.
+  static const int storyEventRoadBonus = 15;
+
+  /// Furnaces lit with the hero's own Ember: how many at once, the part of the
+  /// maximum health each one takes in story fights, and how many weeks in a
+  /// row below the goal put it out.
+  static const int furnaceMaxOwn = 3;
+  static const double furnaceHealthCost = 0.05;
+  static const int furnaceMissedWeeks = 2;
+
+  /// Trust of the people around a Furnace after each outcome.
+  static const int furnaceLitTrust = 20;
+  static const int furnaceDarkTrust = 10;
+  static const int furnaceBurnedTrust = 25;
+
+  /// Reputation with whoever receives a Furnace, and with whoever likes (or
+  /// hates) what was done to it.
+  static const int furnaceGiftFavor = 15;
+  static const int furnaceDarkFavor = 10;
+
   // --- Weekly consistency (see weekly_progress.dart) ---
   /// Default weekly goal: training days per week.
   static const int weeklyGoalDefault = 3;

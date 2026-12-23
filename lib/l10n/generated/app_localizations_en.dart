@@ -1775,7 +1775,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storySectionPeople => 'People';
 
   @override
-  String get storySectionRealm => 'Realm';
+  String get storySectionRealm => 'Map';
 
   @override
   String get storySectionChronicle => 'Chronicle';
@@ -1949,5 +1949,164 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String storyChangeClue(String clue) {
     return 'You found out: $clue';
+  }
+
+  @override
+  String mapProgressPlaces(int count, int total) {
+    return 'Places found: $count of $total';
+  }
+
+  @override
+  String mapProgressFurnaces(int count, int total) {
+    return 'Furnaces alight: $count of $total';
+  }
+
+  @override
+  String get mapHint => 'Drag to explore. Tap a place to see more.';
+
+  @override
+  String mapTravel(int scenes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      scenes,
+      locale: localeName,
+      other: '$scenes scenes',
+      one: '1 scene',
+    );
+    return 'Travel · $_temp0';
+  }
+
+  @override
+  String get mapTravelBusy => 'First finish the fight waiting in the Scene.';
+
+  @override
+  String get mapTravelFar =>
+      'There is no direct way from here. Go through a neighbouring place.';
+
+  @override
+  String mapTravelClosed(String name) {
+    return 'Closed pass: it only opens for those $name looks kindly on.';
+  }
+
+  @override
+  String mapOnRoad(String place, int scenes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      scenes,
+      locale: localeName,
+      other: '$scenes scenes left before arriving',
+      one: '1 scene left before arriving',
+      zero: 'you arrive in the next scene',
+    );
+    return 'On the road to $place: $_temp0.';
+  }
+
+  @override
+  String get mapFurnaces => 'Furnaces';
+
+  @override
+  String mapFurnaceOf(String name) {
+    return 'Furnace of $name';
+  }
+
+  @override
+  String get mapFurnaceDark => 'dark';
+
+  @override
+  String get mapFurnaceOwn => 'lit with your Ember';
+
+  @override
+  String get mapFurnaceWeak =>
+      'fading: one more week below your goal and it goes out';
+
+  @override
+  String get mapFurnaceBurned => 'died in your hands';
+
+  @override
+  String mapFurnaceKept(String name) {
+    return 'lit by: $name';
+  }
+
+  @override
+  String get mapFurnaceLeft => 'put out by the Mute Vigil';
+
+  @override
+  String get mapFurnaceDecide => 'Decide';
+
+  @override
+  String get mapFurnaceRelease => 'Let go';
+
+  @override
+  String furnaceDialogTitle(String name) {
+    return 'What becomes of the Furnace of $name?';
+  }
+
+  @override
+  String get furnaceDialogLater => 'Not now';
+
+  @override
+  String furnaceDialogFull(int max) {
+    return 'You already keep $max Furnaces. Let go of one first.';
+  }
+
+  @override
+  String furnaceWaiting(String name) {
+    return 'The Furnace of $name awaits your decision';
+  }
+
+  @override
+  String get emberTitle => 'Your Ember in the world';
+
+  @override
+  String emberCount(int count, int max) {
+    return 'Furnaces you keep alight: $count of $max';
+  }
+
+  @override
+  String emberCost(String percent) {
+    return 'Health in story fights: −$percent%';
+  }
+
+  @override
+  String emberWeek(int days, int goal) {
+    return 'Workouts this week: $days of $goal. Meeting your goal keeps them all alight.';
+  }
+
+  @override
+  String get emberPause => 'Pause for injury, illness or travel';
+
+  @override
+  String get emberPauseHint =>
+      'The Furnaces wait for you. Paused weeks do not count.';
+
+  @override
+  String get onbTownTitle => 'Where does your story begin?';
+
+  @override
+  String storyChangeArrived(String place) {
+    return 'You arrived: $place';
+  }
+
+  @override
+  String storyChangePlace(String place) {
+    return 'New place on the map: $place';
+  }
+
+  @override
+  String storyChangeFurnaceOwn(String name) {
+    return 'The Furnace of $name burns with your Ember';
+  }
+
+  @override
+  String storyChangeFurnaceDark(String name) {
+    return 'The Furnace of $name stays dark';
+  }
+
+  @override
+  String storyChangeFurnaceKept(String name, String keeper) {
+    return 'The Furnace of $name now belongs to: $keeper';
+  }
+
+  @override
+  String storyChangeFurnaceBurned(String name) {
+    return 'The Furnace of $name went out: two weeks below your goal';
   }
 }

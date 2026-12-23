@@ -11,6 +11,7 @@ import 'package:app/core/game/world/world_events.dart';
 import 'package:app/core/game/world/world_state.dart';
 import 'package:app/core/game/xp_rules.dart';
 import 'package:app/data/seed/exercise_seed.dart';
+import 'package:app/core/game/world/world_map.dart';
 import 'package:app/features/story/domain/story_opening.dart';
 import 'package:app/l10n/content/game_content_en.dart';
 import 'package:app/l10n/content/game_content_pt.dart';
@@ -82,7 +83,26 @@ void main() {
       for (final c in CastMember.values) ...['cast.${c.name}.name', 'cast.${c.name}.role'],
       for (final c in SecretClue.values) 'clue.${c.name}',
       for (final o in HeroOrigin.values) 'opening.origin.${o.name}',
-      for (final id in StoryOpening.choiceIds) ...['opening.choice.$id.label', 'opening.choice.$id.action'],
+      for (final c in StoryOpening.gateChoices) ...['opening.choice.${c.id}.label', 'opening.choice.${c.id}.action'],
+      'start.oath',
+      'start.closing',
+      for (final MapEntry(key: origin, value: start) in StoryOpening.starts.entries) ...[
+        'start.${origin.name}.text',
+        // A custom origin uses the name of its town.
+        if (origin != HeroOrigin.custom) 'start.${origin.name}.place',
+        for (final c in start.choices) ...['start.choice.${c.id}.label', 'start.choice.${c.id}.action'],
+        for (final p in start.people) 'start.note.${p.id}',
+      ],
+      'travel.action',
+      'travel.arrive',
+      'travel.roadName',
+      for (final k in PathKind.values) 'travel.road.${k.name}',
+      for (final fate in ['ownEmber', 'dark', for (final f in Faction.values) f.name]) ...[
+        'furnaceChoice.$fate.name',
+        'furnaceChoice.$fate.text',
+        'furnaceAction.$fate',
+        'furnaceTold.$fate',
+      ],
       for (final t in MarkTrait.values) 'markTrait.${t.name}',
       for (final i in CheckIntent.values) 'checkIntent.${i.name}',
       for (final n in NpcTemper.values) 'npcTemper.${n.name}',

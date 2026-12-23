@@ -3,9 +3,11 @@ import '../../../core/game/combat.dart';
 import '../../../core/game/story.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_engine.dart';
+import '../../../core/game/world/world_map.dart';
 import '../../../core/game/world/world_proposal.dart';
 import '../../../l10n/game_text.dart';
 import 'story_narrator.dart';
+import 'story_opening.dart';
 
 /// Offline-first Game Master implementing [StoryNarrator] with localized
 /// Dark Fantasy templates and full [StoryEngine] trigger support (`narrative`,
@@ -17,6 +19,50 @@ class TemplateStoryNarrator implements StoryNarrator {
 
   @override
   Future<StorySceneResponse> advanceScene(StoryNarrationContext context) async {
+    if (context.decision case final decision?) return _tellDecision(context, decision);
+    final scene = _advance(context);
+    // A roll or a fight comes first; the journey is told with its outcome.
+    return scene.triggerType == StoryTriggerType.narrative
+        ? _onJourney(context, scene, keepText: false)
+        : scene;
+  }
+
+  StorySceneResponse _tellDecision(StoryNarrationContext context, FurnaceDecision decision) {
+    final game = GameText(context.languageCode);
+    return StorySceneResponse(
+      narration: game.t(furnaceTextKey('furnaceTold', decision.fate, decision.keeper)),
+      locationName: game.regionName(WorldMap.regionOf(decision.bossId)),
+      triggerType: StoryTriggerType.narrative,
+      choices: _defaultChoices(_isPt(context.languageCode)),
+    );
+  }
+
+  /// Tells where the journey stands, instead of [scene] or after it.
+  StorySceneResponse _onJourney(
+    StoryNarrationContext context,
+    StorySceneResponse scene, {
+    bool keepText = true,
+  }) {
+    final trip = context.world.trip;
+    if (trip == null) return scene;
+    final game = GameText(context.languageCode);
+    final name = game.regionName(trip.to);
+    if (trip.arrivesNext && StoryOpening.isFirstGate(context.world)) {
+      final gate = StoryOpening.gateArrival(context.heroProfile, context.languageCode);
+      return keepText ? gate.withNarration('${scene.narration}\n\n${gate.narration}') : gate;
+    }
+    final path = WorldMap.between(context.world.currentRegion, trip.to);
+    final text = (trip.arrivesNext
+            ? game.t('travel.arrive').replaceFirst('{lore}', game.regionLore(trip.to))
+            : game.t('travel.road.${(path?.kind ?? PathKind.crownRoad).name}'))
+        .replaceFirst('{place}', name);
+    return scene.withNarration(
+      keepText ? '${scene.narration}\n\n$text' : text,
+      locationName: trip.arrivesNext ? name : game.t('travel.roadName').replaceFirst('{place}', name),
+    );
+  }
+
+  StorySceneResponse _advance(StoryNarrationContext context) {
     final pt = _isPt(context.languageCode);
     final game = GameText(context.languageCode);
     final boss = context.arc.weeklyBoss;
@@ -46,7 +92,7 @@ class TemplateStoryNarrator implements StoryNarrator {
             weaknessStacks: seals,
             reason: choice.label,
           ),
-          choices: _defaultChoices(pt, bossName, boss.id),
+          choices: _defaultChoices(pt),
           placeVisited: pt ? 'Arena das Cinzas' : 'Ashen Crossing',
           memorySummary: pt
               ? 'Entrou em combate (${choice.label}).'
@@ -79,7 +125,7 @@ class TemplateStoryNarrator implements StoryNarrator {
             weaknessStacks: seals,
             reason: pt ? 'Confronto Semanal Lendário' : 'Weekly Legendary Clash',
           ),
-          choices: _defaultChoices(pt, bossName, boss.id),
+          choices: _defaultChoices(pt),
           placeVisited: pt ? 'Altar do Soberano' : 'Sovereign Altar',
         );
       }
@@ -106,7 +152,7 @@ class TemplateStoryNarrator implements StoryNarrator {
             weaknessStacks: seals,
             reason: pt ? 'Emboscada na Ponte' : 'Bridge Ambush',
           ),
-          choices: _defaultChoices(pt, bossName, boss.id),
+          choices: _defaultChoices(pt),
         );
       }
 
@@ -128,7 +174,7 @@ class TemplateStoryNarrator implements StoryNarrator {
             difficultyClass: dc,
             reason: context.playerInput!.trim(),
           ),
-          choices: _defaultChoices(pt, bossName, boss.id),
+          choices: _defaultChoices(pt),
         );
       }
 
@@ -139,7 +185,7 @@ class TemplateStoryNarrator implements StoryNarrator {
             : 'Among dying embers, you spot fresh tracks leading toward $bossName\'s domain. A surviving smith whispers that your real-world discipline weakens the tyrant\'s aura ($seals/7 seals).',
         locationName: pt ? 'Acampamento dos Cinzentos' : 'Ashen Camp',
         triggerType: StoryTriggerType.narrative,
-        choices: _defaultChoices(pt, bossName, boss.id),
+        choices: _defaultChoices(pt),
         placeVisited: pt ? 'Acampamento dos Cinzentos' : 'Ashen Camp',
         world: WorldProposal(
           npcs: [
@@ -171,7 +217,7 @@ class TemplateStoryNarrator implements StoryNarrator {
           : '${context.heroProfile.name} ($className · Lv ${context.heroLevel}) crosses the Obsidian Gate beneath falling ash. $habitLineEn\n\nThis week, $bossName\'s shadow looms over the realm ($seals/7 Weakness Seals active).',
       locationName: pt ? 'Portão de Obsidiana' : 'Obsidian Gate',
       triggerType: StoryTriggerType.narrative,
-      choices: _defaultChoices(pt, bossName, boss.id),
+      choices: _defaultChoices(pt),
       placeVisited: pt ? 'Portão de Obsidiana' : 'Obsidian Gate',
     );
   }
@@ -182,7 +228,18 @@ class TemplateStoryNarrator implements StoryNarrator {
     required StorySkillCheckSpec check,
     required StoryCheckResult result,
     required bool usedInspirationReroll,
-  }) async {
+  }) async =>
+      _onJourney(
+        context,
+        _checkOutcome(context, check, result, usedInspirationReroll: usedInspirationReroll),
+      );
+
+  StorySceneResponse _checkOutcome(
+    StoryNarrationContext context,
+    StorySkillCheckSpec check,
+    StoryCheckResult result, {
+    required bool usedInspirationReroll,
+  }) {
     final pt = _isPt(context.languageCode);
     final game = GameText(context.languageCode);
     final boss = context.arc.weeklyBoss;
@@ -197,7 +254,7 @@ class TemplateStoryNarrator implements StoryNarrator {
             : 'NATURAL 20$rerollNoteEn— ${check.reason}! Golden light cleaves the mist: you seize complete control and uncover a flaw in $bossName\'s stance.',
         locationName: pt ? 'Santuário Oculto' : 'Hidden Sanctum',
         triggerType: StoryTriggerType.narrative,
-        choices: _defaultChoices(pt, bossName, boss.id),
+        choices: _defaultChoices(pt),
         memorySummary: pt
             ? 'Sucesso crítico em ${game.attributeCode(check.attribute)}.'
             : 'Critical success on ${game.attributeCode(check.attribute)}.',
@@ -211,7 +268,7 @@ class TemplateStoryNarrator implements StoryNarrator {
             : 'Success (${result.total} vs DC ${result.target})$rerollNoteEn— you overcome the trial cleanly and carve a path through the dark.',
         locationName: pt ? 'Corredor das Runas' : 'Runed Corridor',
         triggerType: StoryTriggerType.narrative,
-        choices: _defaultChoices(pt, bossName, boss.id),
+        choices: _defaultChoices(pt),
       );
     }
 
@@ -222,7 +279,7 @@ class TemplateStoryNarrator implements StoryNarrator {
             : 'By a thread (${result.total} vs DC ${result.target})$rerollNoteEn— you make it, and you pay for it: blood on the stones, a trail anyone could follow, and new eyes on your back.',
         locationName: pt ? 'Corredor das Runas' : 'Runed Corridor',
         triggerType: StoryTriggerType.narrative,
-        choices: _defaultChoices(pt, bossName, boss.id),
+        choices: _defaultChoices(pt),
       );
     }
 
@@ -239,7 +296,7 @@ class TemplateStoryNarrator implements StoryNarrator {
           weaknessStacks: context.arc.weaknessStacks,
           reason: pt ? 'Consequência da Falha Crítica' : 'Critical Fumble Ambush',
         ),
-        choices: _defaultChoices(pt, bossName, boss.id),
+        choices: _defaultChoices(pt),
       );
     }
 
@@ -249,7 +306,7 @@ class TemplateStoryNarrator implements StoryNarrator {
           : 'Failed (${result.total} vs DC ${result.target}) — The obstacle holds firm, forcing a tactical step back to seek another angle.',
       locationName: pt ? 'Pátio da Forja' : 'Forge Courtyard',
       triggerType: StoryTriggerType.narrative,
-      choices: _defaultChoices(pt, bossName, boss.id),
+      choices: _defaultChoices(pt),
     );
   }
 
@@ -258,11 +315,15 @@ class TemplateStoryNarrator implements StoryNarrator {
     required StoryNarrationContext context,
     required StoryCombatSpec combat,
     required CombatEncounter finishedEncounter,
-  }) async {
+  }) async =>
+      _onJourney(context, _fightOutcome(context, finishedEncounter));
+
+  StorySceneResponse _fightOutcome(
+    StoryNarrationContext context,
+    CombatEncounter finishedEncounter,
+  ) {
     final pt = _isPt(context.languageCode);
     final game = GameText(context.languageCode);
-    final boss = context.arc.weeklyBoss;
-    final bossName = game.legendaryBossName(boss.id);
     final won = finishedEncounter.status == CombatStatus.victory;
     final enemyName = finishedEncounter.isLegendary
         ? game.legendaryBossName(finishedEncounter.opponent.id)
@@ -275,7 +336,7 @@ class TemplateStoryNarrator implements StoryNarrator {
             : 'Victory in ${finishedEncounter.turn} turns! $enemyName falls to one knee before ${context.heroProfile.name} (HP remaining: ${finishedEncounter.heroHp}/${finishedEncounter.hero.maxHp}). The ash settles as a new road opens.',
         locationName: pt ? 'Campo Conquistado' : 'Conquered Ground',
         triggerType: StoryTriggerType.chapterComplete,
-        choices: _defaultChoices(pt, bossName, boss.id),
+        choices: _defaultChoices(pt),
         memorySummary: pt
             ? 'Derrotou $enemyName em combate real (${finishedEncounter.turn} turnos).'
             : 'Defeated $enemyName in live combat (${finishedEncounter.turn} turns).',
@@ -288,18 +349,14 @@ class TemplateStoryNarrator implements StoryNarrator {
           : '$enemyName prevailed this time, yet you slip into the mist before the final blow. Return stronger from real-world training and strike back when ready.',
       locationName: pt ? 'Refúgio da Fogueira' : 'Bonfire Refuge',
       triggerType: StoryTriggerType.narrative,
-      choices: _defaultChoices(pt, bossName, boss.id),
+      choices: _defaultChoices(pt),
       memorySummary: pt
           ? 'Recuou taticamente após enfrentar $enemyName.'
           : 'Retreated tactically after facing $enemyName.',
     );
   }
 
-  List<StoryChoiceOption> _defaultChoices(
-    bool pt,
-    String bossName,
-    String bossId,
-  ) {
+  List<StoryChoiceOption> _defaultChoices(bool pt) {
     return [
       StoryChoiceOption(
         id: 'choice_investigate',
@@ -331,17 +388,16 @@ class TemplateStoryNarrator implements StoryNarrator {
         triggerType: StoryTriggerType.combatTrigger,
         combatTier: StoryCombatTier.normal,
       ),
+      // The Scourge of the week has its own group: never offered here.
       StoryChoiceOption(
-        id: 'choice_boss',
-        label: pt
-            ? 'Desafiar Chefe Semanal: $bossName'
-            : 'Challenge Weekly Boss: $bossName',
+        id: 'choice_listen',
+        label: pt ? 'Ouvir as conversas ao redor (SAB)' : 'Listen to the talk around (WIS)',
         actionPrompt: pt
-            ? 'Marcho direto para desafiar $bossName.'
-            : 'I march straight to challenge $bossName.',
-        triggerType: StoryTriggerType.combatTrigger,
-        combatTier: StoryCombatTier.legendary,
-        opponentId: bossId,
+            ? 'Fico quieto e presto atenção no que dizem à minha volta.'
+            : 'I keep quiet and pay attention to what people say around me.',
+        triggerType: StoryTriggerType.skillCheck,
+        attribute: Attribute.wisdom,
+        difficulty: StoryCheckDifficulty.easy,
       ),
     ];
   }

@@ -118,18 +118,22 @@ class HistoryRepository {
   }
 
   /// Distinct days with at least one finished workout (local midnight).
-  Stream<Set<DateTime>> watchTrainingDays() {
+  Stream<Set<DateTime>> watchTrainingDays() => _trainedSessions().watch().map(_daysOf);
+
+  /// Same as [watchTrainingDays], once.
+  Future<Set<DateTime>> trainingDays() async => _daysOf(await _trainedSessions().get());
+
+  JoinedSelectStatement<HasResultSet, dynamic> _trainedSessions() {
     final query = _db.select(_db.workoutSessions).join([
       innerJoin(_db.workoutSets, _db.workoutSets.sessionId.equalsExp(_db.workoutSessions.id)),
     ])
       ..where(_db.workoutSets.isCompleted.equals(true) & _db.workoutSessions.completedAt.isNotNull());
-    return query.watch().map((rows) => {
-          for (final r in rows) WeekCalendar.dayOf(r.readTable(_db.workoutSessions).completedAt!),
-        });
+    return query;
   }
 
-  /// Same as [watchTrainingDays], once.
-  Future<Set<DateTime>> trainingDays() => watchTrainingDays().first;
+  Set<DateTime> _daysOf(List<TypedResult> rows) => {
+        for (final r in rows) WeekCalendar.dayOf(r.readTable(_db.workoutSessions).completedAt!),
+      };
 
   /// Groups training days by week start (Monday) -> distinct days count.
   static Map<DateTime, int> daysByWeek(Set<DateTime> days) {

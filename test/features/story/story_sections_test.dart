@@ -1,8 +1,10 @@
 import 'package:app/app/theme.dart';
 import 'package:app/core/game/hero_profile.dart';
 import 'package:app/core/game/story.dart';
+import 'package:app/core/game/world/world_catalog.dart';
 import 'package:app/core/game/world/world_change.dart';
 import 'package:app/core/game/world/world_events.dart';
+import 'package:app/core/game/world/world_furnaces.dart';
 import 'package:app/core/game/world/world_state.dart';
 import 'package:app/data/database.dart';
 import 'package:app/data/repositories/hero_repository.dart';
@@ -11,6 +13,7 @@ import 'package:app/data/repositories/story_repository.dart';
 import 'package:app/data/repositories/world_repository.dart';
 import 'package:app/features/character/presentation/character_screen.dart';
 import 'package:app/features/story/domain/story_narrator.dart';
+import 'package:app/features/story/presentation/map/realm_map.dart';
 import 'package:app/features/story/presentation/story_screen.dart';
 import 'package:app/features/story/presentation/story_section.dart';
 import 'package:app/features/story/presentation/world_changes_list.dart';
@@ -132,7 +135,7 @@ void main() {
   testWidgets('a new world explains its empty groups, in English too', (tester) async {
     final db = await open(tester, const StoryScreen(), lived: false, language: 'en');
     // The opening is written by hand: neither AI nor offline narrator.
-    expect(find.textContaining('His name is Bento'), findsOneWidget);
+    expect(find.textContaining('Celeste has been slipping work'), findsOneWidget);
     expect(find.byKey(const Key('story_narrator_source_tag')), findsNothing);
     expect(find.byKey(const Key('story_event_tag')), findsNothing);
     await go(tester, StorySection.marks);
@@ -140,11 +143,62 @@ void main() {
     expect(find.textContaining('Your body carries nothing'), findsOneWidget);
     await go(tester, StorySection.people);
     // Whoever is in the opening scene is already known.
-    expect(inside('npc_ilva', 'Registrar of the Counting'), findsOneWidget);
+    expect(find.byKey(const Key('npc_celeste')), findsOneWidget);
     await go(tester, StorySection.realm);
     expect(inside('realm_secret', '0 of 7 clues'), findsOneWidget);
     await go(tester, StorySection.chronicle);
     expect(find.textContaining('No scenes logged yet'), findsOneWidget);
+    await close(tester, db);
+  });
+
+  testWidgets('the map shows what is known and starts a journey', (tester) async {
+    final db = await open(tester, const StoryScreen(), lived: false);
+    await go(tester, StorySection.realm);
+    // The scholar begins in the copyists' village; the west is still dark.
+    expect(inside('region_brokenQuill', 'VOCÊ ESTÁ AQUI'), findsOneWidget);
+    expect(find.byKey(const Key('map_place_runedSanctum')), findsOneWidget);
+    expect(find.byKey(const Key('map_place_highCrest')), findsNothing);
+    expect(find.byKey(const Key('map_travel_btn')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('map_place_runedSanctum')));
+    await settle(tester);
+    expect(inside('furnace_boss_aforion', 'Coroa de Ferro'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('map_travel_btn')));
+    await settle(tester);
+    // Back at the scene, already on the road.
+    expect(inside('story_trip_notice', 'você chega na próxima cena'), findsOneWidget);
+    await go(tester, StorySection.realm);
+    expect(find.byKey(const Key('map_trip')), findsOneWidget);
+    expect(find.byKey(const Key('map_travel_btn')), findsNothing);
+    await close(tester, db);
+  });
+
+  testWidgets('the hero decides the fate of a Furnace', (tester) async {
+    const id = 'boss_gonnir';
+    final db = await open(tester, const StoryScreen(), seed: (db) async {
+      final now = DateTime.now();
+      await WorldRepository(db, StoryRepository(db)).update(
+        (w) => FurnaceRules.offer(w.copyWith(known: WorldRegion.values.toSet()), id),
+        now: now,
+      );
+    });
+    await tester.tap(find.byKey(const Key('story_furnace_notice_$id')));
+    await settle(tester);
+    // The map opens on the hero's place: look for the Furnace's.
+    final state = tester.widget<RealmMap>(find.byType(RealmMap));
+    state.onSelected(WorldRegion.obsidianGate);
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('furnace_btn_$id')));
+    await settle(tester);
+    expect(inside('furnace_option.ownEmber', '5%'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('furnace_option.ownEmber')));
+    await settle(tester);
+    expect(find.textContaining('um lugar frio'), findsOneWidget);
+    expect(find.byKey(const Key('story_furnace_notice_$id')), findsNothing);
+
+    await go(tester, StorySection.realm);
+    expect(inside('ember_card', '1 de 3'), findsOneWidget);
+    expect(inside('ember_card', '−5%'), findsOneWidget);
     await close(tester, db);
   });
 

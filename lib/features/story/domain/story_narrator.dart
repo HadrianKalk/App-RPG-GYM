@@ -6,6 +6,7 @@ import '../../../core/game/story.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_engine.dart';
 import '../../../core/game/world/world_events.dart';
+import '../../../core/game/world/world_furnaces.dart';
 import '../../../core/game/world/world_proposal.dart';
 import '../../../core/game/world/world_state.dart';
 
@@ -24,6 +25,7 @@ final class StoryNarrationContext {
     required this.habits,
     this.world = const WorldState(),
     this.twist = noTwist,
+    this.decision,
     this.intensity = StoryIntensity.brutal,
     this.previousNarration,
     this.playerInput,
@@ -43,6 +45,9 @@ final class StoryNarrationContext {
 
   /// What the engine decided should break into this turn.
   final StoryTwist twist;
+
+  /// What the hero just did with a Furnace. [world] already reflects it.
+  final FurnaceDecision? decision;
   final StoryIntensity intensity;
 
   /// Text of the scene the player is leaving, if any.
@@ -65,12 +70,20 @@ final class StoryNarrationContext {
         habits: habits,
         world: world,
         twist: twist,
+        decision: decision,
         intensity: intensity,
         previousNarration: [?previousNarration, text].join('\n\n'),
         playerInput: playerInput,
         selectedChoice: selectedChoice,
       );
 }
+
+/// The fate the hero chose for the Furnace of the Scourge [bossId].
+typedef FurnaceDecision = ({String bossId, FurnaceFate fate, Faction? keeper});
+
+/// Game content key for one of the fates the hero can choose.
+String furnaceTextKey(String group, FurnaceFate fate, Faction? keeper) =>
+    '$group.${keeper?.name ?? fate.name}';
 
 /// Structured output returned by a [StoryNarrator] for a scene turn.
 final class StorySceneResponse {
@@ -211,14 +224,20 @@ final class StorySceneResponse {
         _ => this,
       };
 
+  /// Returns a copy telling something else.
+  StorySceneResponse withNarration(String narration, {String? locationName}) =>
+      _copy(narration: narration, locationName: locationName);
+
   StorySceneResponse _copy({
+    String? narration,
+    String? locationName,
     StoryTriggerType? triggerType,
     String? fallbackReason,
     bool? aiRefused,
   }) =>
       StorySceneResponse(
-        narration: narration,
-        locationName: locationName,
+        narration: narration ?? this.narration,
+        locationName: locationName ?? this.locationName,
         triggerType: triggerType ?? this.triggerType,
         choices: choices,
         skillCheck: triggerType == null ? skillCheck : null,

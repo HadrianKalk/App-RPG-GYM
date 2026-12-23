@@ -56,7 +56,8 @@ final class ProposedBond {
 
 final class WorldProposal {
   const WorldProposal({
-    this.region,
+    this.travelTo,
+    this.placesTold = const [],
     this.setting,
     this.isClueFound = false,
     this.npcs = const [],
@@ -78,7 +79,11 @@ final class WorldProposal {
     }
 
     return WorldProposal(
-      region: WorldRegion.tryParse(_text(json['region'])),
+      travelTo: WorldRegion.tryParse(_text(json['travelTo'])),
+      placesTold: [
+        if (json['places'] case final List places)
+          for (final p in places.take(maxPlaces)) ?WorldRegion.tryParse(_text(p)),
+      ],
       setting: SceneSetting.tryParse(_text(json['setting'])),
       isClueFound: json['clueFound'] == true,
       npcs: read('npcs', maxNpcs, (j) {
@@ -130,9 +135,14 @@ final class WorldProposal {
   static const int maxDeeds = 2;
   static const int maxFacts = 2;
   static const int maxBonds = 2;
+  static const int maxPlaces = 2;
   static const int maxNoteLength = 160;
 
-  final WorldRegion? region;
+  /// Where the hero set off to. The engine checks the road and its length.
+  final WorldRegion? travelTo;
+
+  /// Places somebody told the hero about.
+  final List<WorldRegion> placesTold;
   final SceneSetting? setting;
 
   /// The clue due in this turn was found by the hero.

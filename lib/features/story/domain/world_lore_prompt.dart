@@ -6,10 +6,14 @@ import '../../../core/game/story.dart';
 import '../../../core/game/world/world_briefing.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_events.dart';
+import '../../../core/game/world/world_furnaces.dart';
+import '../../../core/game/world/world_map.dart';
 import '../../../core/game/world/world_state.dart';
+import '../../../core/game/world/world_travel.dart';
 import '../../../l10n/game_text.dart';
 import 'story_hints.dart';
 import 'story_narrator.dart';
+import 'story_opening.dart';
 
 /// Builds what the AI Game Master receives: the fixed World Bible with the
 /// JSON contract ([buildSystemPrompt]) and the facts of the current turn
@@ -56,7 +60,7 @@ You are the Game Master of **${AppBrand.appName}**, an adult dark fantasy tablet
 - MYSTERY: the powerful hide what feeds the remaining Furnaces. You know only what is under THE SECRET SO FAR. Never state or invent anything beyond it, not even as a rumor. Use only small, unexplained signs: names missing from lists, a sweet smell, torn records, people who change the subject. If the hero demands the answer, whoever knows it dies, is silenced, faints, or gives only a name or a place to look next.
 - Nobody is purely good. Helping one side always costs something with another.
 
-Regions (use the id in `region`):
+Places (use the id wherever one is asked):
 $regions
 
 Powers (use the id in `faction`):
@@ -75,6 +79,8 @@ $factions
 - If RETURNING CONSEQUENCES is present, it must drive this scene: show who or what came back because of that deed, by name.
 - KEY PEOPLE exist before the hero meets them. Prefer them to inventing someone new, use their exact `id` and name, and let what they hide show only in small ways.
 - EVENT and DISCOVERY, when present, come from the game and are part of the scene. Follow what they ask to the letter.
+- The hero belongs to one place at a time and only the game moves them. When MAP says ON THE ROAD, the scene happens between the two places and the hero does not arrive. When it says ARRIVAL, the hero is there by the end of the scene.
+- Whoever keeps a Furnace alight is spoken of. If a FURNACE WENT OUT, show in this scene somebody who trusted the hero paying for it.
 - Never offer a clean way out of every problem.
 
 ### 4. RULES OF THE TABLE (NEVER VIOLATE)
@@ -100,7 +106,8 @@ $factions
 {
   "narration": "string",
   "locationName": "short place name",
-  "region": "${_names(WorldRegion.values)}",
+  "travelTo": "id of a place under CAN GO TO, only if the hero sets out for it in this scene, otherwise null",
+  "places": ["id of a place under HIDDEN TRAIL, only if somebody told the hero the way in this scene"],
   "setting": "${_names(SceneSetting.values)}",
   "event": "id from EVENT, or null",
   "clueFound": false,
@@ -157,6 +164,8 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
     section('HERO', [
       'Name: ${ctx.heroProfile.name}',
       'Form: ${ctx.heroProfile.form.name}',
+      if (ctx.heroProfile.oath case final oath? when oath.trim().isNotEmpty)
+        'Oath, in their own words, why they fight: "${oath.trim()}". People close to them know it. Bring it back only when it hurts or decides something',
       'Origin: ${game.heroOriginName(ctx.heroProfile)}${custom.isEmpty ? '' : ' ($custom)'}',
       'Class: ${game.className(ctx.effectiveClass)}',
       'Strongest: ${_ranked(ctx, game).take(2).join(', ')}. Weakest: ${_ranked(ctx, game).last}',
@@ -182,6 +191,10 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
         if (r != world.currentRegion && world.region(r).status != RegionStatus.safe)
           'Elsewhere: ${where(r)}, ${_regionLine(world.region(r), game)}',
     ]);
+
+    section('MAP', _mapLines(world, game));
+
+    section('FURNACES', _furnaceLines(world, game));
 
     section('PEOPLE', [
       for (final n in briefing.people)
@@ -258,9 +271,98 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
                   ? '(none) Open the campaign: put the hero somewhere concrete, with somebody who wants something from them now.'
                   : '(none) The hero returns to the story. Set the next scene.',
     );
-    if (resultLine != null) buf.writeln('\n### GAME RESULT (final)\n$resultLine');
-    _writeTwist(buf, ctx, game, hasResult: resultLine != null);
+    final result = resultLine ?? _decisionLine(ctx, game);
+    if (result != null) buf.writeln('\n### GAME RESULT (final)\n$result');
+    _writeLeg(buf, world, game);
+    _writeTwist(buf, ctx, game, hasResult: result != null);
     return buf.toString();
+  }
+
+  static String _place(WorldRegion r, GameText game) => '${game.regionName(r)} (`${r.name}`)';
+
+  static List<String> _mapLines(WorldState world, GameText game) {
+    final here = world.currentRegion;
+    if (world.trip != null) return const [];
+    final open = TravelRules.exits(world);
+    return [
+      for (final p in open)
+        'CAN GO TO: ${_place(p.other(here), game)}, by ${switch (p.kind) {
+          PathKind.crownRoad => 'the road of the Crown, watched',
+          PathKind.hiddenTrail => 'a hidden trail',
+          PathKind.closed => 'a guarded pass that opens for the hero',
+        }}',
+      for (final p in WorldMap.pathsFrom(here))
+        if (!open.contains(p))
+          p.kind == PathKind.closed
+              ? 'CLOSED: the pass to ${_place(p.other(here), game)}. ${game.factionName(p.keeper!)} does not trust the hero enough'
+              : 'HIDDEN TRAIL the hero does not know: to ${_place(p.other(here), game)}',
+    ];
+  }
+
+  static List<String> _furnaceLines(WorldState world, GameText game) {
+    String name(String id) => 'the Furnace of ${game.legendaryBossName(id)}';
+    String state(FurnaceState f) => switch (f) {
+          FurnaceState(fate: FurnaceFate.ownEmber, isWeak: true) =>
+            'burns with the hero\'s own Ember, and is fading because they have been training too little',
+          FurnaceState(fate: FurnaceFate.ownEmber) =>
+            'burns with a piece of the hero\'s own Ember. People here owe them their warmth',
+          FurnaceState(fate: FurnaceFate.burnedOut) =>
+            'died because the hero stopped feeding it. People here remember',
+          FurnaceState(keeper: Faction.muteVigil) => 'was given to the Mute Vigil, which let it die',
+          FurnaceState(isLit: true, :final keeper?) => 'burns in the hands of ${game.factionName(keeper)}',
+          _ => 'dark',
+        };
+    return [
+      '${FurnaceRules.litCount(world)} of ${WorldMap.allFurnaces.length} still burn',
+      for (final id in WorldMap.furnaces[world.currentRegion] ?? const <String>[])
+        'Here: ${name(id)}, ${state(world.furnace(id))}',
+      for (final id in FurnaceRules.ownFurnaces(world))
+        if (WorldMap.regionOf(id) != world.currentRegion)
+          'In ${game.regionName(WorldMap.regionOf(id))}: ${name(id)}, ${state(world.furnace(id))}',
+      for (final id in world.pendingFurnaces)
+        '${name(id)} waits for the hero to choose its fate. People may argue for one side; never decide it yourself',
+      for (final id in world.burnedNews)
+        'FURNACE WENT OUT: ${name(id)}, in ${game.regionName(WorldMap.regionOf(id))}. The news reaches the hero now',
+    ];
+  }
+
+  static String? _decisionLine(StoryNarrationContext ctx, GameText game) {
+    final decision = ctx.decision;
+    if (decision == null) return null;
+    final furnace = 'the Furnace of ${game.legendaryBossName(decision.bossId)}, '
+        'in ${game.regionName(WorldMap.regionOf(decision.bossId))}';
+    return '${switch (decision) {
+      (fate: FurnaceFate.ownEmber, bossId: _, keeper: _) =>
+        'The hero tore a piece of their own Ember and lit $furnace. Its fire has no smell, unlike any other; never explain or compare why. The hero feels the missing piece. From now on it lives on their effort',
+      (fate: _, bossId: _, keeper: Faction.muteVigil) =>
+        'The hero handed $furnace to the Mute Vigil. They promised to look after it, and let it die in front of everyone',
+      (fate: _, bossId: _, :final keeper?) =>
+        'The hero handed $furnace to ${game.factionName(keeper)}. It burns again. Show who takes it over and what they do first. Hint at nothing about the fuel beyond THE SECRET SO FAR',
+      _ => 'The hero left $furnace dark. Show the cold settle and who has to live with it',
+    }}. This is done and cannot fail. The scene happens there.';
+  }
+
+  /// Where the journey stands at the end of this scene.
+  static void _writeLeg(StringBuffer buf, WorldState world, GameText game) {
+    final trip = world.trip;
+    if (trip == null) return;
+    final from = _place(world.currentRegion, game);
+    final to = _place(trip.to, game);
+    if (!trip.arrivesNext) {
+      buf.writeln(
+        '\n### ON THE ROAD\n'
+        'The hero is on the way from $from to $to. This whole scene happens on the road, away from both. '
+        'If they left something unfinished behind, it has a price. They do not arrive.',
+      );
+      return;
+    }
+    buf.writeln(
+      '\n### ARRIVAL\n'
+      'If the action of the player needs a `skillCheck`, ask for it and leave the arrival for after the roll. Otherwise, after what the hero just did on the road, the last paragraph brings them into $to. ${game.regionLore(trip.to)} '
+      'Known places there: ${game.regionPlaces(trip.to)}. '
+      'Show one person who wants something, and make the `choices` about that place.'
+      '${StoryOpening.isFirstGate(world) ? ' $gateArrivalHint' : ''}',
+    );
   }
 
   /// Closes the prompt with what the engine puts in the scene: the last thing

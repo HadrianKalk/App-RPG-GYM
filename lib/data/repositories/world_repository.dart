@@ -5,8 +5,11 @@ import 'package:drift/drift.dart';
 import '../../core/game/attributes.dart';
 import '../../core/game/story.dart';
 import '../../core/game/world/world_engine.dart';
+import '../../core/game/world/world_furnaces.dart';
 import '../../core/game/world/world_state.dart';
 import '../database.dart';
+import 'hero_repository.dart';
+import 'history_repository.dart';
 import 'story_repository.dart';
 
 /// The world as the screens show it. [healing] counts the real activities done
@@ -20,7 +23,8 @@ class WorldRepository {
   final AppDatabase _db;
   final StoryRepository _story;
 
-  /// Current world, already moved to this week and with wounds healed.
+  /// Current world, already moved to this week, with wounds healed and the
+  /// finished weeks of the hero's Furnaces judged.
   Future<WorldState> load({DateTime? now}) => update((world) => world, now: now);
 
   /// The world, again after every scene and every real activity (which may heal
@@ -31,6 +35,8 @@ class WorldRepository {
         _db.workoutSessions,
         _db.workoutSets,
         _db.activities,
+        // The weekly goal keeps the Furnaces alight.
+        _db.heroes,
       })
       .asyncMap((_) async {
         final now = DateTime.now();
@@ -58,6 +64,7 @@ class WorldRepository {
           : WorldState.fromRecords(saved.values);
       world = WorldEngine.syncWeek(world, arc);
       world = await _healWounds(world, current);
+      world = await _settleFurnaces(world, current);
       world = change(world);
       await _write(saved ?? const {}, world, current);
       return world;
@@ -138,6 +145,17 @@ class WorldRepository {
       world,
       now: now,
       activitiesSince: (w) => done[w.id]!,
+    );
+  }
+
+  Future<WorldState> _settleFurnaces(WorldState world, DateTime now) async {
+    if (FurnaceRules.ownFurnaces(world).isEmpty) return world;
+    return FurnaceRules.settleWeeks(
+      world,
+      now: now,
+      goal: await HeroRepository(_db).weeklyGoal(),
+      trainingDaysByWeek:
+          HistoryRepository.daysByWeek(await HistoryRepository(_db).trainingDays()),
     );
   }
 

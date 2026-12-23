@@ -1,6 +1,9 @@
-"""Sketch of the world map used to discuss it (docs/design/mapa-do-mundo.md).
+"""World map: the background used by the app (assets/map/realm.png) and the
+annotated sketch of docs/design/mapa-do-mundo.md.
 
-Not the art of the app: run it again to redraw the PNG after changing a place."""
+The app draws roads, Furnaces, light and the Night on top, because they change
+with the story. Their positions are repeated in
+lib/features/story/presentation/map/realm_map_layout.dart: change both."""
 from pathlib import Path
 import numpy as np, math, random
 from PIL import Image, ImageDraw, ImageFont
@@ -91,6 +94,7 @@ ROADS=[([(212,262),(208,240),(212,218)],'coroa',1,(200,236)),
  ([(84,224),(62,190),(74,152),(82,128)],'trilha',2,(50,182)),
  ([(246,78),(240,100),(222,126)],'fechado',2,(252,104)),
  ([(154,146),(178,142),(202,136)],'fechado',3,(178,126))]
+base=img.copy()
 for r in ROADS: road(r[0],r[1])
 # furnaces: (x, y, lit)
 F=dict(gate=[(190,254,1),(172,248,0),(252,266,0)],bridge=[(350,206,1),(262,232,0),(380,226,0)],sanctum=[(340,72,1),(300,56,0),(372,104,0)],
@@ -103,6 +107,7 @@ q=np.floor(np.clip(glow,0,1)*5+B)/5
 img=img+q[...,None]*np.array([120,58,16])
 # the night eats the edges
 e=np.minimum.reduce([X,W-1-X,Y,H-1-Y])+(n-.5)*44; f=np.clip(e/34,0,1); f=np.floor(f*6+B)/6
+base=base*np.clip(f,0,1)[...,None]+np.array([9,9,13])*(1-np.clip(f,0,1))[...,None]
 img=img*np.clip(f,0,1)[...,None]+np.array([9,9,13])*(1-np.clip(f,0,1))[...,None]
 img=np.clip(img,0,255)
 def spr(cx,cy,rows,pal):
@@ -114,14 +119,21 @@ pal=dict(k='0b0b10',d='2e2b36',m='514c5a',l='8b8490',o='e0a96d',f='ffcf7a',r='d1
 for r in F.values():
     for x,y,l in r:
         spr(x,y,['..k.k..','.kfkfk.','.koook.','kmmmmmk','kmrfrmk','kmmmmmk','kkkkkkk'] if l else ['.......','..kkk..','.kdddk.','kdmmmdk','kdkkkdk','kdmmmdk','kkkkkkk'],pal)
-spr(212,266,['kkk.........kkk','kmk.........kmk','kmkkkkkkkkkkkmk','klmmmmmmmmmmmlk','kmmmmkkkkkmmmmk','kmommkdddkmmomk','kmmmkkdddkkmmmk','klmmkkdddkkmmlk','kmmmkkdddkkmmmk','kkkkkkkkkkkkkkk'],pal)
-spr(92,232,['.....k.........','....kck....k...','...kcbck..kck..','..kccbcck.kcbk.','.kccbkbcckcbck.','.kcbkkkbckbkbck','kkkkkkkkkkkkkkk'],pal)
-spr(328,218,['.kk.........kk.','kmmk..kkk..kmmk','kmlkkkmmmkkkmlk','kmmmmmlllmmmmmk','kommmmmmmmmmmok','kkkkk.....kkkkk','.kmk.......kmk.','.kkk.......kkk.'],pal)
-spr(84,106,['......k......','.....kmk.....','.....klk.....','..k.kmmmk.k..','.kmkkmtmkkmk.','.kmmmmtmmmmk.','.kmtmmmmmtmk.','ttttttttttttt','.t.ttt.ttt.t.'],pal)
-spr(322,84,['...kkkkkkk...','..kmmmmmmmk..','.klllllllllk.','.kkkkkkkkkkk.','..kmkmkmkmk..','..klkokokmk..','..kmkmkmkmk..','..klklklklk..','.kmmmmmmmmmk.','.kkkkkkkkkkk.'],pal)
-spr(212,132,['..k.......k..','.kmk.....kmk.','.klk.kkk.klk.','.kmkkdddkkmk.','.kmmdkkkdmmk.','.kmmdkkkdmmk.','kmmmdkkkdmmmk','kllllllllllk.','kkkkkkkkkkkkk'],pal)
-for x,y in T.values():
-    spr(x,y,['......kkk......','.....kbbbk.....','..kkkbbbbbkkk..','.kbbkkkkkkkbbk.','kbbbbkcccckbbbk','kkkkkkcofckkkkk','.kcckkcoockkcck','.kofckcccckcofk','.kcckkckkckkcck','.kkkkkkkkkkkkkk'],pal)
+def places():
+    spr(212,266,['kkk.........kkk','kmk.........kmk','kmkkkkkkkkkkkmk','klmmmmmmmmmmmlk','kmmmmkkkkkmmmmk','kmommkdddkmmomk','kmmmkkdddkkmmmk','klmmkkdddkkmmlk','kmmmkkdddkkmmmk','kkkkkkkkkkkkkkk'],pal)
+    spr(92,232,['.....k.........','....kck....k...','...kcbck..kck..','..kccbcck.kcbk.','.kccbkbcckcbck.','.kcbkkkbckbkbck','kkkkkkkkkkkkkkk'],pal)
+    spr(328,218,['.kk.........kk.','kmmk..kkk..kmmk','kmlkkkmmmkkkmlk','kmmmmmlllmmmmmk','kommmmmmmmmmmok','kkkkk.....kkkkk','.kmk.......kmk.','.kkk.......kkk.'],pal)
+    spr(84,106,['......k......','.....kmk.....','.....klk.....','..k.kmmmk.k..','.kmkkmtmkkmk.','.kmmmmtmmmmk.','.kmtmmmmmtmk.','ttttttttttttt','.t.ttt.ttt.t.'],pal)
+    spr(322,84,['...kkkkkkk...','..kmmmmmmmk..','.klllllllllk.','.kkkkkkkkkkk.','..kmkmkmkmk..','..klkokokmk..','..kmkmkmkmk..','..klklklklk..','.kmmmmmmmmmk.','.kkkkkkkkkkk.'],pal)
+    spr(212,132,['..k.......k..','.kmk.....kmk.','.klk.kkk.klk.','.kmkkdddkkmk.','.kmmdkkkdmmk.','.kmmdkkkdmmk.','kmmmdkkkdmmmk','kllllllllllk.','kkkkkkkkkkkkk'],pal)
+    for x,y in T.values():
+        spr(x,y,['......kkk......','.....kbbbk.....','..kkkbbbbbkkk..','.kbbkkkkkkkbbk.','kbbbbkcccckbbbk','kkkkkkcofckkkkk','.kcckkcoockkcck','.kofckcccckcofk','.kcckkckkckkcck','.kkkkkkkkkkkkkk'],pal)
+places()
+# the app draws the Furnaces itself, so only the places go to its background
+base=np.clip(base,0,255)
+full,img=img,base
+places(); Image.fromarray(img.astype('uint8')).save(ROOT/'assets/map/realm.png',optimize=True)
+img=full
 im=Image.fromarray(img.astype('uint8')).resize((W*K,H*K),Image.NEAREST)
 D=ImageDraw.Draw(im); fp=str(ROOT/'assets/fonts')+'/'
 J=lambda s:ImageFont.truetype(fp+'Jersey10-Regular.ttf',s)

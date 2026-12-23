@@ -77,11 +77,17 @@ class PixelButton extends StatelessWidget {
       ),
     );
 
-    return Material(
-      color: enabled ? bg : AppTheme.forgedSteel,
-      shape: const PixelBorder(side: BorderSide.none, step: 2),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(onTap: enabled ? onPressed : null, child: child),
+    // Its own node: inside a card it would be read together with the text.
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: enabled,
+      child: Material(
+        color: enabled ? bg : AppTheme.forgedSteel,
+        shape: const PixelBorder(side: BorderSide.none, step: 2),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(onTap: enabled ? onPressed : null, child: child),
+      ),
     );
   }
 }

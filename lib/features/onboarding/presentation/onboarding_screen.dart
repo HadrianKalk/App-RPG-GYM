@@ -10,6 +10,8 @@ import '../../../app/ui/pixel_sprite.dart';
 import '../../../l10n/l10n.dart';
 import '../../../core/game/hero_appearance.dart';
 import '../../../core/game/hero_profile.dart';
+import '../../../core/game/world/world_catalog.dart';
+import '../../../core/game/world/world_travel.dart';
 import '../../../data/repositories/providers.dart';
 import '../../character/presentation/hero_customization_sheet.dart';
 
@@ -34,6 +36,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int _step = 0;
   HeroForm _form = HeroForm.masculine;
   HeroOrigin? _origin;
+
+  /// Only asked of whoever writes their own origin.
+  WorldRegion _town = WorldRegion.lastKindling;
   HeroAppearance _appearance = HeroAppearance.defaultAppearance;
   final _originNameController = TextEditingController();
   final _originStoryController = TextEditingController();
@@ -86,6 +91,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   Future<void> _forgeHero() async {
     setState(() => _saving = true);
     try {
+      // Before the hero: once they exist the router leaves this screen.
+      if (_origin == HeroOrigin.custom) {
+        await ref.read(worldRepositoryProvider).update(
+              (w) => w.sceneCount == 0 ? TravelRules.startAt(w, _town) : w,
+            );
+      }
       await ref.read(heroRepositoryProvider).createHero(
             name: _nameController.text,
             form: _form,
@@ -131,6 +142,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   _OriginStep(
                     selected: _origin,
                     onSelected: (o) => setState(() => _origin = o),
+                    town: _town,
+                    onTownSelected: (t) => setState(() => _town = t),
                     nameController: _originNameController,
                     storyController: _originStoryController,
                     onTextChanged: () => setState(() {}),
@@ -465,6 +478,8 @@ class _OriginStep extends StatelessWidget {
   const _OriginStep({
     required this.selected,
     required this.onSelected,
+    required this.town,
+    required this.onTownSelected,
     required this.nameController,
     required this.storyController,
     required this.onTextChanged,
@@ -472,6 +487,8 @@ class _OriginStep extends StatelessWidget {
 
   final HeroOrigin? selected;
   final ValueChanged<HeroOrigin> onSelected;
+  final WorldRegion town;
+  final ValueChanged<WorldRegion> onTownSelected;
   final TextEditingController nameController;
   final TextEditingController storyController;
   final VoidCallback onTextChanged;
@@ -516,6 +533,30 @@ class _OriginStep extends StatelessWidget {
               alignLabelWithHint: true,
             ),
           ),
+          const SizedBox(height: 12),
+          Text(context.l10n.onbTownTitle, style: DisplayFont.from(context).style(22)),
+          const SizedBox(height: 8),
+          for (final t in WorldRegion.towns)
+            PixelFrame(
+              key: Key('onb_town_${t.name}'),
+              margin: const EdgeInsets.only(bottom: 8),
+              highlight: t == town,
+              onTap: () => onTownSelected(t),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    context.game.regionName(t),
+                    style: DisplayFont.from(context)
+                        .style(20, color: t == town ? AppTheme.emberGold : AppTheme.ashWhite),
+                  ),
+                  Text(
+                    context.game.regionLore(t),
+                    style: const TextStyle(color: AppTheme.dullSilver, fontSize: 13, height: 1.35),
+                  ),
+                ],
+              ),
+            ),
         ],
       ],
     );

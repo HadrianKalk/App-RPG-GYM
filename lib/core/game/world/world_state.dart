@@ -2,6 +2,9 @@ import '../attributes.dart';
 import '../xp_rules.dart';
 import 'world_catalog.dart';
 import 'world_events.dart';
+import 'world_furnaces.dart';
+import 'world_map.dart';
+import 'world_travel.dart';
 
 // Immutable records of the player's world. Only `WorldEngine` changes them.
 
@@ -404,6 +407,12 @@ final class WorldState {
     this.lastEventScene = 0,
     this.clues = const [],
     this.lastClueScene = 0,
+    this.known = const {WorldRegion.obsidianGate},
+    this.trip,
+    this.furnaces = const {},
+    this.pendingFurnaces = const [],
+    this.burnedNews = const [],
+    this.pausedSince,
   });
 
   /// Who the hero really is: every deed counts.
@@ -438,6 +447,27 @@ final class WorldState {
   /// What the hero found out about the Furnaces, and when.
   final List<SecretClue> clues;
   final int lastClueScene;
+
+  /// Places the Night no longer hides from the hero.
+  final Set<WorldRegion> known;
+
+  /// Journey under way, if any.
+  final WorldTrip? trip;
+
+  /// Furnaces whose fate changed, by the id of their Scourge. See [furnace].
+  final Map<String, FurnaceState> furnaces;
+
+  /// Furnaces waiting for the hero to decide.
+  final List<String> pendingFurnaces;
+
+  /// Furnaces that died in the hero's hands and no scene has told yet.
+  final List<String> burnedNews;
+
+  /// Monday of the week in which the player paused the Furnaces.
+  final DateTime? pausedSince;
+
+  FurnaceState furnace(String bossId) =>
+      furnaces[bossId] ?? WorldMap.initialFurnace(bossId);
 
   FactionStanding standing(Faction faction) =>
       FactionStanding.of(reputation[faction] ?? 0);
@@ -496,6 +526,13 @@ final class WorldState {
     int? lastEventScene,
     List<SecretClue>? clues,
     int? lastClueScene,
+    Set<WorldRegion>? known,
+    // Functions, so they can be set back to nothing.
+    WorldTrip? Function()? trip,
+    Map<String, FurnaceState>? furnaces,
+    List<String>? pendingFurnaces,
+    List<String>? burnedNews,
+    DateTime? Function()? pausedSince,
   }) =>
       WorldState(
         marks: marks ?? this.marks,
@@ -518,6 +555,12 @@ final class WorldState {
         lastEventScene: lastEventScene ?? this.lastEventScene,
         clues: clues ?? this.clues,
         lastClueScene: lastClueScene ?? this.lastClueScene,
+        known: known ?? this.known,
+        trip: trip == null ? this.trip : trip(),
+        furnaces: furnaces ?? this.furnaces,
+        pendingFurnaces: pendingFurnaces ?? this.pendingFurnaces,
+        burnedNews: burnedNews ?? this.burnedNews,
+        pausedSince: pausedSince == null ? this.pausedSince : pausedSince(),
       );
 
   /// Splits the world into small records, so saving a scene only rewrites
@@ -542,6 +585,15 @@ final class WorldState {
           'lastEventScene': lastEventScene,
           'clues': [for (final c in clues) c.name],
           'lastClueScene': lastClueScene,
+          'known': [for (final r in WorldRegion.values) if (known.contains(r)) r.name],
+          'trip': trip?.toJson(),
+          'furnaces': {
+            for (final id in WorldMap.allFurnaces)
+              if (furnaces[id] case final f?) id: f.toJson(),
+          },
+          'pendingFurnaces': pendingFurnaces,
+          'burnedNews': burnedNews,
+          'pausedSince': pausedSince?.toIso8601String(),
         },
         for (final d in deeds) (kind: WorldRecordKind.deed, id: d.id): d.toJson(),
         for (final n in npcs.values) (kind: WorldRecordKind.npc, id: n.id): n.toJson(),
@@ -559,6 +611,10 @@ final class WorldState {
 
     final core = all(WorldRecordKind.core, (json) => json).firstOrNull ?? const {};
     final regionsJson = core['regions'] as Map? ?? const {};
+    final furnacesJson = core['furnaces'] as Map? ?? const {};
+    final deeds = all(WorldRecordKind.deed, WorldDeed.fromJson);
+    final npcs = all(WorldRecordKind.npc, WorldNpc.fromJson);
+    final here = _enum(WorldRegion.values, core['currentRegion'], WorldRegion.obsidianGate);
     return WorldState(
       marks: _decodeScores(MarkAxis.values, core['marks']),
       fame: _decodeScores(MarkAxis.values, core['fame']),
@@ -568,15 +624,14 @@ final class WorldState {
           if (regionsJson[r.name] case final Map<String, dynamic> json)
             r: RegionState.fromJson(json),
       },
-      currentRegion:
-          _enum(WorldRegion.values, core['currentRegion'], WorldRegion.obsidianGate),
+      currentRegion: here,
       regionEnteredScene: (core['regionEnteredScene'] as num?)?.toInt() ?? 0,
       sceneCount: (core['sceneCount'] as num?)?.toInt() ?? 0,
       weekKey: core['weekKey'] as String? ?? '',
       weekBossId: core['weekBossId'] as String? ?? '',
       foughtWeekBoss: core['foughtWeekBoss'] == true,
-      deeds: all(WorldRecordKind.deed, WorldDeed.fromJson),
-      npcs: {for (final n in all(WorldRecordKind.npc, WorldNpc.fromJson)) n.id: n},
+      deeds: deeds,
+      npcs: {for (final n in npcs) n.id: n},
       facts: all(WorldRecordKind.fact, WorldFact.fromJson),
       seeds: all(WorldRecordKind.seed, WorldSeed.fromJson),
       wounds: all(WorldRecordKind.wound, HeroWound.fromJson),
@@ -585,6 +640,25 @@ final class WorldState {
       lastEventScene: (core['lastEventScene'] as num?)?.toInt() ?? 0,
       clues: _enums(SecretClue.values, core['clues']),
       lastClueScene: (core['lastClueScene'] as num?)?.toInt() ?? 0,
+      known: core['known'] is List
+          ? {here, ..._enums(WorldRegion.values, core['known'])}
+          // Campaigns older than the map: where the hero is, what lies on the
+          // road from there, and wherever something already happened.
+          : {
+              here,
+              for (final p in WorldMap.pathsFrom(here)) p.other(here),
+              for (final d in deeds) d.region,
+              for (final n in npcs) n.region,
+            },
+      trip: WorldTrip.tryParse(core['trip']),
+      furnaces: {
+        for (final id in WorldMap.allFurnaces)
+          if (furnacesJson[id] case final Map<String, dynamic> json)
+            id: FurnaceState.fromJson(json),
+      },
+      pendingFurnaces: [...?(core['pendingFurnaces'] as List?)?.cast<String>()],
+      burnedNews: [...?(core['burnedNews'] as List?)?.cast<String>()],
+      pausedSince: DateTime.tryParse(core['pausedSince'] as String? ?? ''),
     );
   }
 }

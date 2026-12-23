@@ -1,4 +1,4 @@
-import '../legendary_bosses.dart';
+import 'world_map.dart';
 import '../xp_rules.dart';
 
 // Catalogs of the player's world. Everything here is data: adding a deed, a
@@ -197,24 +197,34 @@ enum RegionStatus {
   ruined,
 }
 
-/// Regions of the realm. Each Scourge threatens a fixed one.
+/// Places of the realm: the six regions disputed by the powers, each with its
+/// Furnaces, and the six towns where common people live.
 enum WorldRegion {
   obsidianGate(Faction.ironCrown),
   ashenCamp(Faction.ashen),
   sunkenCrypt(Faction.muteVigil),
   runedSanctum(Faction.ironCrown),
   slagBridge(Faction.saltHouse),
-  sovereignAltar(null);
+  sovereignAltar(null),
 
-  const WorldRegion(this.initialHolder);
+  lastKindling(null, isTown: true),
+  crookedWatch(Faction.ironCrown, isTown: true),
+  coldAnvil(Faction.ironCrown, isTown: true),
+  brokenQuill(Faction.ironCrown, isTown: true),
+  sunkenBell(Faction.muteVigil, isTown: true),
+  highCrest(null, isTown: true);
+
+  const WorldRegion(this.initialHolder, {this.isTown = false});
 
   final Faction? initialHolder;
 
+  /// Towns have no Furnace and no Scourge comes for them.
+  final bool isTown;
+
+  static List<WorldRegion> get towns => [for (final r in values) if (r.isTown) r];
+
   static WorldRegion? tryParse(String? name) => values.asNameMap()[name?.trim()];
 
-  /// Region threatened by [bossId]: the 18 Scourges spread evenly.
-  static WorldRegion forBoss(String bossId) {
-    final index = LegendaryBossCatalog.bosses.indexWhere((b) => b.id == bossId);
-    return values[(index < 0 ? 0 : index) % values.length];
-  }
+  /// Region threatened by [bossId].
+  static WorldRegion forBoss(String bossId) => WorldMap.regionOf(bossId);
 }

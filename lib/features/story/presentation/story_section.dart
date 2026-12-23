@@ -38,6 +38,12 @@ enum StorySection {
   static StorySection forChange(WorldChange change) => switch (change) {
         MarkEarned() || SecretRevealed() || WoundTaken() => marks,
         NpcMoodChanged() || NpcDied() => people,
-        RegionChanged() || ClueFound() => realm,
+        RegionChanged() ||
+        ClueFound() ||
+        FurnaceWaiting() ||
+        FurnaceChanged() ||
+        HeroArrived() ||
+        PlaceFound() =>
+          realm,
       };
 }

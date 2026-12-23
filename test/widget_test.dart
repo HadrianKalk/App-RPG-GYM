@@ -145,7 +145,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.byKey(const Key('section_people')));
     await settle(tester);
-    expect(find.byKey(const Key('npc_ilva')), findsOneWidget);
+    expect(find.byKey(const Key('npc_livia')), findsOneWidget);
     await disposeApp(tester, db);
   });
 

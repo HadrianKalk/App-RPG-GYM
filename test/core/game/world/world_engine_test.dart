@@ -131,7 +131,10 @@ void main() {
         expect(MarkTrait.of(axis, positive: false).sign, -1);
       }
       for (final region in WorldRegion.values) {
-        expect(bosses.where((b) => WorldRegion.forBoss(b.id) == region), hasLength(3));
+        expect(
+          bosses.where((b) => WorldRegion.forBoss(b.id) == region),
+          hasLength(region.isTown ? 0 : 3),
+        );
       }
     });
   });

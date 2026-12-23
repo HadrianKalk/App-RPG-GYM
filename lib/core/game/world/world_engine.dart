@@ -7,8 +7,10 @@ import '../story.dart';
 import '../xp_rules.dart';
 import 'world_catalog.dart';
 import 'world_events.dart';
+import 'world_furnaces.dart';
 import 'world_proposal.dart';
 import 'world_state.dart';
+import 'world_travel.dart';
 
 /// Whether a check rolls one die, the best of two or the worst of two.
 enum RollMode { normal, advantage, disadvantage }
@@ -75,20 +77,23 @@ const StoryTwist noTwist = (clue: null, events: []);
 abstract final class WorldEngine {
   // --- Scenes and weeks ------------------------------------------------------
 
-  /// Starts a new scene in [region] (or where the hero already is).
+  /// Starts a new scene, one step further on a journey under way. [region] puts
+  /// the hero there directly.
   static WorldState beginScene(
     WorldState world, {
     WorldRegion? region,
     SceneSetting? setting,
   }) {
     final scene = world.sceneCount + 1;
-    final moved = region != null && region != world.currentRegion;
-    return world.copyWith(
-      sceneCount: scene,
-      currentRegion: region,
-      setting: setting,
-      regionEnteredScene: moved ? scene : null,
-    );
+    var next = world.copyWith(sceneCount: scene, setting: setting);
+    if (region != null && region != world.currentRegion) {
+      return TravelRules.place(next, region);
+    }
+    if (world.trip != null) {
+      next = TravelRules.advance(next);
+      return setting == null ? next : next.copyWith(setting: setting);
+    }
+    return TravelRules.hearTrails(next);
   }
 
   // --- Twists: what happens without the hero asking --------------------------
@@ -109,7 +114,8 @@ abstract final class WorldEngine {
     final isTense = world.region(world.currentRegion).status != RegionStatus.safe;
     return XpRules.storyEventChance +
         waited * XpRules.storyEventChanceStep +
-        (isTense ? XpRules.storyEventTenseBonus : 0);
+        (isTense ? XpRules.storyEventTenseBonus : 0) +
+        (world.trip == null ? 0 : XpRules.storyEventRoadBonus);
   }
 
   /// Events that suit where the hero is and what people say about them.
@@ -186,6 +192,8 @@ abstract final class WorldEngine {
         );
       }
     }
+    // The whole realm talks about where the new Scourge was seen.
+    next = TravelRules.discover(next, [WorldRegion.forBoss(arc.weeklyBossId)]);
     return next.copyWith(
       weekKey: arc.weekKey,
       weekBossId: arc.weeklyBossId,
@@ -199,7 +207,12 @@ abstract final class WorldEngine {
     required String bossId,
     required bool won,
   }) {
-    final region = WorldRegion.forBoss(bossId);
+    // A Scourge that already holds a region is fought there.
+    final region = WorldRegion.values.firstWhere(
+      (r) => world.region(r).scourgeId == bossId,
+      orElse: () => WorldRegion.forBoss(bossId),
+    );
+    if (won) world = FurnaceRules.offer(world, bossId);
     final current = world.region(region);
     final alreadyLost =
         current.status == RegionStatus.fallen || current.status == RegionStatus.ruined;

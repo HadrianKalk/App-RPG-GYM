@@ -358,3 +358,26 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
 63. **Chefe semanal em grupo próprio** (pedido do usuário): a Cena mostra só a
     história. O Flagelo da semana fica no grupo "Chefe" da aba História, e não na
     aba Combate, porque a luta com ele pertence à campanha e muda o mundo.
+64. **Mapa e viagens** (`docs/design/mapa-do-mundo.md`, aprovado pelo usuário):
+    - Lugares, caminhos e posições são dados. O motor guarda vizinhança e custo;
+      as coordenadas do desenho ficam só na tela (`realm_map_layout.dart`).
+    - Uma viagem de N cenas são N cenas na estrada, e a seguinte já é a chegada.
+      A IA pode propor a viagem, nunca pular a estrada.
+    - O mapa começa coberto. Trilhas escondidas aparecem para quem fica no lugar;
+      as passagens do Altar dependem da reputação com quem as guarda, mas a saída
+      é sempre livre, para ninguém ficar preso.
+    - Cada Flagelo passou a morar na região do seu tema (antes era a ordem da
+      lista).
+65. **Um começo por origem:** cidade, pessoa, problema e primeiro rumo próprios,
+    escritos à mão e iguais com ou sem IA. A origem própria escolhe a cidade na
+    criação. O juramento entra no começo e vai para a IA.
+66. **O peso da própria Brasa:**
+    - Cada Fornalha mantida tira 5% da vida máxima só nas lutas da história; no
+      máximo três ao mesmo tempo. XP e atributos nunca são tirados.
+    - Uma semana abaixo da meta enfraquece, duas seguidas apagam. A semana em que
+      foi acesa e a da volta de uma pausa não são julgadas. A meta não aumenta com
+      mais Fornalhas.
+    - A pausa por lesão, doença ou viagem congela as Fornalhas e não zera uma
+      semana já perdida.
+    - Nem o pop-up nem o prompt dizem do que as outras Fornalhas vivem: é o
+      segredo da história.

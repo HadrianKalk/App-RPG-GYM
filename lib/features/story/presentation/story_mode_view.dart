@@ -12,6 +12,7 @@ import '../../../core/game/hero_profile.dart';
 import '../../../core/game/story.dart';
 import '../../../core/game/world/world_change.dart';
 import '../../../core/game/world/world_engine.dart';
+import '../../../core/game/world/world_state.dart';
 import '../../../data/repositories/character_repository.dart';
 import '../../../data/repositories/providers.dart';
 import '../../../l10n/l10n.dart';
@@ -61,6 +62,7 @@ class StoryModeView extends ConsumerStatefulWidget {
 class _StoryModeViewState extends ConsumerState<StoryModeView> {
   final _inputController = TextEditingController();
   StorySceneResponse? _scene;
+  WorldState? _world;
   List<WorldChange> _changes = const [];
   StoryCheckResult? _lastCheck;
   int _rollSeed = 0;
@@ -76,7 +78,7 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
   @override
   void initState() {
     super.initState();
-    widget.controller.attach(_playFight);
+    widget.controller.attach(playFight: _playFight, playTurn: _playTurn);
   }
 
   @override
@@ -123,6 +125,7 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
     if (!mounted) return;
     setState(() {
       _scene = turn.scene;
+      _world = turn.world;
       _changes = turn.changes;
       _lastCheck = check;
       _rollSeed++;
@@ -163,20 +166,27 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
       _busy(() async {
         final text = freeText?.trim();
         if (choice == null && (text ?? '').isEmpty) return;
-        final step = await _turns.act(_hero(), text: text, choice: choice);
-        if (!mounted) return;
-        switch (step) {
-          case StoryRefused():
-            // Nothing happens in the story, and the text stays to be rewritten.
-            setState(() => _loading = false);
-            await showAiRefusalDialog(context, isCommand: true);
-          case StoryTurn():
-            _inputController.clear();
-            await _show(step);
-          case StoryCheckNeeded():
-            await _rollCheck(step);
-        }
+        await _take(await _turns.act(_hero(), text: text, choice: choice));
       });
+
+  /// Plays a step asked by another group (a journey, a decision).
+  Future<void> _playTurn(StorySceneTurn turn) =>
+      _busy(() async => _take(await turn(_turns, _hero())));
+
+  Future<void> _take(StoryStep step) async {
+    if (!mounted) return;
+    switch (step) {
+      case StoryRefused():
+        // Nothing happens in the story, and the text stays to be rewritten.
+        setState(() => _loading = false);
+        await showAiRefusalDialog(context, isCommand: true);
+      case StoryTurn():
+        _inputController.clear();
+        await _show(step);
+      case StoryCheckNeeded():
+        await _rollCheck(step);
+    }
+  }
 
   Future<void> _rollCheck(StoryCheckNeeded step) async {
     final rolled = await showStoryCheckDialog(
@@ -322,10 +332,29 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
                             height: 1.45,
                           ),
                         ),
-                        if (_changes.isNotEmpty) ...[
+                        if (_world?.trip case final trip?) ...[
+                          const SizedBox(height: 10),
+                          _MapNotice(
+                            key: const Key('story_trip_notice'),
+                            icon: PixelIcons.map,
+                            text: l10n.mapOnRoad(context.game.regionName(trip.to), trip.scenesLeft),
+                            onTap: () => widget.onOpenSection(StorySection.realm),
+                          ),
+                        ],
+                        for (final id in _world?.pendingFurnaces ?? const <String>[]) ...[
+                          const SizedBox(height: 10),
+                          _MapNotice(
+                            key: Key('story_furnace_notice_$id'),
+                            icon: PixelIcons.flame,
+                            text: l10n.furnaceWaiting(context.game.legendaryBossName(id)),
+                            onTap: () => widget.onOpenSection(StorySection.realm),
+                          ),
+                        ],
+                        if (_changes.where((c) => c is! FurnaceWaiting).isNotEmpty) ...[
                           const SizedBox(height: 12),
                           WorldChangesList(
-                            changes: _changes,
+                            // The notice above already asks for the decision.
+                            changes: [..._changes.where((c) => c is! FurnaceWaiting)],
                             onTap: (c) => widget.onOpenSection(StorySection.forChange(c)),
                           ),
                         ],
@@ -404,4 +433,33 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
           ],
         );
   }
+}
+
+/// Something on the map that concerns this scene; opens the map.
+class _MapNotice extends StatelessWidget {
+  const _MapNotice({super.key, required this.icon, required this.text, required this.onTap});
+
+  final PixelIconData icon;
+  final String text;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => PixelFrame(
+        color: AppTheme.darkBlood,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        onTap: onTap,
+        child: Row(
+          children: [
+            PixelIcon(icon, size: 16, color: AppTheme.emberGold),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                text,
+                style: const TextStyle(color: AppTheme.emberGoldLight, fontSize: 12, height: 1.3),
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: AppTheme.dullSilver, size: 16),
+          ],
+        ),
+      );
 }

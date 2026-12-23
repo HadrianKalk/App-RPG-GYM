@@ -110,7 +110,8 @@ void main() {
         },
       ],
       'placeVisited': 'Santuário das Runas',
-      'region': 'runedSanctum',
+      'travelTo': 'runedSanctum',
+      'places': ['brokenQuill', 'nowhere'],
       'npcs': [
         {'id': 'eldon', 'name': 'Eldon', 'temper': 'stern', 'faction': 'ashen'},
       ],
@@ -151,7 +152,8 @@ void main() {
       res.skillCheck?.difficultyClass,
       StoryEngine.computeDifficultyClass(8, StoryCheckDifficulty.hard),
     );
-    expect(res.world.region, WorldRegion.runedSanctum);
+    expect(res.world.travelTo, WorldRegion.runedSanctum);
+    expect(res.world.placesTold, [WorldRegion.brokenQuill]);
     expect(res.world.npcs.single.faction, Faction.ashen);
     expect(res.world.deeds.single.targetUnaware, isTrue);
     expect(res.choices.single.intent, CheckIntent.dare);

@@ -87,7 +87,10 @@ class _StoryScreenState extends ConsumerState<StoryScreen> {
                     StorySection.boss => BossSection(scene: _sceneController),
                     StorySection.marks => const MarksSection(),
                     StorySection.people => const PeopleSection(),
-                    StorySection.realm => const RealmSection(),
+                    StorySection.realm => RealmSection(
+                        scene: _sceneController,
+                        onOpenScene: () => _select(StorySection.scene),
+                      ),
                     StorySection.chronicle => const ChronicleSection(),
                   },
                 ),

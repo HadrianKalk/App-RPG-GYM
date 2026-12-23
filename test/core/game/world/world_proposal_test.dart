@@ -29,7 +29,7 @@ void main() {
         {'npcId': 'old_mira', 'index': '0'},
       ],
     });
-    expect(p.region, isNull);
+    expect(p.travelTo, isNull);
     expect((p.npcs.single.id, p.npcs.single.faction), ('old_mira', null));
     expect((p.deeds.single.kind, p.deeds.single.targetId), (DeedKind.tortured, 'old_mira'));
     expect(p.deeds.single.note.length, WorldProposal.maxNoteLength);

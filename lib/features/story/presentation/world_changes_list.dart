@@ -4,6 +4,7 @@ import '../../../app/theme.dart';
 import '../../../app/ui/pixel_icon.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_change.dart';
+import '../../../core/game/world/world_furnaces.dart';
 import '../../../core/game/xp_rules.dart';
 import '../../../l10n/l10n.dart';
 import 'world_section_view.dart';
@@ -33,6 +34,17 @@ class WorldChangesList extends StatelessWidget {
         ],
       );
 
+  static String _furnaceText(BuildContext context, String name, FurnaceState furnace) {
+    final l10n = context.l10n;
+    return switch (furnace) {
+      FurnaceState(isOwn: true) => l10n.storyChangeFurnaceOwn(name),
+      FurnaceState(fate: FurnaceFate.burnedOut) => l10n.storyChangeFurnaceBurned(name),
+      FurnaceState(:final keeper?) =>
+        l10n.storyChangeFurnaceKept(name, context.game.factionName(keeper)),
+      _ => l10n.storyChangeFurnaceDark(name),
+    };
+  }
+
   Widget _line(BuildContext context, WorldChange change) {
     final l10n = context.l10n;
     final game = context.game;
@@ -40,6 +52,26 @@ class WorldChangesList extends StatelessWidget {
     const bad = AppTheme.dangerRed;
     final (icon, color, text) = switch (change) {
       ClueFound(:final clue) => (PixelIcons.flame, bad, l10n.storyChangeClue(game.clue(clue))),
+      FurnaceWaiting(:final bossId) => (
+          PixelIcons.flame,
+          good,
+          l10n.furnaceWaiting(game.legendaryBossName(bossId)),
+        ),
+      FurnaceChanged(:final bossId, :final furnace) => (
+          PixelIcons.flame,
+          furnace.isLit ? good : bad,
+          _furnaceText(context, game.legendaryBossName(bossId), furnace),
+        ),
+      HeroArrived(:final region) => (
+          PixelIcons.map,
+          good,
+          l10n.storyChangeArrived(game.regionName(region)),
+        ),
+      PlaceFound(:final region) => (
+          PixelIcons.map,
+          good,
+          l10n.storyChangePlace(game.regionName(region)),
+        ),
       MarkEarned(:final mark) => (
           PixelIcons.star,
           good,

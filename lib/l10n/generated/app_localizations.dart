@@ -2926,7 +2926,7 @@ abstract class AppLocalizations {
   /// No description provided for @storySectionRealm.
   ///
   /// In pt, this message translates to:
-  /// **'Reino'**
+  /// **'Mapa'**
   String get storySectionRealm;
 
   /// No description provided for @storySectionChronicle.
@@ -3192,6 +3192,216 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Você descobriu: {clue}'**
   String storyChangeClue(String clue);
+
+  /// No description provided for @mapProgressPlaces.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lugares descobertos: {count} de {total}'**
+  String mapProgressPlaces(int count, int total);
+
+  /// No description provided for @mapProgressFurnaces.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fornalhas acesas: {count} de {total}'**
+  String mapProgressFurnaces(int count, int total);
+
+  /// No description provided for @mapHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Arraste para explorar. Toque num lugar para ver mais.'**
+  String get mapHint;
+
+  /// No description provided for @mapTravel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Viajar · {scenes, plural, =1{1 cena} other{{scenes} cenas}}'**
+  String mapTravel(int scenes);
+
+  /// No description provided for @mapTravelBusy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Termine primeiro a luta que espera na Cena.'**
+  String get mapTravelBusy;
+
+  /// No description provided for @mapTravelFar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não há caminho direto daqui. Vá por um lugar vizinho.'**
+  String get mapTravelFar;
+
+  /// No description provided for @mapTravelClosed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Passagem fechada: só abre para quem {name} vê com bons olhos.'**
+  String mapTravelClosed(String name);
+
+  /// No description provided for @mapOnRoad.
+  ///
+  /// In pt, this message translates to:
+  /// **'Na estrada para {place}: {scenes, plural, =0{você chega na próxima cena} =1{falta 1 cena até chegar} other{faltam {scenes} cenas até chegar}}.'**
+  String mapOnRoad(String place, int scenes);
+
+  /// No description provided for @mapFurnaces.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fornalhas'**
+  String get mapFurnaces;
+
+  /// No description provided for @mapFurnaceOf.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fornalha de {name}'**
+  String mapFurnaceOf(String name);
+
+  /// No description provided for @mapFurnaceDark.
+  ///
+  /// In pt, this message translates to:
+  /// **'apagada'**
+  String get mapFurnaceDark;
+
+  /// No description provided for @mapFurnaceOwn.
+  ///
+  /// In pt, this message translates to:
+  /// **'acesa com a sua Brasa'**
+  String get mapFurnaceOwn;
+
+  /// No description provided for @mapFurnaceWeak.
+  ///
+  /// In pt, this message translates to:
+  /// **'enfraquecendo: mais uma semana abaixo da meta e ela apaga'**
+  String get mapFurnaceWeak;
+
+  /// No description provided for @mapFurnaceBurned.
+  ///
+  /// In pt, this message translates to:
+  /// **'apagou nas suas mãos'**
+  String get mapFurnaceBurned;
+
+  /// No description provided for @mapFurnaceKept.
+  ///
+  /// In pt, this message translates to:
+  /// **'acesa por: {name}'**
+  String mapFurnaceKept(String name);
+
+  /// No description provided for @mapFurnaceLeft.
+  ///
+  /// In pt, this message translates to:
+  /// **'apagada pela Vigília Muda'**
+  String get mapFurnaceLeft;
+
+  /// No description provided for @mapFurnaceDecide.
+  ///
+  /// In pt, this message translates to:
+  /// **'Decidir'**
+  String get mapFurnaceDecide;
+
+  /// No description provided for @mapFurnaceRelease.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abrir mão'**
+  String get mapFurnaceRelease;
+
+  /// No description provided for @furnaceDialogTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que será da Fornalha de {name}?'**
+  String furnaceDialogTitle(String name);
+
+  /// No description provided for @furnaceDialogLater.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora não'**
+  String get furnaceDialogLater;
+
+  /// No description provided for @furnaceDialogFull.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você já mantém {max} Fornalhas. Abra mão de uma primeiro.'**
+  String furnaceDialogFull(int max);
+
+  /// No description provided for @furnaceWaiting.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Fornalha de {name} espera a sua decisão'**
+  String furnaceWaiting(String name);
+
+  /// No description provided for @emberTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'A sua Brasa no mundo'**
+  String get emberTitle;
+
+  /// No description provided for @emberCount.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fornalhas que você mantém: {count} de {max}'**
+  String emberCount(int count, int max);
+
+  /// No description provided for @emberCost.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vida nas lutas da história: −{percent}%'**
+  String emberCost(String percent);
+
+  /// No description provided for @emberWeek.
+  ///
+  /// In pt, this message translates to:
+  /// **'Treinos nesta semana: {days} de {goal}. Bater a meta mantém todas acesas.'**
+  String emberWeek(int days, int goal);
+
+  /// No description provided for @emberPause.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pausa por lesão, doença ou viagem'**
+  String get emberPause;
+
+  /// No description provided for @emberPauseHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'As Fornalhas esperam por você. As semanas da pausa não contam.'**
+  String get emberPauseHint;
+
+  /// No description provided for @onbTownTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde a sua história começa?'**
+  String get onbTownTitle;
+
+  /// No description provided for @storyChangeArrived.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você chegou: {place}'**
+  String storyChangeArrived(String place);
+
+  /// No description provided for @storyChangePlace.
+  ///
+  /// In pt, this message translates to:
+  /// **'Novo lugar no mapa: {place}'**
+  String storyChangePlace(String place);
+
+  /// No description provided for @storyChangeFurnaceOwn.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Fornalha de {name} arde com a sua Brasa'**
+  String storyChangeFurnaceOwn(String name);
+
+  /// No description provided for @storyChangeFurnaceDark.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Fornalha de {name} ficou apagada'**
+  String storyChangeFurnaceDark(String name);
+
+  /// No description provided for @storyChangeFurnaceKept.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Fornalha de {name} passou para: {keeper}'**
+  String storyChangeFurnaceKept(String name, String keeper);
+
+  /// No description provided for @storyChangeFurnaceBurned.
+  ///
+  /// In pt, this message translates to:
+  /// **'A Fornalha de {name} apagou: faltou treino por duas semanas'**
+  String storyChangeFurnaceBurned(String name);
 }
 
 class _AppLocalizationsDelegate

@@ -253,7 +253,7 @@ void main() {
       ProviderScope.containerOf(tester.element(find.byType(StoryScreen)))
           .read(testerModeProvider.notifier)
           .setForcedD20(1);
-      final choice = find.byKey(const Key('story_choice_falseName'));
+      final choice = find.byKey(const Key('story_choice_run'));
       await tester.scrollUntilVisible(choice, 200, scrollable: find.byType(Scrollable).first);
       await settle(tester);
       await tester.tap(choice);

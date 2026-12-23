@@ -7,11 +7,11 @@ import '../../../data/repositories/providers.dart';
 import '../../../data/repositories/world_repository.dart';
 import '../../../l10n/l10n.dart';
 
-/// Scrolling page of the Story tab that shows part of the player's world.
-class WorldSectionView extends ConsumerWidget {
-  const WorldSectionView({super.key, required this.builder});
+/// Waits for the player's world and rebuilds with it.
+class WorldLoader extends ConsumerWidget {
+  const WorldLoader({super.key, required this.builder});
 
-  final List<Widget> Function(BuildContext context, WorldView view) builder;
+  final Widget Function(BuildContext context, WorldView view) builder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -24,11 +24,23 @@ class WorldSectionView extends ConsumerWidget {
             : const CircularProgressIndicator(),
       );
     }
-    return ListView(
-      padding: const EdgeInsets.all(12),
-      children: builder(context, view),
-    );
+    return builder(context, view);
   }
+}
+
+/// Scrolling page of the Story tab that shows part of the player's world.
+class WorldSectionView extends StatelessWidget {
+  const WorldSectionView({super.key, required this.builder});
+
+  final List<Widget> Function(BuildContext context, WorldView view) builder;
+
+  @override
+  Widget build(BuildContext context) => WorldLoader(
+        builder: (context, view) => ListView(
+          padding: const EdgeInsets.all(12),
+          children: builder(context, view),
+        ),
+      );
 }
 
 /// Title between groups of cards.

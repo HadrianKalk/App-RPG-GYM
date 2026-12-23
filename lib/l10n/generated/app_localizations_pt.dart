@@ -1781,7 +1781,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get storySectionPeople => 'Pessoas';
 
   @override
-  String get storySectionRealm => 'Reino';
+  String get storySectionRealm => 'Mapa';
 
   @override
   String get storySectionChronicle => 'Crônica';
@@ -1955,5 +1955,164 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String storyChangeClue(String clue) {
     return 'Você descobriu: $clue';
+  }
+
+  @override
+  String mapProgressPlaces(int count, int total) {
+    return 'Lugares descobertos: $count de $total';
+  }
+
+  @override
+  String mapProgressFurnaces(int count, int total) {
+    return 'Fornalhas acesas: $count de $total';
+  }
+
+  @override
+  String get mapHint => 'Arraste para explorar. Toque num lugar para ver mais.';
+
+  @override
+  String mapTravel(int scenes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      scenes,
+      locale: localeName,
+      other: '$scenes cenas',
+      one: '1 cena',
+    );
+    return 'Viajar · $_temp0';
+  }
+
+  @override
+  String get mapTravelBusy => 'Termine primeiro a luta que espera na Cena.';
+
+  @override
+  String get mapTravelFar =>
+      'Não há caminho direto daqui. Vá por um lugar vizinho.';
+
+  @override
+  String mapTravelClosed(String name) {
+    return 'Passagem fechada: só abre para quem $name vê com bons olhos.';
+  }
+
+  @override
+  String mapOnRoad(String place, int scenes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      scenes,
+      locale: localeName,
+      other: 'faltam $scenes cenas até chegar',
+      one: 'falta 1 cena até chegar',
+      zero: 'você chega na próxima cena',
+    );
+    return 'Na estrada para $place: $_temp0.';
+  }
+
+  @override
+  String get mapFurnaces => 'Fornalhas';
+
+  @override
+  String mapFurnaceOf(String name) {
+    return 'Fornalha de $name';
+  }
+
+  @override
+  String get mapFurnaceDark => 'apagada';
+
+  @override
+  String get mapFurnaceOwn => 'acesa com a sua Brasa';
+
+  @override
+  String get mapFurnaceWeak =>
+      'enfraquecendo: mais uma semana abaixo da meta e ela apaga';
+
+  @override
+  String get mapFurnaceBurned => 'apagou nas suas mãos';
+
+  @override
+  String mapFurnaceKept(String name) {
+    return 'acesa por: $name';
+  }
+
+  @override
+  String get mapFurnaceLeft => 'apagada pela Vigília Muda';
+
+  @override
+  String get mapFurnaceDecide => 'Decidir';
+
+  @override
+  String get mapFurnaceRelease => 'Abrir mão';
+
+  @override
+  String furnaceDialogTitle(String name) {
+    return 'O que será da Fornalha de $name?';
+  }
+
+  @override
+  String get furnaceDialogLater => 'Agora não';
+
+  @override
+  String furnaceDialogFull(int max) {
+    return 'Você já mantém $max Fornalhas. Abra mão de uma primeiro.';
+  }
+
+  @override
+  String furnaceWaiting(String name) {
+    return 'A Fornalha de $name espera a sua decisão';
+  }
+
+  @override
+  String get emberTitle => 'A sua Brasa no mundo';
+
+  @override
+  String emberCount(int count, int max) {
+    return 'Fornalhas que você mantém: $count de $max';
+  }
+
+  @override
+  String emberCost(String percent) {
+    return 'Vida nas lutas da história: −$percent%';
+  }
+
+  @override
+  String emberWeek(int days, int goal) {
+    return 'Treinos nesta semana: $days de $goal. Bater a meta mantém todas acesas.';
+  }
+
+  @override
+  String get emberPause => 'Pausa por lesão, doença ou viagem';
+
+  @override
+  String get emberPauseHint =>
+      'As Fornalhas esperam por você. As semanas da pausa não contam.';
+
+  @override
+  String get onbTownTitle => 'Onde a sua história começa?';
+
+  @override
+  String storyChangeArrived(String place) {
+    return 'Você chegou: $place';
+  }
+
+  @override
+  String storyChangePlace(String place) {
+    return 'Novo lugar no mapa: $place';
+  }
+
+  @override
+  String storyChangeFurnaceOwn(String name) {
+    return 'A Fornalha de $name arde com a sua Brasa';
+  }
+
+  @override
+  String storyChangeFurnaceDark(String name) {
+    return 'A Fornalha de $name ficou apagada';
+  }
+
+  @override
+  String storyChangeFurnaceKept(String name, String keeper) {
+    return 'A Fornalha de $name passou para: $keeper';
+  }
+
+  @override
+  String storyChangeFurnaceBurned(String name) {
+    return 'A Fornalha de $name apagou: faltou treino por duas semanas';
   }
 }

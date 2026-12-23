@@ -9,13 +9,17 @@ import 'package:app/core/game/world/world_catalog.dart';
 import 'package:app/core/game/world/world_change.dart';
 import 'package:app/core/game/world/world_engine.dart';
 import 'package:app/core/game/world/world_events.dart';
+import 'package:app/core/game/world/world_furnaces.dart';
 import 'package:app/core/game/world/world_proposal.dart';
 import 'package:app/core/game/world/world_state.dart';
+import 'package:app/core/game/world/world_travel.dart';
 import 'package:app/data/database.dart';
 import 'package:app/data/repositories/story_repository.dart';
 import 'package:app/data/repositories/world_repository.dart';
 import 'package:app/features/story/application/story_turn_service.dart';
 import 'package:app/features/story/domain/story_narrator.dart';
+import 'package:app/features/story/domain/story_opening.dart';
+import 'package:app/features/story/domain/template_story_narrator.dart';
 import 'package:app/features/story/domain/world_lore_prompt.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -125,15 +129,163 @@ void main() {
     final turn = await turns.resume(hero);
     expect(narrator.last, isNull);
     expect(turn.scene.isAuthored, isTrue);
-    expect(turn.scene.narration, contains('biblioteca')); // The scholar's paragraph.
+    expect(turn.scene.narration, contains('Pena Quebrada'));
     expect(turn.scene.narration, isNot(contains('{')));
-    expect(turn.world.npcs.keys, containsAll(['ilva', 'bento', 'nara']));
-    expect(turn.world.npcs['ilva']!.faction, Faction.ironCrown);
+    expect(turn.world.currentRegion, WorldRegion.brokenQuill);
+    expect(turn.world.npcs.keys, ['celeste']);
     expect((await turns.resume(hero)).scene.isAuthored, isTrue);
 
     // The first answer of the narrator follows from it.
     await turns.act(hero, text: 'Olho em volta');
-    expect(narrator.last!.previousNarration, contains('Bento'));
+    expect(narrator.last!.previousNarration, contains('Celeste'));
+  });
+
+  test('every origin begins in its own town, with the oath in it', () async {
+    final towns = <WorldRegion>{};
+    for (final origin in HeroOrigin.values) {
+      for (final language in ['pt', 'en']) {
+        final profile = HeroProfile(
+          name: 'Kaelen',
+          form: HeroForm.neutral,
+          origin: origin,
+          createdAt: DateTime(2026),
+          oath: 'Pela minha irmã',
+          customOriginName: 'Mercenário',
+        );
+        final town = StoryOpening.townOf(profile, const WorldState());
+        final scene = StoryOpening.scene(profile, language, town);
+        expect(town.isTown, isTrue);
+        expect(scene.narration, contains('“Pela minha irmã”'));
+        expect(scene.narration, isNot(contains('{')));
+        expect(scene.choices, hasLength(4));
+        if (origin != HeroOrigin.custom) towns.add(town);
+      }
+    }
+    expect(towns, hasLength(6));
+  });
+
+  test('a custom origin begins in the town chosen at creation', () async {
+    await world.update((w) => TravelRules.startAt(w, WorldRegion.highCrest), now: now);
+    final custom = StoryHero(
+      profile: HeroProfile(
+        name: 'Kaelen',
+        form: HeroForm.masculine,
+        origin: HeroOrigin.custom,
+        customOriginName: 'Mercenário Negro',
+        createdAt: DateTime(2026),
+      ),
+      level: 1,
+      characterClass: CharacterClass.paladin,
+      scores: hero.scores,
+      languageCode: 'pt',
+    );
+    final turn = await turns.resume(custom);
+    expect(turn.world.currentRegion, WorldRegion.highCrest);
+    expect(turn.scene.narration, contains('Em Alto Brasão'));
+    expect(turn.scene.narration, contains('“Mercenário Negro”'));
+  });
+
+  test('a journey spends its scenes on the road before arriving', () async {
+    await world.update((w) => TravelRules.place(w, WorldRegion.slagBridge), now: now);
+    // Two scenes of road between the Bridge and the Sanctum.
+    var turn = await turns.travel(hero, WorldRegion.runedSanctum) as StoryTurn;
+    expect(WorldLorePrompt.buildTurnPrompt(narrator.last!), contains('### ON THE ROAD'));
+    expect(narrator.last!.world.setting, SceneSetting.road);
+    expect((turn.world.currentRegion, turn.world.trip!.scenesLeft), (WorldRegion.slagBridge, 1));
+    turn = await turns.act(hero, text: 'Sigo') as StoryTurn;
+    expect(turn.world.trip!.arrivesNext, isTrue);
+    turn = await turns.act(hero, text: 'Sigo') as StoryTurn;
+    expect(WorldLorePrompt.buildTurnPrompt(narrator.last!), contains('### ARRIVAL'));
+    expect((turn.world.currentRegion, turn.world.trip), (WorldRegion.runedSanctum, null));
+    expect(turn.changes.whereType<HeroArrived>().single.region, WorldRegion.runedSanctum);
+  });
+
+  test('the narrator can start a journey, but never skip the road', () async {
+    await world.update((w) => TravelRules.place(w, WorldRegion.slagBridge), now: now);
+    narrator.next = _scene(world: const WorldProposal(travelTo: WorldRegion.sunkenCrypt));
+    var turn = await turns.act(hero, text: 'Vou para a Cripta') as StoryTurn;
+    expect(turn.world.trip, isNull);
+    narrator.next = _scene(world: const WorldProposal(travelTo: WorldRegion.runedSanctum));
+    turn = await turns.act(hero, text: 'Vou para o Santuário') as StoryTurn;
+    expect(turn.world.currentRegion, WorldRegion.slagBridge);
+    expect(turn.world.trip!.scenesLeft, 1);
+  });
+
+  test('a refused journey or decision changes nothing', () async {
+    await world.update((w) => FurnaceRules.offer(w, 'boss_gonnir'), now: now);
+    narrator.next = _scene().asRefused();
+    expect(await turns.travel(hero, WorldRegion.lastKindling), isA<StoryRefused>());
+    const decision = (bossId: 'boss_gonnir', fate: FurnaceFate.ownEmber, keeper: null);
+    expect(await turns.decideFurnace(hero, decision), isA<StoryRefused>());
+    final after = await world.load(now: now);
+    expect((after.trip, after.pendingFurnaces.length), (null, 1));
+  });
+
+  test('a Furnace lit with the own Ember costs health and is told as done', () async {
+    final full = (await turns.fightStats(hero)).maxHp;
+    await world.update((w) => FurnaceRules.offer(w, 'boss_gonnir'), now: now);
+    const decision = (bossId: 'boss_gonnir', fate: FurnaceFate.ownEmber, keeper: null);
+    final turn = await turns.decideFurnace(hero, decision) as StoryTurn;
+    final prompt = WorldLorePrompt.buildTurnPrompt(narrator.last!);
+    expect(prompt, contains('### GAME RESULT (final)\nThe hero tore a piece'));
+    // Whoever has no clue yet must not learn what the others burn.
+    expect(prompt, isNot(contains('victim')));
+    expect(turn.changes.whereType<FurnaceChanged>().single.furnace.isOwn, isTrue);
+    expect((await turns.fightStats(hero)).maxHp, (full * .95).round());
+  });
+
+  test('a Furnace that went out is told once', () async {
+    await world.update((w) {
+      w = FurnaceRules.offer(w, 'boss_gonnir');
+      return FurnaceRules.decide(w, 'boss_gonnir', FurnaceFate.ownEmber, now: now);
+    }, now: now);
+    // The week it was lit does not count; the next two pass without training.
+    now = now.add(const Duration(days: 21));
+    final turn = await turns.act(hero, text: 'Olho em volta') as StoryTurn;
+    expect(WorldLorePrompt.buildTurnPrompt(narrator.last!), contains('FURNACE WENT OUT'));
+    expect(turn.changes.whereType<FurnaceChanged>().single.furnace.fate, FurnaceFate.burnedOut);
+    await turns.act(hero, text: 'Olho de novo');
+    expect(WorldLorePrompt.buildTurnPrompt(narrator.last!), isNot(contains('FURNACE WENT OUT')));
+  });
+
+  test('without AI the journey, the Gate and the decision are told too', () async {
+    turns = StoryTurnService(
+      story: story,
+      world: world,
+      narrator: const TemplateStoryNarrator(),
+      clock: () => now,
+    );
+    await world.update((w) => TravelRules.place(w, WorldRegion.lastKindling), now: now);
+    var turn = await turns.travel(hero, WorldRegion.obsidianGate) as StoryTurn;
+    expect(turn.scene.locationName, 'A caminho de Portão de Obsidiana');
+    turn = await turns.act(hero, text: 'olho a paisagem') as StoryTurn;
+    expect(turn.scene.narration, contains('Bento'));
+    expect(turn.world.npcs.keys, containsAll(['ilva', 'bento', 'nara']));
+    expect(turn.world.currentRegion, WorldRegion.obsidianGate);
+
+    await world.update((w) => FurnaceRules.offer(w, 'boss_gonnir'), now: now);
+    const decision = (bossId: 'boss_gonnir', fate: FurnaceFate.given, keeper: Faction.muteVigil);
+    turn = await turns.decideFurnace(hero, decision) as StoryTurn;
+    expect(turn.scene.narration, contains('Vigília'));
+    expect(turn.world.furnace('boss_gonnir').isLit, isFalse);
+  });
+
+  test('the oath reaches the narrator', () async {
+    final sworn = StoryHero(
+      profile: HeroProfile(
+        name: 'Kaelen',
+        form: HeroForm.masculine,
+        origin: HeroOrigin.scholar,
+        createdAt: DateTime(2026),
+        oath: 'Pela minha irmã',
+      ),
+      level: 1,
+      characterClass: CharacterClass.paladin,
+      scores: hero.scores,
+      languageCode: 'pt',
+    );
+    await turns.act(sworn, text: 'Sigo');
+    expect(WorldLorePrompt.buildTurnPrompt(narrator.last!), contains('Pela minha irmã'));
   });
 
   test('an event is offered until used, then shown and remembered', () async {

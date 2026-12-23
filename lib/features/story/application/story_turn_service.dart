@@ -8,12 +8,17 @@ import '../../../core/game/combat.dart';
 import '../../../core/game/hero_profile.dart';
 import '../../../core/game/story.dart';
 import '../../../core/game/world/world_briefing.dart';
+import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_change.dart';
 import '../../../core/game/world/world_engine.dart';
+import '../../../core/game/world/world_events.dart';
+import '../../../core/game/world/world_furnaces.dart';
 import '../../../core/game/world/world_state.dart';
+import '../../../core/game/world/world_travel.dart';
 import '../../../data/repositories/providers.dart';
 import '../../../data/repositories/story_repository.dart';
 import '../../../data/repositories/world_repository.dart';
+import '../../../l10n/game_text.dart';
 import '../../settings/data/settings_providers.dart';
 import '../domain/story_narrator.dart';
 import '../domain/story_opening.dart';
@@ -36,12 +41,13 @@ final class StoryHero {
   /// Language the story is told in.
   final String languageCode;
 
-  /// Stats for checks and fights of the story, with open wounds applied.
+  /// Stats for checks and fights of the story, with open wounds applied and
+  /// without the health given to the Furnaces.
   CombatStats statsIn(WorldState world) => CombatStats.fromHero(
         level: level,
         characterClass: characterClass,
         attributeScores: WorldEngine.woundedScores(world, scores),
-      );
+      ).withHealthFactor(FurnaceRules.healthFactor(world));
 }
 
 /// What came out of a step of the story.
@@ -117,10 +123,20 @@ class StoryTurnService {
         world: context.world,
       );
     }
-    // The campaign begins with the scene written for it.
-    final scene = saved == null && context.world.sceneCount == 0
-        ? StoryOpening.scene(hero.profile, hero.languageCode)
-        : await narrator.advanceScene(context);
+    // The campaign begins with the scene written for the hero's origin.
+    if (saved == null && context.world.sceneCount == 0) {
+      final town = StoryOpening.townOf(hero.profile, context.world);
+      WorldState start(WorldState w) =>
+          TravelRules.startAt(w, town, leads: StoryOpening.leadsOf(hero.profile.origin));
+      return _commit(
+        context,
+        StoryOpening.scene(hero.profile, hero.languageCode, town),
+        // Being home is not news.
+        before: start(context.world),
+        prepare: start,
+      );
+    }
+    final scene = await narrator.advanceScene(context);
     return _commit(context, scene.settled(keepFight: true), before: context.world);
   }
 
@@ -170,6 +186,74 @@ class StoryTurnService {
       );
     }
     return _commit(context, scene, before: context.world, playerAction: label);
+  }
+
+  /// The hero leaves for the neighbouring place [to]. The first scene of the
+  /// journey is already on the road.
+  Future<StoryStep> travel(StoryHero hero, WorldRegion to) => _decided(
+        hero,
+        (w) => TravelRules.setOff(w, to),
+        actionKey: 'travel.action',
+        place: to,
+        hasTwist: true,
+      );
+
+  /// The hero decides what becomes of the Furnace of [decision].
+  Future<StoryStep> decideFurnace(StoryHero hero, FurnaceDecision decision) {
+    final now = _clock();
+    return _decided(
+      hero,
+      (w) => FurnaceRules.decide(
+        w,
+        decision.bossId,
+        decision.fate,
+        keeper: decision.keeper,
+        now: now,
+      ),
+      actionKey: furnaceTextKey('furnaceAction', decision.fate, decision.keeper),
+      bossId: decision.bossId,
+      decision: decision,
+    );
+  }
+
+  /// A turn whose result the engine already knows: [change] is applied first
+  /// and the narrator only tells it.
+  Future<StoryStep> _decided(
+    StoryHero hero,
+    WorldState Function(WorldState) change, {
+    required String actionKey,
+    WorldRegion? place,
+    String? bossId,
+    FurnaceDecision? decision,
+    bool hasTwist = false,
+  }) async {
+    final game = GameText(hero.languageCode);
+    final action = game
+        .t(actionKey)
+        .replaceFirst('{place}', place == null ? '' : game.regionName(place))
+        .replaceFirst('{name}', bossId == null ? '' : game.legendaryBossName(bossId));
+    final before = await world.load(now: _clock());
+    final context = await _context(
+      hero,
+      choice: StoryChoiceOption(
+        id: 'decided',
+        label: action,
+        actionPrompt: action,
+        triggerType: StoryTriggerType.narrative,
+      ),
+      prepare: change,
+      decision: decision,
+      hasTwist: hasTwist,
+    );
+    final scene = await narrator.advanceScene(context);
+    if (scene.aiRefused) return const StoryRefused();
+    return _commit(
+      context,
+      scene.settled(keepFight: decision == null),
+      before: before,
+      playerAction: action,
+      prepare: change,
+    );
   }
 
   StoryCheckNeeded _needsCheck(
@@ -256,10 +340,17 @@ class StoryTurnService {
     StoryHero hero, {
     String? text,
     StoryChoiceOption? choice,
+    WorldState Function(WorldState)? prepare,
+    FurnaceDecision? decision,
     bool hasTwist = false,
   }) async {
     final now = _clock();
-    final state = await world.load(now: now);
+    var state = await world.load(now: now);
+    if (prepare != null) state = prepare(state);
+    // The next scene happens on the road, so that is where events come from.
+    if (state.trip case final trip? when !trip.arrivesNext) {
+      state = state.copyWith(setting: SceneSetting.road);
+    }
     final (:arc, :habits) = await story.getOrSyncWeeklyArc(now: now);
     final saved = await world.loadScene();
     return StoryNarrationContext(
@@ -272,6 +363,7 @@ class StoryTurnService {
       habits: habits,
       world: state,
       twist: hasTwist ? WorldEngine.planTwist(state, _random) : noTwist,
+      decision: decision,
       intensity: intensity,
       previousNarration: saved?['narration'] as String?,
       playerInput: text,
@@ -287,18 +379,29 @@ class StoryTurnService {
     required WorldState before,
     String? playerAction,
     bool isBossDefeated = false,
+    WorldState Function(WorldState)? prepare,
   }) async {
     final now = _clock();
     // Only the AI was told about them; offline they keep waiting.
     final told = scene.isAiGenerated
         ? [for (final d in WorldBriefing.of(context.world).due) d.seed.id]
         : const <String>[];
+    final burned = context.world.burnedNews;
     final after = await world.update((w) {
       var next = WorldEngine.beginScene(
-        w,
-        region: scene.world.region,
+        prepare == null ? w : prepare(w),
         setting: scene.world.setting,
       );
+      // The narrator told the departure: this scene already is on the road.
+      if (scene.world.travelTo case final to? when TravelRules.canTravel(next, to)) {
+        next = TravelRules.advance(TravelRules.setOff(next, to));
+      }
+      next = TravelRules.discover(next, scene.world.placesTold);
+      if (burned.isNotEmpty) {
+        next = next.copyWith(
+          burnedNews: [...next.burnedNews.where((id) => !burned.contains(id))],
+        );
+      }
       for (final id in told) {
         next = WorldEngine.fireSeed(next, id);
       }

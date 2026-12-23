@@ -118,6 +118,8 @@ void main() {
       );
       expect(openingPt.triggerType, StoryTriggerType.narrative);
       expect(openingPt.choices.length, 4);
+      // The Scourge of the week lives in its own group, never among the choices.
+      expect(openingPt.choices.where((c) => c.combatTier == StoryCombatTier.legendary), isEmpty);
 
       final checkEn = await narrator.advanceScene(
         StoryNarrationContext(

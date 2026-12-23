@@ -919,6 +919,23 @@ final class CombatStats {
   /// Classic D&D 5e proficiency bonus (`+2` at Lv 1–4 up to `+6` at Lv 17–20).
   int get proficiencyBonus => 2 + ((level - 1) ~/ 4);
 
+  /// Same hero with only [factor] of the maximum health.
+  CombatStats withHealthFactor(double factor) => factor == 1
+      ? this
+      : CombatStats(
+          level: level,
+          characterClass: characterClass,
+          scores: scores,
+          maxHp: math.max(1, (maxHp * factor).round()),
+          maxFocus: maxFocus,
+          defense: defense,
+          initiative: initiative,
+          dodgeChance: dodgeChance,
+          critChance: critChance,
+          healBonus: healBonus,
+          presenceMultiplier: presenceMultiplier,
+        );
+
   /// Classic D&D 5e Armor Class (`10 + mod(DEX) + mod(CON)/2`).
   int get armorClass {
     final dexMod = attackModifierFor(Attribute.dexterity);

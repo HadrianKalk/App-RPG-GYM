@@ -3,6 +3,28 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-23 — Claude Code — Mapa no jogo, viagens, começos e Fornalhas
+- Proposta aprovada pelo usuário e implementada inteira, com um pedido a mais: o
+  mapa aparece no jogo para acompanhar o andamento (`docs/design/mapa-do-mundo.md`).
+- **Motor** (`core/game/world/`): `world_map.dart` (12 lugares, 15 caminhos, a
+  Fornalha de cada Flagelo), `world_travel.dart` (viagem custa cenas, trilhas e
+  passagens), `world_furnaces.dart` (as escolhas, limite, meta semanal, pausa).
+- **História:** `StoryTurnService.travel` e `decideFurnace`. A IA pede viagem com
+  `travelTo` e revela lugares com `places` (antes trocava de `region` na hora).
+  Um começo por origem em `story_opening.dart`; a antiga abertura virou a primeira
+  chegada ao Portão. O juramento agora chega à IA e aparece no começo.
+- **Telas:** `presentation/map/` e novo `realm_section.dart`; origem própria
+  escolhe a cidade na criação. Fundo `assets/map/realm.png`, de
+  `tool/art/map_sketch.py`.
+- **Correções:** o pop-up da Fornalha e o prompt diziam "sem vítima" e a IA
+  entregava o segredo; a cena offline ainda oferecia o chefe semanal.
+- Sem migração de banco: tudo entra no registro do mundo. Campanha antiga
+  continua de onde está e já conhece os lugares por onde passou.
+- 254 testes passando; `flutter analyze` limpo. Conferido no navegador em pt
+  (390 px) e en (330 px), e com a IA real: viagem, imprevisto na estrada, chegada
+  e Fornalha. Não testado: Android, iOS, Windows.
+- Pendência: a pausa congela só as Fornalhas, não a sequência semanal.
+
 ## 2026-12-23 — Claude Code — Proposta do mapa do mundo
 - Etapa 4 e o grupo Chefe foram para a `main` (pedido do usuário).
 - Proposta em discussão: `docs/design/mapa-do-mundo.md`, com rascunho desenhado
