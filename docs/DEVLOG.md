@@ -19,7 +19,8 @@ ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
   resultado, e o narrador nunca contava a vitória.
 - 159 testes; conferido no navegador. Não testado em Android/iOS/Windows.
 - **Proposta, não implementada:** `docs/design/mundo-do-jogador.md` (mundo
-  persistente, Marcas, consequências). Aguarda cinco decisões do usuário.
+  persistente, Marcas, consequências). Usuário fechou o contexto (A Última
+  Fornalha) e a regra do dado; semana, perda de status e tom esperam confirmação.
 
 ## 2026-12-23 — Claude Code — Atualização das bibliotecas
 - Riverpod 2.6 → 3.5, go_router 14.8 → 18.2, drift 2.35 → 2.36, material_ui

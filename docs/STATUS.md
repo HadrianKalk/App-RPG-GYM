@@ -5,7 +5,7 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
 **Última atualização:** 2026-12-23 (Claude Code) — Treino dentro de Atividades, aba História e proposta do mundo do jogador.
 
 ## Fase atual
-**Fase 2 (Mundo Vivo, 18 Chefes Lendários & Narrador IA) concluída!** Próximo passo: fechar o escopo do **mundo do jogador** (`docs/design/mundo-do-jogador.md`, proposta aguardando cinco decisões) e implementar a etapa 1.
+**Fase 2 (Mundo Vivo, 18 Chefes Lendários & Narrador IA) concluída!** Próximo passo: fechar o escopo do **mundo do jogador** (`docs/design/mundo-do-jogador.md`, proposta: contexto e dado fechados, três pontos a confirmar) e implementar a etapa 1.
 
 ## Fase 2 — Mundo Vivo, Inimigos Lendários & Narrador IA
 - [x] **Etapa 7A — Backup JSON + 18 Chefes Lendários + Motor de História & `StoryNarrator` Offline:**

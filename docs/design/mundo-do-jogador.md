@@ -1,7 +1,8 @@
 # O mundo do jogador — proposta de escopo
 
-> **Status: proposta (2026-12-23). Nada disto está implementado.** Depende das
-> cinco decisões do final. Quando aprovadas, viram item em `DECISIONS.md`.
+> **Status: proposta (2026-12-23). Nada disto está implementado.** Das cinco
+> decisões do final, duas estão fechadas e três esperam a confirmação do usuário.
+> Quando todas fecharem, viram item em `DECISIONS.md`.
 
 ## 1. O que o usuário pediu
 - Mundo sombrio, adulto, como história principal do jogo.
@@ -117,6 +118,21 @@ conversar sem querer nada não rola, para o dado não virar burocracia.
 
 Falhar nunca trava a história; leva para outro lugar.
 
+### Quando o herói cai
+Pedido do usuário: cair fora do Hardcore deve custar status. Como fazer sem
+apagar treino real (o `xp_ledger` é imutável, e atributo é esforço de verdade):
+
+- **Ferida:** −2 no atributo ligado à queda, valendo nos testes e lutas da
+  História. A ficha mostra os dois valores, por exemplo "Força 16 (14 ferido)".
+- **Cura:** três atividades reais daquele atributo, em qualquer dia, ou sete
+  dias corridos. O prazo existe para ninguém treinar machucado só para curar.
+- No máximo três Feridas ao mesmo tempo.
+- **Cicatriz:** fica para sempre depois da cura. Não tira status; os NPCs notam e
+  a história lembra de onde veio.
+
+Os números são ponto de partida e ficam junto das outras constantes de
+balanceamento.
+
 ## 6. Um exemplo
 1. *Semana 1.* Um ladrão se rende. O jogador escreve "corto a mão dele". Rola
    Força e passa. Feito: *mutilou um rendido*, com testemunha (a filha do
@@ -135,11 +151,25 @@ A IA escreveu as cenas. Quem lembrou, cobrou e pesou foi o motor.
 - **Descansar não é punido.** O mundo só avança quando o jogador joga; ninguém
   morre na história porque alguém ficou doente ou tirou folga.
 
+### A semana dentro da campanha
+A história é uma só e não recomeça na segunda-feira. O Flagelo da semana é o
+problema do momento, sempre ligado a uma região:
+
+| O que aconteceu | O que muda no mundo |
+|---|---|
+| Venceu | A região fica livre, e quem mora lá lembra |
+| Lutou e perdeu | A região cai: gente foge ou morre, lojas fecham, inimigos ficam. Dá para retomar depois |
+| Não jogou naquela semana | Nada se perde; a região só fica tensa |
+
 ## 8. "Sem censura": o que dá e o que não dá
 - **Entra:** violência gráfica, horror, crueldade, tortura, traição, fanatismo,
   escravidão, decisões sem saída boa e finais ruins.
-- **Fica fora:** sexo explícito, qualquer conteúdo sexual com menores, e incentivo
-  a automutilação, suicídio ou transtorno alimentar (o app cuida de treino e dieta).
+- **Entra com corte de cena:** romance, sedução, desejo, bordéis e amantes que
+  viram aliados ou inimigos, sempre entre adultos. O ato em si não é descrito: a
+  cena corta e volta com as consequências.
+- **Fica fora:** sexo explícito, violência sexual mostrada em cena, qualquer
+  conteúdo sexual com menores, e incentivo a automutilação, suicídio ou transtorno
+  alimentar (o app cuida de treino e dieta).
 - **Limite externo:** o Gemini permite afrouxar os filtros, mas ainda pode recusar
   uma cena. Nesse caso, a cena é pedida de novo em tom mais contido, sem perder o
   resultado do dado.
@@ -166,10 +196,10 @@ A IA escreveu as cenas. Quem lembrou, cobrou e pesou foi o motor.
 As etapas 1 e 2 já entregam o que foi pedido; as outras dão profundidade.
 
 ## 11. Decisões
-| # | Pergunta | Sugestão |
+| # | Pergunta | Situação |
 |---|---|---|
-| 1 | Qual contexto? | **A Última Fornalha** |
-| 2 | Campanha contínua ou recomeço semanal? | **Contínua**; o Flagelo da semana vira a crise do momento, e perder para ele deixa uma região cair |
-| 3 | O herói pode morrer? | **Não**: cair custa uma cicatriz permanente e algo do mundo. Morte de verdade fica para o modo Hardcore |
-| 4 | Toda ação rola dado? | **Toda ação com intenção**; olhar e conversar à toa, não |
-| 5 | Até onde vai o tom? | Os limites da seção 8, com ajuste **Sombrio / Brutal** |
+| 1 | Qual contexto? | **Fechada:** A Última Fornalha |
+| 2 | Campanha contínua ou recomeço semanal? | **A confirmar:** contínua, com a tabela "A semana dentro da campanha" (seção 7) |
+| 3 | O herói pode morrer? | Não morre fora do Hardcore e perde status (**pedido do usuário**). **A confirmar:** a perda é a Ferida que cura (seção 5) |
+| 4 | Toda ação rola dado? | **Fechada:** toda ação com intenção; olhar e conversar à toa, não |
+| 5 | Até onde vai o tom? | Violência, horror e crueldade entram. **A confirmar:** sexo só com corte de cena (seção 8) |
