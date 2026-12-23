@@ -8,6 +8,9 @@ ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
   e mago): vista lateral 3/4, contorno preto grosso, 4–6 tons por cor, dithering.
 - `tool/art/prototypes/side_hero.py`: um herói original 50×62 nesse estilo.
   **Só protótipo, nada mudou no app.**
+- Feedback: "muito duro, queria algo mais relaxado". Nova versão em
+  `tool/art/prototypes/relaxed_hero.py` (54×62): peso numa perna, joelho dobrado,
+  braço solto, mais tecido; pose A apoiado na espada, pose B espada nas costas.
 - Pendência: aprovação do usuário antes de redesenhar qualquer peça (decisão #53).
 
 ## 2026-11-17 — Claude Code — Arte chibi aplicada a todo o paper-doll
