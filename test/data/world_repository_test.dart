@@ -48,7 +48,7 @@ void main() {
     }
     w = WorldEngine.addFact(w, 'The bridge fell', region: WorldRegion.slagBridge);
     w = WorldEngine.wound(w, attribute: Attribute.strength, cause: 'npc_ash_recruit', now: now);
-    return WorldEngine.resolveScourgeFight(w, bossId: w.weekBossId, won: false);
+    return WorldEngine.resolveScourgeFight(w, bossId: 'boss_gonnir', won: false);
   }
 
   void expectSame(WorldState a, WorldState b) => expect(b.toRecords(), a.toRecords());

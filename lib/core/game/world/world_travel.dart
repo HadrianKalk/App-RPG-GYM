@@ -35,7 +35,7 @@ abstract final class TravelRules {
     WorldRegion place, {
     Iterable<WorldRegion> leads = const [],
   }) =>
-      _reach(world.copyWith(known: {?world.threatenedRegion}), place, leads: leads);
+      _reach(world.copyWith(known: const {}), place, leads: leads);
 
   /// Whether [path] lets the hero through from [from]. Coming down from the
   /// Altar is always possible.

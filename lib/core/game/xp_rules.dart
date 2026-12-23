@@ -195,6 +195,63 @@ abstract final class XpRules {
   static const int furnaceGiftFavor = 15;
   static const int furnaceDarkFavor = 10;
 
+  // --- Campaign bosses (see world/campaign/ and story_fight.dart) ---
+  /// Scenes until a lead that failed can be tried again, doubled after a
+  /// natural 1.
+  static const int leadRetryScenes = 3;
+
+  /// Leads offered in one scene: about the target, and about anything else.
+  static const int leadsAboutTarget = 2;
+  static const int leadsAboutOthers = 1;
+
+  /// Scenes ignoring somebody who knows, until their sign becomes stronger.
+  static const int leadStrongerSign = 3;
+
+  /// Scenes between two rumours.
+  static const int rumorRestScenes = 2;
+
+  /// Part of the preparation lost by losing to a boss or retreating.
+  static const double preparationLoss = 0.5;
+
+  /// Farthest a beast may live from the boss it is needed for, in scenes on
+  /// the road; the last number is for bosses of five stars.
+  static const int beastMaxScenes = 3;
+  static const int beastMaxScenesTop = 4;
+
+  /// Health left when the hero has to go through the guards of a boss.
+  static const double unknownTerritoryHealth = 0.90;
+
+  /// Turns of strength for having trained the main attribute of the boss.
+  static const int trainedEdgeTurns = 2;
+
+  /// Damage that still goes through a closed lock. A natural 20 ignores it.
+  static const double lockedDamage = 0.10;
+
+  /// Extra damage on a known weakness.
+  static const double weaknessDamage = 1.25;
+
+  /// Health Morgrave loses for each contract broken.
+  static const double contractHealth = 0.08;
+
+  /// Health the hero gets, in the story, from keeping his book.
+  static const double cursedBookHealth = 0.10;
+
+  /// The ally: share of the strength of the hero, blows they take, and chance
+  /// (in percent) of the boss going for them.
+  static const double allyDamage = 0.17;
+  static const int allyHitBonus = 5;
+  static const int allyMaxHits = 2;
+  static const int allyTargetChance = 20;
+
+  /// The die Lúdrigo rolls each turn of the fight.
+  static const double houseLuckDamage = 1.5;
+  static const double houseHeal = 0.08;
+  static const double houseSecondBlow = 0.5;
+
+  /// The dice game: rounds to win, and what he rolls again.
+  static const int diceRoundsToWin = 3;
+  static const int diceHouseRerollMax = 3;
+
   // --- Weekly consistency (see weekly_progress.dart) ---
   /// Default weekly goal: training days per week.
   static const int weeklyGoalDefault = 3;

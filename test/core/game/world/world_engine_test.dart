@@ -13,11 +13,7 @@ void main() {
   final now = DateTime(2026, 12, 23, 12);
   final bosses = LegendaryBossCatalog.bosses;
 
-  StoryArcState week(int n, {int boss = 0}) => StoryArcState(
-        weekKey: '2026-W${40 + n}',
-        weeklyBossId: bosses[boss].id,
-        weaknessStacks: 0,
-      );
+  String week(int n) => 'w$n';
 
   /// World with a gentle innkeeper and a ruthless recruiter.
   WorldState village() {
@@ -223,18 +219,11 @@ void main() {
       expect(w.region(region).scourgeId, isNull);
     });
 
-    test('a week without playing only leaves the region tense', () {
-      final idle = WorldEngine.syncWeek(start, week(5, boss: 1));
-      expect(idle.region(region).status, RegionStatus.tense);
-      expect(idle.regions, hasLength(1));
-
-      final fought = WorldEngine.syncWeek(
-        WorldEngine.resolveScourgeFight(start, bossId: boss, won: true),
-        week(1, boss: 1),
-      );
-      expect(fought.region(region).status, RegionStatus.safe);
-      expect(fought.foughtWeekBoss, isFalse);
-      expect(WorldEngine.syncWeek(fought, week(1, boss: 1)), same(fought));
+    test('the turn of the week does not touch the regions', () {
+      final next = WorldEngine.syncWeek(start, week(5));
+      expect(next.regions, start.regions);
+      expect(next.weekKey, isNot(start.weekKey));
+      expect(WorldEngine.syncWeek(next, week(5)), same(next));
     });
   });
 
@@ -348,12 +337,5 @@ void main() {
         FactionStanding.trusted,
       ],
     );
-  });
-
-  test('a region is threatened only until the Scourge is faced', () {
-    const world = WorldState(weekBossId: 'boss_x');
-    expect(const WorldState().threatenedRegion, isNull);
-    expect(world.threatenedRegion, WorldRegion.forBoss('boss_x'));
-    expect(world.copyWith(foughtWeekBoss: true).threatenedRegion, isNull);
   });
 }

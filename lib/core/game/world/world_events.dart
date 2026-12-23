@@ -107,7 +107,16 @@ enum CastMember {
   perpetua(NpcTemper.greedy, WorldRegion.slagBridge, Faction.saltHouse),
   rasgo(NpcTemper.outcast, WorldRegion.slagBridge, null),
   zelia(NpcTemper.kind, WorldRegion.sovereignAltar, null),
-  ulme(NpcTemper.stern, WorldRegion.sovereignAltar, null);
+  ulme(NpcTemper.stern, WorldRegion.sovereignAltar, null),
+
+  // People tied to the bosses (see campaign/campaign_catalog.dart)
+  iria(NpcTemper.stern, WorldRegion.crookedWatch, null),
+  noemia(NpcTemper.stern, WorldRegion.obsidianGate, null),
+  jonas(NpcTemper.stern, WorldRegion.obsidianGate, null),
+  amparo(NpcTemper.kind, WorldRegion.obsidianGate, null),
+  mirela(NpcTemper.kind, WorldRegion.obsidianGate, null),
+  alda(NpcTemper.stern, WorldRegion.ashenCamp, Faction.ashen),
+  olavo(NpcTemper.stern, WorldRegion.slagBridge, null);
 
   const CastMember(this.temper, this.home, this.faction, {this.savedAs});
 
@@ -120,6 +129,9 @@ enum CastMember {
 
   /// Id of this person in the world.
   String get id => savedAs ?? name;
+
+  /// Id in the world of the member called [name].
+  static String idOf(String name) => values.asNameMap()[name]?.id ?? name;
 
   static CastMember? byId(String id) {
     for (final member in values) {

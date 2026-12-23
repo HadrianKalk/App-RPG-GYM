@@ -1,5 +1,6 @@
 import '../attributes.dart';
 import '../xp_rules.dart';
+import 'campaign/campaign_state.dart';
 import 'world_catalog.dart';
 import 'world_events.dart';
 import 'world_furnaces.dart';
@@ -395,8 +396,6 @@ final class WorldState {
     this.regionEnteredScene = 0,
     this.sceneCount = 0,
     this.weekKey = '',
-    this.weekBossId = '',
-    this.foughtWeekBoss = false,
     this.deeds = const [],
     this.npcs = const {},
     this.facts = const [],
@@ -413,6 +412,7 @@ final class WorldState {
     this.pendingFurnaces = const [],
     this.burnedNews = const [],
     this.pausedSince,
+    this.campaign = const CampaignState(),
   });
 
   /// Who the hero really is: every deed counts.
@@ -428,8 +428,6 @@ final class WorldState {
   final int regionEnteredScene;
   final int sceneCount;
   final String weekKey;
-  final String weekBossId;
-  final bool foughtWeekBoss;
 
   final List<WorldDeed> deeds;
   final Map<String, WorldNpc> npcs;
@@ -466,15 +464,14 @@ final class WorldState {
   /// Monday of the week in which the player paused the Furnaces.
   final DateTime? pausedSince;
 
+  /// The bosses: who is the target, what was found out, what became of them.
+  final CampaignState campaign;
+
   FurnaceState furnace(String bossId) =>
       furnaces[bossId] ?? WorldMap.initialFurnace(bossId);
 
   FactionStanding standing(Faction faction) =>
       FactionStanding.of(reputation[faction] ?? 0);
-
-  /// Region the Scourge of the week threatens, until the hero faces it.
-  WorldRegion? get threatenedRegion =>
-      weekBossId.isEmpty || foughtWeekBoss ? null : WorldRegion.forBoss(weekBossId);
 
   RegionState region(WorldRegion region) =>
       regions[region] ?? RegionState(holder: region.initialHolder);
@@ -514,8 +511,6 @@ final class WorldState {
     int? regionEnteredScene,
     int? sceneCount,
     String? weekKey,
-    String? weekBossId,
-    bool? foughtWeekBoss,
     List<WorldDeed>? deeds,
     Map<String, WorldNpc>? npcs,
     List<WorldFact>? facts,
@@ -533,6 +528,7 @@ final class WorldState {
     List<String>? pendingFurnaces,
     List<String>? burnedNews,
     DateTime? Function()? pausedSince,
+    CampaignState? campaign,
   }) =>
       WorldState(
         marks: marks ?? this.marks,
@@ -543,8 +539,6 @@ final class WorldState {
         regionEnteredScene: regionEnteredScene ?? this.regionEnteredScene,
         sceneCount: sceneCount ?? this.sceneCount,
         weekKey: weekKey ?? this.weekKey,
-        weekBossId: weekBossId ?? this.weekBossId,
-        foughtWeekBoss: foughtWeekBoss ?? this.foughtWeekBoss,
         deeds: deeds ?? this.deeds,
         npcs: npcs ?? this.npcs,
         facts: facts ?? this.facts,
@@ -561,6 +555,7 @@ final class WorldState {
         pendingFurnaces: pendingFurnaces ?? this.pendingFurnaces,
         burnedNews: burnedNews ?? this.burnedNews,
         pausedSince: pausedSince == null ? this.pausedSince : pausedSince(),
+        campaign: campaign ?? this.campaign,
       );
 
   /// Splits the world into small records, so saving a scene only rewrites
@@ -578,8 +573,6 @@ final class WorldState {
           'regionEnteredScene': regionEnteredScene,
           'sceneCount': sceneCount,
           'weekKey': weekKey,
-          'weekBossId': weekBossId,
-          'foughtWeekBoss': foughtWeekBoss,
           'setting': setting.name,
           'recentEvents': [for (final e in recentEvents) e.name],
           'lastEventScene': lastEventScene,
@@ -594,6 +587,7 @@ final class WorldState {
           'pendingFurnaces': pendingFurnaces,
           'burnedNews': burnedNews,
           'pausedSince': pausedSince?.toIso8601String(),
+          'campaign': campaign.toJson(),
         },
         for (final d in deeds) (kind: WorldRecordKind.deed, id: d.id): d.toJson(),
         for (final n in npcs.values) (kind: WorldRecordKind.npc, id: n.id): n.toJson(),
@@ -628,8 +622,6 @@ final class WorldState {
       regionEnteredScene: (core['regionEnteredScene'] as num?)?.toInt() ?? 0,
       sceneCount: (core['sceneCount'] as num?)?.toInt() ?? 0,
       weekKey: core['weekKey'] as String? ?? '',
-      weekBossId: core['weekBossId'] as String? ?? '',
-      foughtWeekBoss: core['foughtWeekBoss'] == true,
       deeds: deeds,
       npcs: {for (final n in npcs) n.id: n},
       facts: all(WorldRecordKind.fact, WorldFact.fromJson),
@@ -659,6 +651,7 @@ final class WorldState {
       pendingFurnaces: [...?(core['pendingFurnaces'] as List?)?.cast<String>()],
       burnedNews: [...?(core['burnedNews'] as List?)?.cast<String>()],
       pausedSince: DateTime.tryParse(core['pausedSince'] as String? ?? ''),
+      campaign: CampaignState.fromJson(core['campaign']),
     );
   }
 }

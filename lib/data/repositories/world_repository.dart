@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../../core/game/attributes.dart';
+import '../../core/game/legendary_bosses.dart';
 import '../../core/game/story.dart';
+import '../../core/game/world/campaign/campaign_rules.dart';
 import '../../core/game/world/world_engine.dart';
 import '../../core/game/world/world_furnaces.dart';
 import '../../core/game/world/world_state.dart';
@@ -62,9 +64,10 @@ class WorldRepository {
       var world = saved == null
           ? _fromCampaignMemory(arc.memory)
           : WorldState.fromRecords(saved.values);
-      world = WorldEngine.syncWeek(world, arc);
+      world = WorldEngine.syncWeek(world, arc.weekKey);
       world = await _healWounds(world, current);
       world = await _settleFurnaces(world, current);
+      world = await _earnPreparation(world, current);
       world = change(world);
       await _write(saved ?? const {}, world, current);
       return world;
@@ -156,6 +159,26 @@ class WorldRepository {
       goal: await HeroRepository(_db).weeklyGoal(),
       trainingDaysByWeek:
           HistoryRepository.daysByWeek(await HistoryRepository(_db).trainingDays()),
+    );
+  }
+
+  /// Every training day prepares the hero for the boss they chose.
+  Future<WorldState> _earnPreparation(WorldState world, DateTime now) async {
+    final goal = await HeroRepository(_db).weeklyGoal();
+    final target = LegendaryBossCatalog.byId(world.campaign.target ?? '');
+    final since = world.campaign.countedDay;
+    if (target == null || since == null) {
+      return CampaignRules.earnPreparation(world, goal: goal, trainingDays: const [], now: now);
+    }
+    final main = target.primaryAttribute;
+    final hasTrainedMain = !world.campaign.trained.contains(target.id) &&
+        (await _realActivities(main, since, now)).isNotEmpty;
+    return CampaignRules.earnPreparation(
+      world,
+      goal: goal,
+      trainingDays: await HistoryRepository(_db).trainingDays(),
+      now: now,
+      trained: {if (hasTrainedMain) main},
     );
   }
 

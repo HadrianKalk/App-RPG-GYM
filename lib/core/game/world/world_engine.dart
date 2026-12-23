@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import '../attributes.dart';
 import '../combat.dart';
 import '../legendary_bosses.dart';
-import '../story.dart';
 import '../xp_rules.dart';
 import 'world_catalog.dart';
 import 'world_events.dart';
@@ -175,31 +174,10 @@ abstract final class WorldEngine {
               lastClueScene: world.sceneCount,
             );
 
-  /// Moves the campaign to the week of [arc]. Skipped weeks do not pile up:
+  /// Moves the campaign to the week [weekKey]. Skipped weeks do not pile up:
   /// time only passes when the player plays.
-  static WorldState syncWeek(WorldState world, StoryArcState arc) {
-    if (world.weekKey == arc.weekKey) return world;
-    var next = world;
-    // An unanswered Scourge only leaves its region tense.
-    if (world.weekKey.isNotEmpty && !world.foughtWeekBoss) {
-      final region = WorldRegion.forBoss(world.weekBossId);
-      final state = world.region(region);
-      if (state.status == RegionStatus.safe) {
-        next = _setRegion(
-          next,
-          region,
-          RegionState(status: RegionStatus.tense, holder: state.holder),
-        );
-      }
-    }
-    // The whole realm talks about where the new Scourge was seen.
-    next = TravelRules.discover(next, [WorldRegion.forBoss(arc.weeklyBossId)]);
-    return next.copyWith(
-      weekKey: arc.weekKey,
-      weekBossId: arc.weeklyBossId,
-      foughtWeekBoss: false,
-    );
-  }
+  static WorldState syncWeek(WorldState world, String weekKey) =>
+      world.weekKey == weekKey ? world : world.copyWith(weekKey: weekKey);
 
   /// Applies the result of a fight against the Scourge [bossId].
   static WorldState resolveScourgeFight(
@@ -221,11 +199,7 @@ abstract final class WorldEngine {
       // Beating one Scourge does not evict another that holds the region.
       final occupiedByOther =
           current.scourgeId != null && current.scourgeId != bossId;
-      if (occupiedByOther) {
-        return world.copyWith(
-          foughtWeekBoss: world.foughtWeekBoss || bossId == world.weekBossId,
-        );
-      }
+      if (occupiedByOther) return world;
       // Ruins are freed but stay ruins.
       next = RegionState(
         status: current.status == RegionStatus.ruined
@@ -246,9 +220,7 @@ abstract final class WorldEngine {
         scourgeId: bossId,
       );
     }
-    return _setRegion(world, region, next).copyWith(
-      foughtWeekBoss: world.foughtWeekBoss || bossId == world.weekBossId,
-    );
+    return _setRegion(world, region, next);
   }
 
   static WorldState _setRegion(WorldState w, WorldRegion r, RegionState s) =>

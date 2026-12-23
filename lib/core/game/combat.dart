@@ -4,10 +4,19 @@ import 'attributes.dart';
 import 'class_resolver.dart';
 import 'legendary_bosses.dart';
 import 'progression.dart';
+import 'story_fight.dart';
+import 'world/campaign/campaign_catalog.dart';
 import 'xp_rules.dart';
 
 /// Combat outcome state.
-enum CombatStatus { ongoing, victory, defeat }
+enum CombatStatus {
+  ongoing,
+  victory,
+  defeat,
+
+  /// The hero left on time. Only against a boss of the story with a lock.
+  retreat,
+}
 
 /// Player actions available on each turn.
 enum CombatAction {
@@ -56,6 +65,20 @@ enum CombatLogKind {
   legendaryBarrierPierced,
   legendaryFocusDrain,
   legendarySurge,
+
+  // Boss fights of the story (see story_fight.dart)
+  allyStrike,
+  allyMissed,
+  allyMoment,
+  allyHurt,
+  allyFell,
+
+  /// The blow of the hero stopped at the lock.
+  lockHeld,
+  houseLuck,
+  houseHeal,
+  houseBlow,
+  retreat,
   victory,
   defeat,
 }
@@ -1015,6 +1038,7 @@ final class CombatEncounter {
     this.lastHeroAction,
     this.repeatedHeroActionCount = 0,
     this.legendaryExposedTurns = 0,
+    this.story,
   });
 
   final CombatStats hero;
@@ -1049,6 +1073,15 @@ final class CombatEncounter {
   final CombatAction? lastHeroAction;
   final int repeatedHeroActionCount;
   final int legendaryExposedTurns;
+
+  /// What the campaign brings to this fight, if it is one of its bosses.
+  final StoryFight? story;
+
+  /// The hero saw the lock at work and may leave.
+  bool get canRetreat =>
+      status == CombatStatus.ongoing &&
+      (story?.isLocked ?? false) &&
+      story!.hasNoticedLock;
 
   bool get isLegendary => legendaryBoss != null;
 
@@ -1285,6 +1318,35 @@ abstract final class CombatEngine {
             ? 0.75
             : 1.0;
 
+    // What the campaign brings to this fight, if anything.
+    var story = state.story;
+    final isLocked = story?.isLocked ?? false;
+    final hadShield = enemyHp > (state.opponent.maxHp * 0.35).round();
+    var hitLanded = false;
+
+    /// Better of two dice for the first blow after the shield falls.
+    int rollHero() {
+      final first = forcedD20 ?? rollD20(rng);
+      final fight = story;
+      if (fight == null ||
+          !fight.dropsShield ||
+          !fight.knowsWeakness ||
+          fight.isOpeningUsed ||
+          hadShield) {
+        return first;
+      }
+      story = fight.copyWith(isOpeningUsed: true);
+      return math.max(first, rollD20(rng));
+    }
+
+    double storyFactor(D20RollResult roll) {
+      final fight = story;
+      if (fight == null) return 1;
+      return (isLocked && roll.naturalRoll != 20 ? XpRules.lockedDamage : 1) *
+          (fight.hitsWeakness ? XpRules.weaknessDamage : 1) *
+          ((fight.houseDie ?? 3) <= 2 ? XpRules.houseLuckDamage : 1);
+    }
+
     int computeD20Damage({
       required D20RollResult roll,
       required double multiplier,
@@ -1305,7 +1367,8 @@ abstract final class CombatEngine {
       final critBoosted =
           roll.isCriticalHit ? raw * XpRules.combatCriticalMultiplier : raw;
       final mitigation = ignoresDefense ? 0 : state.opponent.defense;
-      return math.max(1, (critBoosted - mitigation).round());
+      hitLanded = true;
+      return math.max(1, ((critBoosted - mitigation) * storyFactor(roll)).round());
     }
 
     // --- 1. Hero Action ---
@@ -1313,7 +1376,7 @@ abstract final class CombatEngine {
     switch (action) {
       case CombatAction.basicStrike:
         heroFocus = math.min(state.hero.maxFocus, heroFocus + 3);
-        final nat = forcedD20 ?? rollD20(rng);
+        final nat = rollHero();
         final roll = resolveD20Check(
           hero: state.hero,
           attribute: state.hero.primaryAttackAttribute,
@@ -1392,7 +1455,7 @@ abstract final class CombatEngine {
             skill.scalesWith ?? state.hero.primaryAttackAttribute;
         final forceCrit = skill.guaranteedCritWhenBuffedOrWeaken &&
             (heroBuff > 0 || enemyWeaken > 0);
-        final nat = forcedD20 ?? rollD20(rng);
+        final nat = rollHero();
         final roll = resolveD20Check(
           hero: state.hero,
           attribute: scaleAttr,
@@ -1551,6 +1614,50 @@ abstract final class CombatEngine {
         );
     }
 
+    // --- 1a. What the campaign adds to the hero's action ----------------------
+    if (story case final fight?) {
+      final hitNatural = lastRoll?.naturalRoll;
+      if (hitLanded && isLocked && hitNatural != 20) {
+        story = fight.copyWith(hasNoticedLock: true);
+        log.add(CombatLogEntry(turn: state.turn, kind: CombatLogKind.lockHeld));
+      }
+      // The tusk breaks stone, and stone does not grow back from it.
+      if (hitLanded && fight.relic == Relic.siegeTusk && plateStacks > 0) {
+        plateStacks = math.max(0, plateStacks - 2);
+        log.add(CombatLogEntry(
+          turn: state.turn,
+          kind: CombatLogKind.legendaryPlateBroken,
+        ));
+      }
+      if (hitLanded && (fight.houseDie ?? 3) <= 2) {
+        log.add(CombatLogEntry(turn: state.turn, kind: CombatLogKind.houseLuck));
+      }
+      if (fight.isAllyUp && enemyHp > 0 && heroHp > 0) {
+        final die = rollD20(rng);
+        if (die != 1 &&
+            (die == 20 ||
+                die + XpRules.allyHitBonus + state.hero.proficiencyBonus >= targetAc)) {
+          final dmg = math.max(
+            1,
+            (state.hero.attackPowerFor(state.hero.primaryAttackAttribute) *
+                    XpRules.allyDamage *
+                    (die == 20 ? XpRules.combatCriticalMultiplier : 1) *
+                    (isLocked && die != 20 ? XpRules.lockedDamage : 1))
+                .round(),
+          );
+          enemyHp = math.max(0, enemyHp - dmg);
+          log.add(CombatLogEntry(
+            turn: state.turn,
+            kind: CombatLogKind.allyStrike,
+            damage: dmg,
+            isCritical: die == 20,
+          ));
+        } else {
+          log.add(CombatLogEntry(turn: state.turn, kind: CombatLogKind.allyMissed));
+        }
+      }
+    }
+
     // Check if opponent was defeated by the hero's action.
     if (enemyHp <= 0) {
       log.add(CombatLogEntry(turn: state.turn, kind: CombatLogKind.victory));
@@ -1581,6 +1688,7 @@ abstract final class CombatEngine {
         lastHeroAction: action,
         repeatedHeroActionCount: repeatedActionCount,
         legendaryExposedTurns: exposedTurns,
+        story: story,
       );
     }
 
@@ -1620,9 +1728,35 @@ abstract final class CombatEngine {
       }
     }
 
+    // The one thing the ally does besides attacking.
+    var isTurnStolen = false;
+    if (story case final fight? when fight.isAllyUp && !fight.isMomentUsed && heroHp > 0) {
+      isTurnStolen = switch (fight.ally!.moment) {
+        AllyMoment.blocksHeavyBlow => state.enemyIntent == EnemyIntent.heavyBlow,
+        AllyMoment.stealsTurn =>
+          heroHp <= state.hero.maxHp ~/ 2 && state.enemyIntent != EnemyIntent.guard,
+      };
+      if (isTurnStolen) {
+        story = fight.copyWith(isMomentUsed: true);
+        log.add(CombatLogEntry(turn: state.turn, kind: CombatLogKind.allyMoment));
+      }
+    }
+
     // --- 2. Opponent Turn (only if hero didn't already fall to 0 HP) ---
     if (heroHp > 0) {
-      if (enemyStunned) {
+      if (isTurnStolen) {
+        // The ally already answered for this turn.
+      } else if (story case final fight?
+          when fight.isAllyUp &&
+              !enemyStunned &&
+              state.enemyIntent != EnemyIntent.guard &&
+              rng.nextInt(100) < XpRules.allyTargetChance) {
+        story = fight.copyWith(allyHits: fight.allyHits + 1);
+        log.add(CombatLogEntry(
+          turn: state.turn,
+          kind: story!.isAllyUp ? CombatLogKind.allyHurt : CombatLogKind.allyFell,
+        ));
+      } else if (enemyStunned) {
         enemyStunned = false;
         log.add(
           CombatLogEntry(turn: state.turn, kind: CombatLogKind.enemyStunned),
@@ -1705,6 +1839,28 @@ abstract final class CombatEngine {
         }
       }
 
+      // The die Lúdrigo showed this turn.
+      if (story?.houseDie == 5) {
+        final heal = math.max(1, (state.opponent.maxHp * XpRules.houseHeal).round());
+        enemyHp = math.min(state.opponent.maxHp, enemyHp + heal);
+        log.add(CombatLogEntry(
+          turn: state.turn,
+          kind: CombatLogKind.houseHeal,
+          heal: heal,
+        ));
+      } else if (story?.houseDie == 6 && heroHp > 0) {
+        final dmg = math.max(
+          1,
+          (state.opponent.attack * XpRules.houseSecondBlow * (defending ? 0.5 : 1)).round(),
+        );
+        heroHp = math.max(0, heroHp - dmg);
+        log.add(CombatLogEntry(
+          turn: state.turn,
+          kind: CombatLogKind.houseBlow,
+          damage: dmg,
+        ));
+      }
+
       // Bleed / Sanctuary tick at end of round.
       if (heroHp > 0 && heroBleed > 0) {
         final sanctuaryActive = hasMech(LegendaryMechanicKind.bleedSanctuary) &&
@@ -1730,6 +1886,15 @@ abstract final class CombatEngine {
     if (barrierTurns > 0) barrierTurns--;
     if (exposedTurns > 0) exposedTurns--;
 
+    if (story case final fight?) {
+      if (fight.lock == BossLock.risingWall && fight.isLocked) {
+        plateStacks = fight.fullPlates;
+      }
+      if (fight.houseDie != null) {
+        story = fight.copyWith(houseDie: HouseDice.roll(rng, loaded: fight.isDieLoaded));
+      }
+    }
+
     final nextTurn = state.turn + 1;
     final defeated = heroHp <= 0 || nextTurn > XpRules.combatMaxTurns;
     if (defeated) {
@@ -1737,8 +1902,11 @@ abstract final class CombatEngine {
     }
 
     // Deterministic/telegraphed enemy intent cycle: strike -> heavyBlow -> strike -> guard.
+    // Ferrhold only leans his weight on whoever faces a whole wall.
+    final isWallBroken = story?.lock == BossLock.risingWall &&
+        plateStacks < (story?.fullPlates ?? 0);
     final nextIntent = switch (nextTurn % 4) {
-      2 => EnemyIntent.heavyBlow,
+      2 when !isWallBroken => EnemyIntent.heavyBlow,
       0 => EnemyIntent.guard,
       _ => EnemyIntent.strike,
     };
@@ -1770,6 +1938,86 @@ abstract final class CombatEngine {
       lastHeroAction: action,
       repeatedHeroActionCount: repeatedActionCount,
       legendaryExposedTurns: exposedTurns,
+      story: story,
+    );
+  }
+
+  /// Leaves a fight against a lock the hero cannot open.
+  static CombatEncounter retreat(CombatEncounter e) => e.canRetreat
+      ? CombatEncounter(
+          hero: e.hero,
+          opponent: e.opponent,
+          turn: e.turn,
+          heroHp: e.heroHp,
+          heroFocus: e.heroFocus,
+          enemyHp: e.enemyHp,
+          heroSkillCooldown: e.heroSkillCooldown,
+          heroBuffTurns: e.heroBuffTurns,
+          heroDefending: false,
+          enemyWeakenTurns: e.enemyWeakenTurns,
+          enemyStunned: e.enemyStunned,
+          enemyIntent: e.enemyIntent,
+          availableInspiration: e.availableInspiration,
+          inspirationUsed: e.inspirationUsed,
+          status: CombatStatus.retreat,
+          log: [...e.log, CombatLogEntry(turn: e.turn, kind: CombatLogKind.retreat)],
+          legendaryBoss: e.legendaryBoss,
+          story: e.story,
+        )
+      : e;
+
+  /// Starts a boss fight of the campaign: [factor] is the strength given by
+  /// its stars, and [story] what the hero found out. Weekly Seals do not count.
+  static CombatEncounter startStoryBoss({
+    required CombatStats hero,
+    required LegendaryBossSpec boss,
+    required double factor,
+    required StoryFight story,
+    double enemyHealth = 1,
+    double heroHealth = 1,
+    int edgeTurns = 0,
+    bool rollsDie = false,
+    int availableInspiration = 0,
+    math.Random? random,
+  }) {
+    final base = boss.instantiate(heroLevel: hero.level);
+    final opponent = ArenaOpponent(
+      id: base.id,
+      recommendedLevel: base.recommendedLevel,
+      maxHp: math.max(1, (base.maxHp * factor * enemyHealth).round()),
+      attack: math.max(1, (base.attack * factor).round()),
+      defense: math.max(1, (base.defense * factor).round()),
+      initiative: base.initiative,
+      dodgeChance: base.dodgeChance,
+      reward: base.reward,
+    );
+    final whole = startLegendary(hero: hero, boss: boss);
+    return CombatEncounter(
+      hero: hero,
+      opponent: opponent,
+      turn: 1,
+      heroHp: math.max(1, (hero.maxHp * heroHealth).round()),
+      heroFocus: hero.maxFocus,
+      enemyHp: opponent.maxHp,
+      heroSkillCooldown: 0,
+      heroBuffTurns: edgeTurns,
+      heroDefending: false,
+      enemyWeakenTurns: 0,
+      enemyStunned: false,
+      enemyIntent: EnemyIntent.strike,
+      availableInspiration: math.max(0, availableInspiration),
+      inspirationUsed: false,
+      status: CombatStatus.ongoing,
+      log: const [],
+      legendaryBoss: boss,
+      legendaryBarrierTurns: whole.legendaryBarrierTurns,
+      legendaryPlateStacks: whole.legendaryPlateStacks,
+      story: story.copyWith(
+        fullPlates: whole.legendaryPlateStacks,
+        houseDie: rollsDie
+            ? HouseDice.roll(random ?? math.Random(), loaded: story.isDieLoaded)
+            : null,
+      ),
     );
   }
 
