@@ -413,3 +413,13 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
       A primeira é Iria, escudeira de Brannoc. Só na história.
     - A recompensa do chefe semanal fica separada da história. Qual será, em aberto.
     - Ainda não implementado.
+71. **Estrelas e Travas dos chefes da história** (pedido do usuário):
+    - Chefes têm de uma a cinco estrelas, mais fracos longe da Coroa e mais fortes perto
+      dela. O estudo facilita qualquer um, até o de uma estrela.
+    - Alguns têm uma **Trava**, quase impossível sem estudo, e uma **Chave** que o
+      jogador descobre na história.
+    - A distribuição, os números e as sete Travas são sugestão, com simulação do motor
+      atual (`chefes-da-historia.md`, seções 2 a 4).
+72. **Quarto do herói** (ideia do usuário): a tela do personagem vira uma sala de
+    treinamento, com o herói animado e os troféus dos chefes na parede. Só visual.
+    Primeiro um protótipo para aprovar (`chefes-da-historia.md`, seção 7).
