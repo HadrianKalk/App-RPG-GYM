@@ -6,6 +6,7 @@ import 'package:app/core/game/exercise_taxonomy.dart';
 import 'package:app/core/game/hero_profile.dart';
 import 'package:app/core/game/legendary_bosses.dart';
 import 'package:app/core/game/quest_generator.dart';
+import 'package:app/core/game/world/aftermath.dart';
 import 'package:app/core/game/world/campaign/campaign_catalog.dart';
 import 'package:app/core/game/world/campaign/campaign_state.dart';
 import 'package:app/core/game/world/world_catalog.dart';
@@ -113,6 +114,10 @@ void main() {
         ],
       for (final w in VictoryWay.values) 'confront.${w.name}.action',
       for (final d in BossDestiny.values) 'destiny.${d.name}.action',
+      for (final f in VictoryFate.values) ...[
+        if (f != VictoryFate.other) 'fate.${f.name}.action',
+        'fate.${f.name}.told',
+      ],
       for (final f in BookFate.values) ...['book.${f.name}.action', 'book.${f.name}.told'],
       for (final k in ['open', 'won', 'lost', 'retreat', 'parley.failed', 'dice.told', 'dice.flip', 'dice.won', 'dice.lost'])
         'confront.$k',

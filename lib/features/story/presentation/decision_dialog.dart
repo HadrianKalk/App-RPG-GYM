@@ -43,7 +43,7 @@ Future<T?> showDecisionDialog<T extends Object>(
                   const SizedBox(height: 8),
                 ],
                 for (final o in options)
-                  _Option(
+                  DecisionTile(
                     key: o.key,
                     title: o.title,
                     text: o.text,
@@ -65,8 +65,9 @@ Future<T?> showDecisionDialog<T extends Object>(
       ),
     );
 
-class _Option extends StatelessWidget {
-  const _Option({
+/// One way out, in a dialog.
+class DecisionTile extends StatelessWidget {
+  const DecisionTile({
     super.key,
     required this.title,
     required this.text,

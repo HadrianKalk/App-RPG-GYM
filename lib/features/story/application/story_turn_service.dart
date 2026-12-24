@@ -8,6 +8,7 @@ import '../../../core/game/combat.dart';
 import '../../../core/game/hero_profile.dart';
 import '../../../core/game/story.dart';
 import '../../../core/game/dice_match.dart';
+import '../../../core/game/world/aftermath.dart';
 import '../../../core/game/world/campaign/campaign_catalog.dart';
 import '../../../core/game/world/campaign/campaign_rules.dart';
 import '../../../core/game/world/campaign/campaign_state.dart';
@@ -695,9 +696,51 @@ class StoryTurnService {
     );
   }
 
+  /// The hero beat [fight] and decides what becomes of who lost. The narrator
+  /// tells the act and how the people around take it.
+  Future<StoryStep> decideFate(
+    StoryHero hero,
+    StoryCombatSpec spec,
+    CombatEncounter fight,
+    FateDecision decision,
+  ) async {
+    final game = GameText(hero.languageCode);
+    final isWritten = decision.fate == VictoryFate.other;
+    final action = isWritten
+        ? decision.text
+        : game.fateAction(decision.fate, game.arenaNpcName(fight.opponent.id));
+    final context = await _context(
+      hero,
+      text: isWritten ? action : null,
+      fate: decision,
+    );
+    final scene = await narrator.narrateCombatOutcome(
+      context: context,
+      combat: spec,
+      finishedEncounter: fight,
+    );
+    // Nothing happened: the player may write something else.
+    if (scene.aiRefused && isWritten) return const StoryRefused();
+    final settled = scene.settled(keepFight: false);
+    return _commit(
+      context,
+      // What a button does is a rule of the game, whatever the narrator reports.
+      isWritten
+          ? settled
+          : settled.withWorld(
+              decision.fate.deed == null
+                  ? settled.world.withoutDeeds()
+                  : settled.world.withDeed(decision.fate.deed!, note: action),
+            ),
+      before: context.world,
+      playerAction: action,
+    );
+  }
+
   Future<StoryNarrationContext> _context(
     StoryHero hero, {
     String? text,
+    FateDecision? fate,
     StoryChoiceOption? choice,
     WorldState Function(WorldState)? prepare,
     FurnaceDecision? decision,
@@ -731,6 +774,7 @@ class StoryTurnService {
       twist: rumor == null ? planned : noTwist,
       decision: decision,
       truth: truth,
+      fate: fate,
       rumor: rumor,
       offered: CampaignRules.offeredLeads(state),
       intensity: intensity,

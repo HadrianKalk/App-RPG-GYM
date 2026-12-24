@@ -14,6 +14,7 @@ import '../../../core/audio/sound_service.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/hero_profile.dart';
 import '../../../core/game/story.dart';
+import '../../../core/game/world/aftermath.dart';
 import '../../../core/game/world/campaign/campaign_state.dart';
 import '../../../core/game/world/world_change.dart';
 import '../../../core/game/world/world_engine.dart';
@@ -33,6 +34,7 @@ import 'campaign/dice_table_screen.dart';
 import 'story_scene_controller.dart';
 import 'story_section.dart';
 import 'story_sounds.dart';
+import 'victory_fate_dialog.dart';
 import 'world_changes_list.dart';
 import 'world_section_view.dart';
 
@@ -181,8 +183,29 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
         if (!mounted) return;
         final fight = await widget.onStoryFight(started);
         if (fight == null || !mounted) return;
+        if (AftermathRules.isAsked(fight)) return _decideFate(spec, fight);
         await _show(await _turns.resolveFight(_hero(), spec, fight));
       });
+
+  /// Asks what becomes of who lost, again if the AI refuses what was written.
+  Future<void> _decideFate(StoryCombatSpec spec, CombatEncounter fight) async {
+    var written = '';
+    while (true) {
+      if (!mounted) return;
+      unawaited(ref.read(soundServiceProvider).play(GameSfx.omen));
+      final decision = await showVictoryFateDialog(
+        context,
+        opponentId: fight.opponent.id,
+        written: written,
+      );
+      if (!mounted) return;
+      final step = await _turns.decideFate(_hero(), spec, fight, decision);
+      if (step case final StoryTurn turn) return _show(turn);
+      if (!mounted) return;
+      await showAiRefusalDialog(context, isCommand: true);
+      written = decision.text;
+    }
+  }
 
   Future<void> _submitAction({String? freeText, StoryChoiceOption? choice}) =>
       _busy(() async {

@@ -3637,6 +3637,78 @@ abstract class AppLocalizations {
   /// **'O que será de {name}?'**
   String destinyTitle(String name);
 
+  /// No description provided for @fateTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} está à sua mercê'**
+  String fateTitle(String name);
+
+  /// No description provided for @fateNote.
+  ///
+  /// In pt, this message translates to:
+  /// **'A luta acabou. O que você faz agora o mundo vai lembrar.'**
+  String get fateNote;
+
+  /// No description provided for @fateSpare.
+  ///
+  /// In pt, this message translates to:
+  /// **'Poupar'**
+  String get fateSpare;
+
+  /// No description provided for @fateSpareHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Deixa viver. Pode voltar grato, ou voltar armado.'**
+  String get fateSpareHint;
+
+  /// No description provided for @fateExecute.
+  ///
+  /// In pt, this message translates to:
+  /// **'Executar'**
+  String get fateExecute;
+
+  /// No description provided for @fateExecuteHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Termina ali. Mete medo, e alguém pode querer vingança.'**
+  String get fateExecuteHint;
+
+  /// No description provided for @fateHumiliate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Humilhar'**
+  String get fateHumiliate;
+
+  /// No description provided for @fateHumiliateHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Vive, mas na vergonha. As pessoas veem, e a pessoa não esquece.'**
+  String get fateHumiliateHint;
+
+  /// No description provided for @fateLeave.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ir embora'**
+  String get fateLeave;
+
+  /// No description provided for @fateLeaveHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dá as costas e deixa como está.'**
+  String get fateLeaveHint;
+
+  /// No description provided for @fateWriteHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ou escreva o que você faz...'**
+  String get fateWriteHint;
+
+  /// No description provided for @fateWriteButton.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fazer'**
+  String get fateWriteButton;
+
   /// No description provided for @destinyForever.
   ///
   /// In pt, this message translates to:

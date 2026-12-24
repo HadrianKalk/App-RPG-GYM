@@ -325,6 +325,14 @@ class TemplateStoryNarrator implements StoryNarrator {
         ? game.legendaryBossName(finishedEncounter.opponent.id)
         : game.arenaNpcName(finishedEncounter.opponent.id);
 
+    if (context.fate case final decision? when won) {
+      return _tellTruth(
+        context,
+        game.fateTold(decision.fate),
+        triggerType: StoryTriggerType.chapterComplete,
+      );
+    }
+
     if (won) {
       return StorySceneResponse(
         narration: pt

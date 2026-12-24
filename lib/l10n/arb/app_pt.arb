@@ -1557,6 +1557,25 @@
   "wayReunion": "Levar Alda até ele",
   "destinyTitle": "O que será de {name}?",
   "@destinyTitle": {"placeholders": {"name": {"type": "String"}}},
+  "fateTitle": "{name} está à sua mercê",
+  "@fateTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "fateNote": "A luta acabou. O que você faz agora o mundo vai lembrar.",
+  "fateSpare": "Poupar",
+  "fateSpareHint": "Deixa viver. Pode voltar grato, ou voltar armado.",
+  "fateExecute": "Executar",
+  "fateExecuteHint": "Termina ali. Mete medo, e alguém pode querer vingança.",
+  "fateHumiliate": "Humilhar",
+  "fateHumiliateHint": "Vive, mas na vergonha. As pessoas veem, e a pessoa não esquece.",
+  "fateLeave": "Ir embora",
+  "fateLeaveHint": "Dá as costas e deixa como está.",
+  "fateWriteHint": "Ou escreva o que você faz...",
+  "fateWriteButton": "Fazer",
   "destinyForever": "Esta escolha é para sempre.",
   "destinyButton": "Decidir o destino de {name}",
   "@destinyButton": {"placeholders": {"name": {"type": "String"}}},

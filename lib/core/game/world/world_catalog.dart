@@ -84,6 +84,7 @@ enum DeedKind {
   savedInnocent(DeedSeverity.serious, [MarkTrait.merciful, MarkTrait.fearless], targetTrust: 45, seed: SeedTrigger.returnToRegion),
   threatened(DeedSeverity.minor, [MarkTrait.cruel], targetTrust: -15, fear: 20),
   maimed(DeedSeverity.serious, [MarkTrait.cruel], targetTrust: -60, fear: 50, seed: SeedTrigger.weekTurn),
+  humiliated(DeedSeverity.serious, [MarkTrait.cruel], targetTrust: -50, fear: 25, seed: SeedTrigger.scenes),
   tortured(DeedSeverity.grave, [MarkTrait.cruel], targetTrust: -80, fear: 70, seed: SeedTrigger.weekTurn),
   killedSurrendered(DeedSeverity.serious, [MarkTrait.cruel], fear: 40, killsTarget: true, seed: SeedTrigger.scenes),
   killedInnocent(DeedSeverity.grave, [MarkTrait.cruel], fear: 60, killsTarget: true, seed: SeedTrigger.returnToRegion),

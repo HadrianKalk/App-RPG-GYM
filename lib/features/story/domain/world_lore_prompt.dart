@@ -3,6 +3,7 @@ import '../../../core/game/attributes.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/hero_profile.dart';
 import '../../../core/game/story.dart';
+import '../../../core/game/world/aftermath.dart';
 import '../../../core/game/world/campaign/campaign_catalog.dart';
 import '../../../core/game/world/campaign/campaign_rules.dart';
 import '../../../core/game/world/campaign/campaign_state.dart';
@@ -417,6 +418,31 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
       for (final id in world.burnedNews)
         'FURNACE WENT OUT: ${name(id)}, in ${game.regionName(WorldMap.regionOf(id))}. The news reaches the hero now',
     ];
+  }
+
+  /// What the player decided for who they beat, and what the scene must show.
+  static String? fateLine(StoryNarrationContext ctx, String opponentId) {
+    final decision = ctx.fate;
+    if (decision == null) return null;
+    final game = GameText(ctx.languageCode);
+    final name = game.arenaNpcName(opponentId);
+    final isWritten = decision.fate == VictoryFate.other;
+    final act = isWritten
+        ? 'The opponent is beaten and at their mercy, and the hero does what the PLAYER wrote above. '
+            'It works without a roll, as far as the body of the hero allows. '
+            'Report it in `deeds` if it is one'
+        : 'The opponent is beaten and at their mercy, and the hero decides: '
+            '"${game.fateAction(decision.fate, name)}" It is done and cannot fail. '
+            '${decision.fate.deed == null ? 'Answer with empty `deeds`' : 'Report it in `deeds` as `${decision.fate.deed!.name}`'}';
+    return '$act, with everyone who saw it in `witnessIds`. '
+        'Show the act, then how the beaten one takes it, then how the people around react: '
+        'at least one of them by name, in word or gesture, according to temper and faction, '
+        'and they need not agree. If the place is empty, show the trace that will tell others. '
+        'End with one consequence already in motion. Do not judge the hero. '
+        'The beaten one is a stranger: never tie them to somebody of PEOPLE or of the place; '
+        'asked who sent them, they do not know a name or refuse. '
+        'Write in ${ctx.languageCode == 'pt' ? 'Brazilian Portuguese' : 'English'}, addressing the hero as "${ctx.languageCode == 'pt' ? 'você' : 'you'}". '
+        'Answer `narrative` or `chapterComplete`, never a roll or another fight.';
   }
 
   static String? _decisionLine(StoryNarrationContext ctx, GameText game) {

@@ -139,6 +139,29 @@ final class WorldProposal {
   static const int maxNoteLength = 160;
 
   /// The same, without judging the hero for it.
+  /// Same scene, where the hero did [kind] and nothing else: the player chose
+  /// it, and the narrator only knows who was watching.
+  WorldProposal withDeed(DeedKind kind, {required String note}) {
+    final told = withoutDeeds();
+    return WorldProposal(
+      travelTo: told.travelTo,
+      placesTold: told.placesTold,
+      setting: told.setting,
+      isClueFound: told.isClueFound,
+      npcs: told.npcs,
+      facts: told.facts,
+      bonds: told.bonds,
+      settledBonds: told.settledBonds,
+      deeds: [
+        ProposedDeed(
+          kind: kind,
+          witnessIds: {for (final d in deeds) ...[?d.targetId, ...d.witnessIds]}.toList(),
+          note: note,
+        ),
+      ],
+    );
+  }
+
   WorldProposal withoutDeeds() => WorldProposal(
         travelTo: travelTo,
         placesTold: placesTold,

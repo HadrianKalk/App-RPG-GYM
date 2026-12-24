@@ -116,7 +116,7 @@ class GeminiStoryNarrator implements StoryNarrator {
     final resultLine =
         'The fight against `${finishedEncounter.opponent.id}` is over and the hero '
         '$outcome. '
-        'Tell the aftermath, and answer `chapterComplete` or `narrative`.';
+        '${WorldLorePrompt.fateLine(context, finishedEncounter.opponent.id) ?? 'Tell the aftermath, and answer `chapterComplete` or `narrative`.'}';
     return _requestWithFallback(
       context: context,
       resultLine: resultLine,

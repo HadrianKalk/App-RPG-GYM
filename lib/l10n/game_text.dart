@@ -4,6 +4,7 @@ import '../core/game/exercise_taxonomy.dart';
 import '../core/game/hero_appearance.dart';
 import '../core/game/hero_profile.dart';
 import '../core/game/routine.dart';
+import '../core/game/world/aftermath.dart';
 import '../core/game/world/campaign/campaign_catalog.dart';
 import '../core/game/world/world_catalog.dart';
 import '../core/game/world/world_events.dart';
@@ -140,6 +141,12 @@ class GameText {
 
   // --- Bosses of the campaign -------------------------------------------------
   /// The name without the title: "Brannoc".
+  /// What the hero does with who they beat, in their own words.
+  String fateAction(VictoryFate fate, String name) =>
+      t('fate.${fate.name}.action').replaceAll('{name}', name);
+
+  String fateTold(VictoryFate fate) => t('fate.${fate.name}.told');
+
   String bossShortName(String bossId) => legendaryBossName(bossId).split(',').first;
   String bossAbout(String bossId) => t('campaign.$bossId.about');
 

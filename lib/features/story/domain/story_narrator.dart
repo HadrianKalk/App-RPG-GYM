@@ -3,6 +3,7 @@ import '../../../core/game/class_resolver.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/hero_profile.dart';
 import '../../../core/game/story.dart';
+import '../../../core/game/world/aftermath.dart';
 import '../../../core/game/world/campaign/campaign_catalog.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_engine.dart';
@@ -30,6 +31,7 @@ final class StoryNarrationContext {
     this.lead,
     this.parleyWith,
     this.truth,
+    this.fate,
     this.rumor,
     this.offered = const [],
     this.intensity = StoryIntensity.brutal,
@@ -64,6 +66,10 @@ final class StoryNarrationContext {
   /// What the game says that happens in this turn, already in the language of
   /// the player. The narrator retells it and adds no fact.
   final String? truth;
+
+  /// What the hero does with who they just beat. [truth] stays empty: the
+  /// narrator imagines how the people around take it.
+  final FateDecision? fate;
 
   /// Rumour somebody should tell in this scene: a boss id or a beast name.
   final String? rumor;
@@ -107,6 +113,7 @@ final class StoryNarrationContext {
         lead: lead ?? this.lead,
         parleyWith: parleyWith ?? this.parleyWith,
         truth: truth ?? this.truth,
+        fate: fate,
         rumor: rumor,
         offered: offered,
         intensity: intensity,
@@ -285,7 +292,11 @@ final class StorySceneResponse {
   /// Returns a copy offering other actions.
   StorySceneResponse withChoices(List<StoryChoiceOption> choices) => _copy(choices: choices);
 
+  /// Returns a copy in which other things happened to the world.
+  StorySceneResponse withWorld(WorldProposal world) => _copy(world: world);
+
   StorySceneResponse _copy({
+    WorldProposal? world,
     List<StoryChoiceOption>? choices,
     String? narration,
     String? locationName,
@@ -302,7 +313,7 @@ final class StorySceneResponse {
         skillCheck: triggerType == null ? skillCheck : null,
         combatTrigger: triggerType == null ? combatTrigger : null,
         placeVisited: placeVisited,
-        world: world,
+        world: world ?? this.world,
         memorySummary: memorySummary,
         isAiGenerated: isAiGenerated,
         fallbackReason: fallbackReason ?? this.fallbackReason,

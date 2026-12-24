@@ -317,6 +317,22 @@ const Map<String, String> campaignEn = {
   // --- Destinies ------------------------------------------------------------------------------------
   'destiny.allied.action': 'I hold out my hand to {name} and offer an alliance.',
   'destiny.subdued.action': 'I let {name} live, under my orders.',
+  // --- What the hero does with who they beat ---------------------------------
+  'fate.spare.action': 'I spare the loser ({name}).',
+  'fate.spare.told':
+      'You lower your weapon. The one on the ground stares, not understanding, until it sinks in that the breathing will go on. Then a slow rise, and a retreat that never turns its back. Mercy is remembered too, for good or ill.',
+  'fate.execute.action': 'I execute the loser ({name}).',
+  'fate.execute.told':
+      'The blow is short. The sentence they had begun is never finished. The body takes a moment to understand, then goes quiet. Somebody will notice, sooner or later.',
+  'fate.humiliate.action': 'I humiliate the loser ({name}) in front of everyone.',
+  'fate.humiliate.told':
+      'You order them to crawl and beg. The voice comes out low the first time, so you order it again. When it is over, what remains is somebody alive, with nothing to lose and your face in their memory.',
+  'fate.leave.action': 'I turn my back on the loser ({name}) and walk away.',
+  'fate.leave.told':
+      'You clean your weapon and leave without looking. Behind you, only somebody breathing on the ground, further and further away.',
+  'fate.other.told':
+      'The loser has no strength left to stop it. What you decided happens right there, on ground still warm from the fight, and nobody interrupts.',
+
   'destiny.dead.action': 'I kill {name}.',
   'destiny.free.action': 'I let {name} go.',
   'destiny.boss_gonnir.allied':

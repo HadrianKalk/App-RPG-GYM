@@ -686,6 +686,7 @@ const Map<String, String> gameContentEn = {
   'deed.savedInnocent': 'Saved an innocent',
   'deed.threatened': 'Threatened someone',
   'deed.maimed': 'Maimed someone',
+  'deed.humiliated': 'Humiliated a beaten enemy',
   'deed.tortured': 'Tortured someone',
   'deed.killedSurrendered': 'Killed someone who surrendered',
   'deed.killedInnocent': 'Killed an innocent',

@@ -2267,6 +2267,48 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String fateTitle(String name) {
+    return '$name is at your mercy';
+  }
+
+  @override
+  String get fateNote =>
+      'The fight is over. The world will remember what you do now.';
+
+  @override
+  String get fateSpare => 'Spare';
+
+  @override
+  String get fateSpareHint =>
+      'Lets them live. They may come back grateful, or armed.';
+
+  @override
+  String get fateExecute => 'Execute';
+
+  @override
+  String get fateExecuteHint =>
+      'Ends it here. It spreads fear, and somebody may want revenge.';
+
+  @override
+  String get fateHumiliate => 'Humiliate';
+
+  @override
+  String get fateHumiliateHint =>
+      'They live, in shame. People see it, and they will not forget.';
+
+  @override
+  String get fateLeave => 'Walk away';
+
+  @override
+  String get fateLeaveHint => 'Turns your back and leaves it as it is.';
+
+  @override
+  String get fateWriteHint => 'Or write what you do...';
+
+  @override
+  String get fateWriteButton => 'Do it';
+
+  @override
   String get destinyForever => 'This choice is forever.';
 
   @override

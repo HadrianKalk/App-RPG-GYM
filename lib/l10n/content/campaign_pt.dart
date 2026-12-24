@@ -321,6 +321,22 @@ const Map<String, String> campaignPt = {
   // --- Destinies ------------------------------------------------------------------------------------
   'destiny.allied.action': 'Estendo a mão a {name} e ofereço uma aliança.',
   'destiny.subdued.action': 'Deixo {name} viver, sob as minhas ordens.',
+  // --- What the hero does with who they beat ---------------------------------
+  'fate.spare.action': 'Poupo a vida de quem perdeu ({name}).',
+  'fate.spare.told':
+      'Você abaixa a arma. Quem está no chão fica olhando, sem entender, até perceber que vai continuar respirando. Levanta devagar e some sem dar as costas. Quem poupa também é lembrado, para o bem ou para o mal.',
+  'fate.execute.action': 'Executo quem perdeu ({name}).',
+  'fate.execute.told':
+      'O golpe é curto. A frase que tinha começado não termina. O corpo leva um tempo para entender e depois fica quieto. Alguém vai dar falta, cedo ou tarde.',
+  'fate.humiliate.action': 'Humilho quem perdeu ({name}) na frente de todos.',
+  'fate.humiliate.told':
+      'Você manda rastejar e pedir. A voz sai baixa na primeira vez, então você manda repetir. Quando acaba, sobra alguém vivo, sem nada a perder e com o seu rosto na memória.',
+  'fate.leave.action': 'Dou as costas para quem perdeu ({name}) e vou embora.',
+  'fate.leave.told':
+      'Você limpa a arma e vai embora sem olhar. Atrás, só uma respiração no chão, cada vez mais longe.',
+  'fate.other.told':
+      'Quem perdeu não tem força para impedir. O que você decidiu acontece ali mesmo, no chão ainda quente da luta, e ninguém interrompe.',
+
   'destiny.dead.action': 'Mato {name}.',
   'destiny.free.action': 'Deixo {name} ir embora.',
   'destiny.boss_gonnir.allied':
