@@ -374,6 +374,12 @@ class AppLocalizationsPt extends AppLocalizations {
       'Jersey 10, Inter e Cinzel — SIL Open Font License.';
 
   @override
+  String get updateReady => 'Há uma versão nova do jogo.';
+
+  @override
+  String get updateAction => 'Atualizar';
+
+  @override
   String appVersion(String version) {
     return 'Versão $version';
   }

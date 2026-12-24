@@ -184,7 +184,7 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 24),
           Center(
             child: Text(
-              '${AppBrand.fullTitle} · ${l10n.appVersion(AppBrand.version)}',
+              '${AppBrand.fullTitle} · ${l10n.appVersion(AppBrand.fullVersion)}',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),

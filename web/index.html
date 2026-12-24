@@ -63,6 +63,71 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
-  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    // The host lets browsers keep every file for a while, so a new version
+    // could take long to appear, or arrive mixed with the old one. Before the
+    // app starts, ask which build is published and, if it is not the one kept
+    // here, download again the files that must match each other.
+    const appUpdate = {
+      key: 'app-build',
+      files: [
+        'flutter_bootstrap.js',
+        'main.dart.js',
+        'assets/AssetManifest.bin.json',
+        'assets/FontManifest.json',
+      ],
+
+      // Build on the site, or null when offline.
+      async latest() {
+        const stop = new AbortController();
+        const timer = setTimeout(() => stop.abort(), 3000);
+        try {
+          const answer = await fetch('version.json?t=' + Date.now(), {
+            cache: 'no-store',
+            signal: stop.signal,
+          });
+          return answer.ok ? (await answer.json()).build_number ?? null : null;
+        } catch (_) {
+          return null;
+        } finally {
+          clearTimeout(timer);
+        }
+      },
+
+      async prepare() {
+        try {
+          const latest = await this.latest();
+          if (latest === null || latest === localStorage.getItem(this.key)) return;
+          const answers = await Promise.all(this.files.map((f) => fetch(f, { cache: 'reload' })));
+          // Read to the end: only a complete file is kept by the browser.
+          await Promise.all(answers.map((a) => a.arrayBuffer()));
+          if (answers.every((a) => a.ok)) localStorage.setItem(this.key, latest);
+        } catch (_) {
+          // Whatever is kept here still opens.
+        }
+      },
+
+      // Called by the app when the player accepts the new version.
+      apply() {
+        try {
+          localStorage.removeItem(this.key);
+        } catch (_) {}
+        location.reload();
+      },
+    };
+    window.appUpdate = appUpdate;
+
+    // Workers left by older versions of the app.
+    navigator.serviceWorker
+      ?.getRegistrations()
+      .then((all) => all.forEach((one) => one.unregister()))
+      .catch(() => {});
+
+    appUpdate.prepare().finally(() => {
+      const script = document.createElement('script');
+      script.src = 'flutter_bootstrap.js';
+      document.body.append(script);
+    });
+  </script>
 </body>
 </html>

@@ -3,6 +3,19 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-24 — Claude Code — O site percebe quando há versão nova
+- **Problema:** logo após publicar, o celular do usuário seguia na versão antiga (sem som e sem
+  palco). O GitHub Pages deixa o navegador guardar cada arquivo por 10 minutos.
+- **Solução** (decisão #88): `web/index.html` compara o `version.json` publicado com o guardado e
+  baixa de novo o que precisa combinar. Com o app aberto, `UpdateNotice` avisa e o jogador
+  decide quando atualizar. Código em `lib/core/update/`.
+- O número da publicação aparece no fim das Configurações ("#23"). Vem do workflow, por
+  `--build-number` e `--dart-define=APP_BUILD`.
+- Saiu o service worker do Flutter: ele só se removia, e recarregava a página na abertura.
+- Conferido no Chromium em modo celular, trocando três versões, com e sem rede. Não testado no
+  Safari do iPhone.
+- 368 testes passando; `flutter analyze` limpo.
+
 ## 2026-12-24 — Claude Code — Combate novo: leitura de golpes, postura e técnicas
 - **Regras** (decisões #85 a #87, `docs/design/combate.md`): sete tipos de golpe com resposta
   certa, postura e Golpe Final, abertura, fintas, condições, segunda fase e três técnicas por

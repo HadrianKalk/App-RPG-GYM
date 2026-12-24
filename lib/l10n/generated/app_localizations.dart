@@ -725,6 +725,18 @@ abstract class AppLocalizations {
   /// **'Jersey 10, Inter e Cinzel — SIL Open Font License.'**
   String get creditsFontsBody;
 
+  /// No description provided for @updateReady.
+  ///
+  /// In pt, this message translates to:
+  /// **'Há uma versão nova do jogo.'**
+  String get updateReady;
+
+  /// No description provided for @updateAction.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atualizar'**
+  String get updateAction;
+
   /// No description provided for @appVersion.
   ///
   /// In pt, this message translates to:

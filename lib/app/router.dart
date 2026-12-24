@@ -19,6 +19,7 @@ import '../l10n/l10n.dart';
 import 'ui/music_zone.dart';
 import 'ui/pixel_icon.dart';
 import 'ui/pixel_nav_bar.dart';
+import 'ui/update_notice.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
@@ -126,7 +127,9 @@ class ScaffoldWithNavBar extends StatelessWidget {
     return Scaffold(
       body: MusicZone(
         track: _music[GoRouterState.of(context).uri.path],
-        child: navigationShell,
+        child: Column(
+          children: [Expanded(child: navigationShell), const UpdateNotice()],
+        ),
       ),
       bottomNavigationBar: PixelNavBar(
         selectedIndex: navigationShell.currentIndex,

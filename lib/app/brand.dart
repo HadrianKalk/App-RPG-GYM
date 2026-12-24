@@ -14,4 +14,11 @@ abstract final class AppBrand {
 
   /// Display version.
   static const String version = '0.2.0 (Alfa)';
+
+  /// Number of the published build, given by the deploy workflow. Empty while
+  /// developing.
+  static const String build = String.fromEnvironment('APP_BUILD');
+
+  /// [version] and [build], for the player to tell which one they are using.
+  static const String fullVersion = build == '' ? version : '$version #$build';
 }

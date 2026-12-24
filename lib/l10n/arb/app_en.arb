@@ -105,6 +105,8 @@
   "creditRoleSupport": "Support & ideas",
   "creditsFonts": "Fonts",
   "creditsFontsBody": "Jersey 10, Inter and Cinzel — SIL Open Font License.",
+  "updateReady": "A new version of the game is ready.",
+  "updateAction": "Update",
   "appVersion": "Version {version}",
   "routinesTemplates": "Starter templates",
   "routinesMine": "My Routines",

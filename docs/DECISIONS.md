@@ -514,3 +514,6 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
 86. **Cada inimigo tem repertório próprio**, com segunda fase, postura e astúcia. Repertório é
     dado (`enemy_repertoires.dart`); inimigo novo não exige mexer em tela nem em regra.
 87. **Três técnicas por classe**, nos níveis 1, 3 e 6. A primeira é a habilidade antiga da classe.
+88. **Atualização do site é escolha do jogador**: ao abrir, o app busca a versão publicada. Se já
+    estiver aberto, mostra um aviso com botão e nunca recarrega sozinho, para não derrubar um
+    treino ou uma luta.

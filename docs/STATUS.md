@@ -62,7 +62,8 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
   (`D20RollDialog`: toque para rolar, queda quicando, giro e revelação) +
   síntese procedural WAV offline (`WavSynth` + `SoundService`) com toggle nas
   Configurações.
-- 367 testes passando; `flutter analyze` limpo.
+- Site/PWA avisa quando há versão nova; o número da publicação fica nas Configurações (decisão #88).
+- 368 testes passando; `flutter analyze` limpo.
 
 ## Fechamento da Fase 1 (concluído)
 - [x] Criação do herói (onboarding).

@@ -90,6 +90,7 @@ lib/core/game/world/ mundo do jogador: Marcas, pessoas, regiões, Feridas (#58),
                     mapa, viagens e Fornalhas (#64, #66)
 lib/core/game/world/campaign/ chefes da história: Preparo, estudo, Travas, destinos (#74)
 lib/core/audio/     efeitos sintetizados, música e o tocador de cada plataforma
+lib/core/update/    aviso de versão nova no site (com web/index.html, #88)
 lib/data/           Drift (SQLite), seed/catálogo de exercícios, repositories, providers
 lib/features/<x>/   telas e lógica de cada feature (character, activities,
                     workout [grupo de activities], story, quests, arena,

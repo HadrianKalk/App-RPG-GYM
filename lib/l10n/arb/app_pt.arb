@@ -229,6 +229,8 @@
   "creditRoleSupport": "Apoio e ideias",
   "creditsFonts": "Fontes",
   "creditsFontsBody": "Jersey 10, Inter e Cinzel — SIL Open Font License.",
+  "updateReady": "Há uma versão nova do jogo.",
+  "updateAction": "Atualizar",
   "appVersion": "Versão {version}",
   "@appVersion": {
     "placeholders": {
