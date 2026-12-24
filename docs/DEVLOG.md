@@ -4,8 +4,8 @@ _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
 ## 2026-12-23 — Claude Code — Os chefes entram na história
-- Ficha de Lúdrigo fechada e o combinado implementado (decisões #67 a #74), só na
-  branch. O usuário não autorizou a `main`.
+- Ficha de Lúdrigo fechada e o combinado implementado (decisões #67 a #74), publicado
+  na `main` a pedido do usuário, que vai testar antes de seguir com os outros chefes.
 - **Motor** (`core/game/world/campaign/`, `core/game/dice_match.dart`): Preparo por dia
   de treino, estudo, Travas e Chaves, aliados, relíquia, destinos e a partida de dados.
   Conteúdo em `campaign_catalog.dart`; textos em `l10n/content/campaign_*.dart`.
