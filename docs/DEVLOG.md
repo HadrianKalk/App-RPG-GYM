@@ -16,7 +16,10 @@ ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
   a folha com o herói careca e grava só a peça, um pixel por bloco (`heroi/hair_*.png`; magenta = esconder o corpo).
   Os 8 cabelos/elmos encaixam nas 9 poses, com a arma na frente, e aceitam cor por código.
   Uso para as próximas: `import_hero.py <folha> <colunas>x<linhas> <nomes>` (`-` pula a figura sem mudança).
-- **Falta:** olhares, barbas, pernas, botas, capas e os outros 5 torsos. Só depois trocar o `HeroPaperDoll`,
+- Calças e botas (`heroi/pernas.webp` → `legs_*.png`, `boots_*.png`): 6 de cada, na mesma ordem dos enums
+  `LegsStyle` e `BootsStyle`. `tool/art/forge/hero_preview.py` veste o herói em qualquer pose e tem as regras que
+  o `HeroPaperDoll` vai precisar: no espadão e no arco, as pernas têm posição diferente da cabeça.
+- **Falta:** olhares, barbas, capas e os outros 5 torsos. Só depois trocar o `HeroPaperDoll`,
   com a aprovação do usuário. O flex tem os olhos fechados; decidir se mantém.
 
 ## 2026-12-24 — Claude Code — Arte nova dos chefes e inimigos
