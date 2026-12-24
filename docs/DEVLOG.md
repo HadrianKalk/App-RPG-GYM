@@ -3,6 +3,21 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-24 — Claude Code — Aparência de quem aparece na história
+- **Regra** (decisão #93): quem aparece pela primeira vez, ou volta depois de 12 cenas
+  (`npcReturnScenes`), ganha um cartão com nome e aparência. Inimigos também, antes da luta.
+- **Textos** em `lib/l10n/content/look_content_pt.dart` e `_en.dart` (`look.<id>`): elenco fixo, pessoas do
+  começo, inimigos, feras e os 18 chefes, estes seguindo os sprites. O teste de conteúdo cobra todos.
+- **Pessoas criadas pela IA:** ela manda `npcs[].look`; o motor guarda em `WorldNpc.look` e nunca troca.
+  O elenco fixo ignora o que a IA mandar.
+- **Correção junto:** quem aparecia na cena antes de um dado só era guardado se a IA o repetisse depois.
+  Agora passa por `StoryCheckNeeded.people`.
+- **Tela:** `appearance_card.dart`; a aba Pessoas mostra a aparência sem precisar abrir a ficha.
+- Testado com o Gemini em seis situações, três rodadas. Na última, as seis cenas descreveram quem
+  aparecia, e quem voltou manteve os traços. Em uma rodada uma resposta veio vazia e o offline contou.
+- 410 testes passando; `flutter analyze` limpo.
+- **Aviso:** mudou o sprite de um inimigo? Mudar também o `look` dele nos dois idiomas.
+
 ## 2026-12-24 — Claude Code — Dias, fome, provisões e moeda
 - **Regras** (decisão #92) em `core/game/world/survival.dart`, constantes em `xp_rules.dart`, salvas no
   registro do mundo (sem migração). Manhã, tarde e noite: quatro cenas curtas ou uma longa gastam um

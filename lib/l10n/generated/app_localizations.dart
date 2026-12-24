@@ -2983,6 +2983,24 @@ abstract class AppLocalizations {
   /// **'Nova Marca: {name}'**
   String storyChangeMark(String name);
 
+  /// No description provided for @appearanceNew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem apareceu'**
+  String get appearanceNew;
+
+  /// No description provided for @appearanceBack.
+  ///
+  /// In pt, this message translates to:
+  /// **'De volta'**
+  String get appearanceBack;
+
+  /// No description provided for @appearanceOpponent.
+  ///
+  /// In pt, this message translates to:
+  /// **'Quem você enfrenta'**
+  String get appearanceOpponent;
+
   /// No description provided for @storyChangeMood.
   ///
   /// In pt, this message translates to:

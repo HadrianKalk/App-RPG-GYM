@@ -2,7 +2,7 @@
 
 _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
 
-**Última atualização:** 2026-12-24 (Claude Code) — dias, fome, provisões e moeda na História.
+**Última atualização:** 2026-12-24 (Claude Code) — aparência de quem aparece na História.
 
 ## Fase atual
 **Fase 2 (Mundo Vivo, 18 Chefes Lendários & Narrador IA) concluída!** Em andamento: **mundo do jogador** (`docs/design/mundo-do-jogador.md`). Etapas 1 (motor), 2 (IA ligada ao motor), 3 (telas) e 4 (conteúdo e imprevistos) prontas: atos geram Marcas, pessoas lembram, consequências voltam, o mundo interrompe o herói e o segredo aparece em pistas. O **mapa do mundo** (`docs/design/mapa-do-mundo.md`) está no jogo: viagens que custam cenas, uma cidade inicial por origem e a escolha sobre a Fornalha de cada Flagelo vencido. Os **chefes da história** estão no jogo e na `main`, em teste pelo usuário (decisão #74): Brannoc, Ferrhold, Morgrave e Lúdrigo, com Preparo, estudo, aliados e destinos permanentes. O **som** agora funciona no site/PWA, com música (decisão #82); falta o app nativo de Android/iOS. A Cena tem um **palco** com o herói no lugar da história (decisão #84), quem vence uma luta comum **decide o destino do vencido** (#83) e o **combate** foi refeito (#85 a #87, `docs/design/combate.md`), à espera do retorno do usuário. **Em discussão com o usuário:** as outras 14 fichas, uma a uma (`docs/design/chefes-da-historia.md`; a de Grothmaw é proposta), a regra dos juramentos (decisões #76 a #81, ainda fora do jogo), o novo segredo (`docs/design/historia-base.md`) e o protótipo do quarto do herói. **Depois dela: etapa 5**, o narrador offline no mesmo nível (reações, imprevistos e pistas sem rede).
@@ -66,7 +66,8 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
 - Na História, falhar traz consequências variadas em vez de luta (#89), lutas seguidas cansam (#90) e
   dá para chamar a IA de volta quando ela cai (#91).
 - A História tem dias (manhã, tarde, noite), fome, provisões e moedas (decisão #92).
-- 405 testes passando; `flutter analyze` limpo.
+- Quem aparece na História é descrito fisicamente, na narração e em um cartão (decisão #93).
+- 410 testes passando; `flutter analyze` limpo.
 
 ## Fechamento da Fase 1 (concluído)
 - [x] Criação do herói (onboarding).

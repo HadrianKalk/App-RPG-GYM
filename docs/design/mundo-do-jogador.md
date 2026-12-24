@@ -104,6 +104,9 @@ Cada NPC importante guarda: confiança, medo, o que viu o herói fazer, promessa
 dívidas, onde está e se está vivo. **Morte é permanente.** O mesmo ato pesa
 diferente em cada um: a crueldade que afasta o ferreiro atrai a Casa do Sal.
 
+Também guarda a **aparência**, contada quando a pessoa surge na história e fixa dali
+em diante (decisão #93).
+
 ### 4.4 Fatos e regiões
 "A ponte caiu", "a vila de Orsk queimou". Fato registrado não é desfeito nem
 contradito pela IA. Cada região tem um estado (segura, tensa, tomada, em ruínas)

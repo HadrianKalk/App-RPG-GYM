@@ -41,7 +41,7 @@ enum StorySection {
         FatigueChanged() =>
           marks,
         DayBroke() || HungerChanged() || GoodsChanged() => scene,
-        NpcMoodChanged() || NpcDied() => people,
+        NpcAppeared() || NpcMoodChanged() || NpcDied() => people,
         RegionChanged() ||
         ClueFound() ||
         FurnaceWaiting() ||

@@ -216,6 +216,16 @@ class GameText {
   String castName(CastMember c) => t('cast.${c.name}.name');
   String castRole(CastMember c) => t('cast.${c.name}.role');
 
+  /// How somebody the game wrote looks: a [CastMember] name, a person of the
+  /// first scenes or an opponent. Empty for anyone else.
+  String look(String id) => t('look.$id', fallback: '');
+
+  /// How [npc] looks, or empty if nobody described them yet.
+  String npcLook(WorldNpc npc) => switch (CastMember.byId(npc.id)) {
+        final cast? => look(cast.name),
+        null => npc.look,
+      };
+
   /// What the hero learned about the Furnaces.
   String clue(SecretClue c) => t('clue.${c.name}');
   String markAxis(MarkAxis a) => t('markAxis.${a.name}');

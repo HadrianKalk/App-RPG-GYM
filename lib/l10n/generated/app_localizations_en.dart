@@ -1816,6 +1816,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get appearanceNew => 'Someone new';
+
+  @override
+  String get appearanceBack => 'Back again';
+
+  @override
+  String get appearanceOpponent => 'Who you face';
+
+  @override
   String storyChangeMood(String name, String mood) {
     return '$name $mood';
   }

@@ -32,6 +32,7 @@ import '../domain/gemini_story_narrator.dart';
 import '../domain/story_narrator.dart';
 import 'ai_failure_text.dart';
 import 'ai_refusal_dialog.dart';
+import 'appearance_card.dart';
 import 'campaign/boss_sheet.dart';
 import 'campaign/campaign_dialogs.dart';
 import 'campaign/dice_table_screen.dart';
@@ -538,6 +539,10 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
                               final section => widget.onOpenSection(section),
                             },
                           ),
+                        ],
+                        if (_scene!.pendingFight case final fight?) ...[
+                          const SizedBox(height: 12),
+                          AppearanceCard.opponent(fight.opponentId),
                         ],
                         const SizedBox(height: 14),
                         if (_waitingButton(l10n) case final button?)

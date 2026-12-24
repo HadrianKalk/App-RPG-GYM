@@ -97,6 +97,11 @@ class _PersonCardState extends State<_PersonCard> {
           ),
           if (CastMember.byId(npc.id) case final cast?)
             WorldText(game.castRole(cast), color: AppTheme.dullSilver),
+          if (game.npcLook(npc) case final look when look.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            WorldText(look),
+            const SizedBox(height: 4),
+          ],
           const SizedBox(height: 2),
           if (npc.isAlive)
             Text(

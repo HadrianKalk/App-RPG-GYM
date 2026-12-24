@@ -1,4 +1,5 @@
 import '../attributes.dart';
+import '../xp_rules.dart';
 import 'campaign/campaign_catalog.dart';
 import 'campaign/campaign_rules.dart';
 import 'campaign/campaign_state.dart';
@@ -23,6 +24,9 @@ sealed class WorldChange {
         if (d.isSecret) d.id,
     };
     return [
+      for (final n in after.npcs.values)
+        if (_hasAppeared(before.npcs[n.id], n))
+          NpcAppeared(n, isNew: !before.npcs.containsKey(n.id)),
       ..._campaignChanges(before, after),
       if (after.recentSetbacks.lastOrNull case final setback?
           when after.lastSetbackScene > before.lastSetbackScene)
@@ -66,6 +70,13 @@ sealed class WorldChange {
           NpcMoodChanged(n),
     ];
   }
+
+  /// Somebody new, somebody back after a long time, or somebody the player
+  /// only now can picture.
+  static bool _hasAppeared(WorldNpc? old, WorldNpc now) =>
+      old == null ||
+      now.lastSeenScene - old.lastSeenScene >= XpRules.npcReturnScenes ||
+      (old.look.isEmpty && now.look.isNotEmpty);
 
   static Iterable<WorldChange> _survivalChanges(Survival before, Survival after) sync* {
     if (after.day > before.day) yield DayBroke(after.day);
@@ -248,6 +259,14 @@ final class MarkEarned extends WorldChange {
   const MarkEarned(this.mark);
 
   final Mark mark;
+}
+
+/// Somebody the player should be able to picture: who they are, how they look.
+final class NpcAppeared extends WorldChange {
+  const NpcAppeared(this.npc, {required this.isNew});
+
+  final WorldNpc npc;
+  final bool isNew;
 }
 
 final class NpcMoodChanged extends WorldChange {

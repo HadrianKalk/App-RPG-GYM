@@ -1,6 +1,7 @@
 import 'campaign_pt.dart';
 import 'foe_content_pt.dart';
 import 'place_content_pt.dart';
+import 'look_content_pt.dart';
 import 'setback_content_pt.dart';
 import 'technique_content_pt.dart';
 
@@ -889,5 +890,6 @@ const Map<String, String> gameContentPt = {
   ...placesPt,
   ...foesPt,
   ...techniquesPt,
+  ...lookContentPt,
   ...setbacksPt,
 };

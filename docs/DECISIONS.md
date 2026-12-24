@@ -538,3 +538,8 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     - Fome é uma penalidade leve nas lutas da História. Nunca mata nem trava o jogador.
     - A IA diz o que mudou de mãos e o tamanho (pequeno, médio, grande). O valor é do motor.
     - Comida e sono reais do app não mexem na fome do herói; o sono real continua zerando o cansaço.
+93. **Todo personagem que aparece é descrito fisicamente** (pedido do usuário): uma ou duas frases curtas,
+    só com o que os olhos veem, sem revelar segredo.
+    - Vale na primeira vez, na volta depois de muito tempo sem aparecer e para inimigos antes da luta.
+    - A narração descreve com as próprias palavras; o cartão garante a descrição se a IA esquecer.
+    - A aparência não muda depois de definida. A do elenco fixo e a dos inimigos é escrita pelo jogo.

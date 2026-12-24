@@ -60,6 +60,7 @@ Sangue Carmesim `#9E2A2B`.
   ou "RPGym" literal em outro lugar. Pacote Dart é `package:app/...`.
 - **Toda recusa da IA abre um pop-up** para o jogador (decisão #59).
 - **Falha no dado não vira luta** por padrão: a consequência vem de `setbacks.dart` (decisão #89).
+- **Personagem ou inimigo novo escrito pelo jogo** precisa de `look.<id>` em `look_content_pt/en.dart` (decisão #93).
 - **Vigiar tabelas:** usar `AppDatabase.changesOf({...})`. Nunca `customSelect` com
   texto repetido: o Drift junta consultas de texto igual e perde avisos.
 - Offline-first: o app deve funcionar sem rede. Rede (IA, sync) é opcional.

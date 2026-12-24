@@ -12,6 +12,7 @@ final class ProposedNpc {
     required this.name,
     this.temper = NpcTemper.kind,
     this.faction,
+    this.look = '',
     this.note = '',
   });
 
@@ -19,6 +20,9 @@ final class ProposedNpc {
   final String name;
   final NpcTemper temper;
   final Faction? faction;
+
+  /// How they look, for whoever has no description yet.
+  final String look;
   final String note;
 }
 
@@ -99,6 +103,7 @@ final class WorldProposal {
           name: name,
           temper: NpcTemper.parse(_text(j['temper'])),
           faction: Faction.tryParse(_text(j['faction'])),
+          look: _text(j['look'], maxLookLength),
           note: _text(j['note']),
         );
       }),
@@ -152,40 +157,35 @@ final class WorldProposal {
   static const int maxPlaces = 2;
   static const int maxGoods = 3;
   static const int maxNoteLength = 160;
+  static const int maxLookLength = 240;
 
   /// The same, without judging the hero for it.
+  WorldProposal withoutDeeds() => _copy(deeds: const []);
+
   /// Same scene, where the hero did [kind] and nothing else: the player chose
   /// it, and the narrator only knows who was watching.
-  WorldProposal withDeed(DeedKind kind, {required String note}) {
-    final told = withoutDeeds();
-    return WorldProposal(
-      travelTo: told.travelTo,
-      placesTold: told.placesTold,
-      setting: told.setting,
-      isClueFound: told.isClueFound,
-      npcs: told.npcs,
-      facts: told.facts,
-      bonds: told.bonds,
-      settledBonds: told.settledBonds,
-      goods: told.goods,
-      isLong: told.isLong,
-      hasEaten: told.hasEaten,
-      deeds: [
-        ProposedDeed(
-          kind: kind,
-          witnessIds: {for (final d in deeds) ...[?d.targetId, ...d.witnessIds]}.toList(),
-          note: note,
-        ),
-      ],
-    );
-  }
+  WorldProposal withDeed(DeedKind kind, {required String note}) => _copy(
+        deeds: [
+          ProposedDeed(
+            kind: kind,
+            witnessIds: {for (final d in deeds) ...[?d.targetId, ...d.witnessIds]}.toList(),
+            note: note,
+          ),
+        ],
+      );
 
-  WorldProposal withoutDeeds() => WorldProposal(
+  /// Same scene, with the [people] who showed up in the moment before it. They
+  /// come first: how they looked then is how they look.
+  WorldProposal withPeople(List<ProposedNpc> people) =>
+      people.isEmpty ? this : _copy(npcs: [...people, ...npcs]);
+
+  WorldProposal _copy({List<ProposedNpc>? npcs, List<ProposedDeed>? deeds}) => WorldProposal(
         travelTo: travelTo,
         placesTold: placesTold,
         setting: setting,
         isClueFound: isClueFound,
-        npcs: npcs,
+        npcs: npcs ?? this.npcs,
+        deeds: deeds ?? this.deeds,
         facts: facts,
         bonds: bonds,
         settledBonds: settledBonds,

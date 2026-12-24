@@ -337,6 +337,7 @@ abstract final class WorldEngine {
     required String name,
     NpcTemper temper = NpcTemper.kind,
     Faction? faction,
+    String look = '',
     String note = '',
   }) {
     if (id.isEmpty || name.isEmpty) return world;
@@ -347,6 +348,8 @@ abstract final class WorldEngine {
       npc = known.copyWith(
         faction: faction,
         region: world.currentRegion,
+        // The first description stays: nobody changes face between scenes.
+        look: known.look.isEmpty ? look : null,
         lastNote: note.isEmpty ? null : note,
         lastSeenScene: world.sceneCount,
       );
@@ -358,6 +361,7 @@ abstract final class WorldEngine {
         temper: temper,
         faction: faction,
         region: world.currentRegion,
+        look: look,
         lastNote: note,
         lastSeenScene: world.sceneCount,
       ).copyWith(
@@ -435,6 +439,7 @@ abstract final class WorldEngine {
         name: n.name,
         temper: cast?.temper ?? n.temper,
         faction: cast == null ? n.faction : cast.faction,
+        look: cast == null ? n.look : '',
         note: n.note,
       );
     }

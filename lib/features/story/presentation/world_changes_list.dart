@@ -12,6 +12,7 @@ import '../../../core/game/world/world_events.dart';
 import '../../../core/game/world/world_furnaces.dart';
 import '../../../core/game/xp_rules.dart';
 import '../../../l10n/l10n.dart';
+import 'appearance_card.dart';
 import 'campaign/boss_sheet.dart';
 import 'world_section_view.dart';
 
@@ -29,7 +30,16 @@ class WorldChangesList extends StatelessWidget {
         key: const Key('story_world_changes'),
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final change in changes)
+          for (final change in changes.whereType<NpcAppeared>())
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: AppearanceCard.person(
+                change.npc,
+                isNew: change.isNew,
+                onTap: () => onTap(change),
+              ),
+            ),
+          for (final change in changes.where((c) => c is! NpcAppeared))
             InkWell(
               onTap: () => onTap(change),
               child: Padding(
@@ -83,6 +93,8 @@ class WorldChangesList extends StatelessWidget {
           good,
           l10n.storyChangeMark(game.markName(mark)),
         ),
+      // Shown as a card, above.
+      NpcAppeared(:final npc) => (PixelIcons.people, good, npc.name),
       NpcMoodChanged(:final npc) => (
           PixelIcons.heart,
           moodColor(npc.disposition),

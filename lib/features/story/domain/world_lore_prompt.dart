@@ -104,6 +104,8 @@ $factions
 - The DEAD stay dead. FACTS cannot be undone.
 - If RETURNING CONSEQUENCES is present, it must drive this scene: show who or what came back because of that deed, by name.
 - KEY PEOPLE exist before the hero meets them. Prefer them to inventing someone new, use their exact `id` and name, and let what they hide show only in small ways.
+- Whoever shows up for the first time is seen before they are heard. In the scene itself, give one sentence to how they look: age, build, face or hands, clothes, and one mark that is only theirs. Weave it into what they are doing, never as a list. This is for enemies too.
+- People keep the looks given under PEOPLE, KEY PEOPLE and OPPONENTS, always. When somebody known comes back, one trait is enough to recognise them. If PEOPLE says NOT DESCRIBED YET, describe them now.
 - EVENT and DISCOVERY, when present, come from the game and are part of the scene. Follow what they ask to the letter.
 - LEADS are trails the game offers as buttons in this scene. Do not repeat them in `choices` and never give away what they lead to. In `choices`, never name somebody of this place whom the hero has not met yet. If the PLAYER INPUT is clearly a way of following one of them, answer `skillCheck` and put its id in `lead`.
 - SIGN and RUMOR, when present, are small and must appear in this scene, in passing: nobody explains them.
@@ -128,7 +130,7 @@ $factions
    A failed roll is NOT a fight. SETBACK says how it gets worse and whether a fight is allowed. People who are not warriors do not attack: they lie, run, scream, bargain, hold a grudge.
 8. Report what changed so the game remembers it. Report only what happened in THIS scene, never plans, attempts that failed or old events:
    - `deeds`: what the HERO did. `kind` is one of: ${_names(DeedKind.values)}. Use one only when it literally describes the act; comfort, flirting or plain talk is not a deed. `targetId` is who suffered or received it; `witnessIds` are others who saw it. An empty witness list means nobody else saw. `targetUnaware` is true when the target did not notice (a silent theft, a lie they believed).
-   - `npcs`: people with a name who appear now, new or known. Reuse the exact `id` of known people; never use an `opponentId` as one. In every note, call the hero by name. `temper` is one of: ${_names(NpcTemper.values)}.
+   - `npcs`: people with a name who appear now, new or known. Reuse the exact `id` of known people; never use an `opponentId` as one. Include somebody named in PREVIOUS SCENE who is here and is missing from PEOPLE. `look` is what the eyes see, in one or two short sentences, the same you showed in the scene: no role, no feelings, no secrets. Leave it null for people who already have one. In every note, call the hero by name. `temper` is one of: ${_names(NpcTemper.values)}.
    - `facts`: only irreversible changes to the world ("the bridge fell"). Never something a character merely says, never about the MYSTERY. Usually empty.
    - `bonds`: new promises or debts. `kind`: ${_names(BondKind.values)}. `settledBonds`: ones fulfilled or broken now, with the `index` shown.
    - `goods`: money (`coins`) and food (`provisions`) that really changed hands. `size` is ${_names(GoodsSize.values)}: small is a meal, food for the road, a bed or a tip, fair a good bribe or a tool, large a small fortune. Buying is one line that loses and one that gains. Never sell to a hero who cannot pay. Usually empty.
@@ -154,7 +156,7 @@ $factions
   "combatTrigger": {"tier": "normal | elite", "opponentId": "valid id from the turn", "reason": "short reason"},
   "choices": [{"id": "c1", "label": "button text, max 48 chars", "actionPrompt": "what the hero does", "triggerType": "narrative | skillCheck | combatTrigger", "attribute": "...", "difficulty": "...", "intent": "...", "risksFight": false, "combatTier": "...", "opponentId": "..."}],
   "deeds": [{"kind": "...", "targetId": "npc_id", "witnessIds": ["npc_id"], "targetUnaware": false, "note": "what happened, one sentence"}],
-  "npcs": [{"id": "stable_snake_case", "name": "Name", "temper": "...", "faction": "id or null", "note": "where they stand now, one sentence"}],
+  "npcs": [{"id": "stable_snake_case", "name": "Name", "temper": "...", "faction": "id or null", "look": "age, build, face, clothes, one mark, or null", "note": "where they stand now, one sentence"}],
   "facts": [{"text": "one sentence", "region": "id, or null if the whole realm knows"}],
   "bonds": [{"npcId": "npc_id", "kind": "...", "note": "what is owed"}],
   "settledBonds": [{"npcId": "npc_id", "index": 0}],
@@ -268,6 +270,10 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
             '${game.castRole(cast)}. ${castHint(cast)}',
           '${n.temper.name}${n.faction == null ? '' : ', ${game.factionName(n.faction!)}'}',
           '${n.disposition.name} toward the hero',
+          switch (game.npcLook(n)) {
+            '' => 'NOT DESCRIBED YET',
+            final look => 'looks: $look',
+          },
           if (n.region != world.currentRegion) 'is at ${game.regionName(n.region)}',
           if (n.lastNote.isNotEmpty) n.lastNote,
           for (final d in world.deeds.where((d) => n.knownDeedIds.contains(d.id)).toList().reversed.take(2))
@@ -281,7 +287,7 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
     section('KEY PEOPLE HERE (the hero has not met them)', [
       for (final c in briefing.castNearby)
         '`${c.id}` ${game.castName(c)}, ${game.castRole(c)}; ${c.temper.name}'
-            '${c.faction == null ? '' : ', ${game.factionName(c.faction!)}'}; ${castHint(c)}',
+            '${c.faction == null ? '' : ', ${game.factionName(c.faction!)}'}; looks: ${game.look(c.name)} ${castHint(c)}',
     ]);
 
     section('THE SECRET SO FAR (the hero knows this)', [
@@ -313,7 +319,8 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
     ]);
 
     section('OPPONENTS', [
-      'Valid opponentIds: ${ArenaCatalog.opponents.map((o) => o.id).join(', ')}',
+      'Valid opponentIds, and how each one looks:',
+      for (final o in ArenaCatalog.opponents) '`${o.id}`: ${game.look(o.id)}',
     ]);
 
     section('STORY SO FAR', ctx.arc.memory.recentSummaries);
@@ -357,6 +364,13 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
     _writeSetbacks(buf, ctx);
     _writeLeg(buf, world, game);
     _writeTwist(buf, ctx, game, hasResult: result != null);
+    buf.writeln(
+      '\n### BEFORE YOU ANSWER\n'
+      'Is anybody, or any enemy, seen for the first time in this scene, or NOT DESCRIBED YET? Then `narration` spends a full sentence on '
+      'each of them: age or build, face or hair, clothes, one mark. '
+      'When their looks are already given, the player reads them beside the scene: pick two traits and show them in your own words, in movement, '
+      'never copying the text. If you name them in `npcs`, the name is said in `narration` too.',
+    );
     return buf.toString();
   }
 
@@ -396,7 +410,7 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
       buf.writeln(
         '\n### WHAT HAPPENS (written by the game)\n$truth\n\n'
         'Tell exactly this as the scene, in your own prose. Keep every fact, name and number, and the lines '
-        'of speech that carry them. Add no fact about the people in it (no age, past, family or number that is not above), and decide nothing it leaves open. '
+        'of speech that carry them. Add no fact about the people in it (no age, past, family or number that is not above; how they look comes only from PEOPLE and KEY PEOPLE, in one sentence the first time they are met), and decide nothing it leaves open. '
         'Answer with empty `deeds`, `facts` and `bonds`.',
       );
       return;

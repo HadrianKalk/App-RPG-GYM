@@ -155,6 +155,7 @@ final class WorldNpc {
     this.isAlive = true,
     this.knownDeedIds = const [],
     this.bonds = const [],
+    this.look = '',
     this.lastNote = '',
     this.lastSeenScene = 0,
   });
@@ -173,6 +174,7 @@ final class WorldNpc {
           for (final b in json['bonds'] as List? ?? const [])
             NpcBond.fromJson(b as Map<String, dynamic>),
         ],
+        look: json['look'] as String? ?? '',
         lastNote: json['lastNote'] as String? ?? '',
         lastSeenScene: (json['lastSeenScene'] as num?)?.toInt() ?? 0,
       );
@@ -193,6 +195,11 @@ final class WorldNpc {
   final bool isAlive;
   final List<String> knownDeedIds;
   final List<NpcBond> bonds;
+
+  /// How they look, as told when the hero first saw them. It never changes.
+  /// Empty for the cast, whose looks are game content, and for people met
+  /// before looks existed, until somebody describes them.
+  final String look;
   final String lastNote;
   final int lastSeenScene;
 
@@ -215,6 +222,7 @@ final class WorldNpc {
     bool? isAlive,
     List<String>? knownDeedIds,
     List<NpcBond>? bonds,
+    String? look,
     String? lastNote,
     int? lastSeenScene,
   }) =>
@@ -230,6 +238,7 @@ final class WorldNpc {
         isAlive: isAlive ?? this.isAlive,
         knownDeedIds: knownDeedIds ?? this.knownDeedIds,
         bonds: bonds ?? this.bonds,
+        look: look ?? this.look,
         lastNote: lastNote ?? this.lastNote,
         lastSeenScene: lastSeenScene ?? this.lastSeenScene,
       );
@@ -245,6 +254,7 @@ final class WorldNpc {
         'isAlive': isAlive,
         'knownDeedIds': knownDeedIds,
         'bonds': [for (final b in bonds) b.toJson()],
+        'look': look,
         'lastNote': lastNote,
         'lastSeenScene': lastSeenScene,
       };

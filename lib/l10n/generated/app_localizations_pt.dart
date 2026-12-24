@@ -1820,6 +1820,15 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get appearanceNew => 'Quem apareceu';
+
+  @override
+  String get appearanceBack => 'De volta';
+
+  @override
+  String get appearanceOpponent => 'Quem você enfrenta';
+
+  @override
   String storyChangeMood(String name, String mood) {
     return '$name $mood';
   }

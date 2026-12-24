@@ -96,7 +96,7 @@ void main() {
       for (final a in MarkAxis.values) 'markAxis.${a.name}',
       for (final p in ScenePlace.values) 'place.${p.name}',
       for (final r in WorldRegion.values) 'region.${r.name}.places',
-      for (final c in CastMember.values) ...['cast.${c.name}.name', 'cast.${c.name}.role'],
+      for (final c in CastMember.values) ...['cast.${c.name}.name', 'cast.${c.name}.role', 'look.${c.name}'],
       for (final b in CampaignCatalog.bosses) ...[
         if (b.lock != null) 'lock.${b.lock!.name}',
         if (b.chapter case final chapter?) ...[
@@ -153,8 +153,17 @@ void main() {
         // A custom origin uses the name of its town.
         if (origin != HeroOrigin.custom) 'start.${origin.name}.place',
         for (final c in start.choices) ...['start.choice.${c.id}.label', 'start.choice.${c.id}.action'],
-        for (final p in start.people) 'start.note.${p.id}',
+        for (final p in start.people) ...['start.note.${p.id}', 'look.${p.id}'],
       ],
+      'look.bento',
+      'look.nara',
+      for (final id in [
+        ...ArenaCatalog.opponents.map((o) => o.id),
+        ...DungeonMonsterCatalog.monsters.map((m) => m.id),
+        ...LegendaryBossCatalog.bosses.map((b) => b.id),
+      ])
+        'look.$id',
+      for (final b in LegendaryBeast.values) 'look.${b.opponentId}',
       'travel.action',
       'travel.arrive',
       'travel.roadName',

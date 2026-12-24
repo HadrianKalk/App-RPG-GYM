@@ -23,6 +23,7 @@ import '../../../core/game/world/world_engine.dart';
 import '../../../core/game/world/world_events.dart';
 import '../../../core/game/world/world_furnaces.dart';
 import '../../../core/game/world/world_map.dart';
+import '../../../core/game/world/world_proposal.dart';
 import '../../../core/game/world/world_state.dart';
 import '../../../core/game/world/world_travel.dart';
 import '../../../data/repositories/providers.dart';
@@ -90,6 +91,7 @@ final class StoryCheckNeeded extends StoryStep {
     required this.modifier,
     required this.label,
     this.lead,
+    this.people = const [],
   });
 
   final StoryNarrationContext context;
@@ -101,6 +103,9 @@ final class StoryCheckNeeded extends StoryStep {
 
   /// What the narrator told up to the moment of the roll.
   final String? lead;
+
+  /// Who showed up in it.
+  final List<ProposedNpc> people;
 }
 
 /// A new scene, already saved with everything it changed.
@@ -261,6 +266,7 @@ class StoryTurnService {
         check,
         label,
         lead: scene.narration,
+        people: scene.world.npcs,
       );
     }
     return _commit(
@@ -616,6 +622,7 @@ class StoryTurnService {
     StorySkillCheckSpec check,
     String label, {
     String? lead,
+    List<ProposedNpc> people = const [],
   }) =>
       StoryCheckNeeded(
         context: context,
@@ -623,6 +630,7 @@ class StoryTurnService {
         modifier: WorldEngine.modifierFor(context.world, check.intent),
         label: label,
         lead: lead,
+        people: people,
       );
 
   /// Tells what came out of the roll.
@@ -651,6 +659,12 @@ class StoryTurnService {
 
     // What a lead or a boss reveals was written by the game.
     final context = step.context.copyWith(
+      // Whoever was seen before the roll is already somebody.
+      world: WorldEngine.applyProposal(
+        step.context.world,
+        WorldProposal(npcs: step.people),
+        now: _clock(),
+      ),
       setbacks: setbacks,
       twist: setbacks == null ? null : noTwist,
       truth: !isSuccess
@@ -676,7 +690,7 @@ class StoryTurnService {
         keepFight: lead == null &&
             bossId == null &&
             (setbacks?.mayFight ?? context.twist.events.isNotEmpty),
-      ),
+      ).withWorld(scene.world.withPeople(step.people)),
       before: step.context.world,
       playerAction: step.label,
       grade: result.grade,

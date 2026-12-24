@@ -29,6 +29,7 @@ import 'package:app/features/story/domain/story_opening.dart';
 import 'package:app/features/story/domain/template_story_narrator.dart';
 import 'package:app/features/story/domain/world_lore_prompt.dart';
 import 'package:drift/native.dart';
+import 'package:app/l10n/game_text.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/scripted_story.dart';
@@ -560,6 +561,61 @@ void main() {
             timestamp: now,
           ));
       expect((await world.load(now: now)).fatigue, 0);
+    });
+  });
+
+  group('how people look', () {
+    ProposedNpc mira(String look) => ProposedNpc(id: 'mira', name: 'Mira', look: look);
+    Future<StoryTurn> meet(ProposedNpc npc) async {
+      narrator.next = scriptedScene(world: WorldProposal(npcs: [npc]));
+      return await turns.act(storyHero, text: 'Olho em volta') as StoryTurn;
+    }
+
+    test('somebody new is shown with their look, which never changes', () async {
+      final met = (await meet(mira('Baixa, de cabelo branco.'))).changes;
+      final shown = met.whereType<NpcAppeared>().single;
+      expect((shown.isNew, shown.npc.look), (true, 'Baixa, de cabelo branco.'));
+
+      final again = await meet(mira('Alta e ruiva.'));
+      expect(again.changes.whereType<NpcAppeared>(), isEmpty);
+      expect(again.world.npcs['mira']!.look, 'Baixa, de cabelo branco.');
+    });
+
+    test('is asked for until somebody describes them', () async {
+      expect((await meet(mira(''))).changes.whereType<NpcAppeared>(), hasLength(1));
+      final now = await meet(mira('Baixa, de cabelo branco.'));
+      expect(now.changes.whereType<NpcAppeared>().single.isNew, isFalse);
+    });
+
+    test('is shown again when they come back after a long time', () async {
+      await meet(mira('Baixa, de cabelo branco.'));
+      await world.update(
+        (w) => w.copyWith(sceneCount: w.sceneCount + XpRules.npcReturnScenes),
+        now: now,
+      );
+      final back = await meet(mira(''));
+      expect(back.changes.whereType<NpcAppeared>().single.isNew, isFalse);
+    });
+
+    test('is kept from the moment before a roll', () async {
+      narrator.next = scriptedScene(
+        check: true,
+        world: WorldProposal(npcs: [mira('Baixa, de cabelo branco.')]),
+      );
+      final step = await turns.act(storyHero, text: 'Minto para ela') as StoryCheckNeeded;
+      narrator.next = scriptedScene();
+      final turn = await turns.resolveCheck(step, checkResult, usedInspiration: false);
+      expect(narrator.last!.world.npcs['mira']!.look, 'Baixa, de cabelo branco.');
+      expect(turn.changes.whereType<NpcAppeared>().single.npc.id, 'mira');
+    });
+
+    test('of the cast is written by the game', () async {
+      final turn = await meet(
+        const ProposedNpc(id: 'ilva', name: 'Ilva Corrente', look: 'Ruiva e jovem.'),
+      );
+      expect(turn.world.npcs['ilva']!.look, isEmpty);
+      final game = GameText('pt');
+      expect(game.npcLook(turn.world.npcs['ilva']!), game.look('ilva'));
     });
   });
 

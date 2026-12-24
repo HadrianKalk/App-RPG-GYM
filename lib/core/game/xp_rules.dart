@@ -289,6 +289,9 @@ abstract final class XpRules {
 
   /// People and facts of each kind described to the AI in one scene.
   static const int briefingPeople = 6;
+
+  /// Scenes out of sight after which somebody is introduced again.
+  static const int npcReturnScenes = 12;
   static const int briefingFacts = 5;
 
   /// Wound: penalty in Story checks and fights after the hero falls. It heals
