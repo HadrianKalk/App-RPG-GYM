@@ -18,14 +18,13 @@ import '../../../core/game/attributes.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/hero_appearance.dart';
 import '../../../core/game/legendary_bosses.dart';
-import '../../../core/game/world/campaign/campaign_catalog.dart';
-import '../../../core/game/world/world_events.dart';
 import '../../../data/repositories/character_repository.dart';
 import '../../../data/repositories/combat_repository.dart';
 import '../../../data/repositories/providers.dart';
 import '../../../l10n/l10n.dart';
 import '../../settings/presentation/tester_panel_sheet.dart';
-import 'combat_stage_widget.dart';
+import 'fight/active_combat_view.dart';
+import 'fight/fight_text.dart';
 import 'fight_sounds.dart';
 import 'stage_backdrop.dart';
 import 'd20_roll_dialog.dart';
@@ -284,7 +283,7 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
     });
   }
 
-  Future<void> _executeAction(CombatAction action) async {
+  Future<void> _executeAction(CombatAction action, [ClassSkill? skill]) async {
     final current = _encounter;
     if (current == null ||
         current.status != CombatStatus.ongoing ||
@@ -296,26 +295,23 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
     final forcedD20 = ref.read(testerModeProvider).forcedD20;
     final hero = ref.read(heroStreamProvider).value;
     final appearance = hero?.appearance ?? HeroAppearance.defaultAppearance;
+    final isReaction = action == CombatAction.parry || action == CombatAction.dodge;
 
     int? rolledNatural = forcedD20;
-    if (action != CombatAction.defend) {
-      final attr = action == CombatAction.classSkill
-          ? (current.skill.scalesWith ?? current.hero.primaryAttackAttribute)
-          : current.hero.primaryAttackAttribute;
-      final actionTitle = switch (action) {
-        CombatAction.basicStrike => context.l10n.combatActionBasic,
-        CombatAction.classSkill => context.game.skillName(current.skill.id),
-        CombatAction.heroicInspiration =>
-          context.l10n.combatActionInspiration(current.availableInspiration),
-        CombatAction.defend => context.l10n.combatActionDefend,
-      };
+    // The finisher never misses, and some actions have nothing to roll.
+    if (current.rollFor(action, skill: skill) case final roll?
+        when action != CombatAction.finisher) {
       rolledNatural = await showInteractiveD20RollDialog(
         context: context,
-        actionTitle: actionTitle,
-        attribute: attr,
-        attributeModifier: current.hero.attackModifierFor(attr),
+        actionTitle: skill == null
+            ? action.label(context)
+            : context.game.skillName(skill.id),
+        attribute: roll.attribute,
+        attributeModifier: current.hero.attackModifierFor(roll.attribute),
         proficiencyBonus: current.hero.proficiencyBonus,
-        targetNumber: current.effectiveArmorClass,
+        targetNumber: roll.target,
+        isDifficultyClass: isReaction,
+        continueHint: isReaction ? context.l10n.d20DialogTapToReact : null,
         soundService: sound,
         forcedD20: forcedD20,
         guaranteedNatural20: action == CombatAction.heroicInspiration,
@@ -326,13 +322,16 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
     final animKind = appearance.resolveAttackAnimation(
       characterClass: current.hero.characterClass,
       isClassSkill: action == CombatAction.classSkill,
-      isDefend: action == CombatAction.defend,
+      isDefend: action == CombatAction.defend ||
+          (action == CombatAction.classSkill && !(skill ?? current.skill).isAttack),
     );
-    unawaited(sound.playForAttack(animKind));
+    // A reaction is heard when the blow of the enemy arrives.
+    if (!isReaction) unawaited(sound.playForAttack(animKind));
 
     final next = CombatEngine.executeTurn(
       current,
       action,
+      skillId: skill?.id,
       forcedD20: rolledNatural,
     );
     unawaited(playFightAnswer(sound, before: current, after: next));
@@ -514,7 +513,7 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
             }
 
             if (_encounter != null) {
-              return _ActiveCombatView(
+              return ActiveCombatView(
                 encounter: _encounter!,
                 tournamentRun: _tournamentRun,
                 dungeonRun: _dungeonRun,
@@ -1723,602 +1722,6 @@ class _ActiveDungeonRoomView extends StatelessWidget {
           variant: PixelButtonVariant.secondary,
           onPressed: busy ? null : onBackToRoster,
         ),
-      ],
-    );
-  }
-}
-
-class _ActiveCombatView extends StatelessWidget {
-  const _ActiveCombatView({
-    required this.encounter,
-    required this.tournamentRun,
-    required this.dungeonRun,
-    required this.heroName,
-    required this.heroAppearance,
-    required this.equippedCosmeticId,
-    required this.firstUnlock,
-    required this.rollSeed,
-    required this.busy,
-    required this.onAction,
-    required this.onNextTournamentRound,
-    required this.onEquipReward,
-    required this.onBackToRoster,
-    required this.onRetreat,
-    required this.isStory,
-    required this.scenery,
-    required this.backLabel,
-  });
-
-  final CombatEncounter encounter;
-  final TournamentRun? tournamentRun;
-  final DungeonRun? dungeonRun;
-  final String heroName;
-  final HeroAppearance heroAppearance;
-  final String? equippedCosmeticId;
-  final bool firstUnlock;
-  final int rollSeed;
-  final bool busy;
-  final ValueChanged<CombatAction> onAction;
-  final VoidCallback onNextTournamentRound;
-  final VoidCallback onEquipReward;
-  final VoidCallback onBackToRoster;
-
-  final VoidCallback onRetreat;
-
-  /// Losing or retreating has consequences told by the story.
-  final bool isStory;
-
-  /// Backdrop of a fight of the story.
-  final String? scenery;
-
-  /// Text of the button that leaves a finished fight.
-  final String backLabel;
-
-  /// Bosses of the story only show what is coming to whoever studied them.
-  bool get _seesIntent => encounter.story?.seesBlow ?? true;
-
-  String _allyName(BuildContext context) => switch (encounter.story?.ally) {
-        final ally? => context.game.castName(CastMember.values.byName(ally.name)),
-        null => '',
-      };
-
-  String _intentText(BuildContext context, EnemyIntent intent) {
-    final l10n = context.l10n;
-    if (!_seesIntent) return l10n.combatIntentUnknown;
-    return switch (intent) {
-      EnemyIntent.strike => l10n.combatIntentStrike,
-      EnemyIntent.heavyBlow => l10n.combatIntentHeavy,
-      EnemyIntent.guard => l10n.combatIntentGuard,
-    };
-  }
-
-  String _formatLog(BuildContext context, CombatLogEntry entry) {
-    final l10n = context.l10n;
-    final game = context.game;
-    final critSuffix = entry.isCritical ? ' (CRIT 20!)' : '';
-    final skillLabel =
-        entry.skillId != null ? game.skillName(entry.skillId!) : '';
-
-    return switch (entry.kind) {
-      CombatLogKind.heroBasicStrike =>
-        l10n.combatLogHeroBasic(entry.turn, entry.damage, critSuffix),
-      CombatLogKind.heroClassSkill => entry.heal > 0
-          ? l10n.combatLogHeroSkillHeal(
-              entry.turn,
-              skillLabel,
-              entry.damage,
-              entry.heal,
-            )
-          : l10n.combatLogHeroSkill(
-              entry.turn,
-              skillLabel,
-              entry.damage,
-              critSuffix,
-            ),
-      CombatLogKind.heroDefend =>
-        l10n.combatLogHeroDefend(entry.turn, entry.heal),
-      CombatLogKind.heroInspirationStrike =>
-        l10n.combatLogHeroInspiration(entry.turn, entry.damage),
-      CombatLogKind.heroCriticalFumble =>
-        l10n.combatLogHeroFumble(entry.turn, entry.damage),
-      CombatLogKind.enemyStrike =>
-        l10n.combatLogEnemyStrike(entry.turn, entry.damage),
-      CombatLogKind.enemyHeavyBlow =>
-        l10n.combatLogEnemyHeavy(entry.turn, entry.damage),
-      CombatLogKind.enemyGuard =>
-        l10n.combatLogEnemyGuard(entry.turn, entry.heal),
-      CombatLogKind.enemyStunned => l10n.combatLogEnemyStunned(entry.turn),
-      CombatLogKind.enemyDodged => l10n.combatLogEnemyDodged(entry.turn),
-      CombatLogKind.heroDodged => l10n.combatLogHeroDodged(entry.turn),
-      CombatLogKind.legendaryCounter =>
-        l10n.combatLogLegendaryCounter(entry.turn, entry.damage),
-      CombatLogKind.legendaryBleedTick =>
-        l10n.combatLogLegendaryBleedTick(entry.turn, entry.damage),
-      CombatLogKind.legendaryPhaseShift =>
-        l10n.combatLogLegendaryPhaseShift(entry.turn, entry.heal),
-      CombatLogKind.legendaryPlateBroken =>
-        l10n.combatLogLegendaryPlateBroken(entry.turn),
-      CombatLogKind.legendaryBarrierPierced =>
-        l10n.combatLogLegendaryBarrierPierced(entry.turn),
-      CombatLogKind.legendaryFocusDrain =>
-        l10n.combatLogLegendaryFocusDrain(entry.turn, entry.damage),
-      CombatLogKind.legendarySurge =>
-        l10n.combatLogLegendarySurge(entry.turn, entry.damage),
-      CombatLogKind.allyStrike =>
-        l10n.combatLogAllyStrike(entry.turn, _allyName(context), entry.damage),
-      CombatLogKind.allyMissed => l10n.combatLogAllyMissed(entry.turn, _allyName(context)),
-      CombatLogKind.allyMoment => switch (encounter.story?.ally?.moment) {
-          AllyMoment.blocksHeavyBlow => l10n.combatLogAllyBlocks(entry.turn, _allyName(context)),
-          _ => l10n.combatLogAllySteals(entry.turn, _allyName(context)),
-        },
-      CombatLogKind.allyHurt => l10n.combatLogAllyHurt(entry.turn, _allyName(context)),
-      CombatLogKind.allyFell => l10n.combatLogAllyFell(entry.turn, _allyName(context)),
-      CombatLogKind.lockHeld => l10n.combatLogLockHeld(entry.turn),
-      CombatLogKind.houseLuck => l10n.combatLogHouseLuck(entry.turn),
-      CombatLogKind.houseHeal => l10n.combatLogHouseHeal(entry.turn, entry.heal),
-      CombatLogKind.houseBlow => l10n.combatLogHouseBlow(entry.turn, entry.damage),
-      CombatLogKind.retreat => l10n.combatLogRetreat,
-      CombatLogKind.victory => l10n.combatVictoryTitle,
-      CombatLogKind.defeat => l10n.combatDefeatTitle,
-    };
-  }
-
-  /// What the campaign brings to this turn: the die of the house, the lock
-  /// and whoever fights beside the hero.
-  List<Widget> _storyLines(BuildContext context) {
-    final l10n = context.l10n;
-    final story = encounter.story;
-    if (story == null) return const [];
-    Widget line(String text, Color color, {Key? key}) => Padding(
-          key: key,
-          padding: const EdgeInsets.only(top: 4),
-          child: Text(
-            text,
-            style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600),
-          ),
-        );
-    final name = _allyName(context);
-    return [
-      if (story.houseDie case final die?)
-        line(
-          '${l10n.combatHouseDie(die)}. ${switch (die) {
-            <= 2 => l10n.combatHouseDieLow,
-            5 => l10n.combatHouseDieFive,
-            6 => l10n.combatHouseDieSix,
-            _ => l10n.combatHouseDieMid,
-          }}',
-          die >= 5 ? AppTheme.dangerRed : AppTheme.emberGoldLight,
-          key: const Key('combat_house_die'),
-        ),
-      if (story.isLocked && story.hasNoticedLock)
-        line(l10n.combatLockNoticed, AppTheme.dangerRed, key: const Key('combat_lock')),
-      if (story.ally != null)
-        line(
-          !story.isAllyUp
-              ? l10n.combatAllyDown(name)
-              : story.allyHits > 0
-                  ? l10n.combatAllyHurt(name)
-                  : l10n.combatAllyUp(name),
-          story.isAllyUp ? AppTheme.emberGold : AppTheme.dullSilver,
-          key: const Key('combat_ally'),
-        ),
-    ];
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final game = context.game;
-    final display = DisplayFont.from(context);
-    final npc = encounter.opponent;
-    final hasReward = npc.reward.titleId.isNotEmpty;
-    final skill = encounter.skill;
-    final ongoing = encounter.status == CombatStatus.ongoing;
-    final isRoundVictory =
-        tournamentRun != null && tournamentRun!.isRoundVictory;
-
-    final skillLabel = encounter.heroSkillCooldown > 0
-        ? l10n.combatActionSkillCooldown(
-            game.skillName(skill.id),
-            encounter.heroSkillCooldown,
-          )
-        : l10n.combatActionSkill(game.skillName(skill.id), skill.focusCost);
-
-    return ListView(
-      scrollCacheExtent: const ScrollCacheExtent.pixels(1500),
-      padding: const EdgeInsets.all(12),
-      children: [
-        // --- Opponent Panel -------------------------------------------------
-        PixelFrame(
-          highlight: _seesIntent && encounter.enemyIntent == EnemyIntent.heavyBlow,
-          color: _seesIntent && encounter.enemyIntent == EnemyIntent.heavyBlow
-              ? AppTheme.darkBlood
-              : AppTheme.castIron,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      game.arenaNpcName(npc.id),
-                      style: display.style(26, color: AppTheme.emberGold),
-                    ),
-                  ),
-                  if (tournamentRun != null) ...[
-                    PixelTag(
-                      text: l10n.tournamentRoundProgress(
-                        tournamentRun!.currentRoundNumber,
-                        tournamentRun!.totalRounds,
-                      ),
-                      color: AppTheme.emberGold,
-                    ),
-                    const SizedBox(width: 6),
-                  ],
-                  PixelTag(
-                    text: l10n.combatArmorClassLabel(encounter.effectiveArmorClass),
-                    color: AppTheme.emberGold,
-                  ),
-                  const SizedBox(width: 6),
-                  PixelTag(
-                    text: l10n.combatTurnLabel(encounter.turn),
-                    color: AppTheme.dullSilver,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    l10n.combatHpLabel,
-                    style: const TextStyle(
-                      color: AppTheme.dullSilver,
-                      fontSize: 12,
-                    ),
-                  ),
-                  Text(
-                    '${encounter.enemyHp}/${npc.maxHp}',
-                    style: display.style(18, color: AppTheme.bloodCrimson),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              SegmentedBar(
-                value: npc.maxHp > 0 ? encounter.enemyHp / npc.maxHp : 0,
-                segments: 20,
-                color: AppTheme.bloodCrimson,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _intentText(context, encounter.enemyIntent),
-                style: TextStyle(
-                  color: _seesIntent && encounter.enemyIntent == EnemyIntent.heavyBlow
-                      ? AppTheme.emberGold
-                      : AppTheme.dullSilver,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              if (ongoing) ..._storyLines(context),
-            ],
-          ),
-        ),
-        const SizedBox(height: 10),
-
-        // --- Visual 16-Bit Battle Stage (Weapon Poses & Attack VFX) ---------
-        CombatStageWidget(
-          encounter: encounter,
-          heroAppearance: heroAppearance,
-          equippedCosmeticId: equippedCosmeticId,
-          animationSeed: rollSeed,
-          scenery: scenery,
-          setting: dungeonRun != null
-              ? BattleSetting.dungeon
-              : tournamentRun != null
-                  ? BattleSetting.tournament
-                  : BattleSetting.duel,
-        ),
-        const SizedBox(height: 10),
-
-        // --- Animated D20 Roll Banner ---------------------------------------
-        if (encounter.lastRoll != null) ...[
-          D20RollerBanner(
-            reading: D20Reading.of(context, encounter.lastRoll!),
-            animationSeed: 'combat_${encounter.turn}_$rollSeed',
-          ),
-          const SizedBox(height: 10),
-        ],
-
-        // --- Hero Panel -----------------------------------------------------
-        PixelFrame(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(heroName, style: display.style(24)),
-                        Text(
-                          '${game.className(encounter.hero.characterClass)} · ${l10n.characterLevel(encounter.hero.level)}',
-                          style: const TextStyle(
-                            color: AppTheme.dullSilver,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  PixelTag(
-                    text: l10n.combatArmorClassLabel(encounter.hero.armorClass),
-                    color: AppTheme.dullSilver,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    l10n.combatHpLabel,
-                    style: const TextStyle(
-                      color: AppTheme.dullSilver,
-                      fontSize: 12,
-                    ),
-                  ),
-                  Text(
-                    '${encounter.heroHp}/${encounter.hero.maxHp}',
-                    style: display.style(
-                      18,
-                      color: AppTheme.attributeColor(Attribute.constitution),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              SegmentedBar(
-                value: encounter.hero.maxHp > 0
-                    ? encounter.heroHp / encounter.hero.maxHp
-                    : 0,
-                segments: 20,
-                color: AppTheme.attributeColor(Attribute.constitution),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    l10n.combatFocusLabel,
-                    style: const TextStyle(
-                      color: AppTheme.dullSilver,
-                      fontSize: 12,
-                    ),
-                  ),
-                  Text(
-                    '${encounter.heroFocus}/${encounter.hero.maxFocus}',
-                    style: display.style(
-                      18,
-                      color: AppTheme.attributeColor(Attribute.intelligence),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              SegmentedBar(
-                value: encounter.hero.maxFocus > 0
-                    ? encounter.heroFocus / encounter.hero.maxFocus
-                    : 0,
-                segments: 16,
-                color: AppTheme.attributeColor(Attribute.intelligence),
-                height: 8,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-
-        // --- Actions or Outcome Banner -------------------------------------
-        if (ongoing) ...[
-          PixelButton(
-            key: const Key('combat_action_basic'),
-            label: l10n.combatActionBasic,
-            onPressed: busy ? null : () => onAction(CombatAction.basicStrike),
-          ),
-          const SizedBox(height: 8),
-          Tooltip(
-            message: game.skillDescription(skill.id),
-            child: PixelButton(
-              key: const Key('combat_action_skill'),
-              label: skillLabel,
-              variant: PixelButtonVariant.secondary,
-              onPressed: (!busy && encounter.canUseClassSkill)
-                  ? () => onAction(CombatAction.classSkill)
-                  : null,
-            ),
-          ),
-          const SizedBox(height: 8),
-          PixelButton(
-            key: const Key('combat_action_defend'),
-            label: l10n.combatActionDefend,
-            variant: PixelButtonVariant.secondary,
-            onPressed: busy ? null : () => onAction(CombatAction.defend),
-          ),
-          const SizedBox(height: 8),
-          PixelButton(
-            key: const Key('combat_action_inspiration'),
-            label: l10n.combatActionInspiration(encounter.availableInspiration),
-            variant: PixelButtonVariant.secondary,
-            onPressed: (!busy && encounter.canUseInspiration)
-                ? () => onAction(CombatAction.heroicInspiration)
-                : null,
-          ),
-          if (encounter.canRetreat) ...[
-            const SizedBox(height: 14),
-            Text(
-              l10n.combatRetreatHint,
-              style: const TextStyle(color: AppTheme.dullSilver, fontSize: 12),
-            ),
-            const SizedBox(height: 6),
-            PixelButton(
-              key: const Key('combat_retreat_btn'),
-              label: l10n.combatRetreat,
-              variant: PixelButtonVariant.secondary,
-              onPressed: busy ? null : onRetreat,
-            ),
-          ],
-        ] else if (isRoundVictory) ...[
-          PixelFrame(
-            highlight: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.tournamentNextRoundTitle(
-                    tournamentRun!.currentRoundNumber,
-                  ),
-                  style: display.style(28, color: AppTheme.emberGold),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  l10n.tournamentNextRoundBody,
-                  style: const TextStyle(
-                    color: AppTheme.ashWhite,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                PixelButton(
-                  key: const Key('tournament_next_round_btn'),
-                  label: l10n.tournamentNextRoundButton(
-                    tournamentRun!.currentRoundNumber + 1,
-                  ),
-                  onPressed: busy ? null : onNextTournamentRound,
-                ),
-              ],
-            ),
-          ),
-        ] else if (encounter.status == CombatStatus.victory) ...[
-          PixelFrame(
-            highlight: true,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  dungeonRun != null
-                      ? l10n.dungeonVictoryTitle
-                      : (tournamentRun != null
-                          ? l10n.tournamentVictoryTitle
-                          : l10n.combatVictoryTitle),
-                  style: display.style(30, color: AppTheme.emberGold),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  !hasReward
-                      ? l10n.combatBeastWonBody
-                      : firstUnlock
-                          ? l10n.combatUnlockedReward
-                          : l10n.combatAlreadyUnlocked,
-                  style: const TextStyle(
-                    color: AppTheme.dullSilver,
-                    fontSize: 12,
-                  ),
-                ),
-                if (hasReward) ...[
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: [
-                    PixelTag(
-                      text: game.combatTitle(npc.reward.titleId),
-                      color: AppTheme.emberGold,
-                    ),
-                    PixelTag(
-                      text: game.combatCosmetic(npc.reward.cosmeticId),
-                      color: AppTheme.attributeColor(Attribute.charisma),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                PixelButton(
-                  key: const Key('combat_equip_reward_btn'),
-                  label: l10n.combatEquipNow,
-                  onPressed: busy ? null : onEquipReward,
-                ),
-                ],
-                const SizedBox(height: 8),
-                PixelButton(
-                  key: const Key('combat_back_to_arena_btn'),
-                  label: backLabel,
-                  variant: hasReward ? PixelButtonVariant.secondary : PixelButtonVariant.primary,
-                  onPressed: busy ? null : onBackToRoster,
-                ),
-              ],
-            ),
-          ),
-        ] else ...[
-          PixelFrame(
-            color: AppTheme.darkBlood,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  encounter.status == CombatStatus.retreat
-                      ? l10n.combatRetreatTitle
-                      : l10n.combatDefeatTitle,
-                  style: display.style(28, color: AppTheme.emberGold),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  encounter.status == CombatStatus.retreat
-                      ? l10n.combatRetreatBody
-                      : l10n.combatDefeatBody,
-                  style: const TextStyle(
-                    color: AppTheme.ashWhite,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                PixelButton(
-                  key: const Key('combat_back_to_arena_btn'),
-                  label: backLabel,
-                  onPressed: busy ? null : onBackToRoster,
-                ),
-              ],
-            ),
-          ),
-        ],
-        const SizedBox(height: 12),
-
-        // --- Battle Log -----------------------------------------------------
-        if (encounter.log.isNotEmpty)
-          PixelFrame(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.combatLogTitle,
-                  style: display.style(20, color: AppTheme.emberGold),
-                ),
-                const SizedBox(height: 6),
-                for (final entry in encounter.log.reversed.take(10))
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Text(
-                      _formatLog(context, entry),
-                      style: const TextStyle(
-                        color: AppTheme.dullSilver,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
       ],
     );
   }

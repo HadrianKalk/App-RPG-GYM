@@ -406,7 +406,7 @@ abstract final class StoryEngine {
 
     final base = ArenaCatalog.byId(spec.opponentId) ??
         ArenaCatalog.opponents.first;
-    final tierScale = spec.tier == StoryCombatTier.elite ? 1.15 : 0.90;
+    final tierScale = spec.tier == StoryCombatTier.elite ? 1.0 : 0.80;
     final levelScale = (0.65 + hero.level * 0.06).clamp(0.7, 1.5);
     final scaled = ArenaOpponent(
       id: base.id,

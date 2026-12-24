@@ -44,6 +44,8 @@ void main() {
       );
   CombatEncounter strike(CombatEncounter e, {int die = 15, Random? random}) =>
       CombatEngine.executeTurn(e, CombatAction.basicStrike, forcedD20: die, random: random ?? _Fixed(30));
+  CombatEncounter facing(CombatEncounter e, BlowKind kind) =>
+      e.copyWith(nextMove: e.repertoire.moves.firstWhere((m) => m.kind == kind));
   List<CombatLogKind> kinds(CombatEncounter e) => [for (final l in e.log) l.kind];
 
   group('Ferrhold', () {
@@ -79,8 +81,10 @@ void main() {
       final hit = strike(start);
       expect(hit.legendaryPlateStacks, start.legendaryPlateStacks - 2);
       // He only leans his weight on whoever faces a whole wall.
-      expect(hit.enemyIntent, EnemyIntent.strike);
-      expect(strike(fight(boss)).enemyIntent, EnemyIntent.heavyBlow);
+      Set<String> shown(CombatEncounter e) =>
+          {for (var i = 0; i < 80; i++) strike(e, random: Random(i)).nextMove.id};
+      expect(shown(start), isNot(contains('reinor_lean')));
+      expect(shown(fight(boss)), contains('reinor_lean'));
     });
 
     test('impact hurts more once the weakness is known', () {
@@ -106,9 +110,9 @@ void main() {
   });
 
   test('Iria strikes beside the hero and stops one heavy blow', () {
-    var e = strike(fight('boss_gonnir', done: {'gonnirPact'}, score: 8));
+    var e = strike(facing(fight('boss_gonnir', done: {'gonnirPact'}, score: 8), BlowKind.quick));
     expect(kinds(e), contains(CombatLogKind.allyStrike));
-    expect(e.enemyIntent, EnemyIntent.heavyBlow);
+    e = facing(e, BlowKind.heavy);
     final before = e.heroHp;
     e = strike(e, die: 2);
     expect(kinds(e), contains(CombatLogKind.allyMoment));
@@ -119,10 +123,9 @@ void main() {
 
   test('an ally falls after two blows and stops fighting', () {
     var e = fight('boss_gonnir', done: {'gonnirPact'}, score: 8);
-    e = strike(e, die: 2, random: _Fixed(5));
+    e = strike(facing(e, BlowKind.quick), die: 2, random: _Fixed(5));
     expect(kinds(e).last, CombatLogKind.allyHurt);
-    e = strike(e, die: 2, random: _Fixed(5)); // The heavy blow is stopped.
-    e = strike(e, die: 2, random: _Fixed(5));
+    e = strike(facing(e, BlowKind.quick), die: 2, random: _Fixed(5));
     expect(kinds(e).last, CombatLogKind.allyFell);
     expect(e.story!.isAllyUp, isFalse);
   });
@@ -138,7 +141,10 @@ void main() {
 
     test('the die on the table changes the turn', () {
       CombatEncounter turn(int face, {CombatAction action = CombatAction.basicStrike}) {
-        final start = fight(boss, done: {'kaibaronDice', 'kaibaronOlavo'}, random: _Fixed(face - 1));
+        final start = facing(
+          fight(boss, done: {'kaibaronDice', 'kaibaronOlavo'}, random: _Fixed(face - 1)),
+          BlowKind.quick,
+        );
         expect(start.story!.houseDie, face);
         return CombatEngine.executeTurn(start, action, forcedD20: 15, random: _Fixed(30));
       }

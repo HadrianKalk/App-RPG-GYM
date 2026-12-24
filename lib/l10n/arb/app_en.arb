@@ -254,26 +254,19 @@
   "combatTurnLabel": "Turn {turn}",
   "combatHpLabel": "HP",
   "combatFocusLabel": "FOCUS",
-  "combatIntentStrike": "Intent: Direct Strike",
-  "combatIntentHeavy": "Intent: Heavy Blow (defend or stun!)",
-  "combatIntentGuard": "Intent: Defensive Guard",
-  "combatActionBasic": "Basic Strike (+3 Focus)",
-  "combatActionSkill": "{name} ({cost} Focus)",
-  "combatActionSkillCooldown": "{name} ({turns}t)",
-  "combatActionDefend": "Defend (-50% dmg, +Focus/+HP)",
-  "combatActionInspiration": "Heroic Inspiration (Crit · {count})",
+  "combatActionBasic": "Strike",
+  "combatActionDefend": "Guard",
+  "combatActionInspiration": "Inspiration ({count})",
   "combatLogTitle": "Battle Log",
-  "combatLogHeroBasic": "T{turn}: Your strike dealt {dmg} damage{crit}.",
-  "combatLogHeroSkill": "T{turn}: {skill} dealt {dmg} damage{crit}!",
-  "combatLogHeroSkillHeal": "T{turn}: {skill} dealt {dmg} damage and healed {heal} HP!",
-  "combatLogHeroDefend": "T{turn}: Defensive stance (+{heal} HP, +Focus).",
-  "combatLogHeroInspiration": "T{turn}: Heroic Inspiration! Devastating critical for {dmg} damage!",
-  "combatLogEnemyStrike": "T{turn}: Opponent struck for {dmg} damage.",
-  "combatLogEnemyHeavy": "T{turn}: Opponent's Heavy Blow dealt {dmg} damage!",
-  "combatLogEnemyGuard": "T{turn}: Opponent guarded and recovered {heal} HP.",
-  "combatLogEnemyStunned": "T{turn}: Opponent is stunned and lost their turn!",
-  "combatLogEnemyDodged": "T{turn}: Opponent dodged your attack!",
-  "combatLogHeroDodged": "T{turn}: You dodged the enemy attack!",
+  "combatLogHeroBasic": "Your strike dealt {dmg} damage{crit}.",
+  "combatLogHeroSkill": "{skill} dealt {dmg} damage{crit}!",
+  "combatLogHeroSkillHeal": "{skill} dealt {dmg} damage and healed {heal} HP!",
+  "combatLogHeroDefend": "Defensive stance (+{heal} HP, +Focus).",
+  "combatLogHeroInspiration": "Heroic Inspiration! Devastating critical for {dmg} damage!",
+  "combatLogEnemyGuard": "Opponent guarded and recovered {heal} HP.",
+  "combatLogEnemyStunned": "Opponent is stunned and lost their turn!",
+  "combatLogEnemyDodged": "Opponent dodged your attack!",
+  "combatLogHeroDodged": "You dodged the enemy attack!",
   "combatVictoryTitle": "Arena Victory!",
   "combatDefeatTitle": "Arena Defeat",
   "combatDefeatBody": "The opponent prevailed this time. Strengthen your attributes with real-world workouts and habits and return stronger!",
@@ -316,7 +309,7 @@
   "combatD20HitTitle": "HIT! (Total {total} vs AC {ac})",
   "combatD20MissTitle": "MISS! (Total {total} vs AC {ac})",
   "combatD20Formula": "d20 ({roll}) + {attr} ({mod}) + Prof (+{prof}) = {total} vs {targetLabel} {target}",
-  "combatLogHeroFumble": "T{turn}: CRITICAL FUMBLE (Nat 1)! You left your guard open and took {dmg} damage!",
+  "combatLogHeroFumble": "CRITICAL FUMBLE (Nat 1)! You left your guard open and took {dmg} damage!",
   "dungeonEnterButton": "Explore Dungeon (1 token)",
   "dungeonRoomsBadge": "{rooms} rooms + Boss",
   "dungeonRoomProgress": "Room {current}/{total}",
@@ -398,47 +391,46 @@
   "settingsBackupConfirmButton": "Restore & Replace Data",
   "settingsBackupRestoreSuccess": "Backup restored successfully!",
   "settingsBackupInvalidError": "Invalid or incompatible backup JSON.",
-  "combatLogLegendaryCounter": "T{turn}: Lightning counter-strike! You took {dmg} damage.",
+  "combatLogLegendaryCounter": "Lightning counter-strike! You took {dmg} damage.",
   "@combatLogLegendaryCounter": {
     "placeholders": {
-      "turn": { "type": "int" },
-      "dmg": { "type": "int" }
+      "dmg": {
+        "type": "int"
+      }
     }
   },
-  "combatLogLegendaryBleedTick": "T{turn}: Cursed wounds bleed for {dmg} damage.",
+  "combatLogLegendaryBleedTick": "Cursed wounds bleed for {dmg} damage.",
   "@combatLogLegendaryBleedTick": {
     "placeholders": {
-      "turn": { "type": "int" },
-      "dmg": { "type": "int" }
+      "dmg": {
+        "type": "int"
+      }
     }
   },
-  "combatLogLegendaryPhaseShift": "T{turn}: Legendary Awakening! The boss shifts forms and recovers +{heal} HP.",
+  "combatLogLegendaryPhaseShift": "Legendary Awakening! The boss shifts forms and recovers +{heal} HP.",
   "@combatLogLegendaryPhaseShift": {
     "placeholders": {
-      "turn": { "type": "int" },
-      "heal": { "type": "int" }
+      "heal": {
+        "type": "int"
+      }
     }
   },
-  "combatLogLegendaryPlateBroken": "T{turn}: An armor plate shatters!",
-  "@combatLogLegendaryPlateBroken": {
-    "placeholders": { "turn": { "type": "int" } }
-  },
-  "combatLogLegendaryBarrierPierced": "T{turn}: The protective veil is shattered!",
-  "@combatLogLegendaryBarrierPierced": {
-    "placeholders": { "turn": { "type": "int" } }
-  },
-  "combatLogLegendaryFocusDrain": "T{turn}: Dark pressure drained {dmg} Focus!",
+  "combatLogLegendaryPlateBroken": "An armor plate shatters!",
+  "combatLogLegendaryBarrierPierced": "The protective veil is shattered!",
+  "combatLogLegendaryFocusDrain": "Dark pressure drained {dmg} Focus!",
   "@combatLogLegendaryFocusDrain": {
     "placeholders": {
-      "turn": { "type": "int" },
-      "dmg": { "type": "int" }
+      "dmg": {
+        "type": "int"
+      }
     }
   },
-  "combatLogLegendarySurge": "T{turn}: Legendary Surge! The boss unleashed {dmg} massive damage!",
+  "combatLogLegendarySurge": "Legendary Surge! The boss unleashed {dmg} massive damage!",
   "@combatLogLegendarySurge": {
     "placeholders": {
-      "turn": { "type": "int" },
-      "dmg": { "type": "int" }
+      "dmg": {
+        "type": "int"
+      }
     }
   },
   "combatModeLegendaryTitle": "Weekly Legendary Bosses (18)",
@@ -448,7 +440,9 @@
   "storyWeaknessSealsLabel": "Weakness Seals: {seals}/7",
   "@storyWeaknessSealsLabel": {
     "placeholders": {
-      "seals": { "type": "int" }
+      "seals": {
+        "type": "int"
+      }
     }
   },
   "storyChronicleEmpty": "No scenes logged yet. Pick an option or type your own action!",
@@ -457,7 +451,9 @@
   "storyRerollInspiration": "Spend 1 Inspiration to Re-roll d20 ({count} left)",
   "@storyRerollInspiration": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "legendaryThisWeekBadge": "THIS WEEK'S BOSS",
@@ -472,7 +468,9 @@
   "workoutActiveExistsBody": "You already have \"{title}\" in progress. Resume it or discard it to start a new workout?",
   "@workoutActiveExistsBody": {
     "placeholders": {
-      "title": { "type": "String" }
+      "title": {
+        "type": "String"
+      }
     }
   },
   "workoutDiscardAndStart": "Discard & Start New",
@@ -491,7 +489,9 @@
   "settingsAiTestFailed": "Connection failed: {reason}",
   "@settingsAiTestFailed": {
     "placeholders": {
-      "reason": { "type": "String" }
+      "reason": {
+        "type": "String"
+      }
     }
   },
   "storyModeAiBadge": "AI GM",
@@ -499,7 +499,9 @@
   "storyAiFallbackHint": "AI unavailable ({reason}). Using Offline Narrator.",
   "@storyAiFallbackHint": {
     "placeholders": {
-      "reason": { "type": "String" }
+      "reason": {
+        "type": "String"
+      }
     }
   },
   "storyAiRetryButton": "Retry AI",
@@ -741,7 +743,6 @@
   "tableDie": "Die {index}: {value}",
   "tableDieChosen": "Die {index}: {value}, chosen",
   "tableLeave": "Step away and come back later",
-  "combatIntentUnknown": "You cannot read their next blow.",
   "combatLockNoticed": "Your blows barely hurt them. Only a natural 20 gets through.",
   "combatRetreat": "Retreat",
   "combatRetreatHint": "Retreating costs half the Preparation and leaves no Wound.",
@@ -755,16 +756,16 @@
   "combatHouseDieMid": "Nothing happens this turn.",
   "combatHouseDieFive": "He will recover health at the end of the turn.",
   "combatHouseDieSix": "He will strike twice. Defending helps.",
-  "combatLogAllyStrike": "T{turn}: {name} hits ({damage} damage)",
-  "combatLogAllyMissed": "T{turn}: {name} misses",
-  "combatLogAllyBlocks": "T{turn}: {name} takes the heavy blow for you",
-  "combatLogAllySteals": "T{turn}: {name} shows up where he was not looking, and he loses his turn",
-  "combatLogAllyHurt": "T{turn}: {name} is hurt",
-  "combatLogAllyFell": "T{turn}: {name} falls and leaves the fight",
-  "combatLogLockHeld": "T{turn}: Their defence stops almost all of the blow",
-  "combatLogHouseLuck": "T{turn}: The die of the house helped you",
-  "combatLogHouseHeal": "T{turn}: The die shows 5, and he recovers {heal} health",
-  "combatLogHouseBlow": "T{turn}: The die shows 6, and he strikes again ({damage} damage)",
+  "combatLogAllyStrike": "{name} hits ({damage} damage)",
+  "combatLogAllyMissed": "{name} misses",
+  "combatLogAllyBlocks": "{name} takes the heavy blow for you",
+  "combatLogAllySteals": "{name} shows up where he was not looking, and he loses his turn",
+  "combatLogAllyHurt": "{name} is hurt",
+  "combatLogAllyFell": "{name} falls and leaves the fight",
+  "combatLogLockHeld": "Their defence stops almost all of the blow",
+  "combatLogHouseLuck": "The die of the house helped you",
+  "combatLogHouseHeal": "The die shows 5, and he recovers {heal} health",
+  "combatLogHouseBlow": "The die shows 6, and he strikes again ({damage} damage)",
   "combatLogRetreat": "You retreat",
   "combatBeastWonBody": "The beast has fallen. What it carried is now yours.",
   "changeBossSettled": "{name}: {destiny}",
@@ -780,5 +781,104 @@
   "changeBookBurned": "The book of contracts is ash",
   "changeBookKept": "You keep the book of contracts",
   "storyMustDecide": "The story awaits your decision.",
-  "storyStageLabel": "Scenery: {place}"
+  "storyStageLabel": "Scenery: {place}",
+  "combatPoiseLabel": "FOOTING",
+  "combatSectionAttack": "Attack",
+  "combatSectionTechniques": "Techniques",
+  "combatSectionReact": "React",
+  "combatActionHeavy": "Heavy Strike",
+  "combatActionDodge": "Dodge",
+  "combatActionParry": "Parry",
+  "combatActionFinisher": "Finisher",
+  "combatCaptionGain": "+{focus} Focus",
+  "combatCaptionCost": "{focus} Focus",
+  "combatCaptionHeavy": "{focus} Focus · opens guards",
+  "combatCaptionCooldown": "Back in {turns}t",
+  "combatCaptionLevel": "Level {level}",
+  "combatCaptionInspiration": "Guaranteed critical",
+  "combatCaptionFinisher": "Never misses, ignores armor",
+  "combatTellHidden": "You cannot read this enemy yet. You learn every blow it shows you.",
+  "combatTellNew": "New blow",
+  "combatTellFeint": "May be a feint",
+  "combatStaggeredHint": "They lost their footing! This turn is all yours.",
+  "combatStunnedHint": "They are stunned and will lose the turn.",
+  "combatOpeningHint": "Opening: your next attack hurts more.",
+  "combatKindQuick": "Quick blow",
+  "combatKindHeavy": "Crushing blow",
+  "combatKindSweep": "Sweep",
+  "combatKindGrab": "Grab",
+  "combatKindCharge": "Wind-up",
+  "combatKindGuard": "Closed guard",
+  "combatKindCounter": "Counter",
+  "combatConditionBleed": "Bleeding",
+  "combatConditionBurn": "Burning",
+  "combatConditionFear": "Fear",
+  "combatConditionSunder": "Cracked armor",
+  "combatConditionSlow": "Slowed",
+  "combatConditionTurns": "{name} · {turns}",
+  "combatStatusStrong": "Strengthened · {turns}",
+  "combatStatusWeak": "Weakened · {turns}",
+  "combatStatusYou": "You",
+  "combatStatusFoe": "Enemy",
+  "combatStatusStunned": "Stunned",
+  "combatHelpTitle": "How to fight",
+  "combatHelpIntro": "The enemy always shows what is coming. Read the sign, work out which kind of blow it is, and answer it.",
+  "combatHelpKindsTitle": "What they do, what you do",
+  "combatHelpAnswers": "Answer with: {actions}",
+  "combatHelpQuick": "A short movement, with little warning.",
+  "combatHelpHeavy": "The weapon goes up slowly, with the whole body behind it. A parry cannot hold it.",
+  "combatHelpSweep": "The body turns and the blow takes the whole floor. There is nowhere to dodge to.",
+  "combatHelpGrab": "Open hands, coming at you. It goes past your guard.",
+  "combatHelpCharge": "Gathers strength for a huge blow next turn. Interrupt it.",
+  "combatHelpGuard": "Closes up and recovers health. Common strikes barely get in.",
+  "combatHelpCounter": "Standing still, waiting for you to attack. Magic gets through.",
+  "combatHelpMoreTitle": "To win",
+  "combatHelpPoise": "The Footing bar fills with strong blows and good answers. When it is full they fall: use the Finisher.",
+  "combatHelpOpening": "The perfect answer creates an Opening: your next attack hurts more.",
+  "combatHelpHabits": "They learn too. If you keep repeating the same thing, they will punish it.",
+  "combatHelpFeints": "Some blows begin just like others. Once you fall for a feint, you learn to suspect it.",
+  "combatHelpTension": "Long fights wear both sides down: after turn {turn}, every blow hurts more.",
+  "combatTechniqueLocked": "You learn this technique at level {level}.",
+  "combatLastTurnTitle": "What happened",
+  "combatLogTurn": "Turn {turn}",
+  "combatLogHeroHeavy": "Heavy Strike: {dmg} damage{crit}!",
+  "combatLogHeroFinisher": "Finisher! {dmg} damage!",
+  "combatLogHeroTechnique": "You use {skill}.",
+  "combatLogHeroTechniqueHeal": "You use {skill} and recover {heal} health.",
+  "combatLogHeroParry": "Parried just in time: {move}.",
+  "combatLogHeroParryLate": "Too late to parry: {move}.",
+  "combatLogHeroParryWrong": "This cannot be parried: {move}.",
+  "combatLogHeroEvade": "You stepped out of the way: {move}.",
+  "combatLogHeroEvadeLate": "Too late to dodge: {move}.",
+  "combatLogHeroEvadeWrong": "This cannot be dodged: {move}.",
+  "combatLogHeroWaited": "The blow you expected did not come (+Focus).",
+  "combatLogHeroCondition": "Effect on you: {condition}.",
+  "combatLogEnemyCondition": "Effect on the enemy: {condition}.",
+  "combatLogHeroTick": "{condition}: you lose {dmg} health.",
+  "combatLogEnemyTick": "{condition}: the enemy loses {dmg} health.",
+  "combatLogEnemyMove": "{move}: {dmg} damage to you.",
+  "combatLogEnemyMoveHeavy": "{move} lands in full! {dmg} damage to you.",
+  "combatLogEnemyCharge": "{move}: the enemy gathers strength. The next blow will be huge!",
+  "combatLogEnemyCounter": "{move}: they were waiting for your attack. {dmg} damage to you!",
+  "combatLogEnemyWaited": "{move}: they waited for an attack that never came.",
+  "combatLogEnemyFeeds": "The enemy recovers {heal} health from the blow.",
+  "combatLogEnemyInterrupted": "You broke their blow: {move}!",
+  "combatLogGuardBroken": "Guard broken!",
+  "combatLogEnemyStaggered": "The enemy lost their footing! Time for the Finisher.",
+  "combatPopupParry": "PARRY!",
+  "combatPopupDodge": "DODGED!",
+  "combatPopupMiss": "MISS!",
+  "combatPopupFumble": "FUMBLE! -{dmg}",
+  "combatPopupCrit": "CRIT! -{dmg}",
+  "combatPopupHeal": "+{heal} HP",
+  "combatPopupStunned": "STUNNED!",
+  "combatPopupStaggered": "STAGGERED!",
+  "combatPopupInterrupted": "INTERRUPTED!",
+  "combatPopupGuardBroken": "GUARD BROKEN!",
+  "combatPopupCharge": "WINDING UP...",
+  "combatPopupBlocked": "BLOCKED",
+  "combatPhaseChip": "PHASE {phase}",
+  "combatPlatesChip": "ARMOR {count}",
+  "combatBarrierChip": "VEIL {turns}",
+  "d20DialogTapToReact": "Tap to react!"
 }

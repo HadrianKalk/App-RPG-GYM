@@ -182,6 +182,12 @@ class GameText {
   String factionName(Faction f) => t('faction.${f.name}.name');
   /// Named places of a region, separated by commas.
   String regionPlaces(WorldRegion r) => t('region.${r.name}.places');
+  /// A blow of an enemy, how it is announced, and the line of the second half
+  /// of the fight.
+  String foeMove(String? id) => t('foe.$id.name');
+  String foeTell(String id) => t('foe.$id.tell');
+  String foePhase(String enemyId) => t('foePhase.$enemyId');
+
   String placeName(ScenePlace p) => t('place.${p.name}');
 
   /// The place whose name appears in [title], the longest one first.

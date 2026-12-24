@@ -373,25 +373,25 @@ abstract final class CampaignCatalog {
   static const String firstBoss = 'boss_gonnir';
 
   static const List<StoryBoss> bosses = [
-    StoryBoss('boss_gonnir', stars: 1, secrecy: BossSecrecy.spoken, factor: .52, chapter: _gonnir),
+    StoryBoss('boss_gonnir', stars: 1, secrecy: BossSecrecy.spoken, factor: .54, chapter: _gonnir),
     StoryBoss('boss_vadric', stars: 2, secrecy: BossSecrecy.spoken, factor: .46, chapter: _vadric),
     StoryBoss('boss_reinor',
-        stars: 3, secrecy: BossSecrecy.guarded, factor: .60, lock: BossLock.risingWall, chapter: _reinor),
+        stars: 3, secrecy: BossSecrecy.guarded, factor: .69, lock: BossLock.risingWall, chapter: _reinor),
     StoryBoss('boss_kaibaron', stars: 2, secrecy: BossSecrecy.spoken, factor: .55, chapter: _kaibaron),
-    StoryBoss('boss_erendir', stars: 2, secrecy: BossSecrecy.spoken, factor: .43),
-    StoryBoss('boss_ryomoth', stars: 3, secrecy: BossSecrecy.guarded, factor: .67),
+    StoryBoss('boss_erendir', stars: 2, secrecy: BossSecrecy.spoken, factor: .37),
+    StoryBoss('boss_ryomoth', stars: 3, secrecy: BossSecrecy.guarded, factor: .56),
     StoryBoss('boss_gerric', stars: 1, secrecy: BossSecrecy.guarded, factor: .52),
-    StoryBoss('boss_netherion', stars: 3, secrecy: BossSecrecy.sealed, factor: .79, lock: BossLock.returnedBlow),
+    StoryBoss('boss_netherion', stars: 3, secrecy: BossSecrecy.sealed, factor: .80, lock: BossLock.returnedBlow),
     StoryBoss('boss_saurath', stars: 4, secrecy: BossSecrecy.guarded, factor: .68),
-    StoryBoss('boss_satorion', stars: 2, secrecy: BossSecrecy.guarded, factor: .66, lock: BossLock.tomorrow),
-    StoryBoss('boss_naruval', stars: 3, secrecy: BossSecrecy.sealed, factor: .78),
-    StoryBoss('boss_meruvor', stars: 4, secrecy: BossSecrecy.guarded, factor: .59),
-    StoryBoss('boss_kakarion', stars: 2, secrecy: BossSecrecy.spoken, factor: .52),
+    StoryBoss('boss_satorion', stars: 2, secrecy: BossSecrecy.guarded, factor: .64, lock: BossLock.tomorrow),
+    StoryBoss('boss_naruval', stars: 3, secrecy: BossSecrecy.sealed, factor: .88),
+    StoryBoss('boss_meruvor', stars: 4, secrecy: BossSecrecy.guarded, factor: .73),
+    StoryBoss('boss_kakarion', stars: 2, secrecy: BossSecrecy.spoken, factor: .49),
     StoryBoss('boss_aforion', stars: 4, secrecy: BossSecrecy.sealed, factor: .87, lock: BossLock.stolenFace),
-    StoryBoss('boss_arthorius', stars: 4, secrecy: BossSecrecy.guarded, factor: .66, lock: BossLock.deadCold),
-    StoryBoss('boss_toshirion', stars: 4, secrecy: BossSecrecy.guarded, factor: .81),
-    StoryBoss('boss_sasukar', stars: 5, secrecy: BossSecrecy.sealed, factor: .97, lock: BossLock.knowsYou),
-    StoryBoss('boss_vegor', stars: 5, secrecy: BossSecrecy.spoken, factor: .83, lock: BossLock.crownedAgain),
+    StoryBoss('boss_arthorius', stars: 4, secrecy: BossSecrecy.guarded, factor: .72, lock: BossLock.deadCold),
+    StoryBoss('boss_toshirion', stars: 4, secrecy: BossSecrecy.guarded, factor: .86),
+    StoryBoss('boss_sasukar', stars: 5, secrecy: BossSecrecy.sealed, factor: .95, lock: BossLock.knowsYou),
+    StoryBoss('boss_vegor', stars: 5, secrecy: BossSecrecy.spoken, factor: .86, lock: BossLock.crownedAgain),
   ];
 
   static StoryBoss? boss(String? id) {

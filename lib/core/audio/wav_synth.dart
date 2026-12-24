@@ -44,6 +44,17 @@ enum GameSfx {
 
   /// The blow is stopped by armour or by the lock of a boss.
   blocked,
+
+  /// The hero answers a blow: blade on blade, or a step aside.
+  parry,
+  dodge,
+
+  /// The opponent loses its footing, or gathers strength.
+  stagger,
+  charge,
+
+  /// The blow that ends it, on an opponent already down.
+  finisher,
   victory,
   defeat,
 }
@@ -175,6 +186,33 @@ abstract final class WavSynth {
           _drum(at: 0, freq: 240, seconds: 0.09, volume: 0.35, grit: 0.8),
           _bell(at: 0, freq: 830, seconds: 0.6, volume: 0.30),
           _bell(at: 0, freq: 1174, seconds: 0.4, volume: 0.18),
+        ]),
+      GameSfx.parry => _mix(0.8, [
+          _drum(at: 0, freq: 420, seconds: 0.05, volume: 0.40, grit: 1),
+          _bell(at: 0, freq: 1318, seconds: 0.7, volume: 0.26),
+          _bell(at: 0.02, freq: 1975, seconds: 0.5, volume: 0.16),
+        ]),
+      GameSfx.dodge => _noiseSweep(
+          freqStart: 260,
+          freqEnd: 900,
+          durationMs: 160,
+          noiseMix: 0.92,
+          volume: 0.26,
+        ),
+      GameSfx.stagger => _mix(1.0, [
+          _drum(at: 0, freq: 110, seconds: 0.5, volume: 0.48, grit: 0.9),
+          _drum(at: 0.16, freq: 85, seconds: 0.6, volume: 0.42, grit: 0.8),
+          _bell(at: 0.02, freq: 622, seconds: 0.7, volume: 0.14),
+        ]),
+      GameSfx.charge => _mix(1.2, [
+          _growl(at: 0, freq: 65.41, seconds: 0.6, volume: 0.16),
+          _growl(at: 0.35, freq: 77.78, seconds: 0.6, volume: 0.19),
+          _growl(at: 0.7, freq: 98, seconds: 0.5, volume: 0.22),
+        ]),
+      GameSfx.finisher => _mix(1.3, [
+          _drum(at: 0, freq: 300, seconds: 0.08, volume: 0.34, grit: 1),
+          _drum(at: 0.07, freq: 80, seconds: 1.0, volume: 0.55, grit: 0.9),
+          _bell(at: 0.07, freq: 220, seconds: 1.2, volume: 0.22),
         ]),
       GameSfx.victory => _mix(2.6, [
           for (final (i, f) in const [146.83, 174.61, 220.0, 293.66].indexed) ...[

@@ -22,6 +22,10 @@ class _FixedRandom implements math.Random {
   int nextInt(int max) => (fixedDouble * max).floor().clamp(0, max - 1);
 }
 
+/// The same fight, with the enemy announcing its first blow of [kind].
+CombatEncounter facing(CombatEncounter e, BlowKind kind) =>
+    e.copyWith(nextMove: e.repertoire.moves.firstWhere((m) => m.kind == kind));
+
 void main() {
   group('ClassSkillCatalog & ArenaCatalog', () {
     test('every CharacterClass has a unique signature skill', () {
@@ -164,9 +168,9 @@ void main() {
       );
     }
 
-    test('basicStrike deals damage, restores Focus, and advances enemy intent', () {
+    test('basicStrike deals damage and takes the blow of the enemy', () {
       final hero = makeHero();
-      final initial = CombatEngine.start(hero: hero, opponent: inquisitor);
+      final initial = facing(CombatEngine.start(hero: hero, opponent: inquisitor), BlowKind.quick);
       final afterTurn1 = CombatEngine.executeTurn(
         initial,
         CombatAction.basicStrike,
@@ -176,7 +180,7 @@ void main() {
       expect(afterTurn1.enemyHp, lessThan(inquisitor.maxHp));
       expect(afterTurn1.heroHp, lessThan(hero.maxHp));
       expect(afterTurn1.turn, 2);
-      expect(afterTurn1.enemyIntent, EnemyIntent.heavyBlow);
+      expect(afterTurn1.heroFocus, hero.maxFocus);
       expect(
         afterTurn1.log.any((e) => e.kind == CombatLogKind.heroBasicStrike),
         isTrue,
@@ -208,7 +212,7 @@ void main() {
 
     test('Monk Stunning Strike stuns opponent and skips enemy attack that round', () {
       final monk = makeHero(characterClass: CharacterClass.monk);
-      final initial = CombatEngine.start(hero: monk, opponent: inquisitor);
+      final initial = facing(CombatEngine.start(hero: monk, opponent: inquisitor), BlowKind.quick);
 
       final afterStun = CombatEngine.executeTurn(
         initial,
@@ -227,7 +231,7 @@ void main() {
 
     test('Paladin Divine Smite deals damage and heals the hero', () {
       final paladin = makeHero(characterClass: CharacterClass.paladin);
-      final initial = CombatEngine.start(hero: paladin, opponent: inquisitor);
+      final initial = facing(CombatEngine.start(hero: paladin, opponent: inquisitor), BlowKind.quick);
       // Take a hit first
       final wounded = CombatEngine.executeTurn(
         initial,
@@ -249,15 +253,8 @@ void main() {
 
     test('defend reduces incoming heavy blow damage by 50% and restores Focus + HP', () {
       final hero = makeHero();
-      final t1 = CombatEngine.start(hero: hero, opponent: inquisitor);
-      // Turn 1 -> Turn 2 sets enemyIntent to heavyBlow
-      final t2 = CombatEngine.executeTurn(
-        t1,
-        CombatAction.classSkill,
-        random: _FixedRandom(0.99),
-      );
-      expect(t2.status, CombatStatus.ongoing);
-      expect(t2.enemyIntent, EnemyIntent.heavyBlow);
+      final t2 = facing(CombatEngine.start(hero: hero, opponent: inquisitor), BlowKind.heavy)
+          .copyWith(heroFocus: 5, heroHp: hero.maxHp - 20);
 
       final noDefend = CombatEngine.executeTurn(
         t2,
@@ -278,7 +275,7 @@ void main() {
           .damage;
 
       expect(enemyDmgWithDefend, lessThan(enemyDmgNoDefend));
-      expect(withDefend.heroFocus, greaterThan(t2.heroFocus));
+      expect(withDefend.heroFocus, t2.heroFocus + XpRules.guardFocus);
     });
 
     test('heroicInspiration guarantees a critical hit and can only be used once per battle', () {
@@ -433,7 +430,7 @@ void main() {
         attributeScores: {for (final a in Attribute.values) a: 14},
       );
       final inquisitor = ArenaCatalog.byId('npc_blood_inquisitor')!;
-      final start = CombatEngine.start(hero: hero, opponent: inquisitor);
+      final start = facing(CombatEngine.start(hero: hero, opponent: inquisitor), BlowKind.quick);
 
       // 1. Natural 20 -> Critical Hit (2x damage)
       final on20 = CombatEngine.executeTurn(

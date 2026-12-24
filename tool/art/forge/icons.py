@@ -108,4 +108,51 @@ def catalog():
     vol(rect(8, 3, 12, 17) | rect(3, 8, 17, 12), GREEN, .65)
     new('back')
     vol(poly((2, 10), (9, 3), (9, 8), (18, 8), (18, 12), (9, 12), (9, 17)), GOLD, .6)
+    fight(new)
     return out
+
+
+def fight(new):
+    """Blows of the enemies and answers of the hero."""
+    SKIN = hexes('5a2f22', '8e5138', 'c07f58', 'e5b48a')
+    LEATHER = hexes('2a1810', '4c2d1c', '75482b', 'a06b41')
+    new('blow_quick')                              # a dagger with the wind behind it
+    paint(poly((8, 9), (16.5, 1.5), (18.5, 1.5), (18.5, 3.5), (11, 12)), STEEL, lambda x, y: .92 if x + y < 20.5 else .6, .1)
+    limb([(6.4, 8.6), (11.4, 13.6)], [2, 2], GOLD, .65)
+    limb([(7.6, 12.4), (3.6, 16.4)], [2.6, 2.6], WOOD, .6); vol(ell(3, 17, 1.5, 1.5), GOLD, .7)
+    px(STEEL[3], (2, 5), (3, 5), (4, 5), (5, 5), (4, 2), (5, 2), (6, 2), (7, 2), (8, 2), (1, 8), (2, 8), (3, 8))
+    new('blow_heavy')                              # a war hammer coming down
+    limb([(9, 11), (4, 18)], [2.4, 2.4], WOOD, .6)
+    vol(poly((4.5, 5.5), (10, 1.5), (18, 10), (13, 15)), STEEL, .6)
+    vol(poly((10, 1.5), (12.5, .8), (19, 8), (18, 10)), IRON[1:], .7)
+    line(GOLD[3], 8, 4, 15, 12)
+    px(FIRE[-2], (18, 14), (17, 16), (15, 18), (19, 16)); px(FIRE[-1], (16, 17), (18, 15))
+    new('blow_sweep')                              # a wide arc
+    vol(ell(9, 11, 8.6, 8.6) - ell(6.4, 13.4, 8, 8), STEEL, .7)
+    m = ell(9, 11, 8.6, 8.6) - ell(7.6, 12.4, 8, 8)
+    fill(m, FIRE, lambda x, y: .9)
+    limb([(8, 13), (3, 18)], [2.4, 2.4], WOOD, .6)
+    new('blow_grab')                               # an open claw
+    for pts in (((5, 9), (2.5, 5.5), (4, 2)), ((8.4, 7.6), (7.6, 3.6), (9.4, .8)), ((11.8, 7.8), (12.8, 3.8), (15.4, 1.8)), ((14.4, 10.4), (17, 8), (18.4, 5))):
+        limb(list(pts), [2.6, 2.2, 1.2], RED, .55)
+    limb([(6, 14), (2, 12.4)], [2.6, 1.6], RED, .5)
+    vol(ell(10, 12, 5.2, 4.8), RED, .5); vol(poly((6.5, 14), (13.5, 14), (13, 19), (7, 19)), IRON[1:], .5)
+    new('blow_charge')                             # strength being gathered
+    paint(ell(10, 10, 5, 5), FIRE, lambda x, y: 1 - math.hypot(x - 10, y - 10) / 7)
+    for i in range(8):
+        a = i * math.pi / 4
+        line(FIRE[-2] if i % 2 else FIRE[-1], round(9.5 + 7 * math.cos(a)), round(9.5 + 7 * math.sin(a)), round(9.5 + 9 * math.cos(a)), round(9.5 + 9 * math.sin(a)))
+    new('blow_counter')                            # an eye that waits
+    vol(poly((1, 10), (5, 5.5), (10, 4), (15, 5.5), (19, 10), (15, 14.5), (10, 16), (5, 14.5)), BONE, .7)
+    vol(ell(10, 10, 3.9, 4.4), BLUE, .6, outline=False)
+    px(e.K, *[(9, y) for y in range(7, 13)], *[(10, y) for y in range(7, 13)]); px((255, 255, 255), (11, 7))
+    limb([(1.6, 6.6), (10, 1.8), (18.4, 6.6)], [1.7, 1.7, 1.7], IRON[1:], .5)
+    new('dodge')                                   # a boot that is already gone
+    vol(poly((7, 1.5), (13, 1.5), (12.8, 10), (17.6, 13), (18.4, 16), (7, 16)), LEATHER, .6)
+    vol(rect(6.6, 1, 13.4, 4), GOLD, .5); vol(rect(6.6, 16, 18.6, 18), IRON[1:], .4)
+    px(STEEL[3], (1, 7), (2, 7), (3, 7), (4, 7), (2, 11), (3, 11), (4, 11), (0, 15), (1, 15), (2, 15), (3, 15), (4, 15))
+    new('parry')                                   # two blades and a spark
+    paint(poly((8, 18.6), (10.4, 18.6), (10.4, 3), (9.2, .8), (8, 3)), STEEL, lambda x, y: .9 if x < 9 else .6, .1)
+    limb([(5.6, 15), (13, 15)], [1.9, 1.9], GOLD, .65)
+    paint(poly((19, 6), (12, 9.6), (11, 8), (18.6, 3.6)), RED, lambda x, y: .75, .1)
+    px(FIRE[-1], (10, 8), (11, 7), (11, 9), (12, 5), (13, 11), (8, 5), (7, 11), (6, 8), (5, 8), (9, 4))

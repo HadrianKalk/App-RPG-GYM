@@ -2,11 +2,17 @@ import 'dart:math' as math;
 
 import 'attributes.dart';
 import 'class_resolver.dart';
+import 'class_skills.dart';
+import 'combat_turn.dart';
+import 'enemy_moves.dart';
 import 'legendary_bosses.dart';
 import 'progression.dart';
 import 'story_fight.dart';
-import 'world/campaign/campaign_catalog.dart';
 import 'xp_rules.dart';
+
+export 'class_skills.dart';
+export 'enemy_moves.dart';
+export 'enemy_repertoires.dart';
 
 /// Combat outcome state.
 enum CombatStatus {
@@ -18,43 +24,73 @@ enum CombatStatus {
   retreat,
 }
 
-/// Player actions available on each turn.
+/// Player actions available on each turn. What each one is good against is in
+/// [CombatAnswers].
 enum CombatAction {
-  /// Basic weapon/magic strike (0 Focus cost, restores +3 Focus).
+  /// Fast blow: no Focus cost, restores a little, stops whoever tries to grab.
   basicStrike,
 
-  /// Class signature technique (costs Focus and has a turn cooldown).
+  /// Slow blow: strong, breaks guards, and leaves the hero open.
+  heavyStrike,
+
+  /// One of the techniques of the class (costs Focus and has a cooldown).
   classSkill,
 
-  /// Defensive posture (-50% incoming damage for 1 turn, restores Focus + small heal).
+  /// Turns a quick blow aside and opens the guard of the enemy.
+  parry,
+
+  /// Leaves the way of a heavy blow and opens the guard of the enemy.
+  dodge,
+
+  /// Holds: takes less damage, restores Focus and a little health.
   defend,
 
   /// Spends 1 real-world Inspiration (max 1 per battle) for a guaranteed critical hit.
   heroicInspiration,
+
+  /// Ends whoever lost their footing. Only on a staggered enemy.
+  finisher,
 }
 
-/// Telegraphed intention of the opponent for the upcoming turn.
-enum EnemyIntent {
-  /// Standard attack.
-  strike,
-
-  /// Heavy telegraphed blow (1.5x damage — rewards using Defend or Stun).
-  heavyBlow,
-
-  /// Defensive brace (+defense and slight recovery).
-  guard,
-}
+/// How dangerous the announced blow looks from afar.
+enum EnemyIntent { strike, heavyBlow, guard }
 
 /// Type of event recorded in the battle log (resolved to text by the UI).
 enum CombatLogKind {
   heroBasicStrike,
+  heroHeavyStrike,
+  heroFinisher,
   heroClassSkill,
   heroDefend,
+
+  /// A technique without a blow.
+  heroTechnique,
+  heroParry,
+  heroParryFailed,
+  heroEvade,
+  heroEvadeFailed,
+
+  /// Reacted to a blow that was not coming.
+  heroWaited,
+  heroCondition,
+  heroConditionTick,
   heroInspirationStrike,
   heroCriticalFumble,
   enemyStrike,
   enemyHeavyBlow,
   enemyGuard,
+  enemyCharge,
+  enemyCounter,
+
+  /// Waited for an attack that did not come.
+  enemyWaited,
+  enemyFeeds,
+  enemyInterrupted,
+  guardBroken,
+  enemyStaggered,
+  enemyPhase,
+  enemyCondition,
+  enemyConditionTick,
   enemyStunned,
   enemyDodged,
   heroDodged,
@@ -145,6 +181,8 @@ final class CombatLogEntry {
     this.isCritical = false,
     this.skillId,
     this.roll,
+    this.moveId,
+    this.condition,
   });
 
   final int turn;
@@ -154,216 +192,10 @@ final class CombatLogEntry {
   final bool isCritical;
   final String? skillId;
   final D20RollResult? roll;
-}
 
-/// Signature combat technique of one of the 16 [CharacterClass]es, inspired by
-/// classic D&D 5e class archetypes.
-///
-/// Visible names and descriptions live in localized game content under
-/// `skill.<id>.name` and `skill.<id>.description`.
-final class ClassSkill {
-  const ClassSkill({
-    required this.id,
-    required this.characterClass,
-    required this.focusCost,
-    required this.cooldownTurns,
-    required this.damageMultiplier,
-    this.scalesWith,
-    this.ignoresDefense = false,
-    this.selfHealFraction = 0.0,
-    this.buffTurns = 0,
-    this.weakenTurns = 0,
-    this.stunsTarget = false,
-    this.hitsTwice = false,
-    this.guaranteedCritWhenBuffedOrWeaken = false,
-  });
-
-  final String id;
-  final CharacterClass characterClass;
-  final int focusCost;
-  final int cooldownTurns;
-  final double damageMultiplier;
-
-  /// Attribute that powers this skill (`null` = highest attribute for Adventurer).
-  final Attribute? scalesWith;
-
-  /// True when the attack bypasses physical defense (Arcane/Piercing).
-  final bool ignoresDefense;
-
-  /// Fraction of dealt damage (or spirit power) restored as HP.
-  final double selfHealFraction;
-
-  /// Turns of self-empowerment (+25% damage dealt, -25% damage taken).
-  final int buffTurns;
-
-  /// Turns of enemy weakening (-25% enemy attack damage).
-  final int weakenTurns;
-
-  /// True when the technique stuns the enemy for 1 turn.
-  final bool stunsTarget;
-
-  /// True when the technique strikes twice (e.g. Warrior's Action Surge).
-  final bool hitsTwice;
-
-  /// True when the technique is a guaranteed critical if the enemy is weakened
-  /// or the hero is defending/buffed (e.g. Rogue's Sneak Attack).
-  final bool guaranteedCritWhenBuffedOrWeaken;
-}
-
-/// Catalog of the 16 class signature skills.
-abstract final class ClassSkillCatalog {
-  static const Map<CharacterClass, ClassSkill> byClass = {
-    CharacterClass.adventurer: ClassSkill(
-      id: 'skill_adventurer',
-      characterClass: CharacterClass.adventurer,
-      focusCost: 8,
-      cooldownTurns: 2,
-      damageMultiplier: 1.45,
-      buffTurns: 1,
-    ),
-    CharacterClass.warrior: ClassSkill(
-      id: 'skill_warrior',
-      characterClass: CharacterClass.warrior,
-      scalesWith: Attribute.strength,
-      focusCost: 10,
-      cooldownTurns: 3,
-      damageMultiplier: 0.90,
-      hitsTwice: true,
-    ),
-    CharacterClass.barbarian: ClassSkill(
-      id: 'skill_barbarian',
-      characterClass: CharacterClass.barbarian,
-      scalesWith: Attribute.strength,
-      focusCost: 9,
-      cooldownTurns: 3,
-      damageMultiplier: 1.40,
-      buffTurns: 3,
-    ),
-    CharacterClass.eldritchKnight: ClassSkill(
-      id: 'skill_eldritch_knight',
-      characterClass: CharacterClass.eldritchKnight,
-      scalesWith: Attribute.strength,
-      focusCost: 10,
-      cooldownTurns: 2,
-      damageMultiplier: 1.50,
-      ignoresDefense: true,
-    ),
-    CharacterClass.templar: ClassSkill(
-      id: 'skill_templar',
-      characterClass: CharacterClass.templar,
-      scalesWith: Attribute.strength,
-      focusCost: 10,
-      cooldownTurns: 3,
-      damageMultiplier: 1.35,
-      selfHealFraction: 0.30,
-      buffTurns: 2,
-    ),
-    CharacterClass.paladin: ClassSkill(
-      id: 'skill_paladin',
-      characterClass: CharacterClass.paladin,
-      scalesWith: Attribute.strength,
-      focusCost: 11,
-      cooldownTurns: 3,
-      damageMultiplier: 1.55,
-      selfHealFraction: 0.40,
-    ),
-    CharacterClass.ranger: ClassSkill(
-      id: 'skill_ranger',
-      characterClass: CharacterClass.ranger,
-      scalesWith: Attribute.dexterity,
-      focusCost: 9,
-      cooldownTurns: 2,
-      damageMultiplier: 1.50,
-      ignoresDefense: true,
-    ),
-    CharacterClass.rogue: ClassSkill(
-      id: 'skill_rogue',
-      characterClass: CharacterClass.rogue,
-      scalesWith: Attribute.dexterity,
-      focusCost: 9,
-      cooldownTurns: 2,
-      damageMultiplier: 1.45,
-      guaranteedCritWhenBuffedOrWeaken: true,
-    ),
-    CharacterClass.monk: ClassSkill(
-      id: 'skill_monk',
-      characterClass: CharacterClass.monk,
-      scalesWith: Attribute.dexterity,
-      focusCost: 11,
-      cooldownTurns: 3,
-      damageMultiplier: 1.25,
-      stunsTarget: true,
-    ),
-    CharacterClass.bard: ClassSkill(
-      id: 'skill_bard',
-      characterClass: CharacterClass.bard,
-      scalesWith: Attribute.charisma,
-      focusCost: 9,
-      cooldownTurns: 2,
-      damageMultiplier: 1.30,
-      weakenTurns: 2,
-      buffTurns: 2,
-    ),
-    CharacterClass.artificer: ClassSkill(
-      id: 'skill_artificer',
-      characterClass: CharacterClass.artificer,
-      scalesWith: Attribute.intelligence,
-      focusCost: 10,
-      cooldownTurns: 3,
-      damageMultiplier: 1.35,
-      buffTurns: 3,
-    ),
-    CharacterClass.druid: ClassSkill(
-      id: 'skill_druid',
-      characterClass: CharacterClass.druid,
-      scalesWith: Attribute.wisdom,
-      focusCost: 10,
-      cooldownTurns: 3,
-      damageMultiplier: 1.30,
-      weakenTurns: 2,
-      selfHealFraction: 0.35,
-    ),
-    CharacterClass.sorcerer: ClassSkill(
-      id: 'skill_sorcerer',
-      characterClass: CharacterClass.sorcerer,
-      scalesWith: Attribute.charisma,
-      focusCost: 11,
-      cooldownTurns: 3,
-      damageMultiplier: 1.70,
-      ignoresDefense: true,
-    ),
-    CharacterClass.mage: ClassSkill(
-      id: 'skill_mage',
-      characterClass: CharacterClass.mage,
-      scalesWith: Attribute.intelligence,
-      focusCost: 12,
-      cooldownTurns: 3,
-      damageMultiplier: 1.75,
-      ignoresDefense: true,
-    ),
-    CharacterClass.warlock: ClassSkill(
-      id: 'skill_warlock',
-      characterClass: CharacterClass.warlock,
-      scalesWith: Attribute.charisma,
-      focusCost: 10,
-      cooldownTurns: 2,
-      damageMultiplier: 1.45,
-      selfHealFraction: 0.45,
-      weakenTurns: 1,
-    ),
-    CharacterClass.cleric: ClassSkill(
-      id: 'skill_cleric',
-      characterClass: CharacterClass.cleric,
-      scalesWith: Attribute.wisdom,
-      focusCost: 10,
-      cooldownTurns: 2,
-      damageMultiplier: 1.30,
-      selfHealFraction: 0.60,
-    ),
-  };
-
-  static ClassSkill forClass(CharacterClass c) =>
-      byClass[c] ?? byClass[CharacterClass.adventurer]!;
+  /// Blow of the enemy, see [EnemyMove].
+  final String? moveId;
+  final CombatCondition? condition;
 }
 
 /// Cosmetic and title reward unlocked by defeating an Arena opponent or
@@ -414,8 +246,8 @@ abstract final class ArenaCatalog {
     ArenaOpponent(
       id: 'npc_ash_recruit',
       recommendedLevel: 1,
-      maxHp: 45,
-      attack: 9,
+      maxHp: 48,
+      attack: 11,
       defense: 2,
       initiative: 9,
       dodgeChance: 0.04,
@@ -427,8 +259,8 @@ abstract final class ArenaCatalog {
     ArenaOpponent(
       id: 'npc_iron_sentinel',
       recommendedLevel: 3,
-      maxHp: 75,
-      attack: 13,
+      maxHp: 78,
+      attack: 17,
       defense: 6,
       initiative: 8,
       dodgeChance: 0.03,
@@ -441,7 +273,7 @@ abstract final class ArenaCatalog {
       id: 'npc_shadow_duelist',
       recommendedLevel: 5,
       maxHp: 90,
-      attack: 18,
+      attack: 19,
       defense: 4,
       initiative: 15,
       dodgeChance: 0.16,
@@ -454,7 +286,7 @@ abstract final class ArenaCatalog {
       id: 'npc_blood_inquisitor',
       recommendedLevel: 8,
       maxHp: 130,
-      attack: 23,
+      attack: 27,
       defense: 8,
       initiative: 12,
       dodgeChance: 0.08,
@@ -466,8 +298,8 @@ abstract final class ArenaCatalog {
     ArenaOpponent(
       id: 'npc_hollow_archmage',
       recommendedLevel: 12,
-      maxHp: 165,
-      attack: 30,
+      maxHp: 180,
+      attack: 36,
       defense: 9,
       initiative: 14,
       dodgeChance: 0.10,
@@ -480,7 +312,7 @@ abstract final class ArenaCatalog {
       id: 'npc_forge_colossus',
       recommendedLevel: 16,
       maxHp: 240,
-      attack: 38,
+      attack: 45,
       defense: 15,
       initiative: 10,
       dodgeChance: 0.05,
@@ -755,7 +587,7 @@ abstract final class DungeonCatalog {
     DungeonDefinition(
       id: 'dungeon_arcane_sanctum',
       recommendedLevel: 8,
-      statScale: 1.05,
+      statScale: 0.95,
       rooms: [
         DungeonRoom(
           id: 'room_sanctum_runes',
@@ -782,7 +614,7 @@ abstract final class DungeonCatalog {
     DungeonDefinition(
       id: 'dungeon_abyssal_forge',
       recommendedLevel: 14,
-      statScale: 1.20,
+      statScale: 1.12,
       rooms: [
         DungeonRoom(
           id: 'room_abyss_chains',
@@ -992,6 +824,17 @@ final class CombatStats {
     return best;
   }
 
+  /// Attribute behind a [CombatAction.parry] or a [CombatAction.dodge].
+  Attribute reactionAttribute(CombatAction reaction) => _best(
+        reaction == CombatAction.parry
+            ? const [Attribute.strength, Attribute.dexterity, Attribute.constitution]
+            : const [Attribute.dexterity, Attribute.wisdom],
+      );
+
+  Attribute _best(List<Attribute> options) => options.reduce(
+        (a, b) => attackModifierFor(b) > attackModifierFor(a) ? b : a,
+      );
+
   /// Base offensive power for an attack scaling with [attribute].
   double attackPowerFor(Attribute attribute) {
     final primary = scores[attribute] ?? XpRules.baseAttributeScore;
@@ -1014,20 +857,20 @@ final class CombatEncounter {
   const CombatEncounter({
     required this.hero,
     required this.opponent,
-    required this.turn,
+    this.turn = 1,
     required this.heroHp,
     required this.heroFocus,
     required this.enemyHp,
-    required this.heroSkillCooldown,
-    required this.heroBuffTurns,
-    required this.heroDefending,
-    required this.enemyWeakenTurns,
-    required this.enemyStunned,
-    required this.enemyIntent,
-    required this.availableInspiration,
-    required this.inspirationUsed,
-    required this.status,
-    required this.log,
+    required this.nextMove,
+    this.cooldowns = const {},
+    this.heroBuffTurns = 0,
+    this.heroDefending = false,
+    this.enemyWeakenTurns = 0,
+    this.enemyStunned = false,
+    this.availableInspiration = 0,
+    this.inspirationUsed = false,
+    this.status = CombatStatus.ongoing,
+    this.log = const [],
     this.lastRoll,
     this.legendaryBoss,
     this.weaknessStacks = 0,
@@ -1039,6 +882,15 @@ final class CombatEncounter {
     this.repeatedHeroActionCount = 0,
     this.legendaryExposedTurns = 0,
     this.story,
+    this.enemyPhase = 1,
+    this.enemyPoise = 0,
+    this.staggers = 0,
+    this.isEnemyStaggered = false,
+    this.hasOpening = false,
+    this.heroConditions = const {},
+    this.enemyConditions = const {},
+    this.seenMoves = const {},
+    this.habits = const [],
   });
 
   final CombatStats hero;
@@ -1047,24 +899,23 @@ final class CombatEncounter {
   final int heroHp;
   final int heroFocus;
   final int enemyHp;
-  final int heroSkillCooldown;
+  /// The blow the enemy announced for this turn.
+  final EnemyMove nextMove;
+  /// Turns until each technique can be used again, by id.
+  final Map<String, int> cooldowns;
   final int heroBuffTurns;
   final bool heroDefending;
   final int enemyWeakenTurns;
   final bool enemyStunned;
-  final EnemyIntent enemyIntent;
   final int availableInspiration;
   final bool inspirationUsed;
   final CombatStatus status;
   final List<CombatLogEntry> log;
-
-  /// Latest `1d20 + attribute` roll performed by the hero in this encounter.
+  /// Latest `1d20` rolled by the hero.
   final D20RollResult? lastRoll;
-
-  /// Optional Weekly Legendary Boss metadata driving unique D&D mechanics.
+  /// Boss whose mechanics drive this fight, if any.
   final LegendaryBossSpec? legendaryBoss;
-
-  /// Real-world weekly habit seals (`0..7`) weakening this Legendary Boss.
+  /// Real-world weekly habit seals (`0..7`) weakening this boss.
   final int weaknessStacks;
   final int legendaryBarrierTurns;
   final int legendaryPlateStacks;
@@ -1073,9 +924,25 @@ final class CombatEncounter {
   final CombatAction? lastHeroAction;
   final int repeatedHeroActionCount;
   final int legendaryExposedTurns;
-
   /// What the campaign brings to this fight, if it is one of its bosses.
   final StoryFight? story;
+  /// Second half of the fight: the enemy shows other blows.
+  final int enemyPhase;
+  /// Impact taken so far. At [poiseLimit] the enemy loses its footing.
+  final int enemyPoise;
+  /// Times it already fell: each one makes the next harder.
+  final int staggers;
+  /// The enemy is down for this turn: the moment of the finisher.
+  final bool isEnemyStaggered;
+  /// The last answer was perfect, and the next attack hurts more.
+  final bool hasOpening;
+  /// Lasting effects, in turns. Bleeding of the hero is in [heroBleedStacks].
+  final Map<CombatCondition, int> heroConditions;
+  final Map<CombatCondition, int> enemyConditions;
+  /// Blows the hero already saw land: now they know what they are.
+  final Set<String> seenMoves;
+  /// Last actions of the hero. The enemy watches.
+  final List<CombatAction> habits;
 
   /// The hero saw the lock at work and may leave.
   bool get canRetreat =>
@@ -1097,6 +964,7 @@ final class CombatEncounter {
       ac += 3;
     }
     if (legendaryExposedTurns > 0) ac -= 3;
+    if (enemyConditions.containsKey(CombatCondition.slow)) ac -= 2;
     if (legendaryBoss?.hasMechanic(LegendaryMechanicKind.telegraphedTriad) ==
             true &&
         enemyHp <= (opponent.maxHp * 0.35).round()) {
@@ -1105,17 +973,165 @@ final class CombatEncounter {
     return ac.clamp(8, 28);
   }
 
-  ClassSkill get skill => ClassSkillCatalog.forClass(hero.characterClass);
+  /// Number an attack has to reach.
+  int attackTarget(CombatAction action) =>
+      effectiveArmorClass +
+      (action == CombatAction.heavyStrike ? XpRules.heavyStrikePenalty : 0) +
+      (heroConditions.containsKey(CombatCondition.fear) ? XpRules.fearPenalty : 0);
 
-  bool get canUseClassSkill =>
+  /// Number a parry or a dodge has to reach.
+  int get reactionTarget =>
+      XpRules.reactionDifficulty +
+      opponent.recommendedLevel ~/ 4 +
+      (heroConditions.containsKey(CombatCondition.slow) ? XpRules.slowPenalty : 0);
+
+  /// The die the hero throws for [action], or null when there is none.
+  ({Attribute attribute, int target})? rollFor(CombatAction action, {ClassSkill? skill}) =>
+      switch (action) {
+        CombatAction.defend => null,
+        CombatAction.parry || CombatAction.dodge =>
+          isEnemyStaggered || enemyStunned || !nextMove.isAttack
+              ? null
+              : (attribute: hero.reactionAttribute(action), target: reactionTarget),
+        CombatAction.classSkill when !(skill ?? this.skill).isAttack => null,
+        CombatAction.classSkill => (
+            attribute: (skill ?? this.skill).scalesWith ?? hero.primaryAttackAttribute,
+            target: attackTarget(action),
+          ),
+        _ => (attribute: hero.primaryAttackAttribute, target: attackTarget(action)),
+      };
+
+  /// What happened in the last turn played.
+  List<CombatLogEntry> get lastTurn =>
+      [for (final e in log) if (e.turn == log.last.turn) e];
+
+  EnemyRepertoire get repertoire => EnemyRepertoire.of(opponent.id);
+
+  int get poiseLimit =>
+      (repertoire.poise * (1 + staggers * XpRules.poiseGrowth)).round();
+
+  /// What the enemy seems to be doing: a feint shows another blow.
+  EnemyMove get announced => repertoire.move(nextMove.looksLike) ?? nextMove;
+
+  /// Whether the way the enemy moves says something to the hero. Bosses of the
+  /// story only do it to whoever studied them, or already took that blow.
+  bool get seesTell =>
+      (story?.seesBlow ?? true) || seenMoves.contains(announced.id);
+
+  /// Whether the hero knows what the announced blow is.
+  bool get knowsBlow =>
+      (story?.seesBlow ?? false) || seenMoves.contains(announced.id);
+
+  /// The hero already fell for a feint that began like this.
+  bool get mayBeFeint => repertoire.moves
+      .any((m) => m.looksLike == announced.id && seenMoves.contains(m.id));
+
+  EnemyIntent get enemyIntent => switch (nextMove.kind) {
+        BlowKind.guard || BlowKind.charge || BlowKind.counter => EnemyIntent.guard,
+        _ => nextMove.kind == BlowKind.heavy || nextMove.power >= XpRules.heavyLookingPower
+            ? EnemyIntent.heavyBlow
+            : EnemyIntent.strike,
+      };
+
+  /// Techniques of the class, with the ones still to be learned.
+  List<ClassSkill> get skills => ClassSkillCatalog.allFor(hero.characterClass);
+
+  /// The signature technique.
+  ClassSkill get skill => skills.first;
+
+  int cooldownOf(ClassSkill skill) => cooldowns[skill.id] ?? 0;
+
+  int get heroSkillCooldown => cooldownOf(skill);
+
+  bool canUse(ClassSkill skill) =>
       status == CombatStatus.ongoing &&
-      heroSkillCooldown <= 0 &&
+      skill.characterClass == hero.characterClass &&
+      hero.level >= skill.unlockLevel &&
+      cooldownOf(skill) <= 0 &&
       heroFocus >= skill.focusCost;
+
+  bool get canUseClassSkill => canUse(skill);
+
+  bool get canUseHeavyStrike =>
+      status == CombatStatus.ongoing && heroFocus >= XpRules.heavyStrikeFocus;
 
   bool get canUseInspiration =>
       status == CombatStatus.ongoing &&
       !inspirationUsed &&
       availableInspiration > 0;
+
+  CombatEncounter copyWith({
+    int? turn,
+    int? heroHp,
+    int? heroFocus,
+    int? enemyHp,
+    EnemyMove? nextMove,
+    Map<String, int>? cooldowns,
+    int? heroBuffTurns,
+    bool? heroDefending,
+    int? enemyWeakenTurns,
+    bool? enemyStunned,
+    int? availableInspiration,
+    bool? inspirationUsed,
+    CombatStatus? status,
+    List<CombatLogEntry>? log,
+    D20RollResult? Function()? lastRoll,
+    int? legendaryBarrierTurns,
+    int? legendaryPlateStacks,
+    int? legendaryPhase,
+    int? heroBleedStacks,
+    CombatAction? lastHeroAction,
+    int? repeatedHeroActionCount,
+    int? legendaryExposedTurns,
+    StoryFight? story,
+    int? enemyPhase,
+    int? enemyPoise,
+    int? staggers,
+    bool? isEnemyStaggered,
+    bool? hasOpening,
+    Map<CombatCondition, int>? heroConditions,
+    Map<CombatCondition, int>? enemyConditions,
+    Set<String>? seenMoves,
+    List<CombatAction>? habits,
+  }) =>
+      CombatEncounter(
+        hero: hero,
+        opponent: opponent,
+        turn: turn ?? this.turn,
+        heroHp: heroHp ?? this.heroHp,
+        heroFocus: heroFocus ?? this.heroFocus,
+        enemyHp: enemyHp ?? this.enemyHp,
+        nextMove: nextMove ?? this.nextMove,
+        cooldowns: cooldowns ?? this.cooldowns,
+        heroBuffTurns: heroBuffTurns ?? this.heroBuffTurns,
+        heroDefending: heroDefending ?? this.heroDefending,
+        enemyWeakenTurns: enemyWeakenTurns ?? this.enemyWeakenTurns,
+        enemyStunned: enemyStunned ?? this.enemyStunned,
+        availableInspiration: availableInspiration ?? this.availableInspiration,
+        inspirationUsed: inspirationUsed ?? this.inspirationUsed,
+        status: status ?? this.status,
+        log: log ?? this.log,
+        lastRoll: lastRoll == null ? this.lastRoll : lastRoll(),
+        legendaryBoss: legendaryBoss,
+        weaknessStacks: weaknessStacks,
+        legendaryBarrierTurns: legendaryBarrierTurns ?? this.legendaryBarrierTurns,
+        legendaryPlateStacks: legendaryPlateStacks ?? this.legendaryPlateStacks,
+        legendaryPhase: legendaryPhase ?? this.legendaryPhase,
+        heroBleedStacks: heroBleedStacks ?? this.heroBleedStacks,
+        lastHeroAction: lastHeroAction ?? this.lastHeroAction,
+        repeatedHeroActionCount: repeatedHeroActionCount ?? this.repeatedHeroActionCount,
+        legendaryExposedTurns: legendaryExposedTurns ?? this.legendaryExposedTurns,
+        story: story ?? this.story,
+        enemyPhase: enemyPhase ?? this.enemyPhase,
+        enemyPoise: enemyPoise ?? this.enemyPoise,
+        staggers: staggers ?? this.staggers,
+        isEnemyStaggered: isEnemyStaggered ?? this.isEnemyStaggered,
+        hasOpening: hasOpening ?? this.hasOpening,
+        heroConditions: heroConditions ?? this.heroConditions,
+        enemyConditions: enemyConditions ?? this.enemyConditions,
+        seenMoves: seenMoves ?? this.seenMoves,
+        habits: habits ?? this.habits,
+      );
 }
 
 /// Rules for daily Arena entry tokens earned from real-world habits.
@@ -1185,31 +1201,36 @@ abstract final class CombatEngine {
     );
   }
 
+  static EnemyMove _firstMove(String enemyId, math.Random? random, {bool hasPlates = false}) =>
+      EnemyMind.choose(
+        EnemyRepertoire.of(enemyId),
+        turn: 1,
+        phase: 1,
+        random: random ?? math.Random(),
+        hasPlates: hasPlates,
+        isWounded: false,
+      );
+
   /// Starts a new 1v1 encounter between [hero] and [opponent].
   static CombatEncounter start({
     required CombatStats hero,
     required ArenaOpponent opponent,
     int availableInspiration = 0,
-  }) {
-    return CombatEncounter(
-      hero: hero,
-      opponent: opponent,
-      turn: 1,
-      heroHp: hero.maxHp,
-      heroFocus: hero.maxFocus,
-      enemyHp: opponent.maxHp,
-      heroSkillCooldown: 0,
-      heroBuffTurns: 0,
-      heroDefending: false,
-      enemyWeakenTurns: 0,
-      enemyStunned: false,
-      enemyIntent: EnemyIntent.strike,
-      availableInspiration: math.max(0, availableInspiration),
-      inspirationUsed: false,
-      status: CombatStatus.ongoing,
-      log: const [],
-    );
-  }
+    int? heroHp,
+    int? heroFocus,
+    int buffTurns = 0,
+    math.Random? random,
+  }) =>
+      CombatEncounter(
+        hero: hero,
+        opponent: opponent,
+        heroHp: heroHp ?? hero.maxHp,
+        heroFocus: heroFocus ?? hero.maxFocus,
+        enemyHp: opponent.maxHp,
+        heroBuffTurns: buffTurns,
+        nextMove: _firstMove(opponent.id, random),
+        availableInspiration: math.max(0, availableInspiration),
+      );
 
   /// Starts a Weekly Legendary Boss battle with unique D&D mechanics and
   /// real-world weekly habit seals ([weaknessStacks], `0..7`).
@@ -1218,751 +1239,49 @@ abstract final class CombatEngine {
     required LegendaryBossSpec boss,
     int weaknessStacks = 0,
     int availableInspiration = 0,
+    math.Random? random,
   }) {
-    final safeSeals = weaknessStacks.clamp(0, 7);
-    final opponent = boss.instantiate(
-      heroLevel: hero.level,
-      weaknessStacks: safeSeals,
-    );
-    final initialBarrier = boss.hasMechanic(LegendaryMechanicKind.infinityBarrier)
-        ? math.max(0, 3 - (safeSeals ~/ 2))
+    final seals = weaknessStacks.clamp(0, 7);
+    final opponent = boss.instantiate(heroLevel: hero.level, weaknessStacks: seals);
+    final plates = boss.hasMechanic(LegendaryMechanicKind.armorPlates)
+        ? math.max(1, 4 - (seals ~/ 2))
         : 0;
-    final initialPlates = boss.hasMechanic(LegendaryMechanicKind.armorPlates)
-        ? math.max(1, 4 - (safeSeals ~/ 2))
-        : 0;
-
     return CombatEncounter(
       hero: hero,
       opponent: opponent,
-      turn: 1,
       heroHp: hero.maxHp,
       heroFocus: hero.maxFocus,
       enemyHp: opponent.maxHp,
-      heroSkillCooldown: 0,
-      heroBuffTurns: 0,
-      heroDefending: false,
-      enemyWeakenTurns: 0,
-      enemyStunned: false,
-      enemyIntent: EnemyIntent.strike,
+      nextMove: _firstMove(boss.id, random, hasPlates: plates > 0),
       availableInspiration: math.max(0, availableInspiration),
-      inspirationUsed: false,
-      status: CombatStatus.ongoing,
-      log: const [],
       legendaryBoss: boss,
-      weaknessStacks: safeSeals,
-      legendaryBarrierTurns: initialBarrier,
-      legendaryPlateStacks: initialPlates,
-      legendaryPhase: 1,
+      weaknessStacks: seals,
+      legendaryBarrierTurns: boss.hasMechanic(LegendaryMechanicKind.infinityBarrier)
+          ? math.max(0, 3 - (seals ~/ 2))
+          : 0,
+      legendaryPlateStacks: plates,
     );
   }
 
-  /// Resolves one full round (hero action followed by opponent response).
-  ///
-  /// Offensive actions (`basicStrike`, `classSkill`) roll `1d20 + Attribute + Proficiency`
-  /// against `opponent.armorClass`:
-  /// - **Natural 20** (`D20Outcome.criticalHit`): automatic hit and `2.0x` damage.
-  /// - **Natural 1** (`D20Outcome.criticalFumble`): automatic miss and the hero
-  ///   suffers self-opening recoil damage (`6%` of max HP).
-  /// - **Hit (`total >= AC`)**: damage scales with both attribute power and the
-  ///   `d20 + attributeModifier` roll total.
-  /// - **Miss (`total < AC`)**: 0 damage dealt.
+  /// Resolves one full round: what the hero does and the blow the opponent had
+  /// announced. See [CombatTurn].
   static CombatEncounter executeTurn(
     CombatEncounter state,
     CombatAction action, {
+    String? skillId,
     math.Random? random,
     int? forcedD20,
-  }) {
-    if (state.status != CombatStatus.ongoing) return state;
-    final rng = random ?? math.Random();
-    final log = List<CombatLogEntry>.of(state.log);
-    final skill = state.skill;
-
-    var heroHp = state.heroHp;
-    var heroFocus = state.heroFocus;
-    var enemyHp = state.enemyHp;
-    var cooldown = math.max(0, state.heroSkillCooldown - 1);
-    var heroBuff = state.heroBuffTurns;
-    var enemyWeaken = state.enemyWeakenTurns;
-    var enemyStunned = state.enemyStunned;
-    var defending = false;
-    var inspirationUsed = state.inspirationUsed;
-    var availableInsp = state.availableInspiration;
-    D20RollResult? lastRoll = state.lastRoll;
-
-    final boss = state.legendaryBoss;
-    bool hasMech(LegendaryMechanicKind kind) => boss?.hasMechanic(kind) ?? false;
-
-    var barrierTurns = state.legendaryBarrierTurns;
-    var plateStacks = state.legendaryPlateStacks;
-    var bossPhase = state.legendaryPhase;
-    var heroBleed = state.heroBleedStacks;
-    var exposedTurns = state.legendaryExposedTurns;
-    final repeatedActionCount = state.lastHeroAction == action
-        ? state.repeatedHeroActionCount + 1
-        : 1;
-
-    final heroBuffMultiplier = heroBuff > 0 ? 1.25 : 1.0;
-    final enemyGuardReduction =
-        state.enemyIntent == EnemyIntent.guard ? 0.65 : 1.0;
-    final targetAc = state.effectiveArmorClass;
-
-    final plateMitigation = plateStacks > 0 ? 0.70 : 1.0;
-    final adaptedMitigation =
-        hasMech(LegendaryMechanicKind.tacticalAdaptation) &&
-                repeatedActionCount >= 2 &&
-                action != CombatAction.heroicInspiration
-            ? 0.65
-            : 1.0;
-    final barrierMitigation =
-        barrierTurns > 0 && action != CombatAction.heroicInspiration
-            ? 0.75
-            : 1.0;
-
-    // What the campaign brings to this fight, if anything.
-    var story = state.story;
-    final isLocked = story?.isLocked ?? false;
-    final hadShield = enemyHp > (state.opponent.maxHp * 0.35).round();
-    var hitLanded = false;
-
-    /// Better of two dice for the first blow after the shield falls.
-    int rollHero() {
-      final first = forcedD20 ?? rollD20(rng);
-      final fight = story;
-      if (fight == null ||
-          !fight.dropsShield ||
-          !fight.knowsWeakness ||
-          fight.isOpeningUsed ||
-          hadShield) {
-        return first;
-      }
-      story = fight.copyWith(isOpeningUsed: true);
-      return math.max(first, rollD20(rng));
-    }
-
-    double storyFactor(D20RollResult roll) {
-      final fight = story;
-      if (fight == null) return 1;
-      return (isLocked && roll.naturalRoll != 20 ? XpRules.lockedDamage : 1) *
-          (fight.hitsWeakness ? XpRules.weaknessDamage : 1) *
-          ((fight.houseDie ?? 3) <= 2 ? XpRules.houseLuckDamage : 1);
-    }
-
-    int computeD20Damage({
-      required D20RollResult roll,
-      required double multiplier,
-      required bool ignoresDefense,
-    }) {
-      // Higher (d20 + attributeModifier) increases strike precision and damage.
-      final rollPrecisionScale = 0.85 +
-          ((roll.naturalRoll + math.max(0, roll.attributeModifier)) / 20.0) *
-              0.45;
-      final raw = state.hero.attackPowerFor(roll.attribute) *
-          multiplier *
-          rollPrecisionScale *
-          heroBuffMultiplier *
-          enemyGuardReduction *
-          plateMitigation *
-          adaptedMitigation *
-          barrierMitigation;
-      final critBoosted =
-          roll.isCriticalHit ? raw * XpRules.combatCriticalMultiplier : raw;
-      final mitigation = ignoresDefense ? 0 : state.opponent.defense;
-      hitLanded = true;
-      return math.max(1, ((critBoosted - mitigation) * storyFactor(roll)).round());
-    }
-
-    // --- 1. Hero Action ---
-    var heroBasicHitLanded = false;
-    switch (action) {
-      case CombatAction.basicStrike:
-        heroFocus = math.min(state.hero.maxFocus, heroFocus + 3);
-        final nat = rollHero();
-        final roll = resolveD20Check(
-          hero: state.hero,
-          attribute: state.hero.primaryAttackAttribute,
-          targetNumber: targetAc,
-          naturalRoll: nat,
-        );
-        lastRoll = roll;
-
-        if (roll.isCriticalFumble) {
-          final fumbleSelfDmg = math.max(
-            2,
-            (state.hero.maxHp * XpRules.combatFumbleSelfDamageFraction).round(),
-          );
-          heroHp = math.max(0, heroHp - fumbleSelfDmg);
-          log.add(
-            CombatLogEntry(
-              turn: state.turn,
-              kind: CombatLogKind.heroCriticalFumble,
-              damage: fumbleSelfDmg,
-              roll: roll,
-            ),
-          );
-        } else if (!roll.isHit) {
-          log.add(
-            CombatLogEntry(
-              turn: state.turn,
-              kind: CombatLogKind.enemyDodged,
-              roll: roll,
-            ),
-          );
-        } else {
-          heroBasicHitLanded = !roll.isCriticalHit;
-          final dmg = computeD20Damage(
-            roll: roll,
-            multiplier: 1.0,
-            ignoresDefense: false,
-          );
-          enemyHp = math.max(0, enemyHp - dmg);
-          log.add(
-            CombatLogEntry(
-              turn: state.turn,
-              kind: CombatLogKind.heroBasicStrike,
-              damage: dmg,
-              isCritical: roll.isCriticalHit,
-              roll: roll,
-            ),
-          );
-          if (roll.isCriticalHit && plateStacks > 0) {
-            plateStacks--;
-            log.add(CombatLogEntry(
-              turn: state.turn,
-              kind: CombatLogKind.legendaryPlateBroken,
-            ));
-          }
-          if (roll.isCriticalHit && barrierTurns > 0) {
-            barrierTurns = 0;
-            log.add(CombatLogEntry(
-              turn: state.turn,
-              kind: CombatLogKind.legendaryBarrierPierced,
-            ));
-          }
-        }
-
-      case CombatAction.classSkill:
-        if (!state.canUseClassSkill) {
-          return executeTurn(
-            state,
-            CombatAction.basicStrike,
-            random: rng,
-            forcedD20: forcedD20,
-          );
-        }
-        heroFocus -= skill.focusCost;
-        cooldown = skill.cooldownTurns;
-        final scaleAttr =
-            skill.scalesWith ?? state.hero.primaryAttackAttribute;
-        final forceCrit = skill.guaranteedCritWhenBuffedOrWeaken &&
-            (heroBuff > 0 || enemyWeaken > 0);
-        final nat = rollHero();
-        final roll = resolveD20Check(
-          hero: state.hero,
-          attribute: scaleAttr,
-          targetNumber: targetAc,
-          naturalRoll: nat,
-          forceCritical: forceCrit,
-        );
-        lastRoll = roll;
-
-        if (roll.isCriticalFumble) {
-          final fumbleSelfDmg = math.max(
-            2,
-            (state.hero.maxHp * XpRules.combatFumbleSelfDamageFraction).round(),
-          );
-          heroHp = math.max(0, heroHp - fumbleSelfDmg);
-          log.add(
-            CombatLogEntry(
-              turn: state.turn,
-              kind: CombatLogKind.heroCriticalFumble,
-              damage: fumbleSelfDmg,
-              skillId: skill.id,
-              roll: roll,
-            ),
-          );
-        } else if (!roll.isHit) {
-          log.add(
-            CombatLogEntry(
-              turn: state.turn,
-              kind: CombatLogKind.enemyDodged,
-              skillId: skill.id,
-              roll: roll,
-            ),
-          );
-        } else {
-          final hits = skill.hitsTwice ? 2 : 1;
-          var totalDmg = 0;
-          for (var i = 0; i < hits; i++) {
-            totalDmg += computeD20Damage(
-              roll: roll,
-              multiplier: skill.damageMultiplier,
-              ignoresDefense: skill.ignoresDefense,
-            );
-          }
-          enemyHp = math.max(0, enemyHp - totalDmg);
-          var healAmount = 0;
-          if (skill.selfHealFraction > 0) {
-            healAmount = math.max(
-              state.hero.healBonus,
-              (totalDmg * skill.selfHealFraction).round(),
-            );
-            heroHp = math.min(state.hero.maxHp, heroHp + healAmount);
-          }
-          if (skill.buffTurns > 0) {
-            heroBuff = math.max(heroBuff, skill.buffTurns);
-          }
-          if (skill.weakenTurns > 0) {
-            enemyWeaken = math.max(enemyWeaken, skill.weakenTurns);
-          }
-          if (skill.stunsTarget) {
-            enemyStunned = true;
-          }
-          log.add(
-            CombatLogEntry(
-              turn: state.turn,
-              kind: CombatLogKind.heroClassSkill,
-              damage: totalDmg,
-              heal: healAmount,
-              isCritical: roll.isCriticalHit,
-              skillId: skill.id,
-              roll: roll,
-            ),
-          );
-          if (plateStacks > 0) {
-            plateStacks = math.max(0, plateStacks - (roll.isCriticalHit ? 2 : 1));
-            log.add(CombatLogEntry(
-              turn: state.turn,
-              kind: CombatLogKind.legendaryPlateBroken,
-            ));
-          }
-          if (barrierTurns > 0) {
-            barrierTurns = roll.isCriticalHit ? 0 : math.max(0, barrierTurns - 1);
-            if (barrierTurns == 0) {
-              log.add(CombatLogEntry(
-                turn: state.turn,
-                kind: CombatLogKind.legendaryBarrierPierced,
-              ));
-            }
-          }
-        }
-
-      case CombatAction.defend:
-        defending = true;
-        lastRoll = null;
-        heroFocus = math.min(state.hero.maxFocus, heroFocus + 8);
-        final heal = state.hero.healBonus;
-        heroHp = math.min(state.hero.maxHp, heroHp + heal);
-        if (heroBleed > 0) {
-          heroBleed = math.max(0, heroBleed - 2);
-        }
-        log.add(
-          CombatLogEntry(
-            turn: state.turn,
-            kind: CombatLogKind.heroDefend,
-            heal: heal,
-          ),
-        );
-
-      case CombatAction.heroicInspiration:
-        if (!state.canUseInspiration) {
-          return executeTurn(
-            state,
-            CombatAction.basicStrike,
-            random: rng,
-            forcedD20: forcedD20,
-          );
-        }
-        inspirationUsed = true;
-        availableInsp = math.max(0, availableInsp - 1);
-        heroFocus = math.min(state.hero.maxFocus, heroFocus + 6);
-        final roll = resolveD20Check(
-          hero: state.hero,
-          attribute: state.hero.primaryAttackAttribute,
-          targetNumber: targetAc,
-          naturalRoll: 20,
-          forceCritical: true,
-        );
-        lastRoll = roll;
-        final dmg = computeD20Damage(
-          roll: roll,
-          multiplier: 1.65,
-          ignoresDefense: true,
-        );
-        enemyHp = math.max(0, enemyHp - dmg);
-        if (plateStacks > 0) {
-          plateStacks = math.max(0, plateStacks - 2);
-          log.add(CombatLogEntry(
-            turn: state.turn,
-            kind: CombatLogKind.legendaryPlateBroken,
-          ));
-        }
-        if (barrierTurns > 0) {
-          barrierTurns = 0;
-          log.add(CombatLogEntry(
-            turn: state.turn,
-            kind: CombatLogKind.legendaryBarrierPierced,
-          ));
-        }
-        log.add(
-          CombatLogEntry(
-            turn: state.turn,
-            kind: CombatLogKind.heroInspirationStrike,
-            damage: dmg,
-            isCritical: true,
-            roll: roll,
-          ),
-        );
-    }
-
-    // --- 1a. What the campaign adds to the hero's action ----------------------
-    if (story case final fight?) {
-      final hitNatural = lastRoll?.naturalRoll;
-      if (hitLanded && isLocked && hitNatural != 20) {
-        story = fight.copyWith(hasNoticedLock: true);
-        log.add(CombatLogEntry(turn: state.turn, kind: CombatLogKind.lockHeld));
-      }
-      // The tusk breaks stone, and stone does not grow back from it.
-      if (hitLanded && fight.relic == Relic.siegeTusk && plateStacks > 0) {
-        plateStacks = math.max(0, plateStacks - 2);
-        log.add(CombatLogEntry(
-          turn: state.turn,
-          kind: CombatLogKind.legendaryPlateBroken,
-        ));
-      }
-      if (hitLanded && (fight.houseDie ?? 3) <= 2) {
-        log.add(CombatLogEntry(turn: state.turn, kind: CombatLogKind.houseLuck));
-      }
-      if (fight.isAllyUp && enemyHp > 0 && heroHp > 0) {
-        final die = rollD20(rng);
-        if (die != 1 &&
-            (die == 20 ||
-                die + XpRules.allyHitBonus + state.hero.proficiencyBonus >= targetAc)) {
-          final dmg = math.max(
-            1,
-            (state.hero.attackPowerFor(state.hero.primaryAttackAttribute) *
-                    XpRules.allyDamage *
-                    (die == 20 ? XpRules.combatCriticalMultiplier : 1) *
-                    (isLocked && die != 20 ? XpRules.lockedDamage : 1))
-                .round(),
-          );
-          enemyHp = math.max(0, enemyHp - dmg);
-          log.add(CombatLogEntry(
-            turn: state.turn,
-            kind: CombatLogKind.allyStrike,
-            damage: dmg,
-            isCritical: die == 20,
-          ));
-        } else {
-          log.add(CombatLogEntry(turn: state.turn, kind: CombatLogKind.allyMissed));
-        }
-      }
-    }
-
-    // Check if opponent was defeated by the hero's action.
-    if (enemyHp <= 0) {
-      log.add(CombatLogEntry(turn: state.turn, kind: CombatLogKind.victory));
-      return CombatEncounter(
-        hero: state.hero,
-        opponent: state.opponent,
-        turn: state.turn,
-        heroHp: heroHp,
-        heroFocus: heroFocus,
-        enemyHp: 0,
-        heroSkillCooldown: cooldown,
-        heroBuffTurns: heroBuff,
-        heroDefending: defending,
-        enemyWeakenTurns: enemyWeaken,
-        enemyStunned: false,
-        enemyIntent: state.enemyIntent,
-        availableInspiration: availableInsp,
-        inspirationUsed: inspirationUsed,
-        status: CombatStatus.victory,
-        log: log,
-        lastRoll: lastRoll,
-        legendaryBoss: boss,
-        weaknessStacks: state.weaknessStacks,
-        legendaryBarrierTurns: barrierTurns,
-        legendaryPlateStacks: plateStacks,
-        legendaryPhase: bossPhase,
-        heroBleedStacks: heroBleed,
-        lastHeroAction: action,
-        repeatedHeroActionCount: repeatedActionCount,
-        legendaryExposedTurns: exposedTurns,
-        story: story,
-      );
-    }
-
-    // --- 1b. Legendary Boss Phase Awakening & Counter Stance ------------------
-    if (heroHp > 0 &&
-        !enemyStunned &&
-        heroBasicHitLanded &&
-        hasMech(LegendaryMechanicKind.counterStance)) {
-      final counterDmg = math.max(
-        1,
-        (state.opponent.attack * 0.40 - state.hero.defense * 0.5).round(),
-      );
-      heroHp = math.max(0, heroHp - counterDmg);
-      log.add(
-        CombatLogEntry(
-          turn: state.turn,
-          kind: CombatLogKind.legendaryCounter,
-          damage: counterDmg,
-        ),
-      );
-    }
-
-    if (heroHp > 0 && hasMech(LegendaryMechanicKind.multiPhaseAwakening)) {
-      final hpPct = enemyHp / state.opponent.maxHp;
-      final nextPhase = hpPct <= 0.30 ? 3 : (hpPct <= 0.65 ? 2 : 1);
-      if (nextPhase > bossPhase) {
-        bossPhase = nextPhase;
-        final phaseHeal = math.max(3, (state.opponent.maxHp * 0.08).round());
-        enemyHp = math.min(state.opponent.maxHp, enemyHp + phaseHeal);
-        log.add(
-          CombatLogEntry(
-            turn: state.turn,
-            kind: CombatLogKind.legendaryPhaseShift,
-            heal: phaseHeal,
-          ),
-        );
-      }
-    }
-
-    // The one thing the ally does besides attacking.
-    var isTurnStolen = false;
-    if (story case final fight? when fight.isAllyUp && !fight.isMomentUsed && heroHp > 0) {
-      isTurnStolen = switch (fight.ally!.moment) {
-        AllyMoment.blocksHeavyBlow => state.enemyIntent == EnemyIntent.heavyBlow,
-        AllyMoment.stealsTurn =>
-          heroHp <= state.hero.maxHp ~/ 2 && state.enemyIntent != EnemyIntent.guard,
-      };
-      if (isTurnStolen) {
-        story = fight.copyWith(isMomentUsed: true);
-        log.add(CombatLogEntry(turn: state.turn, kind: CombatLogKind.allyMoment));
-      }
-    }
-
-    // --- 2. Opponent Turn (only if hero didn't already fall to 0 HP) ---
-    if (heroHp > 0) {
-      if (isTurnStolen) {
-        // The ally already answered for this turn.
-      } else if (story case final fight?
-          when fight.isAllyUp &&
-              !enemyStunned &&
-              state.enemyIntent != EnemyIntent.guard &&
-              rng.nextInt(100) < XpRules.allyTargetChance) {
-        story = fight.copyWith(allyHits: fight.allyHits + 1);
-        log.add(CombatLogEntry(
-          turn: state.turn,
-          kind: story!.isAllyUp ? CombatLogKind.allyHurt : CombatLogKind.allyFell,
-        ));
-      } else if (enemyStunned) {
-        enemyStunned = false;
-        log.add(
-          CombatLogEntry(turn: state.turn, kind: CombatLogKind.enemyStunned),
-        );
-      } else if (state.enemyIntent == EnemyIntent.guard) {
-        final enemyHeal = math.max(2, (state.opponent.maxHp * 0.05).round());
-        enemyHp = math.min(state.opponent.maxHp, enemyHp + enemyHeal);
-        log.add(
-          CombatLogEntry(
-            turn: state.turn,
-            kind: CombatLogKind.enemyGuard,
-            heal: enemyHeal,
-          ),
-        );
-      } else {
-        final phaseAtkBonus = 1.0 + (bossPhase - 1) * 0.14;
-        final triadFuryBonus = hasMech(LegendaryMechanicKind.telegraphedTriad) &&
-                enemyHp <= (state.opponent.maxHp * 0.35).round()
-            ? 1.40
-            : 1.0;
-        final isSurging = hasMech(LegendaryMechanicKind.powerStealOrSurge) &&
-            state.turn % 3 == 0;
-        final surgeMult = isSurging ? 1.35 : 1.0;
-
-        if (rng.nextDouble() < state.hero.dodgeChance) {
-          log.add(
-            CombatLogEntry(turn: state.turn, kind: CombatLogKind.heroDodged),
-          );
-        } else {
-          final intentMult =
-              state.enemyIntent == EnemyIntent.heavyBlow ? 1.50 : 1.0;
-          final weakenMult = enemyWeaken > 0 ? 0.75 : 1.0;
-          final buffMitigation = heroBuff > 0 ? 0.75 : 1.0;
-          final defendMitigation = defending ? 0.50 : 1.0;
-
-          final rawEnemy = state.opponent.attack *
-              intentMult *
-              weakenMult *
-              phaseAtkBonus *
-              triadFuryBonus *
-              surgeMult;
-          final afterDef = math.max(1.0, rawEnemy - state.hero.defense);
-          final dmg = math.max(
-            1,
-            (afterDef * buffMitigation * defendMitigation).round(),
-          );
-          heroHp = math.max(0, heroHp - dmg);
-          log.add(
-            CombatLogEntry(
-              turn: state.turn,
-              kind: isSurging
-                  ? CombatLogKind.legendarySurge
-                  : (state.enemyIntent == EnemyIntent.heavyBlow
-                      ? CombatLogKind.enemyHeavyBlow
-                      : CombatLogKind.enemyStrike),
-              damage: dmg,
-            ),
-          );
-
-          if (hasMech(LegendaryMechanicKind.bleedSanctuary) && heroHp > 0) {
-            heroBleed = math.min(4, heroBleed + (defending ? 0 : 1));
-          }
-          if (hasMech(LegendaryMechanicKind.focusDrainAndBurn) &&
-              heroHp > 0 &&
-              heroFocus > 0) {
-            final drain = defending ? 1 : 4;
-            heroFocus = math.max(0, heroFocus - drain);
-            log.add(
-              CombatLogEntry(
-                turn: state.turn,
-                kind: CombatLogKind.legendaryFocusDrain,
-                damage: drain,
-              ),
-            );
-          }
-        }
-
-        if (isSurging) {
-          exposedTurns = 2; // decrements to 1 at end of this round
-        }
-      }
-
-      // The die Lúdrigo showed this turn.
-      if (story?.houseDie == 5) {
-        final heal = math.max(1, (state.opponent.maxHp * XpRules.houseHeal).round());
-        enemyHp = math.min(state.opponent.maxHp, enemyHp + heal);
-        log.add(CombatLogEntry(
-          turn: state.turn,
-          kind: CombatLogKind.houseHeal,
-          heal: heal,
-        ));
-      } else if (story?.houseDie == 6 && heroHp > 0) {
-        final dmg = math.max(
-          1,
-          (state.opponent.attack * XpRules.houseSecondBlow * (defending ? 0.5 : 1)).round(),
-        );
-        heroHp = math.max(0, heroHp - dmg);
-        log.add(CombatLogEntry(
-          turn: state.turn,
-          kind: CombatLogKind.houseBlow,
-          damage: dmg,
-        ));
-      }
-
-      // Bleed / Sanctuary tick at end of round.
-      if (heroHp > 0 && heroBleed > 0) {
-        final sanctuaryActive = hasMech(LegendaryMechanicKind.bleedSanctuary) &&
-            enemyHp <= (state.opponent.maxHp * 0.50).round();
-        final tickDmg =
-            (heroBleed * 3 + (sanctuaryActive ? 4 : 0)) ~/ (defending ? 2 : 1);
-        if (tickDmg > 0) {
-          heroHp = math.max(0, heroHp - tickDmg);
-          log.add(
-            CombatLogEntry(
-              turn: state.turn,
-              kind: CombatLogKind.legendaryBleedTick,
-              damage: tickDmg,
-            ),
-          );
-        }
-      }
-    }
-
-    // Tick down active buffs/debuffs at end of round.
-    if (heroBuff > 0) heroBuff--;
-    if (enemyWeaken > 0) enemyWeaken--;
-    if (barrierTurns > 0) barrierTurns--;
-    if (exposedTurns > 0) exposedTurns--;
-
-    if (story case final fight?) {
-      if (fight.lock == BossLock.risingWall && fight.isLocked) {
-        plateStacks = fight.fullPlates;
-      }
-      if (fight.houseDie != null) {
-        story = fight.copyWith(houseDie: HouseDice.roll(rng, loaded: fight.isDieLoaded));
-      }
-    }
-
-    final nextTurn = state.turn + 1;
-    final defeated = heroHp <= 0 || nextTurn > XpRules.combatMaxTurns;
-    if (defeated) {
-      log.add(CombatLogEntry(turn: state.turn, kind: CombatLogKind.defeat));
-    }
-
-    // Deterministic/telegraphed enemy intent cycle: strike -> heavyBlow -> strike -> guard.
-    // Ferrhold only leans his weight on whoever faces a whole wall.
-    final isWallBroken = story?.lock == BossLock.risingWall &&
-        plateStacks < (story?.fullPlates ?? 0);
-    final nextIntent = switch (nextTurn % 4) {
-      2 when !isWallBroken => EnemyIntent.heavyBlow,
-      0 => EnemyIntent.guard,
-      _ => EnemyIntent.strike,
-    };
-
-    return CombatEncounter(
-      hero: state.hero,
-      opponent: state.opponent,
-      turn: defeated ? state.turn : nextTurn,
-      heroHp: heroHp,
-      heroFocus: heroFocus,
-      enemyHp: enemyHp,
-      heroSkillCooldown: cooldown,
-      heroBuffTurns: heroBuff,
-      heroDefending: false,
-      enemyWeakenTurns: enemyWeaken,
-      enemyStunned: enemyStunned,
-      enemyIntent: nextIntent,
-      availableInspiration: availableInsp,
-      inspirationUsed: inspirationUsed,
-      status: defeated ? CombatStatus.defeat : CombatStatus.ongoing,
-      log: log,
-      lastRoll: lastRoll,
-      legendaryBoss: boss,
-      weaknessStacks: state.weaknessStacks,
-      legendaryBarrierTurns: barrierTurns,
-      legendaryPlateStacks: plateStacks,
-      legendaryPhase: bossPhase,
-      heroBleedStacks: heroBleed,
-      lastHeroAction: action,
-      repeatedHeroActionCount: repeatedActionCount,
-      legendaryExposedTurns: exposedTurns,
-      story: story,
-    );
-  }
+  }) =>
+      state.status != CombatStatus.ongoing
+          ? state
+          : CombatTurn(state, random ?? math.Random(), forcedD20: forcedD20)
+              .play(action, skill: ClassSkillCatalog.byId(skillId));
 
   /// Leaves a fight against a lock the hero cannot open.
   static CombatEncounter retreat(CombatEncounter e) => e.canRetreat
-      ? CombatEncounter(
-          hero: e.hero,
-          opponent: e.opponent,
-          turn: e.turn,
-          heroHp: e.heroHp,
-          heroFocus: e.heroFocus,
-          enemyHp: e.enemyHp,
-          heroSkillCooldown: e.heroSkillCooldown,
-          heroBuffTurns: e.heroBuffTurns,
-          heroDefending: false,
-          enemyWeakenTurns: e.enemyWeakenTurns,
-          enemyStunned: e.enemyStunned,
-          enemyIntent: e.enemyIntent,
-          availableInspiration: e.availableInspiration,
-          inspirationUsed: e.inspirationUsed,
+      ? e.copyWith(
           status: CombatStatus.retreat,
           log: [...e.log, CombatLogEntry(turn: e.turn, kind: CombatLogKind.retreat)],
-          legendaryBoss: e.legendaryBoss,
-          story: e.story,
         )
       : e;
 
@@ -1991,24 +1310,16 @@ abstract final class CombatEngine {
       dodgeChance: base.dodgeChance,
       reward: base.reward,
     );
-    final whole = startLegendary(hero: hero, boss: boss);
+    final whole = startLegendary(hero: hero, boss: boss, random: random);
     return CombatEncounter(
       hero: hero,
       opponent: opponent,
-      turn: 1,
       heroHp: math.max(1, (hero.maxHp * heroHealth).round()),
       heroFocus: hero.maxFocus,
       enemyHp: opponent.maxHp,
-      heroSkillCooldown: 0,
       heroBuffTurns: edgeTurns,
-      heroDefending: false,
-      enemyWeakenTurns: 0,
-      enemyStunned: false,
-      enemyIntent: EnemyIntent.strike,
+      nextMove: whole.nextMove,
       availableInspiration: math.max(0, availableInspiration),
-      inspirationUsed: false,
-      status: CombatStatus.ongoing,
-      log: const [],
       legendaryBoss: boss,
       legendaryBarrierTurns: whole.legendaryBarrierTurns,
       legendaryPlateStacks: whole.legendaryPlateStacks,
@@ -2061,24 +1372,13 @@ abstract final class CombatEngine {
       tournament: run.tournament,
       rounds: run.rounds,
       roundIndex: nextIndex,
-      encounter: CombatEncounter(
+      encounter: start(
         hero: prev.hero,
         opponent: nextOpponent,
-        turn: 1,
         heroHp: restoredHp,
         heroFocus: restoredFocus,
-        enemyHp: nextOpponent.maxHp,
-        heroSkillCooldown: 0,
-        heroBuffTurns: 0,
-        heroDefending: false,
-        enemyWeakenTurns: 0,
-        enemyStunned: false,
-        enemyIntent: EnemyIntent.strike,
         availableInspiration: prev.availableInspiration,
-        inspirationUsed: prev.inspirationUsed,
-        status: CombatStatus.ongoing,
-        log: const [],
-      ),
+      ).copyWith(inspirationUsed: prev.inspirationUsed),
     );
   }
 
@@ -2218,23 +1518,13 @@ abstract final class CombatEngine {
       blessingsEarned: run.blessingsEarned,
       availableInspiration: run.availableInspiration,
       roomResolved: true,
-      bossEncounter: CombatEncounter(
+      bossEncounter: start(
         hero: run.hero,
         opponent: boss,
-        turn: 1,
         heroHp: run.heroHp,
         heroFocus: run.heroFocus,
-        enemyHp: boss.maxHp,
-        heroSkillCooldown: 0,
-        heroBuffTurns: run.blessingsEarned,
-        heroDefending: false,
-        enemyWeakenTurns: 0,
-        enemyStunned: false,
-        enemyIntent: EnemyIntent.strike,
+        buffTurns: run.blessingsEarned,
         availableInspiration: run.availableInspiration,
-        inspirationUsed: false,
-        status: CombatStatus.ongoing,
-        log: const [],
       ),
     );
   }

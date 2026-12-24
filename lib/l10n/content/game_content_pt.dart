@@ -1,5 +1,7 @@
 import 'campaign_pt.dart';
+import 'foe_content_pt.dart';
 import 'place_content_pt.dart';
+import 'technique_content_pt.dart';
 
 /// Game content texts — Portuguese (pt-BR).
 ///
@@ -884,4 +886,6 @@ const Map<String, String> gameContentPt = {
   'furnaceChoice.muteVigil.text': 'A Vigília promete cuidar dela.',
   ...campaignPt,
   ...placesPt,
+  ...foesPt,
+  ...techniquesPt,
 };

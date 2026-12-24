@@ -18,6 +18,7 @@ class PixelButton extends StatelessWidget {
     this.icon,
     this.expand = true,
     this.loading = false,
+    this.caption,
   });
 
   final String label;
@@ -29,6 +30,9 @@ class PixelButton extends StatelessWidget {
   final Widget? icon;
   final bool expand;
   final bool loading;
+
+  /// Small print under the label: what it costs or what it does.
+  final String? caption;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +49,24 @@ class PixelButton extends StatelessWidget {
       textAlign: TextAlign.center,
       style: display.style(22, color: enabled ? fg : AppTheme.darkAsh),
     );
+
+    final words = caption == null
+        ? text
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              text,
+              Text(
+                caption!,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: enabled ? fg.withValues(alpha: 0.8) : AppTheme.darkAsh,
+                  fontSize: 12,
+                  height: 1.2,
+                ),
+              ),
+            ],
+          );
 
     final child = Container(
       constraints: const BoxConstraints(minHeight: 48),
@@ -70,8 +92,8 @@ class PixelButton extends StatelessWidget {
             ],
             Flexible(
               child: singleLine
-                  ? FittedBox(fit: BoxFit.scaleDown, child: text)
-                  : text,
+                  ? FittedBox(fit: BoxFit.scaleDown, child: words)
+                  : words,
             ),
           ],
         ],

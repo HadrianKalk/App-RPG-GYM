@@ -120,8 +120,8 @@ void main() {
     expect(find.byKey(const Key('stage_opponent_avatar')), findsOneWidget);
 
     // 5. Execute basic strikes: opens interactive D20 dialog, tap die to roll (Nat 20), and verify battle banner
-    for (var turn = 0; turn < 5; turn++) {
-      final basicBtn = find.byKey(const Key('combat_action_basic'));
+    for (var turn = 0; turn < 12; turn++) {
+      final basicBtn = find.byKey(const Key('combat_action_basic'), skipOffstage: false);
       if (basicBtn.evaluate().isEmpty) break;
       await tester.ensureVisible(basicBtn);
       await settle(tester);
@@ -139,14 +139,14 @@ void main() {
       await tester.tap(find.byKey(const Key('d20_dialog_continue_hint')));
       await settle(tester);
 
-      expect(find.byKey(const Key('d20_roller_banner')), findsOneWidget);
-      expect(find.byKey(const Key('d20_natural_value')), findsOneWidget);
+      expect(find.byKey(const Key('d20_roller_banner'), skipOffstage: false), findsOneWidget);
+      expect(find.byKey(const Key('d20_natural_value'), skipOffstage: false), findsOneWidget);
     }
 
-    expect(find.text('Vitória na Arena!'), findsWidgets);
+    expect(find.text('Vitória na Arena!', skipOffstage: false), findsWidgets);
 
     // 6. Equip unlocked title and cosmetic right from victory card
-    final equipBtn = find.byKey(const Key('combat_equip_reward_btn'));
+    final equipBtn = find.byKey(const Key('combat_equip_reward_btn'), skipOffstage: false);
     await tester.ensureVisible(equipBtn);
     await settle(tester);
     await tester.tap(equipBtn);

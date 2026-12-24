@@ -732,34 +732,9 @@
   },
   "combatHpLabel": "PV",
   "combatFocusLabel": "FOCO",
-  "combatIntentStrike": "Intenção: Ataque Direto",
-  "combatIntentHeavy": "Intenção: Golpe Pesado (defenda ou atordoe!)",
-  "combatIntentGuard": "Intenção: Postura Defensiva",
-  "combatActionBasic": "Golpe Básico (+3 Foco)",
-  "combatActionSkill": "{name} ({cost} Foco)",
-  "@combatActionSkill": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "cost": {
-        "type": "int"
-      }
-    }
-  },
-  "combatActionSkillCooldown": "{name} ({turns}t)",
-  "@combatActionSkillCooldown": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "turns": {
-        "type": "int"
-      }
-    }
-  },
-  "combatActionDefend": "Defender (-50% dano, +Foco/+PV)",
-  "combatActionInspiration": "Inspiração Heroica (Crítico · {count})",
+  "combatActionBasic": "Golpe",
+  "combatActionDefend": "Defender",
+  "combatActionInspiration": "Inspiração ({count})",
   "@combatActionInspiration": {
     "placeholders": {
       "count": {
@@ -768,12 +743,9 @@
     }
   },
   "combatLogTitle": "Registro de Batalha",
-  "combatLogHeroBasic": "T{turn}: Seu golpe causou {dmg} de dano{crit}.",
+  "combatLogHeroBasic": "Seu golpe causou {dmg} de dano{crit}.",
   "@combatLogHeroBasic": {
     "placeholders": {
-      "turn": {
-        "type": "int"
-      },
       "dmg": {
         "type": "int"
       },
@@ -782,12 +754,9 @@
       }
     }
   },
-  "combatLogHeroSkill": "T{turn}: {skill} causou {dmg} de dano{crit}!",
+  "combatLogHeroSkill": "{skill} causou {dmg} de dano{crit}!",
   "@combatLogHeroSkill": {
     "placeholders": {
-      "turn": {
-        "type": "int"
-      },
       "skill": {
         "type": "String"
       },
@@ -799,12 +768,9 @@
       }
     }
   },
-  "combatLogHeroSkillHeal": "T{turn}: {skill} causou {dmg} de dano e curou {heal} PV!",
+  "combatLogHeroSkillHeal": "{skill} causou {dmg} de dano e curou {heal} PV!",
   "@combatLogHeroSkillHeal": {
     "placeholders": {
-      "turn": {
-        "type": "int"
-      },
       "skill": {
         "type": "String"
       },
@@ -816,85 +782,33 @@
       }
     }
   },
-  "combatLogHeroDefend": "T{turn}: Postura defensiva (+{heal} PV, +Foco).",
+  "combatLogHeroDefend": "Postura defensiva (+{heal} PV, +Foco).",
   "@combatLogHeroDefend": {
     "placeholders": {
-      "turn": {
-        "type": "int"
-      },
       "heal": {
         "type": "int"
       }
     }
   },
-  "combatLogHeroInspiration": "T{turn}: Inspiração Heroica! Crítico devastador de {dmg} de dano!",
+  "combatLogHeroInspiration": "Inspiração Heroica! Crítico devastador de {dmg} de dano!",
   "@combatLogHeroInspiration": {
     "placeholders": {
-      "turn": {
-        "type": "int"
-      },
       "dmg": {
         "type": "int"
       }
     }
   },
-  "combatLogEnemyStrike": "T{turn}: O oponente atacou causando {dmg} de dano.",
-  "@combatLogEnemyStrike": {
-    "placeholders": {
-      "turn": {
-        "type": "int"
-      },
-      "dmg": {
-        "type": "int"
-      }
-    }
-  },
-  "combatLogEnemyHeavy": "T{turn}: Golpe Pesado do oponente causou {dmg} de dano!",
-  "@combatLogEnemyHeavy": {
-    "placeholders": {
-      "turn": {
-        "type": "int"
-      },
-      "dmg": {
-        "type": "int"
-      }
-    }
-  },
-  "combatLogEnemyGuard": "T{turn}: O oponente ergueu guarda e recuperou {heal} PV.",
+  "combatLogEnemyGuard": "O oponente ergueu guarda e recuperou {heal} PV.",
   "@combatLogEnemyGuard": {
     "placeholders": {
-      "turn": {
-        "type": "int"
-      },
       "heal": {
         "type": "int"
       }
     }
   },
-  "combatLogEnemyStunned": "T{turn}: O oponente está atordoado e perdeu o turno!",
-  "@combatLogEnemyStunned": {
-    "placeholders": {
-      "turn": {
-        "type": "int"
-      }
-    }
-  },
-  "combatLogEnemyDodged": "T{turn}: O oponente esquivou do seu ataque!",
-  "@combatLogEnemyDodged": {
-    "placeholders": {
-      "turn": {
-        "type": "int"
-      }
-    }
-  },
-  "combatLogHeroDodged": "T{turn}: Você esquivou do ataque inimigo!",
-  "@combatLogHeroDodged": {
-    "placeholders": {
-      "turn": {
-        "type": "int"
-      }
-    }
-  },
+  "combatLogEnemyStunned": "O oponente está atordoado e perdeu o turno!",
+  "combatLogEnemyDodged": "O oponente esquivou do seu ataque!",
+  "combatLogHeroDodged": "Você esquivou do ataque inimigo!",
   "combatVictoryTitle": "Vitória na Arena!",
   "combatDefeatTitle": "Derrota na Arena",
   "combatDefeatBody": "O oponente prevaleceu desta vez. Fortaleça seus atributos com treinos e hábitos reais e volte mais forte!",
@@ -1074,12 +988,9 @@
       }
     }
   },
-  "combatLogHeroFumble": "T{turn}: FALHA ABSURDA (1 no d20)! Você abriu a guarda e sofreu {dmg} de dano!",
+  "combatLogHeroFumble": "FALHA ABSURDA (1 no d20)! Você abriu a guarda e sofreu {dmg} de dano!",
   "@combatLogHeroFumble": {
     "placeholders": {
-      "turn": {
-        "type": "int"
-      },
       "dmg": {
         "type": "int"
       }
@@ -1238,47 +1149,46 @@
   "settingsBackupConfirmButton": "Restaurar e Substituir Dados",
   "settingsBackupRestoreSuccess": "Backup restaurado com sucesso!",
   "settingsBackupInvalidError": "JSON de backup inválido ou incompatível.",
-  "combatLogLegendaryCounter": "T{turn}: Contra-golpe relâmpago! Você sofreu {dmg} de dano.",
+  "combatLogLegendaryCounter": "Contra-golpe relâmpago! Você sofreu {dmg} de dano.",
   "@combatLogLegendaryCounter": {
     "placeholders": {
-      "turn": { "type": "int" },
-      "dmg": { "type": "int" }
+      "dmg": {
+        "type": "int"
+      }
     }
   },
-  "combatLogLegendaryBleedTick": "T{turn}: Cortes amaldiçoados sangram ({dmg} de dano).",
+  "combatLogLegendaryBleedTick": "Cortes amaldiçoados sangram ({dmg} de dano).",
   "@combatLogLegendaryBleedTick": {
     "placeholders": {
-      "turn": { "type": "int" },
-      "dmg": { "type": "int" }
+      "dmg": {
+        "type": "int"
+      }
     }
   },
-  "combatLogLegendaryPhaseShift": "T{turn}: Despertar Lendário! O chefe muda de forma e recupera +{heal} PV.",
+  "combatLogLegendaryPhaseShift": "Despertar Lendário! O chefe muda de forma e recupera +{heal} PV.",
   "@combatLogLegendaryPhaseShift": {
     "placeholders": {
-      "turn": { "type": "int" },
-      "heal": { "type": "int" }
+      "heal": {
+        "type": "int"
+      }
     }
   },
-  "combatLogLegendaryPlateBroken": "T{turn}: Placa de armadura rachada!",
-  "@combatLogLegendaryPlateBroken": {
-    "placeholders": { "turn": { "type": "int" } }
-  },
-  "combatLogLegendaryBarrierPierced": "T{turn}: O véu protetor foi rompido!",
-  "@combatLogLegendaryBarrierPierced": {
-    "placeholders": { "turn": { "type": "int" } }
-  },
-  "combatLogLegendaryFocusDrain": "T{turn}: Pressão sombria drenou {dmg} de Foco!",
+  "combatLogLegendaryPlateBroken": "Placa de armadura rachada!",
+  "combatLogLegendaryBarrierPierced": "O véu protetor foi rompido!",
+  "combatLogLegendaryFocusDrain": "Pressão sombria drenou {dmg} de Foco!",
   "@combatLogLegendaryFocusDrain": {
     "placeholders": {
-      "turn": { "type": "int" },
-      "dmg": { "type": "int" }
+      "dmg": {
+        "type": "int"
+      }
     }
   },
-  "combatLogLegendarySurge": "T{turn}: Surto Lendário! O chefe desencadeou {dmg} de dano massivo!",
+  "combatLogLegendarySurge": "Surto Lendário! O chefe desencadeou {dmg} de dano massivo!",
   "@combatLogLegendarySurge": {
     "placeholders": {
-      "turn": { "type": "int" },
-      "dmg": { "type": "int" }
+      "dmg": {
+        "type": "int"
+      }
     }
   },
   "combatModeLegendaryTitle": "Chefes Semanais Lendários (18)",
@@ -1288,7 +1198,9 @@
   "storyWeaknessSealsLabel": "Selos de Enfraquecimento: {seals}/7",
   "@storyWeaknessSealsLabel": {
     "placeholders": {
-      "seals": { "type": "int" }
+      "seals": {
+        "type": "int"
+      }
     }
   },
   "storyChronicleEmpty": "Nenhuma cena registrada ainda. Escolha um caminho ou escreva sua ação!",
@@ -1297,7 +1209,9 @@
   "storyRerollInspiration": "Gastar 1 Inspiração para Re-rolar d20 ({count} disp.)",
   "@storyRerollInspiration": {
     "placeholders": {
-      "count": { "type": "int" }
+      "count": {
+        "type": "int"
+      }
     }
   },
   "legendaryThisWeekBadge": "CHEFE DESTA SEMANA",
@@ -1312,7 +1226,9 @@
   "workoutActiveExistsBody": "Você já tem \"{title}\" aberto. Deseja retomá-lo ou descartá-lo para iniciar um novo?",
   "@workoutActiveExistsBody": {
     "placeholders": {
-      "title": { "type": "String" }
+      "title": {
+        "type": "String"
+      }
     }
   },
   "workoutDiscardAndStart": "Descartar e Iniciar Novo",
@@ -1331,7 +1247,9 @@
   "settingsAiTestFailed": "Falha ao conectar: {reason}",
   "@settingsAiTestFailed": {
     "placeholders": {
-      "reason": { "type": "String" }
+      "reason": {
+        "type": "String"
+      }
     }
   },
   "storyModeAiBadge": "MESTRE IA",
@@ -1339,7 +1257,9 @@
   "storyAiFallbackHint": "IA indisponível ({reason}). Usando Narrador Offline.",
   "@storyAiFallbackHint": {
     "placeholders": {
-      "reason": { "type": "String" }
+      "reason": {
+        "type": "String"
+      }
     }
   },
   "storyAiRetryButton": "Tentar IA",
@@ -1629,7 +1549,6 @@
   "tableDieChosen": "Dado {index}: {value}, escolhido",
   "@tableDieChosen": {"placeholders": {"index": {"type": "int"}, "value": {"type": "int"}}},
   "tableLeave": "Levantar e voltar depois",
-  "combatIntentUnknown": "Você não sabe ler o próximo golpe dele.",
   "combatLockNoticed": "Seus golpes quase não o ferem. Só um 20 natural atravessa.",
   "combatRetreat": "Recuar",
   "combatRetreatHint": "Recuar custa metade do Preparo e não deixa Ferida.",
@@ -1647,26 +1566,24 @@
   "combatHouseDieMid": "Nada acontece nesta rodada.",
   "combatHouseDieFive": "Ele vai recuperar vida no fim da rodada.",
   "combatHouseDieSix": "Ele vai bater duas vezes. Defender ajuda.",
-  "combatLogAllyStrike": "T{turn}: {name} acerta ({damage} de dano)",
-  "@combatLogAllyStrike": {"placeholders": {"turn": {"type": "int"}, "name": {"type": "String"}, "damage": {"type": "int"}}},
-  "combatLogAllyMissed": "T{turn}: {name} erra o golpe",
-  "@combatLogAllyMissed": {"placeholders": {"turn": {"type": "int"}, "name": {"type": "String"}}},
-  "combatLogAllyBlocks": "T{turn}: {name} segura o golpe pesado no seu lugar",
-  "@combatLogAllyBlocks": {"placeholders": {"turn": {"type": "int"}, "name": {"type": "String"}}},
-  "combatLogAllySteals": "T{turn}: {name} aparece onde ele não olhava, e ele perde a vez",
-  "@combatLogAllySteals": {"placeholders": {"turn": {"type": "int"}, "name": {"type": "String"}}},
-  "combatLogAllyHurt": "T{turn}: {name} é ferida",
-  "@combatLogAllyHurt": {"placeholders": {"turn": {"type": "int"}, "name": {"type": "String"}}},
-  "combatLogAllyFell": "T{turn}: {name} cai e sai da luta",
-  "@combatLogAllyFell": {"placeholders": {"turn": {"type": "int"}, "name": {"type": "String"}}},
-  "combatLogLockHeld": "T{turn}: A defesa dele segura quase todo o golpe",
-  "@combatLogLockHeld": {"placeholders": {"turn": {"type": "int"}}},
-  "combatLogHouseLuck": "T{turn}: O dado da casa ajudou você",
-  "@combatLogHouseLuck": {"placeholders": {"turn": {"type": "int"}}},
-  "combatLogHouseHeal": "T{turn}: O dado dá 5, e ele recupera {heal} de vida",
-  "@combatLogHouseHeal": {"placeholders": {"turn": {"type": "int"}, "heal": {"type": "int"}}},
-  "combatLogHouseBlow": "T{turn}: O dado dá 6, e ele bate de novo ({damage} de dano)",
-  "@combatLogHouseBlow": {"placeholders": {"turn": {"type": "int"}, "damage": {"type": "int"}}},
+  "combatLogAllyStrike": "{name} acerta ({damage} de dano)",
+  "@combatLogAllyStrike": {"placeholders": {"name": {"type": "String"}, "damage": {"type": "int"}}},
+  "combatLogAllyMissed": "{name} erra o golpe",
+  "@combatLogAllyMissed": {"placeholders": {"name": {"type": "String"}}},
+  "combatLogAllyBlocks": "{name} segura o golpe pesado no seu lugar",
+  "@combatLogAllyBlocks": {"placeholders": {"name": {"type": "String"}}},
+  "combatLogAllySteals": "{name} aparece onde ele não olhava, e ele perde a vez",
+  "@combatLogAllySteals": {"placeholders": {"name": {"type": "String"}}},
+  "combatLogAllyHurt": "{name} é ferida",
+  "@combatLogAllyHurt": {"placeholders": {"name": {"type": "String"}}},
+  "combatLogAllyFell": "{name} cai e sai da luta",
+  "@combatLogAllyFell": {"placeholders": {"name": {"type": "String"}}},
+  "combatLogLockHeld": "A defesa dele segura quase todo o golpe",
+  "combatLogHouseLuck": "O dado da casa ajudou você",
+  "combatLogHouseHeal": "O dado dá 5, e ele recupera {heal} de vida",
+  "@combatLogHouseHeal": {"placeholders": {"heal": {"type": "int"}}},
+  "combatLogHouseBlow": "O dado dá 6, e ele bate de novo ({damage} de dano)",
+  "@combatLogHouseBlow": {"placeholders": {"damage": {"type": "int"}}},
   "combatLogRetreat": "Você recua",
   "combatBeastWonBody": "A fera caiu. O que ela carregava agora é seu.",
   "changeBossSettled": "{name}: {destiny}",
@@ -1693,5 +1610,143 @@
   "changeBookKept": "O livro dos contratos está com você",
   "storyMustDecide": "A história espera a sua decisão.",
   "storyStageLabel": "Cenário: {place}",
-  "@storyStageLabel": {"placeholders": {"place": {"type": "String"}}}
+  "@storyStageLabel": {"placeholders": {"place": {"type": "String"}}},
+  "combatPoiseLabel": "POSTURA",
+  "combatSectionAttack": "Atacar",
+  "combatSectionTechniques": "Técnicas",
+  "combatSectionReact": "Reagir",
+  "combatActionHeavy": "Golpe Pesado",
+  "combatActionDodge": "Esquivar",
+  "combatActionParry": "Aparar",
+  "combatActionFinisher": "Golpe Final",
+  "combatCaptionGain": "+{focus} Foco",
+  "@combatCaptionGain": {"placeholders": {"focus": {"type": "int"}}},
+  "combatCaptionCost": "{focus} de Foco",
+  "@combatCaptionCost": {"placeholders": {"focus": {"type": "int"}}},
+  "combatCaptionHeavy": "{focus} de Foco · abre guarda",
+  "@combatCaptionHeavy": {"placeholders": {"focus": {"type": "int"}}},
+  "combatCaptionCooldown": "Volta em {turns}t",
+  "@combatCaptionCooldown": {"placeholders": {"turns": {"type": "int"}}},
+  "combatCaptionLevel": "Nível {level}",
+  "@combatCaptionLevel": {"placeholders": {"level": {"type": "int"}}},
+  "combatCaptionInspiration": "Crítico garantido",
+  "combatCaptionFinisher": "Não erra e ignora armadura",
+  "combatTellHidden": "Você ainda não sabe ler este inimigo. Cada golpe que ele mostrar, você aprende.",
+  "combatTellNew": "Golpe novo",
+  "combatTellFeint": "Pode ser finta",
+  "combatStaggeredHint": "Ele perdeu o equilíbrio! Este turno é todo seu.",
+  "combatStunnedHint": "Ele está atordoado e vai perder a vez.",
+  "combatOpeningHint": "Abertura: seu próximo ataque dói mais.",
+  "combatKindQuick": "Golpe rápido",
+  "combatKindHeavy": "Golpe brutal",
+  "combatKindSweep": "Varredura",
+  "combatKindGrab": "Agarrão",
+  "combatKindCharge": "Preparação",
+  "combatKindGuard": "Guarda fechada",
+  "combatKindCounter": "Contragolpe",
+  "combatConditionBleed": "Sangramento",
+  "combatConditionBurn": "Queimadura",
+  "combatConditionFear": "Medo",
+  "combatConditionSunder": "Armadura rachada",
+  "combatConditionSlow": "Lentidão",
+  "combatConditionTurns": "{name} · {turns}",
+  "@combatConditionTurns": {"placeholders": {"name": {"type": "String"}, "turns": {"type": "int"}}},
+  "combatStatusStrong": "Fortalecido · {turns}",
+  "@combatStatusStrong": {"placeholders": {"turns": {"type": "int"}}},
+  "combatStatusWeak": "Enfraquecido · {turns}",
+  "@combatStatusWeak": {"placeholders": {"turns": {"type": "int"}}},
+  "combatStatusYou": "Você",
+  "combatStatusFoe": "Inimigo",
+  "combatStatusStunned": "Atordoado",
+  "combatHelpTitle": "Como lutar",
+  "combatHelpIntro": "O inimigo sempre avisa o que vai fazer. Leia o aviso, descubra que tipo de golpe é e responda.",
+  "combatHelpKindsTitle": "O que ele faz, o que você faz",
+  "combatHelpAnswers": "Responda com: {actions}",
+  "@combatHelpAnswers": {"placeholders": {"actions": {"type": "String"}}},
+  "combatHelpQuick": "Movimento curto, sem aviso longo.",
+  "combatHelpHeavy": "A arma sobe devagar, com o corpo todo atrás. Aparar não segura.",
+  "combatHelpSweep": "O corpo gira e o golpe toma o chão inteiro. Não há para onde esquivar.",
+  "combatHelpGrab": "Mãos abertas, vem para cima de você. Passa pela defesa.",
+  "combatHelpCharge": "Junta força para um golpe enorme no turno seguinte. Interrompa.",
+  "combatHelpGuard": "Se fecha e recupera vida. Golpes comuns quase não entram.",
+  "combatHelpCounter": "Parado, esperando você atacar. Magia passa.",
+  "combatHelpMoreTitle": "Para vencer",
+  "combatHelpPoise": "A barra de Postura enche com golpes fortes e boas respostas. Cheia, ele cai: use o Golpe Final.",
+  "combatHelpOpening": "Acertar a resposta em cheio cria uma Abertura: o próximo ataque dói mais.",
+  "combatHelpHabits": "Ele também aprende. Se você repetir sempre a mesma coisa, ele vai punir.",
+  "combatHelpFeints": "Alguns golpes começam iguais a outros. Depois de cair numa finta, você passa a desconfiar.",
+  "combatHelpTension": "Lutas longas cansam os dois: do turno {turn} em diante, todo golpe dói mais.",
+  "@combatHelpTension": {"placeholders": {"turn": {"type": "int"}}},
+  "combatTechniqueLocked": "Você aprende esta técnica no nível {level}.",
+  "@combatTechniqueLocked": {"placeholders": {"level": {"type": "int"}}},
+  "combatLastTurnTitle": "O que aconteceu",
+  "combatLogTurn": "Turno {turn}",
+  "@combatLogTurn": {"placeholders": {"turn": {"type": "int"}}},
+  "combatLogHeroHeavy": "Golpe Pesado: {dmg} de dano{crit}!",
+  "@combatLogHeroHeavy": {"placeholders": {"dmg": {"type": "int"}, "crit": {"type": "String"}}},
+  "combatLogHeroFinisher": "Golpe Final! {dmg} de dano!",
+  "@combatLogHeroFinisher": {"placeholders": {"dmg": {"type": "int"}}},
+  "combatLogHeroTechnique": "Você usa {skill}.",
+  "@combatLogHeroTechnique": {"placeholders": {"skill": {"type": "String"}}},
+  "combatLogHeroTechniqueHeal": "Você usa {skill} e recupera {heal} de vida.",
+  "@combatLogHeroTechniqueHeal": {"placeholders": {"skill": {"type": "String"}, "heal": {"type": "int"}}},
+  "combatLogHeroParry": "Aparou na hora certa: {move}.",
+  "@combatLogHeroParry": {"placeholders": {"move": {"type": "String"}}},
+  "combatLogHeroParryLate": "Tarde demais para aparar: {move}.",
+  "@combatLogHeroParryLate": {"placeholders": {"move": {"type": "String"}}},
+  "combatLogHeroParryWrong": "Isto não se apara: {move}.",
+  "@combatLogHeroParryWrong": {"placeholders": {"move": {"type": "String"}}},
+  "combatLogHeroEvade": "Você saiu da frente: {move}.",
+  "@combatLogHeroEvade": {"placeholders": {"move": {"type": "String"}}},
+  "combatLogHeroEvadeLate": "Tarde demais para esquivar: {move}.",
+  "@combatLogHeroEvadeLate": {"placeholders": {"move": {"type": "String"}}},
+  "combatLogHeroEvadeWrong": "Disto não se esquiva: {move}.",
+  "@combatLogHeroEvadeWrong": {"placeholders": {"move": {"type": "String"}}},
+  "combatLogHeroWaited": "O golpe que você esperava não veio (+Foco).",
+  "combatLogHeroCondition": "Efeito em você: {condition}.",
+  "@combatLogHeroCondition": {"placeholders": {"condition": {"type": "String"}}},
+  "combatLogEnemyCondition": "Efeito no inimigo: {condition}.",
+  "@combatLogEnemyCondition": {"placeholders": {"condition": {"type": "String"}}},
+  "combatLogHeroTick": "{condition}: você perde {dmg} de vida.",
+  "@combatLogHeroTick": {"placeholders": {"condition": {"type": "String"}, "dmg": {"type": "int"}}},
+  "combatLogEnemyTick": "{condition}: o inimigo perde {dmg} de vida.",
+  "@combatLogEnemyTick": {"placeholders": {"condition": {"type": "String"}, "dmg": {"type": "int"}}},
+  "combatLogEnemyMove": "{move}: {dmg} de dano em você.",
+  "@combatLogEnemyMove": {"placeholders": {"move": {"type": "String"}, "dmg": {"type": "int"}}},
+  "combatLogEnemyMoveHeavy": "{move} em cheio! {dmg} de dano em você.",
+  "@combatLogEnemyMoveHeavy": {"placeholders": {"move": {"type": "String"}, "dmg": {"type": "int"}}},
+  "combatLogEnemyCharge": "{move}: o inimigo junta força. O próximo golpe vai ser enorme!",
+  "@combatLogEnemyCharge": {"placeholders": {"move": {"type": "String"}}},
+  "combatLogEnemyCounter": "{move}: ele esperava o seu ataque. {dmg} de dano em você!",
+  "@combatLogEnemyCounter": {"placeholders": {"move": {"type": "String"}, "dmg": {"type": "int"}}},
+  "combatLogEnemyWaited": "{move}: ele esperou um ataque que não veio.",
+  "@combatLogEnemyWaited": {"placeholders": {"move": {"type": "String"}}},
+  "combatLogEnemyFeeds": "O inimigo recupera {heal} de vida com o golpe.",
+  "@combatLogEnemyFeeds": {"placeholders": {"heal": {"type": "int"}}},
+  "combatLogEnemyInterrupted": "Você interrompeu o golpe dele: {move}!",
+  "@combatLogEnemyInterrupted": {"placeholders": {"move": {"type": "String"}}},
+  "combatLogGuardBroken": "Guarda quebrada!",
+  "combatLogEnemyStaggered": "O inimigo perdeu o equilíbrio! É a hora do Golpe Final.",
+  "combatPopupParry": "APAROU!",
+  "combatPopupDodge": "ESQUIVOU!",
+  "combatPopupMiss": "ERROU!",
+  "combatPopupFumble": "FALHA! -{dmg}",
+  "@combatPopupFumble": {"placeholders": {"dmg": {"type": "int"}}},
+  "combatPopupCrit": "CRÍTICO! -{dmg}",
+  "@combatPopupCrit": {"placeholders": {"dmg": {"type": "int"}}},
+  "combatPopupHeal": "+{heal} PV",
+  "@combatPopupHeal": {"placeholders": {"heal": {"type": "int"}}},
+  "combatPopupStunned": "ATORDOADO!",
+  "combatPopupStaggered": "CAIU!",
+  "combatPopupInterrupted": "INTERROMPEU!",
+  "combatPopupGuardBroken": "GUARDA ABERTA!",
+  "combatPopupCharge": "PREPARANDO...",
+  "combatPopupBlocked": "BLOQUEOU",
+  "combatPhaseChip": "FASE {phase}",
+  "@combatPhaseChip": {"placeholders": {"phase": {"type": "int"}}},
+  "combatPlatesChip": "ARMADURA {count}",
+  "@combatPlatesChip": {"placeholders": {"count": {"type": "int"}}},
+  "combatBarrierChip": "VÉU {turns}",
+  "@combatBarrierChip": {"placeholders": {"turns": {"type": "int"}}},
+  "d20DialogTapToReact": "Toque para reagir!"
 }

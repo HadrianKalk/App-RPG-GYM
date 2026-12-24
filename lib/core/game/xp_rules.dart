@@ -93,6 +93,74 @@ abstract final class XpRules {
   /// Fraction of max HP lost by the hero on a Natural 1 (Critical Fumble).
   static const double combatFumbleSelfDamageFraction = 0.06;
 
+  // --- Blows and answers (see enemy_moves.dart and combat_turn.dart) ---
+  // Damage is a share of the attack power of the hero, or of the enemy.
+  static const double heroBlowScale = 0.62;
+  static const double enemyBlowScale = 1.15;
+
+  /// Levels where each class learns its three techniques.
+  static const List<int> skillLevels = [1, 3, 6];
+
+  static const int strikeFocus = 3;
+  static const int strikePoise = 9;
+
+  /// The heavy strike: stronger, harder to land, and it leaves the hero open.
+  static const double heavyStrikeDamage = 1.5;
+  static const int heavyStrikeFocus = 4;
+  static const int heavyStrikePoise = 24;
+  static const int heavyStrikePenalty = 2;
+  static const double heavyStrikeExposure = 1.15;
+  static const double heavyStrikeRisk = 1.4;
+
+  /// Damage of the hero against a closed guard, a broken one and a counter.
+  static const double guardStrikeDamage = 0.4;
+  static const double guardSkillDamage = 0.65;
+  static const double guardBrokenDamage = 1.15;
+  static const double counteredDamage = 0.6;
+
+  /// Parry and dodge: number to reach, plus a quarter of the level of the
+  /// enemy, and what each result does to the damage taken.
+  static const int reactionDifficulty = 8;
+  static const double wrongAnswerDamage = 1.25;
+  static const double lateAnswerDamage = 0.6;
+  static const int reactionFocus = 5;
+  static const int waitFocus = 3;
+  static const double passiveDodge = 0.6;
+
+  /// From this turn on both sides are tired, and every blow hurts more. Keeps
+  /// a fight of two walls from lasting forever.
+  static const int tensionTurn = 9;
+  static const double tensionPerTurn = 0.08;
+
+  static const double guardDamage = 0.5;
+  static const double perfectGuardDamage = 0.15;
+  static const int guardFocus = 8;
+
+  /// Footing of the enemy.
+  static const int parryPoise = 34;
+  static const int dodgePoise = 16;
+  static const int guardPoise = 14;
+  static const int interruptPoise = 24;
+  static const int guardPoiseRecovery = 20;
+  static const int poiseRecovery = 8;
+  static const double poiseGrowth = 0.3;
+
+  /// Rewards of a perfect answer and of an enemy on the floor.
+  static const double openingDamage = 1.5;
+  static const double staggeredDamage = 1.25;
+  static const double finisherDamage = 1.35;
+
+  /// Lasting effects.
+  static const int fearPenalty = 3;
+  static const int slowPenalty = 5;
+  static const double heroBurn = 0.04;
+  static const double enemyTick = 0.14;
+  static const int bossDrain = 3;
+
+  /// Actions of the hero the enemy remembers, and blows that look heavy.
+  static const int enemyMemory = 3;
+  static const double heavyLookingPower = 1.6;
+
   /// Dungeon room attribute check rewards and trap penalties.
   static const double dungeonCheckBlessingHpRecovery = 0.15;
   static const double dungeonCheckBlessingFocusRecovery = 0.25;

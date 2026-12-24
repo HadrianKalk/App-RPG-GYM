@@ -27,9 +27,19 @@ GameSfx? fightAnswer({required CombatEncounter before, required CombatEncounter 
     for (final entry in after.log.where((l) => l.turn == before.turn)) entry.kind,
   };
   const sounds = [
-    (GameSfx.enemyHeavyHit, {CombatLogKind.enemyHeavyBlow, CombatLogKind.houseBlow, CombatLogKind.legendarySurge}),
-    (GameSfx.omen, {CombatLogKind.legendaryPhaseShift, CombatLogKind.allyFell}),
-    (GameSfx.blocked, {CombatLogKind.lockHeld, CombatLogKind.legendaryPlateBroken}),
+    (GameSfx.finisher, {CombatLogKind.heroFinisher}),
+    (GameSfx.stagger, {CombatLogKind.enemyStaggered}),
+    (GameSfx.enemyHeavyHit, {CombatLogKind.enemyHeavyBlow, CombatLogKind.houseBlow, CombatLogKind.legendarySurge, CombatLogKind.enemyCounter}),
+    (GameSfx.omen, {CombatLogKind.legendaryPhaseShift, CombatLogKind.enemyPhase, CombatLogKind.allyFell}),
+    (GameSfx.parry, {CombatLogKind.heroParry}),
+    (GameSfx.blocked, {
+      CombatLogKind.guardBroken,
+      CombatLogKind.enemyInterrupted,
+      CombatLogKind.lockHeld,
+      CombatLogKind.legendaryPlateBroken,
+    }),
+    (GameSfx.dodge, {CombatLogKind.heroEvade, CombatLogKind.heroDodged}),
+    (GameSfx.charge, {CombatLogKind.enemyCharge}),
     (GameSfx.enemyHit, {CombatLogKind.enemyStrike, CombatLogKind.legendaryCounter, CombatLogKind.legendaryBleedTick}),
     (GameSfx.shieldGuard, {CombatLogKind.enemyGuard}),
   ];

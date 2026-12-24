@@ -971,92 +971,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get combatFocusLabel => 'FOCUS';
 
   @override
-  String get combatIntentStrike => 'Intent: Direct Strike';
+  String get combatActionBasic => 'Strike';
 
   @override
-  String get combatIntentHeavy => 'Intent: Heavy Blow (defend or stun!)';
-
-  @override
-  String get combatIntentGuard => 'Intent: Defensive Guard';
-
-  @override
-  String get combatActionBasic => 'Basic Strike (+3 Focus)';
-
-  @override
-  String combatActionSkill(String name, int cost) {
-    return '$name ($cost Focus)';
-  }
-
-  @override
-  String combatActionSkillCooldown(String name, int turns) {
-    return '$name (${turns}t)';
-  }
-
-  @override
-  String get combatActionDefend => 'Defend (-50% dmg, +Focus/+HP)';
+  String get combatActionDefend => 'Guard';
 
   @override
   String combatActionInspiration(int count) {
-    return 'Heroic Inspiration (Crit · $count)';
+    return 'Inspiration ($count)';
   }
 
   @override
   String get combatLogTitle => 'Battle Log';
 
   @override
-  String combatLogHeroBasic(int turn, int dmg, String crit) {
-    return 'T$turn: Your strike dealt $dmg damage$crit.';
+  String combatLogHeroBasic(int dmg, String crit) {
+    return 'Your strike dealt $dmg damage$crit.';
   }
 
   @override
-  String combatLogHeroSkill(int turn, String skill, int dmg, String crit) {
-    return 'T$turn: $skill dealt $dmg damage$crit!';
+  String combatLogHeroSkill(String skill, int dmg, String crit) {
+    return '$skill dealt $dmg damage$crit!';
   }
 
   @override
-  String combatLogHeroSkillHeal(int turn, String skill, int dmg, int heal) {
-    return 'T$turn: $skill dealt $dmg damage and healed $heal HP!';
+  String combatLogHeroSkillHeal(String skill, int dmg, int heal) {
+    return '$skill dealt $dmg damage and healed $heal HP!';
   }
 
   @override
-  String combatLogHeroDefend(int turn, int heal) {
-    return 'T$turn: Defensive stance (+$heal HP, +Focus).';
+  String combatLogHeroDefend(int heal) {
+    return 'Defensive stance (+$heal HP, +Focus).';
   }
 
   @override
-  String combatLogHeroInspiration(int turn, int dmg) {
-    return 'T$turn: Heroic Inspiration! Devastating critical for $dmg damage!';
+  String combatLogHeroInspiration(int dmg) {
+    return 'Heroic Inspiration! Devastating critical for $dmg damage!';
   }
 
   @override
-  String combatLogEnemyStrike(int turn, int dmg) {
-    return 'T$turn: Opponent struck for $dmg damage.';
+  String combatLogEnemyGuard(int heal) {
+    return 'Opponent guarded and recovered $heal HP.';
   }
 
   @override
-  String combatLogEnemyHeavy(int turn, int dmg) {
-    return 'T$turn: Opponent\'s Heavy Blow dealt $dmg damage!';
-  }
+  String get combatLogEnemyStunned =>
+      'Opponent is stunned and lost their turn!';
 
   @override
-  String combatLogEnemyGuard(int turn, int heal) {
-    return 'T$turn: Opponent guarded and recovered $heal HP.';
-  }
+  String get combatLogEnemyDodged => 'Opponent dodged your attack!';
 
   @override
-  String combatLogEnemyStunned(int turn) {
-    return 'T$turn: Opponent is stunned and lost their turn!';
-  }
-
-  @override
-  String combatLogEnemyDodged(int turn) {
-    return 'T$turn: Opponent dodged your attack!';
-  }
-
-  @override
-  String combatLogHeroDodged(int turn) {
-    return 'T$turn: You dodged the enemy attack!';
-  }
+  String get combatLogHeroDodged => 'You dodged the enemy attack!';
 
   @override
   String get combatVictoryTitle => 'Arena Victory!';
@@ -1228,8 +1194,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String combatLogHeroFumble(int turn, int dmg) {
-    return 'T$turn: CRITICAL FUMBLE (Nat 1)! You left your guard open and took $dmg damage!';
+  String combatLogHeroFumble(int dmg) {
+    return 'CRITICAL FUMBLE (Nat 1)! You left your guard open and took $dmg damage!';
   }
 
   @override
@@ -1467,38 +1433,35 @@ class AppLocalizationsEn extends AppLocalizations {
       'Invalid or incompatible backup JSON.';
 
   @override
-  String combatLogLegendaryCounter(int turn, int dmg) {
-    return 'T$turn: Lightning counter-strike! You took $dmg damage.';
+  String combatLogLegendaryCounter(int dmg) {
+    return 'Lightning counter-strike! You took $dmg damage.';
   }
 
   @override
-  String combatLogLegendaryBleedTick(int turn, int dmg) {
-    return 'T$turn: Cursed wounds bleed for $dmg damage.';
+  String combatLogLegendaryBleedTick(int dmg) {
+    return 'Cursed wounds bleed for $dmg damage.';
   }
 
   @override
-  String combatLogLegendaryPhaseShift(int turn, int heal) {
-    return 'T$turn: Legendary Awakening! The boss shifts forms and recovers +$heal HP.';
+  String combatLogLegendaryPhaseShift(int heal) {
+    return 'Legendary Awakening! The boss shifts forms and recovers +$heal HP.';
   }
 
   @override
-  String combatLogLegendaryPlateBroken(int turn) {
-    return 'T$turn: An armor plate shatters!';
+  String get combatLogLegendaryPlateBroken => 'An armor plate shatters!';
+
+  @override
+  String get combatLogLegendaryBarrierPierced =>
+      'The protective veil is shattered!';
+
+  @override
+  String combatLogLegendaryFocusDrain(int dmg) {
+    return 'Dark pressure drained $dmg Focus!';
   }
 
   @override
-  String combatLogLegendaryBarrierPierced(int turn) {
-    return 'T$turn: The protective veil is shattered!';
-  }
-
-  @override
-  String combatLogLegendaryFocusDrain(int turn, int dmg) {
-    return 'T$turn: Dark pressure drained $dmg Focus!';
-  }
-
-  @override
-  String combatLogLegendarySurge(int turn, int dmg) {
-    return 'T$turn: Legendary Surge! The boss unleashed $dmg massive damage!';
+  String combatLogLegendarySurge(int dmg) {
+    return 'Legendary Surge! The boss unleashed $dmg massive damage!';
   }
 
   @override
@@ -2462,9 +2425,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tableLeave => 'Step away and come back later';
 
   @override
-  String get combatIntentUnknown => 'You cannot read their next blow.';
-
-  @override
   String get combatLockNoticed =>
       'Your blows barely hurt them. Only a natural 20 gets through.';
 
@@ -2516,53 +2476,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get combatHouseDieSix => 'He will strike twice. Defending helps.';
 
   @override
-  String combatLogAllyStrike(int turn, String name, int damage) {
-    return 'T$turn: $name hits ($damage damage)';
+  String combatLogAllyStrike(String name, int damage) {
+    return '$name hits ($damage damage)';
   }
 
   @override
-  String combatLogAllyMissed(int turn, String name) {
-    return 'T$turn: $name misses';
+  String combatLogAllyMissed(String name) {
+    return '$name misses';
   }
 
   @override
-  String combatLogAllyBlocks(int turn, String name) {
-    return 'T$turn: $name takes the heavy blow for you';
+  String combatLogAllyBlocks(String name) {
+    return '$name takes the heavy blow for you';
   }
 
   @override
-  String combatLogAllySteals(int turn, String name) {
-    return 'T$turn: $name shows up where he was not looking, and he loses his turn';
+  String combatLogAllySteals(String name) {
+    return '$name shows up where he was not looking, and he loses his turn';
   }
 
   @override
-  String combatLogAllyHurt(int turn, String name) {
-    return 'T$turn: $name is hurt';
+  String combatLogAllyHurt(String name) {
+    return '$name is hurt';
   }
 
   @override
-  String combatLogAllyFell(int turn, String name) {
-    return 'T$turn: $name falls and leaves the fight';
+  String combatLogAllyFell(String name) {
+    return '$name falls and leaves the fight';
   }
 
   @override
-  String combatLogLockHeld(int turn) {
-    return 'T$turn: Their defence stops almost all of the blow';
+  String get combatLogLockHeld => 'Their defence stops almost all of the blow';
+
+  @override
+  String get combatLogHouseLuck => 'The die of the house helped you';
+
+  @override
+  String combatLogHouseHeal(int heal) {
+    return 'The die shows 5, and he recovers $heal health';
   }
 
   @override
-  String combatLogHouseLuck(int turn) {
-    return 'T$turn: The die of the house helped you';
-  }
-
-  @override
-  String combatLogHouseHeal(int turn, int heal) {
-    return 'T$turn: The die shows 5, and he recovers $heal health';
-  }
-
-  @override
-  String combatLogHouseBlow(int turn, int damage) {
-    return 'T$turn: The die shows 6, and he strikes again ($damage damage)';
+  String combatLogHouseBlow(int damage) {
+    return 'The die shows 6, and he strikes again ($damage damage)';
   }
 
   @override
@@ -2635,4 +2591,394 @@ class AppLocalizationsEn extends AppLocalizations {
   String storyStageLabel(String place) {
     return 'Scenery: $place';
   }
+
+  @override
+  String get combatPoiseLabel => 'FOOTING';
+
+  @override
+  String get combatSectionAttack => 'Attack';
+
+  @override
+  String get combatSectionTechniques => 'Techniques';
+
+  @override
+  String get combatSectionReact => 'React';
+
+  @override
+  String get combatActionHeavy => 'Heavy Strike';
+
+  @override
+  String get combatActionDodge => 'Dodge';
+
+  @override
+  String get combatActionParry => 'Parry';
+
+  @override
+  String get combatActionFinisher => 'Finisher';
+
+  @override
+  String combatCaptionGain(int focus) {
+    return '+$focus Focus';
+  }
+
+  @override
+  String combatCaptionCost(int focus) {
+    return '$focus Focus';
+  }
+
+  @override
+  String combatCaptionHeavy(int focus) {
+    return '$focus Focus · opens guards';
+  }
+
+  @override
+  String combatCaptionCooldown(int turns) {
+    return 'Back in ${turns}t';
+  }
+
+  @override
+  String combatCaptionLevel(int level) {
+    return 'Level $level';
+  }
+
+  @override
+  String get combatCaptionInspiration => 'Guaranteed critical';
+
+  @override
+  String get combatCaptionFinisher => 'Never misses, ignores armor';
+
+  @override
+  String get combatTellHidden =>
+      'You cannot read this enemy yet. You learn every blow it shows you.';
+
+  @override
+  String get combatTellNew => 'New blow';
+
+  @override
+  String get combatTellFeint => 'May be a feint';
+
+  @override
+  String get combatStaggeredHint =>
+      'They lost their footing! This turn is all yours.';
+
+  @override
+  String get combatStunnedHint => 'They are stunned and will lose the turn.';
+
+  @override
+  String get combatOpeningHint => 'Opening: your next attack hurts more.';
+
+  @override
+  String get combatKindQuick => 'Quick blow';
+
+  @override
+  String get combatKindHeavy => 'Crushing blow';
+
+  @override
+  String get combatKindSweep => 'Sweep';
+
+  @override
+  String get combatKindGrab => 'Grab';
+
+  @override
+  String get combatKindCharge => 'Wind-up';
+
+  @override
+  String get combatKindGuard => 'Closed guard';
+
+  @override
+  String get combatKindCounter => 'Counter';
+
+  @override
+  String get combatConditionBleed => 'Bleeding';
+
+  @override
+  String get combatConditionBurn => 'Burning';
+
+  @override
+  String get combatConditionFear => 'Fear';
+
+  @override
+  String get combatConditionSunder => 'Cracked armor';
+
+  @override
+  String get combatConditionSlow => 'Slowed';
+
+  @override
+  String combatConditionTurns(String name, int turns) {
+    return '$name · $turns';
+  }
+
+  @override
+  String combatStatusStrong(int turns) {
+    return 'Strengthened · $turns';
+  }
+
+  @override
+  String combatStatusWeak(int turns) {
+    return 'Weakened · $turns';
+  }
+
+  @override
+  String get combatStatusYou => 'You';
+
+  @override
+  String get combatStatusFoe => 'Enemy';
+
+  @override
+  String get combatStatusStunned => 'Stunned';
+
+  @override
+  String get combatHelpTitle => 'How to fight';
+
+  @override
+  String get combatHelpIntro =>
+      'The enemy always shows what is coming. Read the sign, work out which kind of blow it is, and answer it.';
+
+  @override
+  String get combatHelpKindsTitle => 'What they do, what you do';
+
+  @override
+  String combatHelpAnswers(String actions) {
+    return 'Answer with: $actions';
+  }
+
+  @override
+  String get combatHelpQuick => 'A short movement, with little warning.';
+
+  @override
+  String get combatHelpHeavy =>
+      'The weapon goes up slowly, with the whole body behind it. A parry cannot hold it.';
+
+  @override
+  String get combatHelpSweep =>
+      'The body turns and the blow takes the whole floor. There is nowhere to dodge to.';
+
+  @override
+  String get combatHelpGrab =>
+      'Open hands, coming at you. It goes past your guard.';
+
+  @override
+  String get combatHelpCharge =>
+      'Gathers strength for a huge blow next turn. Interrupt it.';
+
+  @override
+  String get combatHelpGuard =>
+      'Closes up and recovers health. Common strikes barely get in.';
+
+  @override
+  String get combatHelpCounter =>
+      'Standing still, waiting for you to attack. Magic gets through.';
+
+  @override
+  String get combatHelpMoreTitle => 'To win';
+
+  @override
+  String get combatHelpPoise =>
+      'The Footing bar fills with strong blows and good answers. When it is full they fall: use the Finisher.';
+
+  @override
+  String get combatHelpOpening =>
+      'The perfect answer creates an Opening: your next attack hurts more.';
+
+  @override
+  String get combatHelpHabits =>
+      'They learn too. If you keep repeating the same thing, they will punish it.';
+
+  @override
+  String get combatHelpFeints =>
+      'Some blows begin just like others. Once you fall for a feint, you learn to suspect it.';
+
+  @override
+  String combatHelpTension(int turn) {
+    return 'Long fights wear both sides down: after turn $turn, every blow hurts more.';
+  }
+
+  @override
+  String combatTechniqueLocked(int level) {
+    return 'You learn this technique at level $level.';
+  }
+
+  @override
+  String get combatLastTurnTitle => 'What happened';
+
+  @override
+  String combatLogTurn(int turn) {
+    return 'Turn $turn';
+  }
+
+  @override
+  String combatLogHeroHeavy(int dmg, String crit) {
+    return 'Heavy Strike: $dmg damage$crit!';
+  }
+
+  @override
+  String combatLogHeroFinisher(int dmg) {
+    return 'Finisher! $dmg damage!';
+  }
+
+  @override
+  String combatLogHeroTechnique(String skill) {
+    return 'You use $skill.';
+  }
+
+  @override
+  String combatLogHeroTechniqueHeal(String skill, int heal) {
+    return 'You use $skill and recover $heal health.';
+  }
+
+  @override
+  String combatLogHeroParry(String move) {
+    return 'Parried just in time: $move.';
+  }
+
+  @override
+  String combatLogHeroParryLate(String move) {
+    return 'Too late to parry: $move.';
+  }
+
+  @override
+  String combatLogHeroParryWrong(String move) {
+    return 'This cannot be parried: $move.';
+  }
+
+  @override
+  String combatLogHeroEvade(String move) {
+    return 'You stepped out of the way: $move.';
+  }
+
+  @override
+  String combatLogHeroEvadeLate(String move) {
+    return 'Too late to dodge: $move.';
+  }
+
+  @override
+  String combatLogHeroEvadeWrong(String move) {
+    return 'This cannot be dodged: $move.';
+  }
+
+  @override
+  String get combatLogHeroWaited =>
+      'The blow you expected did not come (+Focus).';
+
+  @override
+  String combatLogHeroCondition(String condition) {
+    return 'Effect on you: $condition.';
+  }
+
+  @override
+  String combatLogEnemyCondition(String condition) {
+    return 'Effect on the enemy: $condition.';
+  }
+
+  @override
+  String combatLogHeroTick(String condition, int dmg) {
+    return '$condition: you lose $dmg health.';
+  }
+
+  @override
+  String combatLogEnemyTick(String condition, int dmg) {
+    return '$condition: the enemy loses $dmg health.';
+  }
+
+  @override
+  String combatLogEnemyMove(String move, int dmg) {
+    return '$move: $dmg damage to you.';
+  }
+
+  @override
+  String combatLogEnemyMoveHeavy(String move, int dmg) {
+    return '$move lands in full! $dmg damage to you.';
+  }
+
+  @override
+  String combatLogEnemyCharge(String move) {
+    return '$move: the enemy gathers strength. The next blow will be huge!';
+  }
+
+  @override
+  String combatLogEnemyCounter(String move, int dmg) {
+    return '$move: they were waiting for your attack. $dmg damage to you!';
+  }
+
+  @override
+  String combatLogEnemyWaited(String move) {
+    return '$move: they waited for an attack that never came.';
+  }
+
+  @override
+  String combatLogEnemyFeeds(int heal) {
+    return 'The enemy recovers $heal health from the blow.';
+  }
+
+  @override
+  String combatLogEnemyInterrupted(String move) {
+    return 'You broke their blow: $move!';
+  }
+
+  @override
+  String get combatLogGuardBroken => 'Guard broken!';
+
+  @override
+  String get combatLogEnemyStaggered =>
+      'The enemy lost their footing! Time for the Finisher.';
+
+  @override
+  String get combatPopupParry => 'PARRY!';
+
+  @override
+  String get combatPopupDodge => 'DODGED!';
+
+  @override
+  String get combatPopupMiss => 'MISS!';
+
+  @override
+  String combatPopupFumble(int dmg) {
+    return 'FUMBLE! -$dmg';
+  }
+
+  @override
+  String combatPopupCrit(int dmg) {
+    return 'CRIT! -$dmg';
+  }
+
+  @override
+  String combatPopupHeal(int heal) {
+    return '+$heal HP';
+  }
+
+  @override
+  String get combatPopupStunned => 'STUNNED!';
+
+  @override
+  String get combatPopupStaggered => 'STAGGERED!';
+
+  @override
+  String get combatPopupInterrupted => 'INTERRUPTED!';
+
+  @override
+  String get combatPopupGuardBroken => 'GUARD BROKEN!';
+
+  @override
+  String get combatPopupCharge => 'WINDING UP...';
+
+  @override
+  String get combatPopupBlocked => 'BLOCKED';
+
+  @override
+  String combatPhaseChip(int phase) {
+    return 'PHASE $phase';
+  }
+
+  @override
+  String combatPlatesChip(int count) {
+    return 'ARMOR $count';
+  }
+
+  @override
+  String combatBarrierChip(int turns) {
+    return 'VEIL $turns';
+  }
+
+  @override
+  String get d20DialogTapToReact => 'Tap to react!';
 }

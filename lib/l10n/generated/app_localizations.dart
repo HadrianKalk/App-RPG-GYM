@@ -1619,52 +1619,22 @@ abstract class AppLocalizations {
   /// **'FOCO'**
   String get combatFocusLabel;
 
-  /// No description provided for @combatIntentStrike.
-  ///
-  /// In pt, this message translates to:
-  /// **'Intenção: Ataque Direto'**
-  String get combatIntentStrike;
-
-  /// No description provided for @combatIntentHeavy.
-  ///
-  /// In pt, this message translates to:
-  /// **'Intenção: Golpe Pesado (defenda ou atordoe!)'**
-  String get combatIntentHeavy;
-
-  /// No description provided for @combatIntentGuard.
-  ///
-  /// In pt, this message translates to:
-  /// **'Intenção: Postura Defensiva'**
-  String get combatIntentGuard;
-
   /// No description provided for @combatActionBasic.
   ///
   /// In pt, this message translates to:
-  /// **'Golpe Básico (+3 Foco)'**
+  /// **'Golpe'**
   String get combatActionBasic;
-
-  /// No description provided for @combatActionSkill.
-  ///
-  /// In pt, this message translates to:
-  /// **'{name} ({cost} Foco)'**
-  String combatActionSkill(String name, int cost);
-
-  /// No description provided for @combatActionSkillCooldown.
-  ///
-  /// In pt, this message translates to:
-  /// **'{name} ({turns}t)'**
-  String combatActionSkillCooldown(String name, int turns);
 
   /// No description provided for @combatActionDefend.
   ///
   /// In pt, this message translates to:
-  /// **'Defender (-50% dano, +Foco/+PV)'**
+  /// **'Defender'**
   String get combatActionDefend;
 
   /// No description provided for @combatActionInspiration.
   ///
   /// In pt, this message translates to:
-  /// **'Inspiração Heroica (Crítico · {count})'**
+  /// **'Inspiração ({count})'**
   String combatActionInspiration(int count);
 
   /// No description provided for @combatLogTitle.
@@ -1676,68 +1646,56 @@ abstract class AppLocalizations {
   /// No description provided for @combatLogHeroBasic.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: Seu golpe causou {dmg} de dano{crit}.'**
-  String combatLogHeroBasic(int turn, int dmg, String crit);
+  /// **'Seu golpe causou {dmg} de dano{crit}.'**
+  String combatLogHeroBasic(int dmg, String crit);
 
   /// No description provided for @combatLogHeroSkill.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: {skill} causou {dmg} de dano{crit}!'**
-  String combatLogHeroSkill(int turn, String skill, int dmg, String crit);
+  /// **'{skill} causou {dmg} de dano{crit}!'**
+  String combatLogHeroSkill(String skill, int dmg, String crit);
 
   /// No description provided for @combatLogHeroSkillHeal.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: {skill} causou {dmg} de dano e curou {heal} PV!'**
-  String combatLogHeroSkillHeal(int turn, String skill, int dmg, int heal);
+  /// **'{skill} causou {dmg} de dano e curou {heal} PV!'**
+  String combatLogHeroSkillHeal(String skill, int dmg, int heal);
 
   /// No description provided for @combatLogHeroDefend.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: Postura defensiva (+{heal} PV, +Foco).'**
-  String combatLogHeroDefend(int turn, int heal);
+  /// **'Postura defensiva (+{heal} PV, +Foco).'**
+  String combatLogHeroDefend(int heal);
 
   /// No description provided for @combatLogHeroInspiration.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: Inspiração Heroica! Crítico devastador de {dmg} de dano!'**
-  String combatLogHeroInspiration(int turn, int dmg);
-
-  /// No description provided for @combatLogEnemyStrike.
-  ///
-  /// In pt, this message translates to:
-  /// **'T{turn}: O oponente atacou causando {dmg} de dano.'**
-  String combatLogEnemyStrike(int turn, int dmg);
-
-  /// No description provided for @combatLogEnemyHeavy.
-  ///
-  /// In pt, this message translates to:
-  /// **'T{turn}: Golpe Pesado do oponente causou {dmg} de dano!'**
-  String combatLogEnemyHeavy(int turn, int dmg);
+  /// **'Inspiração Heroica! Crítico devastador de {dmg} de dano!'**
+  String combatLogHeroInspiration(int dmg);
 
   /// No description provided for @combatLogEnemyGuard.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: O oponente ergueu guarda e recuperou {heal} PV.'**
-  String combatLogEnemyGuard(int turn, int heal);
+  /// **'O oponente ergueu guarda e recuperou {heal} PV.'**
+  String combatLogEnemyGuard(int heal);
 
   /// No description provided for @combatLogEnemyStunned.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: O oponente está atordoado e perdeu o turno!'**
-  String combatLogEnemyStunned(int turn);
+  /// **'O oponente está atordoado e perdeu o turno!'**
+  String get combatLogEnemyStunned;
 
   /// No description provided for @combatLogEnemyDodged.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: O oponente esquivou do seu ataque!'**
-  String combatLogEnemyDodged(int turn);
+  /// **'O oponente esquivou do seu ataque!'**
+  String get combatLogEnemyDodged;
 
   /// No description provided for @combatLogHeroDodged.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: Você esquivou do ataque inimigo!'**
-  String combatLogHeroDodged(int turn);
+  /// **'Você esquivou do ataque inimigo!'**
+  String get combatLogHeroDodged;
 
   /// No description provided for @combatVictoryTitle.
   ///
@@ -2002,8 +1960,8 @@ abstract class AppLocalizations {
   /// No description provided for @combatLogHeroFumble.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: FALHA ABSURDA (1 no d20)! Você abriu a guarda e sofreu {dmg} de dano!'**
-  String combatLogHeroFumble(int turn, int dmg);
+  /// **'FALHA ABSURDA (1 no d20)! Você abriu a guarda e sofreu {dmg} de dano!'**
+  String combatLogHeroFumble(int dmg);
 
   /// No description provided for @dungeonEnterButton.
   ///
@@ -2416,44 +2374,44 @@ abstract class AppLocalizations {
   /// No description provided for @combatLogLegendaryCounter.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: Contra-golpe relâmpago! Você sofreu {dmg} de dano.'**
-  String combatLogLegendaryCounter(int turn, int dmg);
+  /// **'Contra-golpe relâmpago! Você sofreu {dmg} de dano.'**
+  String combatLogLegendaryCounter(int dmg);
 
   /// No description provided for @combatLogLegendaryBleedTick.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: Cortes amaldiçoados sangram ({dmg} de dano).'**
-  String combatLogLegendaryBleedTick(int turn, int dmg);
+  /// **'Cortes amaldiçoados sangram ({dmg} de dano).'**
+  String combatLogLegendaryBleedTick(int dmg);
 
   /// No description provided for @combatLogLegendaryPhaseShift.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: Despertar Lendário! O chefe muda de forma e recupera +{heal} PV.'**
-  String combatLogLegendaryPhaseShift(int turn, int heal);
+  /// **'Despertar Lendário! O chefe muda de forma e recupera +{heal} PV.'**
+  String combatLogLegendaryPhaseShift(int heal);
 
   /// No description provided for @combatLogLegendaryPlateBroken.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: Placa de armadura rachada!'**
-  String combatLogLegendaryPlateBroken(int turn);
+  /// **'Placa de armadura rachada!'**
+  String get combatLogLegendaryPlateBroken;
 
   /// No description provided for @combatLogLegendaryBarrierPierced.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: O véu protetor foi rompido!'**
-  String combatLogLegendaryBarrierPierced(int turn);
+  /// **'O véu protetor foi rompido!'**
+  String get combatLogLegendaryBarrierPierced;
 
   /// No description provided for @combatLogLegendaryFocusDrain.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: Pressão sombria drenou {dmg} de Foco!'**
-  String combatLogLegendaryFocusDrain(int turn, int dmg);
+  /// **'Pressão sombria drenou {dmg} de Foco!'**
+  String combatLogLegendaryFocusDrain(int dmg);
 
   /// No description provided for @combatLogLegendarySurge.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: Surto Lendário! O chefe desencadeou {dmg} de dano massivo!'**
-  String combatLogLegendarySurge(int turn, int dmg);
+  /// **'Surto Lendário! O chefe desencadeou {dmg} de dano massivo!'**
+  String combatLogLegendarySurge(int dmg);
 
   /// No description provided for @combatModeLegendaryTitle.
   ///
@@ -3961,12 +3919,6 @@ abstract class AppLocalizations {
   /// **'Levantar e voltar depois'**
   String get tableLeave;
 
-  /// No description provided for @combatIntentUnknown.
-  ///
-  /// In pt, this message translates to:
-  /// **'Você não sabe ler o próximo golpe dele.'**
-  String get combatIntentUnknown;
-
   /// No description provided for @combatLockNoticed.
   ///
   /// In pt, this message translates to:
@@ -4048,62 +4000,62 @@ abstract class AppLocalizations {
   /// No description provided for @combatLogAllyStrike.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: {name} acerta ({damage} de dano)'**
-  String combatLogAllyStrike(int turn, String name, int damage);
+  /// **'{name} acerta ({damage} de dano)'**
+  String combatLogAllyStrike(String name, int damage);
 
   /// No description provided for @combatLogAllyMissed.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: {name} erra o golpe'**
-  String combatLogAllyMissed(int turn, String name);
+  /// **'{name} erra o golpe'**
+  String combatLogAllyMissed(String name);
 
   /// No description provided for @combatLogAllyBlocks.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: {name} segura o golpe pesado no seu lugar'**
-  String combatLogAllyBlocks(int turn, String name);
+  /// **'{name} segura o golpe pesado no seu lugar'**
+  String combatLogAllyBlocks(String name);
 
   /// No description provided for @combatLogAllySteals.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: {name} aparece onde ele não olhava, e ele perde a vez'**
-  String combatLogAllySteals(int turn, String name);
+  /// **'{name} aparece onde ele não olhava, e ele perde a vez'**
+  String combatLogAllySteals(String name);
 
   /// No description provided for @combatLogAllyHurt.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: {name} é ferida'**
-  String combatLogAllyHurt(int turn, String name);
+  /// **'{name} é ferida'**
+  String combatLogAllyHurt(String name);
 
   /// No description provided for @combatLogAllyFell.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: {name} cai e sai da luta'**
-  String combatLogAllyFell(int turn, String name);
+  /// **'{name} cai e sai da luta'**
+  String combatLogAllyFell(String name);
 
   /// No description provided for @combatLogLockHeld.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: A defesa dele segura quase todo o golpe'**
-  String combatLogLockHeld(int turn);
+  /// **'A defesa dele segura quase todo o golpe'**
+  String get combatLogLockHeld;
 
   /// No description provided for @combatLogHouseLuck.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: O dado da casa ajudou você'**
-  String combatLogHouseLuck(int turn);
+  /// **'O dado da casa ajudou você'**
+  String get combatLogHouseLuck;
 
   /// No description provided for @combatLogHouseHeal.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: O dado dá 5, e ele recupera {heal} de vida'**
-  String combatLogHouseHeal(int turn, int heal);
+  /// **'O dado dá 5, e ele recupera {heal} de vida'**
+  String combatLogHouseHeal(int heal);
 
   /// No description provided for @combatLogHouseBlow.
   ///
   /// In pt, this message translates to:
-  /// **'T{turn}: O dado dá 6, e ele bate de novo ({damage} de dano)'**
-  String combatLogHouseBlow(int turn, int damage);
+  /// **'O dado dá 6, e ele bate de novo ({damage} de dano)'**
+  String combatLogHouseBlow(int damage);
 
   /// No description provided for @combatLogRetreat.
   ///
@@ -4200,6 +4152,600 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Cenário: {place}'**
   String storyStageLabel(String place);
+
+  /// No description provided for @combatPoiseLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'POSTURA'**
+  String get combatPoiseLabel;
+
+  /// No description provided for @combatSectionAttack.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atacar'**
+  String get combatSectionAttack;
+
+  /// No description provided for @combatSectionTechniques.
+  ///
+  /// In pt, this message translates to:
+  /// **'Técnicas'**
+  String get combatSectionTechniques;
+
+  /// No description provided for @combatSectionReact.
+  ///
+  /// In pt, this message translates to:
+  /// **'Reagir'**
+  String get combatSectionReact;
+
+  /// No description provided for @combatActionHeavy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Golpe Pesado'**
+  String get combatActionHeavy;
+
+  /// No description provided for @combatActionDodge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Esquivar'**
+  String get combatActionDodge;
+
+  /// No description provided for @combatActionParry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparar'**
+  String get combatActionParry;
+
+  /// No description provided for @combatActionFinisher.
+  ///
+  /// In pt, this message translates to:
+  /// **'Golpe Final'**
+  String get combatActionFinisher;
+
+  /// No description provided for @combatCaptionGain.
+  ///
+  /// In pt, this message translates to:
+  /// **'+{focus} Foco'**
+  String combatCaptionGain(int focus);
+
+  /// No description provided for @combatCaptionCost.
+  ///
+  /// In pt, this message translates to:
+  /// **'{focus} de Foco'**
+  String combatCaptionCost(int focus);
+
+  /// No description provided for @combatCaptionHeavy.
+  ///
+  /// In pt, this message translates to:
+  /// **'{focus} de Foco · abre guarda'**
+  String combatCaptionHeavy(int focus);
+
+  /// No description provided for @combatCaptionCooldown.
+  ///
+  /// In pt, this message translates to:
+  /// **'Volta em {turns}t'**
+  String combatCaptionCooldown(int turns);
+
+  /// No description provided for @combatCaptionLevel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nível {level}'**
+  String combatCaptionLevel(int level);
+
+  /// No description provided for @combatCaptionInspiration.
+  ///
+  /// In pt, this message translates to:
+  /// **'Crítico garantido'**
+  String get combatCaptionInspiration;
+
+  /// No description provided for @combatCaptionFinisher.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não erra e ignora armadura'**
+  String get combatCaptionFinisher;
+
+  /// No description provided for @combatTellHidden.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você ainda não sabe ler este inimigo. Cada golpe que ele mostrar, você aprende.'**
+  String get combatTellHidden;
+
+  /// No description provided for @combatTellNew.
+  ///
+  /// In pt, this message translates to:
+  /// **'Golpe novo'**
+  String get combatTellNew;
+
+  /// No description provided for @combatTellFeint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pode ser finta'**
+  String get combatTellFeint;
+
+  /// No description provided for @combatStaggeredHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ele perdeu o equilíbrio! Este turno é todo seu.'**
+  String get combatStaggeredHint;
+
+  /// No description provided for @combatStunnedHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ele está atordoado e vai perder a vez.'**
+  String get combatStunnedHint;
+
+  /// No description provided for @combatOpeningHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Abertura: seu próximo ataque dói mais.'**
+  String get combatOpeningHint;
+
+  /// No description provided for @combatKindQuick.
+  ///
+  /// In pt, this message translates to:
+  /// **'Golpe rápido'**
+  String get combatKindQuick;
+
+  /// No description provided for @combatKindHeavy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Golpe brutal'**
+  String get combatKindHeavy;
+
+  /// No description provided for @combatKindSweep.
+  ///
+  /// In pt, this message translates to:
+  /// **'Varredura'**
+  String get combatKindSweep;
+
+  /// No description provided for @combatKindGrab.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agarrão'**
+  String get combatKindGrab;
+
+  /// No description provided for @combatKindCharge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Preparação'**
+  String get combatKindCharge;
+
+  /// No description provided for @combatKindGuard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Guarda fechada'**
+  String get combatKindGuard;
+
+  /// No description provided for @combatKindCounter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Contragolpe'**
+  String get combatKindCounter;
+
+  /// No description provided for @combatConditionBleed.
+  ///
+  /// In pt, this message translates to:
+  /// **'Sangramento'**
+  String get combatConditionBleed;
+
+  /// No description provided for @combatConditionBurn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Queimadura'**
+  String get combatConditionBurn;
+
+  /// No description provided for @combatConditionFear.
+  ///
+  /// In pt, this message translates to:
+  /// **'Medo'**
+  String get combatConditionFear;
+
+  /// No description provided for @combatConditionSunder.
+  ///
+  /// In pt, this message translates to:
+  /// **'Armadura rachada'**
+  String get combatConditionSunder;
+
+  /// No description provided for @combatConditionSlow.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lentidão'**
+  String get combatConditionSlow;
+
+  /// No description provided for @combatConditionTurns.
+  ///
+  /// In pt, this message translates to:
+  /// **'{name} · {turns}'**
+  String combatConditionTurns(String name, int turns);
+
+  /// No description provided for @combatStatusStrong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fortalecido · {turns}'**
+  String combatStatusStrong(int turns);
+
+  /// No description provided for @combatStatusWeak.
+  ///
+  /// In pt, this message translates to:
+  /// **'Enfraquecido · {turns}'**
+  String combatStatusWeak(int turns);
+
+  /// No description provided for @combatStatusYou.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você'**
+  String get combatStatusYou;
+
+  /// No description provided for @combatStatusFoe.
+  ///
+  /// In pt, this message translates to:
+  /// **'Inimigo'**
+  String get combatStatusFoe;
+
+  /// No description provided for @combatStatusStunned.
+  ///
+  /// In pt, this message translates to:
+  /// **'Atordoado'**
+  String get combatStatusStunned;
+
+  /// No description provided for @combatHelpTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Como lutar'**
+  String get combatHelpTitle;
+
+  /// No description provided for @combatHelpIntro.
+  ///
+  /// In pt, this message translates to:
+  /// **'O inimigo sempre avisa o que vai fazer. Leia o aviso, descubra que tipo de golpe é e responda.'**
+  String get combatHelpIntro;
+
+  /// No description provided for @combatHelpKindsTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que ele faz, o que você faz'**
+  String get combatHelpKindsTitle;
+
+  /// No description provided for @combatHelpAnswers.
+  ///
+  /// In pt, this message translates to:
+  /// **'Responda com: {actions}'**
+  String combatHelpAnswers(String actions);
+
+  /// No description provided for @combatHelpQuick.
+  ///
+  /// In pt, this message translates to:
+  /// **'Movimento curto, sem aviso longo.'**
+  String get combatHelpQuick;
+
+  /// No description provided for @combatHelpHeavy.
+  ///
+  /// In pt, this message translates to:
+  /// **'A arma sobe devagar, com o corpo todo atrás. Aparar não segura.'**
+  String get combatHelpHeavy;
+
+  /// No description provided for @combatHelpSweep.
+  ///
+  /// In pt, this message translates to:
+  /// **'O corpo gira e o golpe toma o chão inteiro. Não há para onde esquivar.'**
+  String get combatHelpSweep;
+
+  /// No description provided for @combatHelpGrab.
+  ///
+  /// In pt, this message translates to:
+  /// **'Mãos abertas, vem para cima de você. Passa pela defesa.'**
+  String get combatHelpGrab;
+
+  /// No description provided for @combatHelpCharge.
+  ///
+  /// In pt, this message translates to:
+  /// **'Junta força para um golpe enorme no turno seguinte. Interrompa.'**
+  String get combatHelpCharge;
+
+  /// No description provided for @combatHelpGuard.
+  ///
+  /// In pt, this message translates to:
+  /// **'Se fecha e recupera vida. Golpes comuns quase não entram.'**
+  String get combatHelpGuard;
+
+  /// No description provided for @combatHelpCounter.
+  ///
+  /// In pt, this message translates to:
+  /// **'Parado, esperando você atacar. Magia passa.'**
+  String get combatHelpCounter;
+
+  /// No description provided for @combatHelpMoreTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Para vencer'**
+  String get combatHelpMoreTitle;
+
+  /// No description provided for @combatHelpPoise.
+  ///
+  /// In pt, this message translates to:
+  /// **'A barra de Postura enche com golpes fortes e boas respostas. Cheia, ele cai: use o Golpe Final.'**
+  String get combatHelpPoise;
+
+  /// No description provided for @combatHelpOpening.
+  ///
+  /// In pt, this message translates to:
+  /// **'Acertar a resposta em cheio cria uma Abertura: o próximo ataque dói mais.'**
+  String get combatHelpOpening;
+
+  /// No description provided for @combatHelpHabits.
+  ///
+  /// In pt, this message translates to:
+  /// **'Ele também aprende. Se você repetir sempre a mesma coisa, ele vai punir.'**
+  String get combatHelpHabits;
+
+  /// No description provided for @combatHelpFeints.
+  ///
+  /// In pt, this message translates to:
+  /// **'Alguns golpes começam iguais a outros. Depois de cair numa finta, você passa a desconfiar.'**
+  String get combatHelpFeints;
+
+  /// No description provided for @combatHelpTension.
+  ///
+  /// In pt, this message translates to:
+  /// **'Lutas longas cansam os dois: do turno {turn} em diante, todo golpe dói mais.'**
+  String combatHelpTension(int turn);
+
+  /// No description provided for @combatTechniqueLocked.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você aprende esta técnica no nível {level}.'**
+  String combatTechniqueLocked(int level);
+
+  /// No description provided for @combatLastTurnTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'O que aconteceu'**
+  String get combatLastTurnTitle;
+
+  /// No description provided for @combatLogTurn.
+  ///
+  /// In pt, this message translates to:
+  /// **'Turno {turn}'**
+  String combatLogTurn(int turn);
+
+  /// No description provided for @combatLogHeroHeavy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Golpe Pesado: {dmg} de dano{crit}!'**
+  String combatLogHeroHeavy(int dmg, String crit);
+
+  /// No description provided for @combatLogHeroFinisher.
+  ///
+  /// In pt, this message translates to:
+  /// **'Golpe Final! {dmg} de dano!'**
+  String combatLogHeroFinisher(int dmg);
+
+  /// No description provided for @combatLogHeroTechnique.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você usa {skill}.'**
+  String combatLogHeroTechnique(String skill);
+
+  /// No description provided for @combatLogHeroTechniqueHeal.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você usa {skill} e recupera {heal} de vida.'**
+  String combatLogHeroTechniqueHeal(String skill, int heal);
+
+  /// No description provided for @combatLogHeroParry.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aparou na hora certa: {move}.'**
+  String combatLogHeroParry(String move);
+
+  /// No description provided for @combatLogHeroParryLate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tarde demais para aparar: {move}.'**
+  String combatLogHeroParryLate(String move);
+
+  /// No description provided for @combatLogHeroParryWrong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Isto não se apara: {move}.'**
+  String combatLogHeroParryWrong(String move);
+
+  /// No description provided for @combatLogHeroEvade.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você saiu da frente: {move}.'**
+  String combatLogHeroEvade(String move);
+
+  /// No description provided for @combatLogHeroEvadeLate.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tarde demais para esquivar: {move}.'**
+  String combatLogHeroEvadeLate(String move);
+
+  /// No description provided for @combatLogHeroEvadeWrong.
+  ///
+  /// In pt, this message translates to:
+  /// **'Disto não se esquiva: {move}.'**
+  String combatLogHeroEvadeWrong(String move);
+
+  /// No description provided for @combatLogHeroWaited.
+  ///
+  /// In pt, this message translates to:
+  /// **'O golpe que você esperava não veio (+Foco).'**
+  String get combatLogHeroWaited;
+
+  /// No description provided for @combatLogHeroCondition.
+  ///
+  /// In pt, this message translates to:
+  /// **'Efeito em você: {condition}.'**
+  String combatLogHeroCondition(String condition);
+
+  /// No description provided for @combatLogEnemyCondition.
+  ///
+  /// In pt, this message translates to:
+  /// **'Efeito no inimigo: {condition}.'**
+  String combatLogEnemyCondition(String condition);
+
+  /// No description provided for @combatLogHeroTick.
+  ///
+  /// In pt, this message translates to:
+  /// **'{condition}: você perde {dmg} de vida.'**
+  String combatLogHeroTick(String condition, int dmg);
+
+  /// No description provided for @combatLogEnemyTick.
+  ///
+  /// In pt, this message translates to:
+  /// **'{condition}: o inimigo perde {dmg} de vida.'**
+  String combatLogEnemyTick(String condition, int dmg);
+
+  /// No description provided for @combatLogEnemyMove.
+  ///
+  /// In pt, this message translates to:
+  /// **'{move}: {dmg} de dano em você.'**
+  String combatLogEnemyMove(String move, int dmg);
+
+  /// No description provided for @combatLogEnemyMoveHeavy.
+  ///
+  /// In pt, this message translates to:
+  /// **'{move} em cheio! {dmg} de dano em você.'**
+  String combatLogEnemyMoveHeavy(String move, int dmg);
+
+  /// No description provided for @combatLogEnemyCharge.
+  ///
+  /// In pt, this message translates to:
+  /// **'{move}: o inimigo junta força. O próximo golpe vai ser enorme!'**
+  String combatLogEnemyCharge(String move);
+
+  /// No description provided for @combatLogEnemyCounter.
+  ///
+  /// In pt, this message translates to:
+  /// **'{move}: ele esperava o seu ataque. {dmg} de dano em você!'**
+  String combatLogEnemyCounter(String move, int dmg);
+
+  /// No description provided for @combatLogEnemyWaited.
+  ///
+  /// In pt, this message translates to:
+  /// **'{move}: ele esperou um ataque que não veio.'**
+  String combatLogEnemyWaited(String move);
+
+  /// No description provided for @combatLogEnemyFeeds.
+  ///
+  /// In pt, this message translates to:
+  /// **'O inimigo recupera {heal} de vida com o golpe.'**
+  String combatLogEnemyFeeds(int heal);
+
+  /// No description provided for @combatLogEnemyInterrupted.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você interrompeu o golpe dele: {move}!'**
+  String combatLogEnemyInterrupted(String move);
+
+  /// No description provided for @combatLogGuardBroken.
+  ///
+  /// In pt, this message translates to:
+  /// **'Guarda quebrada!'**
+  String get combatLogGuardBroken;
+
+  /// No description provided for @combatLogEnemyStaggered.
+  ///
+  /// In pt, this message translates to:
+  /// **'O inimigo perdeu o equilíbrio! É a hora do Golpe Final.'**
+  String get combatLogEnemyStaggered;
+
+  /// No description provided for @combatPopupParry.
+  ///
+  /// In pt, this message translates to:
+  /// **'APAROU!'**
+  String get combatPopupParry;
+
+  /// No description provided for @combatPopupDodge.
+  ///
+  /// In pt, this message translates to:
+  /// **'ESQUIVOU!'**
+  String get combatPopupDodge;
+
+  /// No description provided for @combatPopupMiss.
+  ///
+  /// In pt, this message translates to:
+  /// **'ERROU!'**
+  String get combatPopupMiss;
+
+  /// No description provided for @combatPopupFumble.
+  ///
+  /// In pt, this message translates to:
+  /// **'FALHA! -{dmg}'**
+  String combatPopupFumble(int dmg);
+
+  /// No description provided for @combatPopupCrit.
+  ///
+  /// In pt, this message translates to:
+  /// **'CRÍTICO! -{dmg}'**
+  String combatPopupCrit(int dmg);
+
+  /// No description provided for @combatPopupHeal.
+  ///
+  /// In pt, this message translates to:
+  /// **'+{heal} PV'**
+  String combatPopupHeal(int heal);
+
+  /// No description provided for @combatPopupStunned.
+  ///
+  /// In pt, this message translates to:
+  /// **'ATORDOADO!'**
+  String get combatPopupStunned;
+
+  /// No description provided for @combatPopupStaggered.
+  ///
+  /// In pt, this message translates to:
+  /// **'CAIU!'**
+  String get combatPopupStaggered;
+
+  /// No description provided for @combatPopupInterrupted.
+  ///
+  /// In pt, this message translates to:
+  /// **'INTERROMPEU!'**
+  String get combatPopupInterrupted;
+
+  /// No description provided for @combatPopupGuardBroken.
+  ///
+  /// In pt, this message translates to:
+  /// **'GUARDA ABERTA!'**
+  String get combatPopupGuardBroken;
+
+  /// No description provided for @combatPopupCharge.
+  ///
+  /// In pt, this message translates to:
+  /// **'PREPARANDO...'**
+  String get combatPopupCharge;
+
+  /// No description provided for @combatPopupBlocked.
+  ///
+  /// In pt, this message translates to:
+  /// **'BLOQUEOU'**
+  String get combatPopupBlocked;
+
+  /// No description provided for @combatPhaseChip.
+  ///
+  /// In pt, this message translates to:
+  /// **'FASE {phase}'**
+  String combatPhaseChip(int phase);
+
+  /// No description provided for @combatPlatesChip.
+  ///
+  /// In pt, this message translates to:
+  /// **'ARMADURA {count}'**
+  String combatPlatesChip(int count);
+
+  /// No description provided for @combatBarrierChip.
+  ///
+  /// In pt, this message translates to:
+  /// **'VÉU {turns}'**
+  String combatBarrierChip(int turns);
+
+  /// No description provided for @d20DialogTapToReact.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toque para reagir!'**
+  String get d20DialogTapToReact;
 }
 
 class _AppLocalizationsDelegate

@@ -161,6 +161,9 @@ void main() {
         hero: sampleHero(score: 12, level: 4),
         boss: ryomoth,
       );
+      state = state.copyWith(
+        nextMove: state.repertoire.moves.firstWhere((m) => m.kind == BlowKind.quick),
+      );
       state = CombatEngine.executeTurn(
         state,
         CombatAction.basicStrike,

@@ -32,6 +32,7 @@ Future<int?> showInteractiveD20RollDialog({
   bool isDifficultyClass = false,
   int? forcedD20,
   bool guaranteedNatural20 = false,
+  String? continueHint,
 }) async {
   D20Reading read(BuildContext context, List<int> rolls) {
     final natural = rolls.single;
@@ -64,7 +65,7 @@ Future<int?> showInteractiveD20RollDialog({
           : l10n.combatArmorClassLabel(targetNumber),
       formula: _formula(context, attribute, attributeModifier, proficiencyBonus),
       tag: guaranteedNatural20 ? l10n.d20DialogInspiredBanner : null,
-      continueHint: l10n.d20DialogTapToContinue,
+      continueHint: continueHint ?? l10n.d20DialogTapToContinue,
       read: read,
       soundService: soundService,
       forcedD20: guaranteedNatural20 ? 20 : forcedD20,

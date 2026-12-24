@@ -41,7 +41,15 @@ void main() {
       for (final e in Equipment.values) 'equipment.${e.name}',
       for (final e in ExerciseSeed.defaultExercises) ...['exercise.${e.id}', 'exercise.${e.id}.guide'],
       for (final a in ActivityCatalog.entries) ...['activity.${a.id}.name', 'activity.${a.id}.description'],
-      for (final s in ClassSkillCatalog.byClass.values) ...['skill.${s.id}.name', 'skill.${s.id}.description'],
+      for (final s in ClassSkillCatalog.byClass.values.expand((list) => list))
+        ...['skill.${s.id}.name', 'skill.${s.id}.description'],
+      for (final MapEntry(key: enemy, value: repertoire) in {
+        'common': EnemyRepertoires.common,
+        ...EnemyRepertoires.byEnemy,
+      }.entries) ...[
+        'foePhase.$enemy',
+        for (final m in repertoire.moves) ...['foe.${m.id}.name', 'foe.${m.id}.tell'],
+      ],
       for (final npc in ArenaCatalog.opponents) ...[
         'arenaNpc.${npc.id}.name',
         'arenaNpc.${npc.id}.lore',

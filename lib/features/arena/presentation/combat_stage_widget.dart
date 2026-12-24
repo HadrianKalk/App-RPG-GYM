@@ -4,11 +4,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme.dart';
 import '../../../app/ui/pixel_frame.dart';
+import '../../../app/ui/pixel_icon.dart';
 import '../../../app/ui/pixel_sprite.dart';
 import '../../../app/ui/scene_backdrop.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/hero_appearance.dart';
 import '../../../core/game/story_fight.dart';
+import '../../../l10n/l10n.dart';
+import 'fight/fight_text.dart';
 import 'stage_backdrop.dart';
 
 /// Visual 16-bit side-view Battle Stage displaying the Hero (left) and the
@@ -88,7 +91,7 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
 
     _actionController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 780),
+      duration: const Duration(milliseconds: 1000),
     );
   }
 
@@ -108,100 +111,30 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
     super.dispose();
   }
 
-  /// Extracts the log entries produced during the most recent turn.
-  List<CombatLogEntry> _lastTurnEntries() {
-    final log = widget.encounter.log;
-    if (log.isEmpty) return const [];
-    final latestTurn = log.last.turn;
-    return [
-      for (final entry in log)
-        if (entry.turn == latestTurn) entry,
-    ];
-  }
-
-  AttackAnimationKind _resolveHeroAttackKind(List<CombatLogEntry> entries) {
-    var isDefend = false;
-    var isClassSkill = false;
-    for (final e in entries) {
-      if (e.kind == CombatLogKind.heroDefend) isDefend = true;
-      if (e.kind == CombatLogKind.heroClassSkill) isClassSkill = true;
-    }
-    return widget.heroAppearance.resolveAttackAnimation(
-      characterClass: widget.encounter.hero.characterClass,
-      isClassSkill: isClassSkill,
-      isDefend: isDefend,
-    );
-  }
+  AttackAnimationKind _heroAttackKind(_TurnPicture turn) =>
+      widget.heroAppearance.resolveAttackAnimation(
+        characterClass: widget.encounter.hero.characterClass,
+        isClassSkill: turn.isTechnique,
+        isDefend: turn.isGuarding,
+      );
 
   @override
   Widget build(BuildContext context) {
     final display = DisplayFont.from(context);
-    final entries = _lastTurnEntries();
-    final heroAttackKind = _resolveHeroAttackKind(entries);
-    final enemyId = widget.encounter.opponent.id;
+    final encounter = widget.encounter;
+    final turn = _TurnPicture.of(context, encounter);
+    final heroAttackKind = _heroAttackKind(turn);
+    final enemyId = encounter.opponent.id;
     final enemyAttackKind = OpponentSprites.attackKindFor(enemyId);
+    final isOngoing = encounter.status == CombatStatus.ongoing;
+    // A reaction has no blow of the hero to show: the enemy goes first.
+    final split = turn.isReaction ? 0.10 : 0.55;
 
     final backdrop = StageBackdrops.resolve(
-      widget.encounter,
+      encounter,
       widget.setting,
       scenery: widget.scenery,
     );
-
-    // Inspect what happened on the last turn
-    CombatLogEntry? heroAttackEntry;
-    CombatLogEntry? enemyAttackEntry;
-    var enemyDodged = false;
-    var heroDodged = false;
-    var enemyStunned = false;
-    var heroFumbled = false;
-    var heroDefended = false;
-    var heroHeal = 0;
-
-    for (final e in entries) {
-      switch (e.kind) {
-        case CombatLogKind.heroBasicStrike:
-        case CombatLogKind.heroClassSkill:
-        case CombatLogKind.heroInspirationStrike:
-          heroAttackEntry = e;
-          if (e.heal > 0) heroHeal += e.heal;
-        case CombatLogKind.heroDefend:
-          heroDefended = true;
-          heroHeal += e.heal;
-        case CombatLogKind.heroCriticalFumble:
-          heroFumbled = true;
-          heroAttackEntry = e;
-        case CombatLogKind.enemyDodged:
-          enemyDodged = true;
-        case CombatLogKind.enemyStunned:
-          enemyStunned = true;
-        case CombatLogKind.enemyStrike:
-        case CombatLogKind.enemyHeavyBlow:
-        case CombatLogKind.legendarySurge:
-          enemyAttackEntry = e;
-        case CombatLogKind.heroDodged:
-          heroDodged = true;
-        case CombatLogKind.enemyGuard:
-        case CombatLogKind.legendaryCounter:
-        case CombatLogKind.legendaryBleedTick:
-        case CombatLogKind.legendaryPhaseShift:
-        case CombatLogKind.legendaryPlateBroken:
-        case CombatLogKind.legendaryBarrierPierced:
-        case CombatLogKind.legendaryFocusDrain:
-        case CombatLogKind.allyStrike:
-        case CombatLogKind.allyMissed:
-        case CombatLogKind.allyMoment:
-        case CombatLogKind.allyHurt:
-        case CombatLogKind.allyFell:
-        case CombatLogKind.lockHeld:
-        case CombatLogKind.houseLuck:
-        case CombatLogKind.houseHeal:
-        case CombatLogKind.houseBlow:
-        case CombatLogKind.retreat:
-        case CombatLogKind.victory:
-        case CombatLogKind.defeat:
-          break;
-      }
-    }
 
     return Center(
       child: ConstrainedBox(
@@ -220,20 +153,12 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
                     _actionController.isAnimating || (t > 0.0 && t < 1.0);
                 final idleBob = math.sin(_idleController.value * math.pi) * 2.0;
 
-                // Phase 1 (0.00 .. 0.55): Hero action
-                final inHeroPhase = isAnimating && t <= 0.55;
-                final heroPhaseT = inHeroPhase
-                    ? (t / 0.55).clamp(0.0, 1.0)
-                    : 0.0;
-
-                // Phase 2 (0.55 .. 1.00): Enemy counter-attack (if any)
-                final inEnemyPhase =
-                    isAnimating &&
-                    t > 0.55 &&
-                    (enemyAttackEntry != null || heroDodged);
-                final enemyPhaseT = inEnemyPhase
-                    ? ((t - 0.55) / 0.45).clamp(0.0, 1.0)
-                    : 0.0;
+                // First the hero acts, then the enemy.
+                final inHeroPhase = isAnimating && t <= split;
+                final heroPhaseT = inHeroPhase ? t / split : 0.0;
+                final inEnemyPhase = isAnimating && t > split && turn.enemyKind != null;
+                final enemyPhaseT =
+                    inEnemyPhase ? ((t - split) / (1 - split)).clamp(0.0, 1.0) : 0.0;
 
                 // Determine Hero Pose & Offset
                 var heroPose = HeroPose.idle;
@@ -241,11 +166,11 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
                 var heroDy = -idleBob;
                 Color? heroFlash;
                 final heroImpact = _impactOf(heroAttackKind);
-                final enemyImpact = _impactOf(enemyAttackKind);
+                final enemyImpact = _enemyImpact(enemyAttackKind, turn.enemyKind);
 
-                if (widget.encounter.status == CombatStatus.victory) {
+                if (encounter.status == CombatStatus.victory) {
                   heroPose = HeroPose.flex;
-                } else if (inHeroPhase) {
+                } else if (inHeroPhase && !turn.isReaction) {
                   heroPose = HeroPose.forAttack(heroAttackKind);
                   final lungeCurve = math.sin(heroPhaseT * math.pi);
                   heroDx = switch (heroAttackKind) {
@@ -259,24 +184,33 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
                     AttackAnimationKind.bowPiercingShot ||
                     AttackAnimationKind.defensiveGuard => 4.0 * lungeCurve,
                   };
-                  if (heroFumbled && heroPhaseT > 0.35) {
+                  if (turn.isFumble && heroPhaseT > 0.35) {
                     heroFlash = AppTheme.bloodCrimson;
                     heroDx = math.sin(heroPhaseT * math.pi * 10) * 6.0;
                   }
                 } else if (inEnemyPhase) {
-                  if (heroDefended) {
-                    heroPose = HeroPose.guard;
-                  }
-                  if (enemyPhaseT > enemyImpact && enemyPhaseT < 0.95) {
-                    if (heroDodged) {
-                      heroDx = -18.0 * math.sin(enemyPhaseT * math.pi);
-                    } else if (enemyAttackEntry != null &&
-                        enemyAttackEntry.damage > 0) {
-                      if (enemyPhaseT < enemyImpact + _flashLength) {
-                        heroFlash = AppTheme.bloodCrimson;
-                      }
-                      heroDx = math.sin(enemyPhaseT * math.pi * 12) * 5.0;
+                  if (turn.isGuarding || turn.isParry) heroPose = HeroPose.guard;
+                  if (turn.isParry && enemyPhaseT > enemyImpact && enemyPhaseT < 0.9) {
+                    // The blade goes up to meet the other one.
+                    heroPose = HeroPose.forAttack(heroAttackKind);
+                    heroDx = 10;
+                    heroFlash = enemyPhaseT < enemyImpact + _flashLength
+                        ? AppTheme.emberGold
+                        : null;
+                  } else if (turn.isEvaded) {
+                    // Out of the way a moment before the blow arrives.
+                    final leap = math.sin(
+                      ((enemyPhaseT - enemyImpact + 0.22) / 0.6).clamp(0.0, 1.0) * math.pi,
+                    );
+                    heroDx = -34.0 * leap;
+                    heroDy -= 14.0 * leap;
+                  } else if (turn.damageToHero > 0 &&
+                      enemyPhaseT > enemyImpact &&
+                      enemyPhaseT < 0.95) {
+                    if (enemyPhaseT < enemyImpact + _flashLength) {
+                      heroFlash = AppTheme.bloodCrimson;
                     }
+                    heroDx = math.sin(enemyPhaseT * math.pi * 12) * (turn.isHeavyHit ? 9 : 5);
                   }
                 }
 
@@ -286,29 +220,43 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
                 var enemyDy = -idleBob;
                 Color? enemyFlash;
 
-                if (inHeroPhase &&
-                    !heroDefended &&
-                    !heroFumbled &&
-                    heroPhaseT > heroImpact &&
-                    heroPhaseT < 0.95) {
-                  if (enemyDodged) {
+                if (inHeroPhase && heroPhaseT > heroImpact && heroPhaseT < 0.95) {
+                  if (turn.isMiss) {
                     enemyDx = 18.0 * math.sin(heroPhaseT * math.pi);
-                  } else if (heroAttackEntry != null &&
-                      heroAttackEntry.damage > 0) {
+                  } else if (turn.damageToEnemy > 0) {
                     if (heroPhaseT < heroImpact + _flashLength) {
-                      enemyFlash = heroAttackEntry.isCritical
+                      enemyFlash = turn.isCritical || turn.isFinisher
                           ? AppTheme.emberGold
                           : AppTheme.ashWhite;
                     }
-                    enemyDx = math.sin(heroPhaseT * math.pi * 14) * 6.0;
+                    enemyDx = math.sin(heroPhaseT * math.pi * 14) * (turn.isFinisher ? 12 : 6);
                   }
                 } else if (inEnemyPhase) {
-                  enemyPose = HeroPose.forAttack(enemyAttackKind);
-                  final lungeCurve = math.sin(enemyPhaseT * math.pi);
-                  enemyDx = -52.0 * lungeCurve;
+                  if (turn.enemyKind case BlowKind.guard || BlowKind.charge) {
+                    enemyPose = HeroPose.guard;
+                  } else {
+                    enemyPose = HeroPose.forAttack(enemyAttackKind);
+                  }
+                  enemyDx = _enemyStep(turn.enemyKind!, enemyPhaseT, enemyImpact);
                 }
+                // On the floor until the hero takes the chance.
+                final isDown = (isOngoing &&
+                        encounter.isEnemyStaggered &&
+                        (!isAnimating || t > split + 0.3)) ||
+                    (inHeroPhase && turn.isFinisher);
+                final isGathering =
+                    isOngoing && turn.enemyKind == BlowKind.charge && !encounter.isEnemyStaggered;
+                // The whole ground feels a heavy blow.
+                final isQuaking = (inEnemyPhase &&
+                        turn.isHeavyHit &&
+                        enemyPhaseT > enemyImpact &&
+                        enemyPhaseT < enemyImpact + 0.3) ||
+                    (inHeroPhase && turn.isFinisher && heroPhaseT > heroImpact);
+                final quake = isQuaking ? math.sin(t * math.pi * 46) * 4 : 0.0;
 
-                return Stack(
+                return Transform.translate(
+                  offset: Offset(quake, quake.abs() / 2),
+                  child: Stack(
                   clipBehavior: Clip.hardEdge,
                   children: [
                     // 1. Dark Fantasy Arena / Dungeon Backdrop & Stone Floor
@@ -323,12 +271,12 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
                     ),
 
                     // 1b. Whoever fights beside the hero, a step behind
-                    if (widget.encounter.story case StoryFight(:final ally?))
+                    if (encounter.story case StoryFight(:final ally?))
                       Positioned(
                         left: _sideMargin + _allyStep,
                         bottom: _feetBottom + _allyDepth + idleBob,
                         child: Opacity(
-                          opacity: widget.encounter.story!.isAllyUp ? 1 : 0.35,
+                          opacity: encounter.story!.isAllyUp ? 1 : 0.35,
                           child: OpponentAvatar(
                             key: const Key('stage_ally_avatar'),
                             opponentId: OpponentSprites.allyId(ally.name),
@@ -353,33 +301,38 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
 
                     // 3. Opponent Sprite (Right side, flipped horizontally to face Hero)
                     Positioned(
-                      right: _sideMargin - enemyDx,
+                      right: _sideMargin - enemyDx + (isDown ? 22 : 0),
                       bottom: _feetBottom - enemyDy,
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
-                          if (widget.encounter.legendaryPhase >= 2)
+                          if (encounter.legendaryPhase >= 2)
                             Container(
                               width: 134,
                               height: 134,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 color:
-                                    (widget.encounter.legendaryPhase >= 3
+                                    (encounter.legendaryPhase >= 3
                                             ? AppTheme.ashWhite
                                             : AppTheme.emberGold)
                                         .withValues(alpha: 0.16),
                                 border: Border.all(
-                                  color: widget.encounter.legendaryPhase >= 3
+                                  color: encounter.legendaryPhase >= 3
                                       ? AppTheme.ashWhite
                                       : AppTheme.emberGold,
                                   width: 1.5,
                                 ),
                               ),
                             ),
+                          if (isGathering)
+                            _GatheringGlow(pulse: _idleController.value),
                           Opacity(
-                            opacity: widget.encounter.enemyHp <= 0 ? 0.35 : 1.0,
-                            child: OpponentAvatar(
+                            opacity: encounter.enemyHp <= 0 ? 0.35 : 1.0,
+                            child: Transform.rotate(
+                              angle: isDown ? 0.34 : 0,
+                              alignment: Alignment.bottomCenter,
+                              child: OpponentAvatar(
                               key: const Key('stage_opponent_avatar'),
                               opponentId: enemyId,
                               pose: enemyPose,
@@ -387,8 +340,9 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
                               flipHorizontal: true,
                               hitFlashColor: enemyFlash,
                             ),
+                            ),
                           ),
-                          if (widget.encounter.legendaryBarrierTurns > 0)
+                          if (encounter.legendaryBarrierTurns > 0)
                             Container(
                               width: 134,
                               height: 134,
@@ -407,144 +361,313 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
                     ),
 
                     // 3b. Active Legendary / Bleed status badges at top corners
-                    if (widget.encounter.isLegendary)
+                    if (encounter.isLegendary)
                       Positioned(
                         right: 8,
                         top: 6,
                         child: Wrap(
                           spacing: 4,
                           children: [
-                            if (widget.encounter.legendaryBarrierTurns > 0)
+                            if (encounter.legendaryBarrierTurns > 0)
                               _StageStatusChip(
                                 text:
-                                    '∞ ${widget.encounter.legendaryBarrierTurns}T',
+                                    context.l10n.combatBarrierChip(encounter.legendaryBarrierTurns),
                                 color: const Color(0xFF7B61FF),
                               ),
-                            if (widget.encounter.legendaryPlateStacks > 0)
+                            if (encounter.legendaryPlateStacks > 0)
                               _StageStatusChip(
                                 text:
-                                    'ARM ×${widget.encounter.legendaryPlateStacks}',
+                                    context.l10n.combatPlatesChip(encounter.legendaryPlateStacks),
                                 color: AppTheme.emberGold,
                               ),
-                            if (widget.encounter.legendaryPhase >= 2)
+                            if (encounter.legendaryPhase >= 2)
                               _StageStatusChip(
-                                text: 'F${widget.encounter.legendaryPhase}',
-                                color: widget.encounter.legendaryPhase >= 3
+                                text: context.l10n.combatPhaseChip(encounter.legendaryPhase),
+                                color: encounter.legendaryPhase >= 3
                                     ? AppTheme.ashWhite
                                     : AppTheme.emberGold,
                               ),
                           ],
                         ),
                       ),
-                    if (widget.encounter.heroBleedStacks > 0)
+                    // 3c. What the enemy is about to do, if the hero can tell
+                    if (isOngoing && !isAnimating && !isDown && !encounter.enemyStunned)
                       Positioned(
-                        left: 8,
-                        top: 6,
-                        child: _StageStatusChip(
-                          text: 'BLEED ×${widget.encounter.heroBleedStacks}',
-                          color: AppTheme.bloodCrimson,
+                        right: _sideMargin + 48,
+                        bottom: _feetBottom + 134 + idleBob,
+                        child: PixelIcon(
+                          key: const Key('stage_intent'),
+                          encounter.knowsBlow
+                              ? encounter.announced.kind.icon
+                              : PixelIcons.blowCounter,
+                          size: 26,
+                          muted: !encounter.knowsBlow,
                         ),
                       ),
 
                     // 4. Weapon & Magic VFX Layer (Slashes, Staff Beams, Arrows, Ki, Holy Pillar, Ward)
-                    if (inHeroPhase)
+                    if (inHeroPhase && !turn.isReaction && !turn.isQuiet)
                       Positioned.fill(
                         child: CustomPaint(
                           painter: _WeaponVfxPainter(
                             kind: heroAttackKind,
                             progress: heroPhaseT,
                             fromLeftToRight: true,
-                            isCritical: heroAttackEntry?.isCritical ?? false,
+                            isCritical: turn.isCritical || turn.isFinisher || turn.isHeavyStrike,
                           ),
                         ),
                       ),
-                    if (inEnemyPhase)
+                    if (inEnemyPhase && turn.showsEnemyWeapon)
                       Positioned.fill(
                         child: CustomPaint(
                           painter: _WeaponVfxPainter(
                             kind: enemyAttackKind,
                             progress: enemyPhaseT,
                             fromLeftToRight: false,
-                            isCritical:
-                                enemyAttackEntry?.kind ==
-                                CombatLogKind.enemyHeavyBlow,
+                            isCritical: turn.isHeavyHit || turn.enemyKind == BlowKind.sweep,
                           ),
                         ),
                       ),
 
-                    // 5. Floating Damage / Crit / Heal / Dodge Popups
-                    if (inHeroPhase && heroPhaseT > heroImpact) ...[
-                      if (heroFumbled && heroAttackEntry != null)
-                        _FloatingBattlePopup(
-                          left: 20,
-                          bottom: _popupBottom + 22 * heroPhaseT,
-                          text: 'FALHA 1! -${heroAttackEntry.damage}',
-                          color: AppTheme.bloodCrimson,
-                          display: display,
-                        )
-                      else if (enemyDodged)
-                        _FloatingBattlePopup(
-                          right: 20,
-                          bottom: _popupBottom + 22 * heroPhaseT,
-                          text: 'MISS / ESQUIVA!',
-                          color: AppTheme.dullSilver,
-                          display: display,
-                        )
-                      else if (heroAttackEntry != null &&
-                          heroAttackEntry.damage > 0)
-                        _FloatingBattlePopup(
-                          right: 18,
-                          bottom: _popupBottom + 26 * heroPhaseT,
-                          text: heroAttackEntry.isCritical
-                              ? 'CRIT! -${heroAttackEntry.damage}'
-                              : '-${heroAttackEntry.damage}',
-                          color: heroAttackEntry.isCritical
-                              ? AppTheme.emberGold
-                              : AppTheme.bloodCrimson,
-                          display: display,
-                          fontSize: heroAttackEntry.isCritical ? 26 : 22,
-                        ),
-                      if (heroHeal > 0)
-                        _FloatingBattlePopup(
-                          left: 24,
-                          bottom: _popupBottom + 24 * heroPhaseT,
-                          text: '+$heroHeal PV',
-                          color: const Color(0xFF4CE08D),
-                          display: display,
-                        ),
-                      if (enemyStunned)
-                        _FloatingBattlePopup(
-                          right: 22,
-                          bottom: 106 + 18 * heroPhaseT,
-                          text: '★ ATORDOADO!',
-                          color: AppTheme.emberGold,
-                          display: display,
-                        ),
-                    ],
-                    if (inEnemyPhase && enemyPhaseT > enemyImpact) ...[
-                      if (heroDodged)
-                        _FloatingBattlePopup(
-                          left: 20,
-                          bottom: _popupBottom + 22 * enemyPhaseT,
-                          text: 'ESQUIVOU!',
-                          color: AppTheme.emberGold,
-                          display: display,
-                        )
-                      else if (enemyAttackEntry != null &&
-                          enemyAttackEntry.damage > 0)
-                        _FloatingBattlePopup(
-                          left: 22,
-                          bottom: _popupBottom + 24 * enemyPhaseT,
-                          text: '-${enemyAttackEntry.damage}',
-                          color: AppTheme.bloodCrimson,
-                          display: display,
-                        ),
-                    ],
+                    // 5. Floating numbers and words
+                    if (inHeroPhase && heroPhaseT > heroImpact)
+                      for (final (i, word) in turn.heroWords.indexed)
+                        _popup(word, i, heroPhaseT, display),
+                    if (inEnemyPhase && enemyPhaseT > enemyImpact)
+                      for (final (i, word) in turn.enemyWords.indexed)
+                        _popup(word, i, enemyPhaseT, display),
                   ],
+                ),
                 );
               },
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Several words over the same head are stacked.
+  Widget _popup(_StageWord word, int index, double t, DisplayFont display) =>
+      _FloatingBattlePopup(
+        left: word.isOverHero ? 18 : null,
+        right: word.isOverHero ? null : 18,
+        bottom: _popupBottom - index * 30 + 24 * t,
+        text: word.text,
+        color: word.color,
+        display: display,
+        fontSize: word.isBig ? 26 : 21,
+      );
+}
+
+/// Moment of the attack of the enemy when it reaches the hero.
+double _enemyImpact(AttackAnimationKind weapon, BlowKind? kind) {
+  final reach = _impactOf(weapon);
+  if (reach > 0.5) return reach;
+  return switch (kind) {
+    BlowKind.quick => 0.26,
+    BlowKind.heavy => 0.56,
+    BlowKind.sweep || BlowKind.grab => 0.42,
+    _ => reach,
+  };
+}
+
+/// Where the enemy is during its blow, from its place: each kind moves in its
+/// own way, so the player also learns them by sight.
+double _enemyStep(BlowKind kind, double t, double impact) {
+  double ease(double x) => Curves.easeInOut.transform(x.clamp(0.0, 1.0));
+  final back = 1 - ease((t - impact) / (1 - impact));
+  return switch (kind) {
+    // In and out.
+    BlowKind.quick => -66 * (t < impact ? ease(t / impact) : back),
+    // Leans back, then comes with everything.
+    BlowKind.heavy => t < impact * 0.7
+        ? 18 * ease(t / (impact * 0.7))
+        : t < impact
+            ? 18 - 100 * ease((t - impact * 0.7) / (impact * 0.3))
+            : -82 * back,
+    BlowKind.sweep => -52 * math.sin(t * math.pi),
+    // Holds on to the hero for a moment.
+    BlowKind.grab => -108 * (t < impact ? ease(t / impact) : t < 0.7 ? 1 : 1 - ease((t - 0.7) / 0.3)),
+    BlowKind.counter => t < impact * 0.8 ? 0 : -78 * math.sin((t - impact * 0.8) / (1 - impact * 0.8) * math.pi),
+    BlowKind.charge || BlowKind.guard => 6 * math.sin(t * math.pi),
+  };
+}
+
+/// Words that jump from a fighter.
+typedef _StageWord = ({String text, Color color, bool isOverHero, bool isBig});
+
+/// What the stage shows of the last turn, read from its log.
+final class _TurnPicture {
+  const _TurnPicture({
+    required this.kinds,
+    required this.enemyKind,
+    required this.damageToEnemy,
+    required this.damageToHero,
+    required this.isCritical,
+    required this.heroWords,
+    required this.enemyWords,
+  });
+
+  factory _TurnPicture.of(BuildContext context, CombatEncounter encounter) {
+    final l10n = context.l10n;
+    final heroWords = <_StageWord>[];
+    final enemyWords = <_StageWord>[];
+    BlowKind? enemyKind;
+    var damageToEnemy = 0;
+    var damageToHero = 0;
+    var isCritical = false;
+
+    void overEnemy(String text, Color color, {bool isBig = false}) =>
+        heroWords.add((text: text, color: color, isOverHero: false, isBig: isBig));
+    void overHero(String text, Color color, {bool isEnemyTurn = true}) =>
+        (isEnemyTurn ? enemyWords : heroWords)
+            .add((text: text, color: color, isOverHero: true, isBig: false));
+    BlowKind? kindOf(CombatLogEntry e) => encounter.repertoire.move(e.moveId)?.kind;
+
+    for (final e in encounter.log.isEmpty ? const <CombatLogEntry>[] : encounter.lastTurn) {
+      switch (e.kind) {
+        case CombatLogKind.heroBasicStrike ||
+              CombatLogKind.heroHeavyStrike ||
+              CombatLogKind.heroFinisher ||
+              CombatLogKind.heroClassSkill ||
+              CombatLogKind.heroInspirationStrike:
+          damageToEnemy = e.damage;
+          isCritical = e.isCritical && e.kind != CombatLogKind.heroFinisher;
+          overEnemy(
+            isCritical ? l10n.combatPopupCrit(e.damage) : '-${e.damage}',
+            isCritical ? AppTheme.emberGold : AppTheme.dangerRed,
+            isBig: isCritical || e.kind == CombatLogKind.heroFinisher,
+          );
+          if (e.heal > 0) overHero(l10n.combatPopupHeal(e.heal), _healColor, isEnemyTurn: false);
+        case CombatLogKind.heroDefend || CombatLogKind.heroTechnique when e.heal > 0:
+          overHero(l10n.combatPopupHeal(e.heal), _healColor, isEnemyTurn: false);
+        case CombatLogKind.heroCriticalFumble:
+          overHero(l10n.combatPopupFumble(e.damage), AppTheme.dangerRed, isEnemyTurn: false);
+        case CombatLogKind.enemyDodged:
+          overEnemy(l10n.combatPopupMiss, AppTheme.dullSilver);
+        case CombatLogKind.enemyStunned:
+          overEnemy(l10n.combatPopupStunned, AppTheme.emberGold);
+        case CombatLogKind.enemyInterrupted:
+          overEnemy(l10n.combatPopupInterrupted, AppTheme.emberGoldLight);
+        case CombatLogKind.guardBroken:
+          overEnemy(l10n.combatPopupGuardBroken, AppTheme.emberGoldLight);
+        case CombatLogKind.enemyStaggered:
+          (enemyKind == null ? heroWords : enemyWords).add((
+            text: l10n.combatPopupStaggered,
+            color: AppTheme.emberGold,
+            isOverHero: false,
+            isBig: true,
+          ));
+        case CombatLogKind.heroParry:
+          enemyKind = kindOf(e);
+          overHero(l10n.combatPopupParry, AppTheme.emberGold);
+        case CombatLogKind.heroEvade || CombatLogKind.heroDodged:
+          enemyKind = kindOf(e) ?? BlowKind.quick;
+          overHero(l10n.combatPopupDodge, AppTheme.emberGold);
+        case CombatLogKind.enemyStrike ||
+              CombatLogKind.enemyHeavyBlow ||
+              CombatLogKind.enemyCounter ||
+              CombatLogKind.legendarySurge:
+          enemyKind = kindOf(e) ?? BlowKind.quick;
+          damageToHero = e.damage;
+          overHero('-${e.damage}', AppTheme.dangerRed);
+        case CombatLogKind.enemyCharge:
+          enemyKind = BlowKind.charge;
+          enemyWords.add((
+            text: l10n.combatPopupCharge,
+            color: BlowKind.charge.color,
+            isOverHero: false,
+            isBig: false,
+          ));
+        case CombatLogKind.enemyGuard:
+          enemyKind = BlowKind.guard;
+          enemyWords.add((
+            text: l10n.combatPopupHeal(e.heal),
+            color: _healColor,
+            isOverHero: false,
+            isBig: false,
+          ));
+        default:
+          break;
+      }
+    }
+    return _TurnPicture(
+      kinds: {
+        for (final e in encounter.log.isEmpty ? const <CombatLogEntry>[] : encounter.lastTurn)
+          e.kind,
+      },
+      enemyKind: enemyKind,
+      damageToEnemy: damageToEnemy,
+      damageToHero: damageToHero,
+      isCritical: isCritical,
+      heroWords: heroWords,
+      enemyWords: enemyWords,
+    );
+  }
+
+  final Set<CombatLogKind> kinds;
+
+  /// The blow the enemy shows, or `null` when it does nothing.
+  final BlowKind? enemyKind;
+  final int damageToEnemy;
+  final int damageToHero;
+  final bool isCritical;
+
+  /// Words of the half of the hero, and of the half of the enemy.
+  final List<_StageWord> heroWords;
+  final List<_StageWord> enemyWords;
+
+  bool get isTechnique => kinds.contains(CombatLogKind.heroClassSkill);
+  bool get isHeavyStrike => kinds.contains(CombatLogKind.heroHeavyStrike);
+  bool get isFinisher => kinds.contains(CombatLogKind.heroFinisher);
+  bool get isMiss => kinds.contains(CombatLogKind.enemyDodged);
+  bool get isFumble => kinds.contains(CombatLogKind.heroCriticalFumble);
+  bool get isParry => kinds.contains(CombatLogKind.heroParry);
+  bool get isEvaded =>
+      kinds.contains(CombatLogKind.heroEvade) || kinds.contains(CombatLogKind.heroDodged);
+
+  /// Behind the guard, or using a technique that does not strike.
+  bool get isGuarding =>
+      kinds.contains(CombatLogKind.heroDefend) || kinds.contains(CombatLogKind.heroTechnique);
+  bool get isReaction =>
+      isParry ||
+      kinds.contains(CombatLogKind.heroEvade) ||
+      kinds.contains(CombatLogKind.heroParryFailed) ||
+      kinds.contains(CombatLogKind.heroEvadeFailed);
+  bool get isQuiet => kinds.isEmpty || kinds.contains(CombatLogKind.heroWaited);
+  bool get isHeavyHit =>
+      damageToHero > 0 &&
+      (kinds.contains(CombatLogKind.enemyHeavyBlow) ||
+          kinds.contains(CombatLogKind.legendarySurge));
+  bool get showsEnemyWeapon => switch (enemyKind) {
+        null || BlowKind.grab || BlowKind.charge || BlowKind.guard => false,
+        _ => true,
+      };
+}
+
+const Color _healColor = Color(0xFF4CE08D);
+
+/// Strength piling up around whoever prepares a huge blow.
+class _GatheringGlow extends StatelessWidget {
+  const _GatheringGlow({required this.pulse});
+
+  final double pulse;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = 118 + 26 * pulse;
+    return Container(
+      key: const Key('stage_gathering'),
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: [
+            BlowKind.charge.color.withValues(alpha: 0.6 + 0.3 * pulse),
+            BlowKind.charge.color.withValues(alpha: 0),
+          ],
         ),
       ),
     );
