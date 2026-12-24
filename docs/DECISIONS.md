@@ -506,3 +506,11 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     - O motor escolhe o lugar (`ScenePlaces.resolve`). A IA só sugere, e uma sugestão de outra
       região é ignorada.
     - A luta da história acontece no mesmo cenário. O chefe semanal segue na catedral.
+85. **Combate de leitura** (pedido do usuário: o antigo era monótono e previsível): o inimigo
+    anuncia cada golpe, são sete tipos e cada um pede uma resposta. Repetir a mesma ação deve
+    perder para inimigos do nível do herói. Regras e números em `docs/design/combate.md`.
+    - Golpe nunca visto aparece só como descrição; chefe da história não estudado esconde o tipo.
+    - As mecânicas próprias dos chefes, os selos e as Travas continuam valendo.
+86. **Cada inimigo tem repertório próprio**, com segunda fase, postura e astúcia. Repertório é
+    dado (`enemy_repertoires.dart`); inimigo novo não exige mexer em tela nem em regra.
+87. **Três técnicas por classe**, nos níveis 1, 3 e 6. A primeira é a habilidade antiga da classe.

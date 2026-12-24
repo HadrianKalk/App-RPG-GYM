@@ -65,11 +65,14 @@ class FightActions extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (encounter.isEnemyStaggered)
-          button(
-            'combat_action_finisher',
-            CombatAction.finisher,
-            caption: l10n.combatCaptionFinisher,
-            variant: PixelButtonVariant.danger,
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: button(
+              'combat_action_finisher',
+              CombatAction.finisher,
+              caption: l10n.combatCaptionFinisher,
+              variant: PixelButtonVariant.danger,
+            ),
           ),
         title(l10n.combatSectionAttack),
         row([

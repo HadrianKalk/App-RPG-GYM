@@ -84,6 +84,8 @@ lib/app/            brand, theme (+ DisplayFont), router (GoRouter)
 lib/app/ui/         kit pixel: PixelFrame, PixelButton, SegmentedBar, PixelTag,
                     PixelIcon(s), PixelSprite, PixelNavBar, GameAppBar
 lib/core/game/      motor de jogo (Dart puro, só ids — sem textos)
+lib/core/game/combat_turn.dart, enemy_moves.dart, enemy_repertoires.dart, class_skills.dart
+                    combate: turno, tipos de golpe, golpes por inimigo, técnicas (#85)
 lib/core/game/world/ mundo do jogador: Marcas, pessoas, regiões, Feridas (#58),
                     mapa, viagens e Fornalhas (#64, #66)
 lib/core/game/world/campaign/ chefes da história: Preparo, estudo, Travas, destinos (#74)
@@ -92,6 +94,7 @@ lib/data/           Drift (SQLite), seed/catálogo de exercícios, repositories,
 lib/features/<x>/   telas e lógica de cada feature (character, activities,
                     workout [grupo de activities], story, quests, arena,
                     onboarding, settings)
+lib/features/arena/presentation/fight/ tela da luta: aviso do golpe, ações, ajuda
 lib/features/story/application/ StoryTurnService: conduz cada turno da história (#60)
 lib/l10n/arb/       textos de interface (app_pt.arb = modelo, app_en.arb)
 lib/l10n/content/   conteúdo de jogo traduzido (mapas por idioma, chaves estáveis)

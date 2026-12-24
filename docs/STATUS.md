@@ -2,10 +2,10 @@
 
 _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
 
-**Última atualização:** 2026-12-24 (Claude Code) — som no site/PWA, música na História e nas lutas e 12 efeitos novos.
+**Última atualização:** 2026-12-24 (Claude Code) — combate novo, palco da História com 80 cenários e janela do vencido.
 
 ## Fase atual
-**Fase 2 (Mundo Vivo, 18 Chefes Lendários & Narrador IA) concluída!** Em andamento: **mundo do jogador** (`docs/design/mundo-do-jogador.md`). Etapas 1 (motor), 2 (IA ligada ao motor), 3 (telas) e 4 (conteúdo e imprevistos) prontas: atos geram Marcas, pessoas lembram, consequências voltam, o mundo interrompe o herói e o segredo aparece em pistas. O **mapa do mundo** (`docs/design/mapa-do-mundo.md`) está no jogo: viagens que custam cenas, uma cidade inicial por origem e a escolha sobre a Fornalha de cada Flagelo vencido. Os **chefes da história** estão no jogo e na `main`, em teste pelo usuário (decisão #74): Brannoc, Ferrhold, Morgrave e Lúdrigo, com Preparo, estudo, aliados e destinos permanentes. O **som** agora funciona no site/PWA, com música (decisão #82); falta o app nativo de Android/iOS. **Em discussão com o usuário:** as outras 14 fichas, uma a uma (`docs/design/chefes-da-historia.md`; a de Grothmaw é proposta), a regra dos juramentos (decisões #76 a #81, ainda fora do jogo), o novo segredo (`docs/design/historia-base.md`) e o protótipo do quarto do herói. **Depois dela: etapa 5**, o narrador offline no mesmo nível (reações, imprevistos e pistas sem rede).
+**Fase 2 (Mundo Vivo, 18 Chefes Lendários & Narrador IA) concluída!** Em andamento: **mundo do jogador** (`docs/design/mundo-do-jogador.md`). Etapas 1 (motor), 2 (IA ligada ao motor), 3 (telas) e 4 (conteúdo e imprevistos) prontas: atos geram Marcas, pessoas lembram, consequências voltam, o mundo interrompe o herói e o segredo aparece em pistas. O **mapa do mundo** (`docs/design/mapa-do-mundo.md`) está no jogo: viagens que custam cenas, uma cidade inicial por origem e a escolha sobre a Fornalha de cada Flagelo vencido. Os **chefes da história** estão no jogo e na `main`, em teste pelo usuário (decisão #74): Brannoc, Ferrhold, Morgrave e Lúdrigo, com Preparo, estudo, aliados e destinos permanentes. O **som** agora funciona no site/PWA, com música (decisão #82); falta o app nativo de Android/iOS. A Cena tem um **palco** com o herói no lugar da história (decisão #84), quem vence uma luta comum **decide o destino do vencido** (#83) e o **combate** foi refeito (#85 a #87, `docs/design/combate.md`), à espera do retorno do usuário. **Em discussão com o usuário:** as outras 14 fichas, uma a uma (`docs/design/chefes-da-historia.md`; a de Grothmaw é proposta), a regra dos juramentos (decisões #76 a #81, ainda fora do jogo), o novo segredo (`docs/design/historia-base.md`) e o protótipo do quarto do herói. **Depois dela: etapa 5**, o narrador offline no mesmo nível (reações, imprevistos e pistas sem rede).
 
 ## Fase 2 — Mundo Vivo, Inimigos Lendários & Narrador IA
 - [x] **Etapa 7A — Backup JSON + 18 Chefes Lendários + Motor de História & `StoryNarrator` Offline:**
@@ -29,7 +29,9 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
   missões diárias determinísticas, Inspiração e **motor de combate e masmorras
   baseado em `1d20 + Atributo + Proficiência vs CA/CD` (`combat.dart`)** com:
   - **20 Natural (Crítico 2×)** e **1 Natural (Falha Absurda)**;
-  - 16 habilidades de classe inspiradas no D&D 5e (`ClassSkillCatalog`);
+  - sete tipos de golpe anunciados, postura, segunda fase e repertório próprio por
+    inimigo (`docs/design/combate.md`);
+  - 48 técnicas, três por classe (`ClassSkillCatalog`);
   - 6 NPCs da Arena (`ArenaCatalog`), **4 Torneios (`TournamentCatalog`)** e
     **3 Masmorras multi-salas (`DungeonCatalog`)** testando os 6 atributos
     (zero XP; recompensas de títulos e cosméticos).
@@ -60,7 +62,7 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
   (`D20RollDialog`: toque para rolar, queda quicando, giro e revelação) +
   síntese procedural WAV offline (`WavSynth` + `SoundService`) com toggle nas
   Configurações.
-- 314 testes passando; `flutter analyze` limpo.
+- 367 testes passando; `flutter analyze` limpo.
 
 ## Fechamento da Fase 1 (concluído)
 - [x] Criação do herói (onboarding).

@@ -3,6 +3,22 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-24 — Claude Code — Combate novo: leitura de golpes, postura e técnicas
+- **Regras** (decisões #85 a #87, `docs/design/combate.md`): sete tipos de golpe com resposta
+  certa, postura e Golpe Final, abertura, fintas, condições, segunda fase e três técnicas por
+  classe. Motor em `combat_turn.dart`, `enemy_moves.dart`, `enemy_repertoires.dart` e
+  `class_skills.dart`.
+- **154 golpes** com nome e aviso em pt e en (`l10n/content/foe_content_*.dart`) e 32 técnicas
+  novas (`technique_content_*.dart`).
+- **Tela** nova em `features/arena/presentation/fight/`: palco e barras fixos, aviso do golpe,
+  ajuda "Como lutar" e botões por grupo. O palco anima cada tipo de golpe, a queda e a
+  preparação. Oito ícones e cinco efeitos sonoros novos.
+- **Equilíbrio refeito** por simulação: vida e ataque da arena, das masmorras e dos chefes da
+  história mudaram. Mexeu em golpe ou constante, meça de novo.
+- 367 testes passando; `flutter analyze` limpo. Conferido no Chromium em pt (390 px) e en
+  (330 px). Não testado num celular de verdade nem por um jogador: as chances são de simulação.
+- Aviso: os 14 chefes sem capítulo já têm golpes, mas só aparecem como chefe semanal.
+
 ## 2026-12-24 — Claude Code — Janela do vencido e palco da História com 80 cenários
 - **Janela depois da vitória** (decisão #83): `core/game/world/aftermath.dart`,
   `victory_fate_dialog.dart` e `StoryTurnService.decideFate`.
