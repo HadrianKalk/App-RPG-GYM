@@ -13,6 +13,7 @@ class SettingsRepository {
   static const _kLanguage = 'settings.languageCode';
   static const _kFontStyle = 'settings.fontStyle';
   static const _kSoundEnabled = 'settings.soundEnabled';
+  static const _kMusicEnabled = 'settings.musicEnabled';
   static const _kStoryIntensity = 'settings.storyIntensity';
   static const _kGeminiApiKey = 'settings.geminiApiKey';
   // "v2" keeps a later, deliberate choice of an outdated model, while the value
@@ -28,6 +29,7 @@ class SettingsRepository {
       languageCode: _prefs.getString(_kLanguage),
       fontStyle: font ?? AppFontStyle.pixel,
       soundEnabled: _prefs.getBool(_kSoundEnabled) ?? true,
+      musicEnabled: _prefs.getBool(_kMusicEnabled) ?? true,
       storyIntensity:
           StoryIntensity.values.asNameMap()[_prefs.getString(_kStoryIntensity)] ??
               StoryIntensity.brutal,
@@ -56,6 +58,7 @@ class SettingsRepository {
     }
     await _prefs.setString(_kFontStyle, settings.fontStyle.name);
     await _prefs.setBool(_kSoundEnabled, settings.soundEnabled);
+    await _prefs.setBool(_kMusicEnabled, settings.musicEnabled);
     await _prefs.setString(_kStoryIntensity, settings.storyIntensity.name);
     final key = settings.geminiApiKey?.trim();
     if (key == null || key.isEmpty) {

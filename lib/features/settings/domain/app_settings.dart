@@ -16,6 +16,7 @@ final class AppSettings {
     this.languageCode,
     this.fontStyle = AppFontStyle.pixel,
     this.soundEnabled = true,
+    this.musicEnabled = true,
     this.storyIntensity = StoryIntensity.brutal,
     this.geminiApiKey,
     this.geminiModel = defaultGeminiModel,
@@ -35,6 +36,7 @@ final class AppSettings {
   final String? languageCode;
   final AppFontStyle fontStyle;
   final bool soundEnabled;
+  final bool musicEnabled;
 
   /// How raw the AI may narrate the story.
   final StoryIntensity storyIntensity;
@@ -49,6 +51,7 @@ final class AppSettings {
     String? Function()? languageCode,
     AppFontStyle? fontStyle,
     bool? soundEnabled,
+    bool? musicEnabled,
     StoryIntensity? storyIntensity,
     String? Function()? geminiApiKey,
     String? geminiModel,
@@ -57,6 +60,7 @@ final class AppSettings {
       languageCode: languageCode != null ? languageCode() : this.languageCode,
       fontStyle: fontStyle ?? this.fontStyle,
       soundEnabled: soundEnabled ?? this.soundEnabled,
+      musicEnabled: musicEnabled ?? this.musicEnabled,
       storyIntensity: storyIntensity ?? this.storyIntensity,
       geminiApiKey: geminiApiKey != null ? geminiApiKey() : this.geminiApiKey,
       geminiModel: geminiModel ?? this.geminiModel,

@@ -2,11 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/theme.dart';
+import '../../../../app/ui/music_zone.dart';
 import '../../../../app/ui/pixel_button.dart';
 import '../../../../app/ui/pixel_frame.dart';
 import '../../../../app/ui/pixel_icon.dart';
 import '../../../../app/ui/pixel_sprite.dart';
 import '../../../../app/ui/segmented_bar.dart';
+import '../../../../core/audio/music_track.dart';
 import '../../../../core/game/legendary_bosses.dart';
 import '../../../../core/game/world/campaign/campaign_catalog.dart';
 import '../../../../core/game/world/campaign/campaign_rules.dart';
@@ -27,7 +29,12 @@ Future<VictoryWay?> openBossSheet(
   required StorySceneController scene,
 }) =>
     Navigator.of(context, rootNavigator: true).push<VictoryWay>(
-      MaterialPageRoute(builder: (_) => BossSheetScreen(bossId: bossId, scene: scene)),
+      MaterialPageRoute(
+        builder: (_) => MusicZone(
+          track: MusicTrack.realm,
+          child: BossSheetScreen(bossId: bossId, scene: scene),
+        ),
+      ),
     );
 
 /// Everything about one boss of the campaign: who they are, how ready the hero

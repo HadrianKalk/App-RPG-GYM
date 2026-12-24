@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/audio/music_track.dart';
 import '../core/game/hero_profile.dart';
 import '../data/repositories/providers.dart';
 import '../features/activities/presentation/activities_screen.dart';
@@ -15,6 +16,7 @@ import '../features/settings/presentation/settings_screen.dart';
 import '../features/story/presentation/story_screen.dart';
 import '../features/story/presentation/story_section.dart';
 import '../l10n/l10n.dart';
+import 'ui/music_zone.dart';
 import 'ui/pixel_icon.dart';
 import 'ui/pixel_nav_bar.dart';
 
@@ -111,11 +113,21 @@ class ScaffoldWithNavBar extends StatelessWidget {
 
   final StatefulNavigationShell navigationShell;
 
+  /// The game plays music only where the game happens: people train to their
+  /// own, and the other tabs are open in the middle of a workout.
+  static const Map<String, MusicTrack> _music = {
+    StorySection.path: MusicTrack.realm,
+    '/combat': MusicTrack.realm,
+  };
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      body: navigationShell,
+      body: MusicZone(
+        track: _music[GoRouterState.of(context).uri.path],
+        child: navigationShell,
+      ),
       bottomNavigationBar: PixelNavBar(
         selectedIndex: navigationShell.currentIndex,
         onSelected: (index) => navigationShell.goBranch(

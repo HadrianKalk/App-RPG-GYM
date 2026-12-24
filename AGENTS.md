@@ -87,6 +87,7 @@ lib/core/game/      motor de jogo (Dart puro, só ids — sem textos)
 lib/core/game/world/ mundo do jogador: Marcas, pessoas, regiões, Feridas (#58),
                     mapa, viagens e Fornalhas (#64, #66)
 lib/core/game/world/campaign/ chefes da história: Preparo, estudo, Travas, destinos (#74)
+lib/core/audio/     efeitos sintetizados, música e o tocador de cada plataforma
 lib/data/           Drift (SQLite), seed/catálogo de exercícios, repositories, providers
 lib/features/<x>/   telas e lógica de cada feature (character, activities,
                     workout [grupo de activities], story, quests, arena,
@@ -96,6 +97,7 @@ lib/l10n/arb/       textos de interface (app_pt.arb = modelo, app_en.arb)
 lib/l10n/content/   conteúdo de jogo traduzido (mapas por idioma, chaves estáveis)
 lib/l10n/generated/ gerado pelo `flutter gen-l10n` (commitado)
 assets/stages/      cenários de batalha (PNG gerado por tool/art/forge)
+assets/music/       trilhas em laço (MP3 gerado por tool/audio/build_music.py, decisão #82)
 assets/map/         fundo do mapa do mundo (PNG gerado por tool/art/map_sketch.py)
 assets/fonts/       Jersey 10, Inter, Cinzel (+ licenças OFL)
 tool/art/forge/     gerador da arte dos personagens (Python) — ver decisões #54 e #56

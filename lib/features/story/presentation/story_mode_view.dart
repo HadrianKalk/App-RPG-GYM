@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme.dart';
+import '../../../app/ui/music_zone.dart';
 import '../../../app/ui/pixel_button.dart';
 import '../../../app/ui/pixel_frame.dart';
 import '../../../app/ui/pixel_icon.dart';
 import '../../../app/ui/pixel_tag.dart';
+import '../../../core/audio/music_track.dart';
 import '../../../core/audio/sound_service.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/hero_profile.dart';
@@ -28,6 +32,7 @@ import 'campaign/campaign_dialogs.dart';
 import 'campaign/dice_table_screen.dart';
 import 'story_scene_controller.dart';
 import 'story_section.dart';
+import 'story_sounds.dart';
 import 'world_changes_list.dart';
 import 'world_section_view.dart';
 
@@ -132,6 +137,10 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
   /// Puts [turn] on screen and warns the player if the AI refused to tell it.
   Future<void> _show(StoryTurn turn, {StoryCheckResult? check}) async {
     if (!mounted) return;
+    // The first scene is only being reopened: nothing happened yet.
+    if (_scene != null) {
+      unawaited(ref.read(soundServiceProvider).play(sceneSound(turn.scene, turn.changes)));
+    }
     setState(() {
       _scene = turn.scene;
       _world = turn.world;
@@ -191,12 +200,16 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
         var match = table.match;
         final exit = await Navigator.of(context, rootNavigator: true).push<TableExit>(
           MaterialPageRoute(
-            builder: (_) => DiceTableScreen(
-              table: table,
-              onChanged: (next) async {
-                match = next;
-                await _turns.keepTable(table.bossId, next);
-              },
+            builder: (_) => MusicZone(
+              track: MusicTrack.realm,
+              child: DiceTableScreen(
+                table: table,
+                sound: ref.read(soundServiceProvider),
+                onChanged: (next) async {
+                  match = next;
+                  await _turns.keepTable(table.bossId, next);
+                },
+              ),
             ),
           ),
         );
@@ -210,6 +223,7 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
       });
 
   Future<void> _decideDestiny(WorldState world) async {
+    unawaited(ref.read(soundServiceProvider).play(GameSfx.omen));
     final destiny = await showDestinyDialog(context, world);
     if (destiny != null) await _playTurn((turns, hero) => turns.decideDestiny(hero, destiny));
   }

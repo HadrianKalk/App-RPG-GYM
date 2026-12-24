@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 import 'pixel_icon.dart';
+import 'tap_sound.dart';
 
 /// One entry of [PixelSectionBar].
 class PixelSectionItem {
@@ -45,7 +46,7 @@ class PixelSectionBar extends StatelessWidget {
                   label: item.label,
                   child: InkWell(
                     key: Key('section_${item.id}'),
-                    onTap: () => onSelected(i),
+                    onTap: TapSound.wrap(context, () => onSelected(i)),
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 6),
                       decoration: BoxDecoration(

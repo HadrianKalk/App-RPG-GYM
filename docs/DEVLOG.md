@@ -3,6 +3,25 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-24 — Claude Code — Som no celular, música e efeitos novos
+- **Por que o jogo estava mudo:** só existia som no Windows. O site/PWA usava um
+  substituto vazio. Agora há `audio_backend_web.dart` (Web Audio, sem dependência nova):
+  destrava no primeiro toque, toca vários sons juntos e dorme com o app escondido.
+- **Música** (decisão #82): `realm` (história, 74 bpm) e `battle` (lutas, 108 bpm), compostas
+  por `tool/audio/build_music.py` (Python com numpy e ffmpeg) em `assets/music/`.
+  `MusicTrack` guarda a duração do laço: mudou a música, copie o valor que o script imprime.
+- **Quem toca:** cada tela pede a trilha com `MusicZone`; `MusicController` escolhe a última.
+  Tela aberta por cima da História com `MaterialPageRoute` precisa da sua `MusicZone`, ou a
+  música para.
+- **12 efeitos novos** em `wav_synth.dart`: botões (`TapSound`), cenas (`story_sounds.dart`),
+  resposta do inimigo, vitória e derrota (`fight_sounds.dart`), mesa de dados.
+- Configurações: Música e Efeitos têm chaves separadas, e a da música entra no backup.
+- 319 testes passando; `flutter analyze` limpo. Conferido no Chromium medindo a saída de som.
+  Não testado num celular de verdade. **O app nativo de Android/iOS segue sem som** (só o
+  clique do sistema) e o Windows segue sem música: vai exigir um plugin de áudio.
+- Aviso: não rodar `flutter build web` junto com `flutter test`. O shader dos testes sai
+  errado e fica guardado; se acontecer, apagar `build/unit_test_assets`.
+
 ## 2026-12-23 — Claude Code — Os chefes entram na história
 - Ficha de Lúdrigo fechada e o combinado implementado (decisões #67 a #74), publicado
   na `main` a pedido do usuário, que vai testar antes de seguir com os outros chefes.

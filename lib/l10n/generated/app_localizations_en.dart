@@ -1397,7 +1397,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSoundHint =>
-      'Offline synthesized sounds for d20 rolls, weapon strikes, criticals, and workouts.';
+      'Dice, blows, discoveries, buttons and workouts.';
+
+  @override
+  String get settingsMusic => 'Music';
+
+  @override
+  String get settingsMusicHint =>
+      'Plays in Story and Combat. The other tabs stay silent, so it never gets in the way of your workout.';
 
   @override
   String get d20DialogTapToRoll => 'TAP THE DIE TO ROLL';

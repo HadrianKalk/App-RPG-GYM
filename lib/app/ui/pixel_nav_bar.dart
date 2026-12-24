@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 import 'pixel_icon.dart';
+import 'tap_sound.dart';
 
 /// One destination of [PixelNavBar].
 class PixelNavItem {
@@ -45,7 +46,7 @@ class PixelNavBar extends StatelessWidget {
                     button: true,
                     label: items[i].label,
                     child: InkWell(
-                      onTap: () => onSelected(i),
+                      onTap: TapSound.wrap(context, () => onSelected(i)),
                       child: Container(
                         decoration: BoxDecoration(
                           color: i == selectedIndex ? AppTheme.obsidianBlack : null,

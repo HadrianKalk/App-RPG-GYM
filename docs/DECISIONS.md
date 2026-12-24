@@ -491,3 +491,8 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
 81. **Poucos aliados de combate** (regra do usuário): o número de personagens que lutam ao
     lado do herói é minúsculo. Hoje são Iria e Mirela. Ficha nova não ganha aliado de
     combate por padrão. Reforça a #70.
+82. **Música só onde o jogo acontece**: a trilha toca na História, no Combate e nas lutas. Nas
+    outras abas há silêncio, porque o jogador treina com a música dele. No iPhone o som é do
+    tipo "ambiente": não interrompe outro app e obedece à chave de silencioso.
+    - Trilhas e efeitos são sintetizados por nós, sem amostras de terceiros.
+    - Música em arquivo (cerca de 1 MB no total); efeitos gerados na hora pelo `WavSynth`.

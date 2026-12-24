@@ -71,6 +71,7 @@ class BackupService {
           'languageCode': settings.languageCode,
           'fontStyle': settings.fontStyle.name,
           'soundEnabled': settings.soundEnabled,
+          'musicEnabled': settings.musicEnabled,
           'storyIntensity': settings.storyIntensity.name,
         },
       'tables': {
@@ -259,6 +260,7 @@ class BackupService {
         languageCode: settingsJson['languageCode'] as String?,
         fontStyle: fontStyle,
         soundEnabled: (settingsJson['soundEnabled'] as bool?) ?? true,
+        musicEnabled: (settingsJson['musicEnabled'] as bool?) ?? true,
         storyIntensity:
             StoryIntensity.values.asNameMap()[settingsJson['storyIntensity']] ??
                 StoryIntensity.brutal,

@@ -69,6 +69,7 @@ void main() {
       languageCode: 'en',
       fontStyle: AppFontStyle.classic,
       soundEnabled: false,
+      musicEnabled: false,
       storyIntensity: StoryIntensity.grim,
     );
 
@@ -87,6 +88,7 @@ void main() {
     expect(restoredSettings?.languageCode, 'en');
     expect(restoredSettings?.fontStyle, AppFontStyle.classic);
     expect(restoredSettings?.soundEnabled, isFalse);
+    expect(restoredSettings?.musicEnabled, isFalse);
     expect(restoredSettings?.storyIntensity, StoryIntensity.grim);
 
     final restoredHero = await heroRepo.watchHero().first;

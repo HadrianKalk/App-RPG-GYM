@@ -5,12 +5,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme.dart';
 import '../../../app/ui/game_app_bar.dart';
+import '../../../app/ui/music_zone.dart';
 import '../../../app/ui/pixel_button.dart';
 import '../../../app/ui/pixel_frame.dart';
 import '../../../app/ui/pixel_icon.dart';
 import '../../../app/ui/pixel_sprite.dart';
 import '../../../app/ui/pixel_tag.dart';
 import '../../../app/ui/segmented_bar.dart';
+import '../../../core/audio/music_track.dart';
 import '../../../core/audio/sound_service.dart';
 import '../../../core/game/attributes.dart';
 import '../../../core/game/combat.dart';
@@ -24,6 +26,7 @@ import '../../../data/repositories/providers.dart';
 import '../../../l10n/l10n.dart';
 import '../../settings/presentation/tester_panel_sheet.dart';
 import 'combat_stage_widget.dart';
+import 'fight_sounds.dart';
 import 'stage_backdrop.dart';
 import 'd20_roll_dialog.dart';
 import 'd20_roller_widget.dart';
@@ -329,6 +332,7 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
       action,
       forcedD20: rolledNatural,
     );
+    unawaited(playFightAnswer(sound, before: current, after: next));
     final activeTournament = _tournamentRun;
     final activeDungeon = _dungeonRun;
 
@@ -582,11 +586,16 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
         },
       ),
     );
-    if (storyFight == null) return scaffold;
+    final withMusic = MusicZone(
+      track: MusicTrack.battle,
+      isActive: _dungeonRun != null || _encounter != null,
+      child: scaffold,
+    );
+    if (storyFight == null) return withMusic;
     // A story fight has consequences, so it cannot be left half-way.
     return PopScope(
       canPop: _encounter != null && _encounter!.status != CombatStatus.ongoing,
-      child: scaffold,
+      child: withMusic,
     );
   }
 }

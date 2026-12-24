@@ -1402,7 +1402,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settingsSoundHint =>
-      'Sons sintetizados offline para o dado d20, golpes de arma, crítico e treinos.';
+      'Dado, golpes, descobertas, botões e treinos.';
+
+  @override
+  String get settingsMusic => 'Música';
+
+  @override
+  String get settingsMusicHint =>
+      'Toca na História e no Combate. Nas outras abas fica em silêncio, para não atrapalhar o seu treino.';
 
   @override
   String get d20DialogTapToRoll => 'TOQUE NO DADO PARA ROLAR';

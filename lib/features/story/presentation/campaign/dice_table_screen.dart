@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +7,7 @@ import '../../../../app/theme.dart';
 import '../../../../app/ui/pixel_button.dart';
 import '../../../../app/ui/pixel_frame.dart';
 import '../../../../app/ui/pixel_sprite.dart';
+import '../../../../core/audio/sound_service.dart';
 import '../../../../core/game/dice_match.dart';
 import '../../../../core/game/world/campaign/campaign_state.dart';
 import '../../../../core/game/xp_rules.dart';
@@ -24,11 +26,14 @@ class DiceTableScreen extends StatefulWidget {
     super.key,
     required this.table,
     required this.onChanged,
+    this.sound,
     this.random,
   });
 
   final OpenTable table;
   final Future<void> Function(DiceMatch match) onChanged;
+
+  final SoundService? sound;
 
   /// Fixed in tests.
   final math.Random? random;
@@ -48,12 +53,22 @@ class _DiceTableScreenState extends State<DiceTableScreen> {
     setState(() => _isBusy = true);
     await widget.onChanged(next);
     if (!mounted) return;
+    unawaited(widget.sound?.play(_soundOf(next)));
     setState(() {
       _match = next;
       _picked = {};
       _isBusy = false;
     });
   }
+
+  /// The dice rolling, or the round and the game being decided.
+  GameSfx _soundOf(DiceMatch next) => switch (next) {
+        _ when next.isOver =>
+          next.heroRounds > next.houseRounds ? GameSfx.victory : GameSfx.defeat,
+        _ when next.heroRounds > _match.heroRounds => GameSfx.diceReveal,
+        _ when next.houseRounds > _match.houseRounds => GameSfx.criticalFumble,
+        _ => GameSfx.diceRoll,
+      };
 
   void _toggle(int i) => setState(
         () => _picked = _picked.contains(i) ? ({..._picked}..remove(i)) : {..._picked, i},

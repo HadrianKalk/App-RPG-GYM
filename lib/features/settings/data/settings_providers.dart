@@ -32,6 +32,9 @@ class SettingsNotifier extends Notifier<AppSettings> {
   Future<void> setSoundEnabled(bool enabled) =>
       _update(state.copyWith(soundEnabled: enabled));
 
+  Future<void> setMusicEnabled(bool enabled) =>
+      _update(state.copyWith(musicEnabled: enabled));
+
   Future<void> setStoryIntensity(StoryIntensity intensity) =>
       _update(state.copyWith(storyIntensity: intensity));
 

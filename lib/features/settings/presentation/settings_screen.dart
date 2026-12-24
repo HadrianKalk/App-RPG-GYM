@@ -78,29 +78,23 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 20),
           _SectionTitle(l10n.settingsSound),
           PixelFrame(
-            child: Row(
+            child: Column(
               children: [
-                const Icon(Icons.volume_up, size: 22, color: AppTheme.emberGold),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.settingsSoundEffects,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      Text(
-                        l10n.settingsSoundHint,
-                        style: const TextStyle(color: AppTheme.darkAsh, fontSize: 12),
-                      ),
-                    ],
-                  ),
+                _AudioSwitch(
+                  switchKey: const Key('settings_music_switch'),
+                  icon: Icons.music_note,
+                  title: l10n.settingsMusic,
+                  hint: l10n.settingsMusicHint,
+                  value: settings.musicEnabled,
+                  onChanged: notifier.setMusicEnabled,
                 ),
-                Switch(
-                  key: const Key('settings_sound_switch'),
+                const SizedBox(height: 12),
+                _AudioSwitch(
+                  switchKey: const Key('settings_sound_switch'),
+                  icon: Icons.volume_up,
+                  title: l10n.settingsSoundEffects,
+                  hint: l10n.settingsSoundHint,
                   value: settings.soundEnabled,
-                  activeThumbColor: AppTheme.emberGold,
                   onChanged: notifier.setSoundEnabled,
                 ),
               ],
@@ -198,6 +192,47 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _AudioSwitch extends StatelessWidget {
+  const _AudioSwitch({
+    required this.switchKey,
+    required this.icon,
+    required this.title,
+    required this.hint,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final Key switchKey;
+  final IconData icon;
+  final String title;
+  final String hint;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          Icon(icon, size: 22, color: AppTheme.emberGold),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: Theme.of(context).textTheme.titleMedium),
+                Text(hint, style: const TextStyle(color: AppTheme.darkAsh, fontSize: 12)),
+              ],
+            ),
+          ),
+          Switch(
+            key: switchKey,
+            value: value,
+            activeThumbColor: AppTheme.emberGold,
+            onChanged: onChanged,
+          ),
+        ],
+      );
 }
 
 class _SectionTitle extends StatelessWidget {
@@ -547,6 +582,7 @@ class _RestoreBackupDialogState extends State<_RestoreBackupDialog> {
         await settingsNotifier.setLanguage(restoredSettings.languageCode);
         await settingsNotifier.setFontStyle(restoredSettings.fontStyle);
         await settingsNotifier.setSoundEnabled(restoredSettings.soundEnabled);
+        await settingsNotifier.setMusicEnabled(restoredSettings.musicEnabled);
         await settingsNotifier.setStoryIntensity(restoredSettings.storyIntensity);
       }
       if (!mounted) return;

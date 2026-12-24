@@ -73,6 +73,7 @@ flutter:
   assets:
     - assets/stages/
     - assets/map/
+    - assets/music/
 
   # Fonts are bundled (offline-first). Licenses: assets/fonts/OFL-*.txt
   fonts:

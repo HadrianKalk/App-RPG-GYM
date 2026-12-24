@@ -2296,8 +2296,20 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSoundHint.
   ///
   /// In pt, this message translates to:
-  /// **'Sons sintetizados offline para o dado d20, golpes de arma, crítico e treinos.'**
+  /// **'Dado, golpes, descobertas, botões e treinos.'**
   String get settingsSoundHint;
+
+  /// No description provided for @settingsMusic.
+  ///
+  /// In pt, this message translates to:
+  /// **'Música'**
+  String get settingsMusic;
+
+  /// No description provided for @settingsMusicHint.
+  ///
+  /// In pt, this message translates to:
+  /// **'Toca na História e no Combate. Nas outras abas fica em silêncio, para não atrapalhar o seu treino.'**
+  String get settingsMusicHint;
 
   /// No description provided for @d20DialogTapToRoll.
   ///

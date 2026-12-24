@@ -3,6 +3,9 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+import 'audio_backend.dart';
+import 'music_track.dart';
+
 typedef _PlaySoundNative = Int32 Function(
   Pointer<Uint8> pszSound,
   IntPtr hmod,
@@ -14,19 +17,32 @@ typedef _PlaySoundDart = int Function(
   int fdwSound,
 );
 
-/// Plays synthesized PCM WAV bytes on Windows via `winmm.dll!PlaySoundA`
-/// (with `SND_MEMORY | SND_ASYNC | SND_NODEFAULT`) without requiring extra
-/// native plugins, falling back to [SystemSound] on other platforms.
-Future<void> playWavBytes(Uint8List wavBytes) async {
-  if (Platform.isWindows) {
-    final played = _WinMmAudio.playMemory(wavBytes);
-    if (played) return;
+AudioBackend createAudioBackend() => const IoAudioBackend();
+
+/// Plays effects on Windows via `winmm.dll!PlaySoundA` (with `SND_MEMORY |
+/// SND_ASYNC | SND_NODEFAULT`) without extra native plugins, falling back to a
+/// [SystemSound] click elsewhere. Music is not available here yet.
+class IoAudioBackend implements AudioBackend {
+  const IoAudioBackend();
+
+  @override
+  bool get hasMusic => false;
+
+  @override
+  Future<void> playEffect(String id, Uint8List wavBytes) async {
+    if (Platform.isWindows && _WinMmAudio.playMemory(wavBytes)) return;
+    try {
+      await SystemSound.play(SystemSoundType.click);
+    } catch (_) {
+      // Ignore in headless/test environments.
+    }
   }
-  try {
-    await SystemSound.play(SystemSoundType.click);
-  } catch (_) {
-    // Ignore in headless/test environments.
-  }
+
+  @override
+  Future<void> playMusic(MusicTrack track, Future<Uint8List> Function() load) async {}
+
+  @override
+  void stopMusic() {}
 }
 
 abstract final class _WinMmAudio {

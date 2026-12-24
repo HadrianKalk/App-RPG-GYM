@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 import 'pixel_border.dart';
+import 'tap_sound.dart';
 
 /// Visual variants of [PixelButton].
 enum PixelButtonVariant { primary, secondary, danger }
@@ -86,7 +87,7 @@ class PixelButton extends StatelessWidget {
         color: enabled ? bg : AppTheme.forgedSteel,
         shape: const PixelBorder(side: BorderSide.none, step: 2),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(onTap: enabled ? onPressed : null, child: child),
+        child: InkWell(onTap: TapSound.wrap(context, enabled ? onPressed : null), child: child),
       ),
     );
   }
