@@ -483,3 +483,6 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
 79. **Nem todo chefe tem salvação** (regra do usuário): se todos pudessem ser salvos, a
     história ficaria monótona e previsível. Quais não têm ainda está em aberto; cada ficha
     nova decide isso de propósito.
+80. **Alda assume o lugar de Ferrhold** (ideia do usuário): se o juramento é quebrado, ele
+    morre na frente da filha, e ela passa a cuidar do Recinto como aliada do herói. Os
+    detalhes são sugestão (`chefes-da-historia.md`, seção 6). Ainda não está no jogo.

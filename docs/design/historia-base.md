@@ -79,7 +79,7 @@ e nunca avisou ninguém.
 | Chefe | Quando o juramento se quebra |
 |---|---|
 | **Brannoc** | Os ferimentos de doze anos que a Brasa segurava voltam. O braço do escudo não levanta mais, e ele nunca mais luta |
-| **Ferrhold** | Volta a ser homem, vê o rosto da filha e morre antes do amanhecer. **Ou** fica de pedra, vivo, com uma porta aberta no muro. O jogador escolhe, sabendo o preço |
+| **Ferrhold** | Volta a ser homem, vê o rosto da filha e morre na frente dela, que assume o lugar dele como aliada. **Ou** fica de pedra, vivo, com uma porta aberta no muro. O jogador escolhe, sabendo o preço |
 | **Morgrave** | Os anos que tomou dos outros caem sobre ele de uma vez. Fica velho demais para ficar de pé, e quem cuida dele são as pessoas que ele sugou |
 | **Lúdrigo** | Nove anos sem ver o dia chegam juntos. As mãos tremem, e ele nunca mais segura um dado |
 | **Grothmaw** | Nunca mais sente fome. Precisa do sino de Benta para lembrar de comer |

@@ -402,6 +402,17 @@ dois usavam na obra. Ele responde. **Não há luta:** a muralha se abre pela mã
 - **Quem o mata sem saber dela** pode encontrá-la depois, entre as pedras do muro,
   procurando o pai. Quem sabia e matou assim mesmo carrega isso como feito grave.
 
+**Alda assume o lugar dele (ideia do usuário).** Se o herói quebra o juramento, Ferrhold volta
+a ser homem e morre na frente da filha (`historia-base.md`, seção 2). Ela fica e passa a
+cuidar do Recinto. O herói perde um e ganha outra: **Alda é a aliada daquele lugar**.
+
+*Sugestão:*
+- Ela não jura nada e não recebe Brasa. Assume o povo, não a muralha.
+- A primeira coisa que faz é uma porta. Depois, uma ponte: é o que ela sabe construir.
+- Ajuda com abrigo e com caminho, não na luta. Mirela continua sendo quem luta.
+- Se o jogador deixa Ferrhold de pedra, o aliado é ele, e Alda volta para as pontes dela.
+- Se o herói o matou em combate, ela não assume nada por ele, e Jonas pode erguer outro muro.
+
 **Mirela, a aliada.** Entrou no Recinto com oito anos e hoje tem vinte. Quer ver a
 estrada, mas não quer que ninguém ali se machuque. Luta com uma marreta de pedreiro. O
 momento dela: chama Ferrhold pelo nome de antes, e ele perde um turno. Só aceita ir se
