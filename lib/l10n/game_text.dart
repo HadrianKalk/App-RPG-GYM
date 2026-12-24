@@ -6,6 +6,7 @@ import '../core/game/hero_profile.dart';
 import '../core/game/routine.dart';
 import '../core/game/world/aftermath.dart';
 import '../core/game/world/campaign/campaign_catalog.dart';
+import '../core/game/world/scene_places.dart';
 import '../core/game/world/world_catalog.dart';
 import '../core/game/world/world_events.dart';
 import '../core/game/world/world_state.dart';
@@ -181,6 +182,22 @@ class GameText {
   String factionName(Faction f) => t('faction.${f.name}.name');
   /// Named places of a region, separated by commas.
   String regionPlaces(WorldRegion r) => t('region.${r.name}.places');
+  String placeName(ScenePlace p) => t('place.${p.name}');
+
+  /// The place whose name appears in [title], the longest one first.
+  ScenePlace? placeNamed(String title, WorldRegion region) {
+    final text = title.toLowerCase();
+    ScenePlace? found;
+    for (final p in ScenePlaces.of(region)) {
+      final name = placeName(p);
+      if (text.contains(name.toLowerCase()) &&
+          (found == null || name.length > placeName(found).length)) {
+        found = p;
+      }
+    }
+    return found;
+  }
+
   String castName(CastMember c) => t('cast.${c.name}.name');
   String castRole(CastMember c) => t('cast.${c.name}.role');
 

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/ui/game_app_bar.dart';
 import '../../../app/ui/pixel_section_bar.dart';
 import '../../../core/game/combat.dart';
+import '../../../core/game/world/scene_places.dart';
 import '../../../data/repositories/providers.dart';
 import '../../../l10n/l10n.dart';
 import '../../arena/presentation/arena_screen.dart';
@@ -11,6 +12,7 @@ import 'chronicle_section.dart';
 import 'marks_section.dart';
 import 'people_section.dart';
 import 'realm_section.dart';
+import 'scene_stage.dart';
 import 'story_mode_view.dart';
 import 'story_scene_controller.dart';
 import 'story_section.dart';
@@ -113,15 +115,19 @@ class _StoryScreenState extends ConsumerState<StoryScreen> {
       char: char,
       hero: hero,
       testerEnabled: ref.watch(testerModeProvider).enabled,
-      onStoryFight: (fight) => _fight(context, fight),
+      onStoryFight: (fight, place) => _fight(context, fight, place),
       onOpenSection: _select,
       controller: _sceneController,
     );
   }
 
-  /// Plays [fight] over the story and returns it once it is decided.
-  Future<CombatEncounter?> _fight(BuildContext context, CombatEncounter fight) =>
+  /// Plays [fight] in [place], over the story, and returns it once decided.
+  Future<CombatEncounter?> _fight(
+    BuildContext context,
+    CombatEncounter fight,
+    ScenePlace place,
+  ) =>
       Navigator.of(context, rootNavigator: true).push<CombatEncounter>(
-        MaterialPageRoute(builder: (_) => ArenaScreen(storyFight: fight)),
+        MaterialPageRoute(builder: (_) => ArenaScreen(storyFight: fight, scenery: sceneryOf(place))),
       );
 }

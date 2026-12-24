@@ -3,6 +3,17 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-24 — Claude Code — Janela do vencido e palco da História com 80 cenários
+- **Janela depois da vitória** (decisão #83): `core/game/world/aftermath.dart`,
+  `victory_fate_dialog.dart` e `StoryTurnService.decideFate`.
+- **Palco da Cena** (decisão #84): `features/story/presentation/scene_stage.dart` mostra o herói
+  no lugar da história. Catálogo e regra de escolha em `core/game/world/scene_places.dart`; o
+  lugar é salvo no JSON da cena (`place`), sem mudar o banco. Cena antiga cai no padrão da região.
+- **80 cenários** em `assets/stages/places/`, gerados por `tool/art/forge/places_*.py` com as
+  ferramentas de `scenery.py`. Checklist e pranchas em `docs/design/cenarios-da-historia.md`.
+- O contrato da IA ganhou `scenery`. Testado com o Gemini real em 5 ações.
+- `StageBackdrop` virou `SceneBackdrop` em `lib/app/ui/`, usado pela luta e pela Cena.
+
 ## 2026-12-24 — Claude Code — Som no celular, música e efeitos novos
 - **Por que o jogo estava mudo:** só existia som no Windows. O site/PWA usava um
   substituto vazio. Agora há `audio_backend_web.dart` (Web Audio, sem dependência nova):

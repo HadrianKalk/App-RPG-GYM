@@ -1,4 +1,5 @@
 import 'campaign_pt.dart';
+import 'place_content_pt.dart';
 
 /// Game content texts — Portuguese (pt-BR).
 ///
@@ -882,4 +883,5 @@ const Map<String, String> gameContentPt = {
   'furnaceChoice.muteVigil.name': 'Entregar à Vigília Muda',
   'furnaceChoice.muteVigil.text': 'A Vigília promete cuidar dela.',
   ...campaignPt,
+  ...placesPt,
 };

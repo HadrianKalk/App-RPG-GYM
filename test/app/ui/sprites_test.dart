@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:app/app/ui/scene_backdrop.dart';
 import 'package:app/app/ui/paper_doll/creature_sprites.g.dart';
 import 'package:app/app/ui/paper_doll/doll_layers.g.dart';
 import 'package:app/app/ui/paper_doll/icon_sprites.g.dart';
@@ -120,8 +121,8 @@ void main() {
   test('every battle setting has a picture for each flame phase', () {
     expect(StageBackdrops.bySetting.keys, containsAll(BattleSetting.values));
     for (final name in {...StageBackdrops.bySetting.values, ...StageBackdrops.byOpponent.values}) {
-      for (var i = 0; i < StageBackdrops.phases; i++) {
-        final path = StageBackdrops.asset(name, i);
+      for (var i = 0; i < backdropPhases; i++) {
+        final path = backdropAsset(name, i);
         expect(File(path).existsSync(), isTrue, reason: '$path: $_regenerate');
       }
     }

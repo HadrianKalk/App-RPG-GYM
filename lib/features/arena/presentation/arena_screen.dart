@@ -38,11 +38,14 @@ enum CombatHubMode { duels, tournaments, dungeons, legendary }
 /// at top, 1v1 Duels, Tournaments, Dungeons, and 18 Weekly Legendary Bosses),
 /// animated D20 combat, and quick access to the Tester Mode sandbox.
 class ArenaScreen extends ConsumerStatefulWidget {
-  const ArenaScreen({super.key, this.storyFight});
+  const ArenaScreen({super.key, this.storyFight, this.scenery});
 
   /// When set, the screen only plays this Story fight and pops with the
   /// decided [CombatEncounter].
   final CombatEncounter? storyFight;
+
+  /// Backdrop of the place where the [storyFight] happens.
+  final String? scenery;
 
   @override
   ConsumerState<ArenaScreen> createState() => _ArenaScreenState();
@@ -527,6 +530,7 @@ class _ArenaScreenState extends ConsumerState<ArenaScreen> {
                 onEquipReward: () => _equipReward(_encounter!.opponent.reward),
                 onRetreat: _retreat,
                 isStory: storyFight != null,
+                scenery: widget.scenery,
                 backLabel: storyFight == null
                     ? l10n.combatBackToArena
                     : l10n.storyCombatContinue,
@@ -1741,6 +1745,7 @@ class _ActiveCombatView extends StatelessWidget {
     required this.onBackToRoster,
     required this.onRetreat,
     required this.isStory,
+    required this.scenery,
     required this.backLabel,
   });
 
@@ -1762,6 +1767,9 @@ class _ActiveCombatView extends StatelessWidget {
 
   /// Losing or retreating has consequences told by the story.
   final bool isStory;
+
+  /// Backdrop of a fight of the story.
+  final String? scenery;
 
   /// Text of the button that leaves a finished fight.
   final String backLabel;
@@ -2005,6 +2013,7 @@ class _ActiveCombatView extends StatelessWidget {
           heroAppearance: heroAppearance,
           equippedCosmeticId: equippedCosmeticId,
           animationSeed: rollSeed,
+          scenery: scenery,
           setting: dungeonRun != null
               ? BattleSetting.dungeon
               : tournamentRun != null

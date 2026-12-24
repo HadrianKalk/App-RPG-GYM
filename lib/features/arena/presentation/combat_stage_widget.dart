@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme.dart';
 import '../../../app/ui/pixel_frame.dart';
 import '../../../app/ui/pixel_sprite.dart';
+import '../../../app/ui/scene_backdrop.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/hero_appearance.dart';
 import '../../../core/game/story_fight.dart';
@@ -22,6 +23,7 @@ class CombatStageWidget extends StatefulWidget {
     required this.animationSeed,
     this.equippedCosmeticId,
     this.setting = BattleSetting.duel,
+    this.scenery,
   });
 
   final CombatEncounter encounter;
@@ -31,6 +33,9 @@ class CombatStageWidget extends StatefulWidget {
 
   /// Chooses the scenery (weekly bosses always bring their own).
   final BattleSetting setting;
+
+  /// Backdrop of the place where a fight of the story happens.
+  final String? scenery;
 
   @override
   State<CombatStageWidget> createState() => _CombatStageWidgetState();
@@ -136,7 +141,11 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
     final enemyId = widget.encounter.opponent.id;
     final enemyAttackKind = OpponentSprites.attackKindFor(enemyId);
 
-    final backdrop = StageBackdrops.resolve(widget.encounter, widget.setting);
+    final backdrop = StageBackdrops.resolve(
+      widget.encounter,
+      widget.setting,
+      scenery: widget.scenery,
+    );
 
     // Inspect what happened on the last turn
     CombatLogEntry? heroAttackEntry;
@@ -304,11 +313,11 @@ class _CombatStageWidgetState extends State<CombatStageWidget>
                   children: [
                     // 1. Dark Fantasy Arena / Dungeon Backdrop & Stone Floor
                     Positioned.fill(
-                      child: StageBackdrop(
+                      child: SceneBackdrop(
                         name: backdrop,
-                        phase: (_idleController.value * StageBackdrops.phases)
+                        phase: (_idleController.value * backdropPhases)
                             .floor()
-                            .clamp(0, StageBackdrops.phases - 1),
+                            .clamp(0, backdropPhases - 1),
                         pixelSize: _spritePixel,
                       ),
                     ),

@@ -3,6 +3,7 @@ import '../../../core/game/class_resolver.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/hero_profile.dart';
 import '../../../core/game/story.dart';
+import '../../../core/game/world/scene_places.dart';
 import '../../../core/game/world/aftermath.dart';
 import '../../../core/game/world/campaign/campaign_catalog.dart';
 import '../../../core/game/world/world_catalog.dart';
@@ -137,6 +138,7 @@ final class StorySceneResponse {
     required this.locationName,
     required this.triggerType,
     required this.choices,
+    this.place,
     this.skillCheck,
     this.combatTrigger,
     this.placeVisited,
@@ -153,6 +155,10 @@ final class StorySceneResponse {
 
   final String narration;
   final String locationName;
+
+  /// Scenery of the scene. A narrator may suggest one; the turn service has
+  /// the last word before the scene is saved.
+  final ScenePlace? place;
   final StoryTriggerType triggerType;
   final List<StoryChoiceOption> choices;
   final StorySkillCheckSpec? skillCheck;
@@ -184,6 +190,7 @@ final class StorySceneResponse {
     return StorySceneResponse(
       narration: json['narration'] as String? ?? '',
       locationName: json['locationName'] as String? ?? '',
+      place: ScenePlace.tryParse(json['place'] as String?),
       triggerType: fight == null
           ? StoryTriggerType.narrative
           : StoryTriggerType.combatTrigger,
@@ -223,6 +230,7 @@ final class StorySceneResponse {
         'weekKey': weekKey,
         'narration': narration,
         'locationName': locationName,
+        'place': place?.name,
         'isAiGenerated': isAiGenerated,
         'isAuthored': isAuthored,
         'event': event?.name,
@@ -285,6 +293,9 @@ final class StorySceneResponse {
   StorySceneResponse withNarration(String narration, {String? locationName}) =>
       _copy(narration: narration, locationName: locationName);
 
+  /// Returns a copy set in [place].
+  StorySceneResponse at(ScenePlace place) => _copy(place: place);
+
   /// Returns a copy in which somebody also tells a [rumor].
   StorySceneResponse withRumor(String rumor) =>
       _copy(narration: '$narration\n\n$rumor', isRumorTold: true);
@@ -296,6 +307,7 @@ final class StorySceneResponse {
   StorySceneResponse withWorld(WorldProposal world) => _copy(world: world);
 
   StorySceneResponse _copy({
+    ScenePlace? place,
     WorldProposal? world,
     List<StoryChoiceOption>? choices,
     String? narration,
@@ -308,6 +320,7 @@ final class StorySceneResponse {
       StorySceneResponse(
         narration: narration ?? this.narration,
         locationName: locationName ?? this.locationName,
+        place: place ?? this.place,
         triggerType: triggerType ?? this.triggerType,
         choices: choices ?? this.choices,
         skillCheck: triggerType == null ? skillCheck : null,

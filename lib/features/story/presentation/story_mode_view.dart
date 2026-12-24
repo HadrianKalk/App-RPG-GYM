@@ -16,6 +16,7 @@ import '../../../core/game/hero_profile.dart';
 import '../../../core/game/story.dart';
 import '../../../core/game/world/aftermath.dart';
 import '../../../core/game/world/campaign/campaign_state.dart';
+import '../../../core/game/world/scene_places.dart';
 import '../../../core/game/world/world_change.dart';
 import '../../../core/game/world/world_engine.dart';
 import '../../../core/game/world/world_state.dart';
@@ -31,6 +32,7 @@ import 'ai_refusal_dialog.dart';
 import 'campaign/boss_sheet.dart';
 import 'campaign/campaign_dialogs.dart';
 import 'campaign/dice_table_screen.dart';
+import 'scene_stage.dart';
 import 'story_scene_controller.dart';
 import 'story_section.dart';
 import 'story_sounds.dart';
@@ -56,7 +58,8 @@ class StoryModeView extends ConsumerStatefulWidget {
   final bool testerEnabled;
 
   /// Plays the fight and returns it decided, or `null` if it was not finished.
-  final Future<CombatEncounter?> Function(CombatEncounter fight) onStoryFight;
+  final Future<CombatEncounter?> Function(CombatEncounter fight, ScenePlace place)
+      onStoryFight;
 
   /// Opens the group that explains a change of the world.
   final ValueChanged<StorySection> onOpenSection;
@@ -181,7 +184,7 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
           availableInspiration: widget.char.inspirationCount,
         );
         if (!mounted) return;
-        final fight = await widget.onStoryFight(started);
+        final fight = await widget.onStoryFight(started, _place);
         if (fight == null || !mounted) return;
         if (AftermathRules.isAsked(fight)) return _decideFate(spec, fight);
         await _show(await _turns.resolveFight(_hero(), spec, fight));
@@ -206,6 +209,9 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
       written = decision.text;
     }
   }
+
+  /// Where the hero is standing.
+  ScenePlace get _place => SceneStage.placeOf(_scene?.place, _world);
 
   Future<void> _submitAction({String? freeText, StoryChoiceOption? choice}) =>
       _busy(() async {
@@ -361,6 +367,29 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
           scrollCacheExtent: const ScrollCacheExtent.pixels(1800),
           padding: const EdgeInsets.all(12),
           children: [
+            // --- The hero, where the story is -------------------------------
+            if (_scene case final scene?) ...[
+              SceneStage(
+                place: _place,
+                title: scene.locationName,
+                heroAppearance: widget.hero.appearance,
+                equippedCosmeticId: widget.hero.equippedCosmeticId,
+                isDeserted: SceneStage.isDesertedIn(_world),
+                badge: scene.isAuthored
+                    ? null
+                    : PixelTag(
+                        key: const Key('story_narrator_source_tag'),
+                        text: scene.isAiGenerated
+                            ? l10n.storyModeAiBadge
+                            : l10n.storyModeOfflineBadge,
+                        color: scene.isAiGenerated
+                            ? AppTheme.emberGold
+                            : AppTheme.dullSilver,
+                      ),
+              ),
+              const SizedBox(height: 12),
+            ],
+
             // --- Latest Story D20 Check -------------------------------------
             if (_lastCheck case final check?) ...[
               D20RollerBanner(
@@ -381,30 +410,10 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: [
-                            PixelTag(
-                              text: _scene!.locationName,
-                              color: AppTheme.emberGold,
-                            ),
-                            const Spacer(),
-                            if (!_scene!.isAuthored)
-                              PixelTag(
-                                key: const Key('story_narrator_source_tag'),
-                                text: _scene!.isAiGenerated
-                                    ? l10n.storyModeAiBadge
-                                    : l10n.storyModeOfflineBadge,
-                                color: _scene!.isAiGenerated
-                                    ? AppTheme.emberGold
-                                    : AppTheme.dullSilver,
-                              ),
-                          ],
-                        ),
                         if (!_scene!.isAiGenerated &&
                             narrator is GeminiStoryNarrator &&
                             !_isWaiting(_scene!) &&
                             _scene!.fallbackReason != null) ...[
-                          const SizedBox(height: 8),
                           PixelFrame(
                             key: const Key('story_ai_fallback_banner'),
                             color: AppTheme.darkBlood,

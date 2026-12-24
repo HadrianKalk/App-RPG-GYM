@@ -1691,5 +1691,7 @@
   "@changeRumor": {"placeholders": {"name": {"type": "String"}}},
   "changeBookBurned": "O livro dos contratos virou cinza",
   "changeBookKept": "O livro dos contratos está com você",
-  "storyMustDecide": "A história espera a sua decisão."
+  "storyMustDecide": "A história espera a sua decisão.",
+  "storyStageLabel": "Cenário: {place}",
+  "@storyStageLabel": {"placeholders": {"place": {"type": "String"}}}
 }

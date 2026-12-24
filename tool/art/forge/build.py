@@ -2,7 +2,7 @@
 
 Usage: python3 tool/art/forge/build.py [--preview DIR]
 Writes lib/app/ui/paper_doll/{doll_layers,creature_sprites,icon_sprites}.g.dart
-and assets/stages/*.png.
+and assets/stages/**.png.
 Previews need Pillow; the build itself only needs the standard library.
 """
 import os
@@ -98,6 +98,39 @@ def png(canvas, w, h):
             + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b''))
 
 
+def place_frames(name):
+    """[full picture without people, phase 1 changes, phase 2 changes, people]"""
+    import places
+    import scenery
+    draw = places.PLACES[name]
+    scenery.people[0] = False
+    frames = []
+    for backdrops._phase[0] in range(backdrops.PHASES):
+        frames.append(draw())
+    backdrops._phase[0], scenery.people[0] = 0, True
+    crowd = draw()
+    base = frames[0]
+    holes = backdrops.W * backdrops.H - len(base)
+    assert not holes, f'{name}: {holes} pixels were never painted'
+    return name, [base] + [{p: c for p, c in f.items() if base.get(p) != c} for f in frames[1:] + [crowd]]
+
+
+def build_places():
+    """Story places: assets/stages/places/{id}_{0,1,2}.png and {id}_people.png."""
+    from concurrent.futures import ProcessPoolExecutor
+    import places
+    out = os.path.join(STAGES, 'places')
+    os.makedirs(out, exist_ok=True)
+    for f in os.listdir(out):
+        os.remove(os.path.join(out, f))
+    with ProcessPoolExecutor() as pool:
+        for name, frames in pool.map(place_frames, places.PLACES):
+            for part, c in zip(('0', '1', '2', 'people'), frames):
+                with open(os.path.join(out, f'{name}_{part}.png'), 'wb') as f:
+                    f.write(png(c, backdrops.W, backdrops.H))
+    return len(places.PLACES)
+
+
 def build_backdrops():
     os.makedirs(STAGES, exist_ok=True)
     cat = backdrops.catalog()
@@ -114,7 +147,7 @@ def write(name, text):
 
 
 if __name__ == '__main__':
-    print(build_doll(), 'doll layers;', build_creatures(), 'creature sprites;', build_icons(), 'icons;', build_backdrops(), 'backdrops')
+    print(build_doll(), 'doll layers;', build_creatures(), 'creature sprites;', build_icons(), 'icons;', build_backdrops(), 'backdrops;', build_places(), 'places')
     if '--preview' in sys.argv:
         import gallery
         d = sys.argv[sys.argv.index('--preview') + 1]

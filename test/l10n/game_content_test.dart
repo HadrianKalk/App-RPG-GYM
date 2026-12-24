@@ -9,6 +9,7 @@ import 'package:app/core/game/quest_generator.dart';
 import 'package:app/core/game/world/aftermath.dart';
 import 'package:app/core/game/world/campaign/campaign_catalog.dart';
 import 'package:app/core/game/world/campaign/campaign_state.dart';
+import 'package:app/core/game/world/scene_places.dart';
 import 'package:app/core/game/world/world_catalog.dart';
 import 'package:app/core/game/world/world_events.dart';
 import 'package:app/core/game/world/world_state.dart';
@@ -82,6 +83,7 @@ void main() {
       for (final s in RegionStatus.values) 'regionStatus.${s.name}',
       for (final d in NpcDisposition.values) 'npcMood.${d.name}',
       for (final a in MarkAxis.values) 'markAxis.${a.name}',
+      for (final p in ScenePlace.values) 'place.${p.name}',
       for (final r in WorldRegion.values) 'region.${r.name}.places',
       for (final c in CastMember.values) ...['cast.${c.name}.name', 'cast.${c.name}.role'],
       for (final b in CampaignCatalog.bosses) ...[

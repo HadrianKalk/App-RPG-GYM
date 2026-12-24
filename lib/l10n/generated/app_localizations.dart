@@ -4194,6 +4194,12 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'A história espera a sua decisão.'**
   String get storyMustDecide;
+
+  /// No description provided for @storyStageLabel.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cenário: {place}'**
+  String storyStageLabel(String place);
 }
 
 class _AppLocalizationsDelegate

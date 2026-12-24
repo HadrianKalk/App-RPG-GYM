@@ -2630,4 +2630,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storyMustDecide => 'The story awaits your decision.';
+
+  @override
+  String storyStageLabel(String place) {
+    return 'Scenery: $place';
+  }
 }

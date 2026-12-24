@@ -1,4 +1,5 @@
 import 'campaign_en.dart';
+import 'place_content_en.dart';
 
 /// Game content texts — English.
 ///
@@ -882,4 +883,5 @@ const Map<String, String> gameContentEn = {
   'furnaceChoice.muteVigil.name': 'Hand it to the Mute Vigil',
   'furnaceChoice.muteVigil.text': 'The Vigil promises to look after it.',
   ...campaignEn,
+  ...placesEn,
 };

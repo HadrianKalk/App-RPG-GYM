@@ -496,3 +496,13 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     tipo "ambiente": não interrompe outro app e obedece à chave de silencioso.
     - Trilhas e efeitos são sintetizados por nós, sem amostras de terceiros.
     - Música em arquivo (cerca de 1 MB no total); efeitos gerados na hora pelo `WavSynth`.
+83. **Quem vence decide o que fazer com o vencido** (ideia do usuário): depois de ganhar uma luta
+    comum da história, uma janela oferece Poupar, Executar, Humilhar, Ir embora ou escrever.
+    - O motor registra a ação (`AftermathRules`); a IA narra a reação de quem viu e a consequência.
+    - Chefes da história mantêm a janela de destino própria (#70). Chefe semanal, arena e
+      masmorra não perguntam.
+84. **A Cena tem um palco com o herói no lugar onde ele está** (ideia do usuário): 80 cenários
+    desenhados por código, listados em `docs/design/cenarios-da-historia.md`.
+    - O motor escolhe o lugar (`ScenePlaces.resolve`). A IA só sugere, e uma sugestão de outra
+      região é ignorada.
+    - A luta da história acontece no mesmo cenário. O chefe semanal segue na catedral.

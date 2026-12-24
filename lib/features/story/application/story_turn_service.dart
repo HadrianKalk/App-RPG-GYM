@@ -12,12 +12,14 @@ import '../../../core/game/world/aftermath.dart';
 import '../../../core/game/world/campaign/campaign_catalog.dart';
 import '../../../core/game/world/campaign/campaign_rules.dart';
 import '../../../core/game/world/campaign/campaign_state.dart';
+import '../../../core/game/world/scene_places.dart';
 import '../../../core/game/world/world_briefing.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_change.dart';
 import '../../../core/game/world/world_engine.dart';
 import '../../../core/game/world/world_events.dart';
 import '../../../core/game/world/world_furnaces.dart';
+import '../../../core/game/world/world_map.dart';
 import '../../../core/game/world/world_state.dart';
 import '../../../core/game/world/world_travel.dart';
 import '../../../data/repositories/providers.dart';
@@ -368,6 +370,7 @@ class StoryTurnService {
           StorySceneResponse(
             narration: game.t('confront.dice.told'),
             locationName: game.regionName(state.currentRegion),
+            place: ScenePlaces.lairs[bossId],
             triggerType: StoryTriggerType.narrative,
             choices: const [],
             isAuthored: true,
@@ -813,6 +816,32 @@ class StoryTurnService {
     ].take(1).toList();
   }
 
+  /// Scenery of [scene], now that the [world] already moved.
+  ScenePlace _placeOf(
+    StoryNarrationContext context,
+    StorySceneResponse scene,
+    WorldState world,
+    ScenePlace? previous,
+  ) {
+    final region = world.currentRegion;
+    final trip = world.trip;
+    final lead = CampaignCatalog.lead(context.selectedChoice?.leadId ?? scene.leadId);
+    // Only the boss they are at the door of, or already in front of.
+    final lair = ScenePlaces.lairs[scene.combatTrigger?.opponentId];
+    return ScenePlaces.resolve(
+      region: region,
+      exact: (scene.isAuthored ? scene.place : null) ??
+          lair ??
+          (trip == null && lead?.region == region ? lead?.place : null),
+      told: scene.place,
+      named: GameText(context.languageCode).placeNamed(scene.locationName, region),
+      before: previous,
+      setting: scene.world.setting,
+      isTravelling: trip != null,
+      road: trip == null ? null : WorldMap.between(region, trip.to)?.kind,
+    );
+  }
+
   /// Saves the scene and applies what it changed. Without a [playerAction]
   /// (opening scenes) it stays out of the Chronicle.
   Future<StoryTurn> _commit(
@@ -864,6 +893,8 @@ class StoryTurnService {
           : offered.scene.withNarration([offered.scene.narration, ...signs].join('\n\n'));
       return offered.world;
     }, now: now);
+    final previous = await world.loadScene();
+    scene = scene.at(_placeOf(context, scene, after, ScenePlace.tryParse(previous?['place'] as String?)));
     await world.saveScene(scene.toSaved(context.arc.weekKey), now: now);
     if (playerAction != null) {
       await story.recordChapterBeat(

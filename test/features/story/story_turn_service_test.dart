@@ -6,6 +6,7 @@ import 'package:app/core/game/combat.dart';
 import 'package:app/core/game/hero_profile.dart';
 import 'package:app/core/game/story.dart';
 import 'package:app/core/game/world/campaign/campaign_state.dart';
+import 'package:app/core/game/world/scene_places.dart';
 import 'package:app/core/game/world/world_catalog.dart';
 import 'package:app/core/game/world/world_change.dart';
 import 'package:app/core/game/world/world_engine.dart';
@@ -187,6 +188,37 @@ void main() {
     expect(WorldLorePrompt.buildTurnPrompt(narrator.last!), contains('### ARRIVAL'));
     expect((turn.world.currentRegion, turn.world.trip), (WorldRegion.runedSanctum, null));
     expect(turn.changes.whereType<HeroArrived>().single.region, WorldRegion.runedSanctum);
+  });
+
+  test('the scenery follows the hero and is saved with the scene', () async {
+    var turn = await turns.resume(storyHero);
+    expect(turn.scene.place, StoryOpening.starts[storyHero.profile.origin]!.place);
+
+    await world.update((w) => TravelRules.place(w, WorldRegion.slagBridge), now: now);
+    narrator.next = scriptedScene().at(ScenePlace.pawnHouse);
+    turn = await turns.act(storyHero, text: 'Entro na loja') as StoryTurn;
+    expect(turn.scene.place, ScenePlace.pawnHouse);
+    expect(ScenePlace.tryParse((await world.loadScene())!['place'] as String?), ScenePlace.pawnHouse);
+
+    // A place of somewhere else is not believed: the hero did not move.
+    narrator.next = scriptedScene().at(ScenePlace.bertaInn);
+    turn = await turns.act(storyHero, text: 'Olho em volta') as StoryTurn;
+    expect(turn.scene.place, ScenePlace.pawnHouse);
+
+    turn = await turns.travel(storyHero, WorldRegion.runedSanctum) as StoryTurn;
+    expect(turn.scene.place!.region, isNull);
+    turn = await turns.act(storyHero, text: 'Sigo') as StoryTurn;
+    turn = await turns.act(storyHero, text: 'Sigo') as StoryTurn;
+    expect(turn.scene.place!.region, WorldRegion.runedSanctum);
+  });
+
+  test('the prompt only offers scenery that exists there', () async {
+    await world.update((w) => TravelRules.place(w, WorldRegion.slagBridge), now: now);
+    await turns.act(storyHero, text: 'Olho em volta');
+    final prompt = WorldLorePrompt.buildTurnPrompt(narrator.last!);
+    expect(prompt, contains('`pawnHouse`'));
+    expect(prompt, contains('`cave`'));
+    expect(prompt, isNot(contains('`bertaInn`')));
   });
 
   test('the narrator can start a journey, but never skip the road', () async {

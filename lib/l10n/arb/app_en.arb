@@ -779,5 +779,6 @@
   "changeRumor": "You heard of: {name}",
   "changeBookBurned": "The book of contracts is ash",
   "changeBookKept": "You keep the book of contracts",
-  "storyMustDecide": "The story awaits your decision."
+  "storyMustDecide": "The story awaits your decision.",
+  "storyStageLabel": "Scenery: {place}"
 }

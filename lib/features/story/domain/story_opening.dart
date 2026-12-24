@@ -1,6 +1,7 @@
 import '../../../core/game/attributes.dart';
 import '../../../core/game/hero_profile.dart';
 import '../../../core/game/story.dart';
+import '../../../core/game/world/scene_places.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_events.dart';
 import '../../../core/game/world/world_proposal.dart';
@@ -25,6 +26,7 @@ final class StoryStart {
     required this.town,
     required this.people,
     required this.choices,
+    this.place,
     this.setting = SceneSetting.street,
     this.leads = const [],
   });
@@ -35,6 +37,9 @@ final class StoryStart {
   /// Places the hero has a reason to look for from the first day.
   final List<WorldRegion> leads;
   final SceneSetting setting;
+
+  /// Scenery of the first scene; by default, the street of the town.
+  final ScenePlace? place;
   final List<AuthoredPerson> people;
   final List<AuthoredChoice> choices;
 }
@@ -56,6 +61,7 @@ abstract final class StoryOpening {
   static const Map<HeroOrigin, StoryStart> starts = {
     HeroOrigin.soldier: StoryStart(
       town: WorldRegion.crookedWatch,
+      place: ScenePlace.crookedWall,
       leads: [WorldRegion.obsidianGate],
       people: [
         (id: 'tome', name: 'Tomé', temper: NpcTemper.stern, faction: Faction.ironCrown),
@@ -70,6 +76,7 @@ abstract final class StoryOpening {
     ),
     HeroOrigin.scholar: StoryStart(
       town: WorldRegion.brokenQuill,
+      place: ScenePlace.copyistWorkshop,
       leads: [WorldRegion.runedSanctum],
       setting: SceneSetting.hall,
       people: [(id: 'celeste', name: 'Celeste', temper: NpcTemper.kind, faction: null)],
@@ -82,6 +89,7 @@ abstract final class StoryOpening {
     ),
     HeroOrigin.wanderer: StoryStart(
       town: WorldRegion.lastKindling,
+      place: ScenePlace.bertaInn,
       leads: [WorldRegion.slagBridge],
       setting: SceneSetting.tavern,
       people: [(id: 'berta', name: 'Berta', temper: NpcTemper.greedy, faction: null)],
@@ -94,6 +102,7 @@ abstract final class StoryOpening {
     ),
     HeroOrigin.acolyte: StoryStart(
       town: WorldRegion.sunkenBell,
+      place: ScenePlace.templeHall,
       leads: [WorldRegion.sunkenCrypt],
       setting: SceneSetting.temple,
       people: [(id: 'pia', name: 'Pia', temper: NpcTemper.kind, faction: null)],
@@ -106,6 +115,7 @@ abstract final class StoryOpening {
     ),
     HeroOrigin.smith: StoryStart(
       town: WorldRegion.coldAnvil,
+      place: ScenePlace.olgaForge,
       leads: [WorldRegion.obsidianGate],
       setting: SceneSetting.hall,
       people: [(id: 'olga', name: 'Olga', temper: NpcTemper.stern, faction: null)],
@@ -118,6 +128,7 @@ abstract final class StoryOpening {
     ),
     HeroOrigin.fallenHeir: StoryStart(
       town: WorldRegion.highCrest,
+      place: ScenePlace.crestHouse,
       leads: [WorldRegion.ashenCamp],
       setting: SceneSetting.hall,
       people: [(id: 'amalia', name: 'Amália', temper: NpcTemper.kind, faction: null)],
@@ -166,6 +177,7 @@ abstract final class StoryOpening {
       locationName: hero.origin == HeroOrigin.custom
           ? game.regionName(town)
           : game.t('$key.place'),
+      place: start.place,
       triggerType: StoryTriggerType.narrative,
       isAuthored: true,
       choices: _choices(game, 'start', start.choices),
@@ -219,6 +231,7 @@ abstract final class StoryOpening {
           .t('opening.text')
           .replaceFirst('{origin}', game.t('opening.origin.${hero.origin.name}')),
       locationName: game.t('opening.place'),
+      place: ScenePlace.countingYard,
       triggerType: StoryTriggerType.narrative,
       isAuthored: true,
       choices: _choices(game, 'opening', gateChoices),

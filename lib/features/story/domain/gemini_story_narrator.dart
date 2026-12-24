@@ -4,6 +4,7 @@ import 'dart:convert';
 import '../../../core/game/attributes.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/story.dart';
+import '../../../core/game/world/scene_places.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_engine.dart';
 import '../../../core/game/world/world_events.dart';
@@ -11,6 +12,7 @@ import '../../../core/game/world/world_proposal.dart';
 import '../data/ai_http_stub.dart'
     if (dart.library.io) '../data/ai_http_io.dart'
     if (dart.library.js_interop) '../data/ai_http_web.dart';
+import '../../../l10n/game_text.dart';
 import 'story_narrator.dart';
 import 'template_story_narrator.dart';
 import 'world_lore_prompt.dart';
@@ -414,7 +416,7 @@ class GeminiStoryNarrator implements StoryNarrator {
     final pt = context.languageCode.toLowerCase().startsWith('pt');
     final location = (payload['locationName'] as String?)?.trim();
     final safeLocation = (location == null || location.isEmpty)
-        ? (pt ? 'Grindheim' : 'Grindheim')
+        ? GameText(context.languageCode).regionName(context.world.currentRegion)
         : location;
 
     var trigger = _parseEnum(
@@ -557,6 +559,7 @@ class GeminiStoryNarrator implements StoryNarrator {
     return StorySceneResponse(
       narration: narration,
       locationName: safeLocation,
+      place: ScenePlace.tryParse(payload['scenery']?.toString()),
       triggerType: trigger,
       choices: choices,
       skillCheck: skillCheck,

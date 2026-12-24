@@ -3,6 +3,7 @@ import '../../../core/game/attributes.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/hero_profile.dart';
 import '../../../core/game/story.dart';
+import '../../../core/game/world/scene_places.dart';
 import '../../../core/game/world/aftermath.dart';
 import '../../../core/game/world/campaign/campaign_catalog.dart';
 import '../../../core/game/world/campaign/campaign_rules.dart';
@@ -117,6 +118,7 @@ $factions
   "travelTo": "id of a place under CAN GO TO, only if the hero sets out for it in this scene, otherwise null",
   "places": ["id of a place under HIDDEN TRAIL, only if somebody told the hero the way in this scene"],
   "setting": "${_names(SceneSetting.values)}",
+  "scenery": "id from SCENERY that looks most like where the scene happens",
   "event": "id from EVENT, or null",
   "clueFound": false,
   "rumorTold": false,
@@ -199,6 +201,12 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
       for (final r in WorldRegion.values)
         if (r != world.currentRegion && world.region(r).status != RegionStatus.safe)
           'Elsewhere: ${where(r)}, ${_regionLine(world.region(r), game)}',
+    ]);
+
+    final trip = world.trip;
+    section('SCENERY', [
+      'Of the region: ${ScenePlaces.of(trip != null && trip.arrivesNext ? trip.to : world.currentRegion).where((p) => p.region != null).map((p) => '`${p.name}` (${game.placeName(p)})').join(', ')}',
+      'Anywhere: ${ScenePlace.values.where((p) => p.region == null).map((p) => '`${p.name}`').join(', ')}',
     ]);
 
     section('MAP', _mapLines(world, game));
