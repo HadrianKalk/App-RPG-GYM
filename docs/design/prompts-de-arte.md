@@ -4,13 +4,13 @@
 
 ## Como usar
 
-1. Copie a **BASE** e, logo abaixo dela, **um** pedido. Mande os dois juntos, com as imagens indicadas em anexo. Só os pedidos 2 a 6 e 19 a 21 vão sem a BASE.
-2. A folha 1 está pronta. Anexe sempre ela nos pedidos 2 a 10, para o corpo não mudar.
+1. Copie a **BASE** e, logo abaixo dela, **um** pedido. Mande os dois juntos, com as imagens indicadas em anexo. Os pedidos 2 a 10 e 19 a 21 vão **sem** a BASE.
+2. A folha 1 está pronta. Os pedidos 2 a 6 editam essa folha, e os pedidos 7 a 10 editam um **gabarito** (`docs/design/gabaritos/`). Assim o corpo e o tamanho dos pixels não mudam.
 3. Não peça cores diferentes de pele, cabelo ou roupa. O jogo pinta sozinho.
 4. Baixe na maior resolução e mande a imagem original, sem print de tela.
 5. Se algo sair errado, responda com um dos **consertos** no fim, em vez de recomeçar.
 
-## BASE (vai antes dos pedidos 7 a 18 e dos retratos)
+## BASE (vai antes dos pedidos 11 a 18 e dos retratos)
 
 ```text
 Crie uma folha de sprites em PIXEL ART para um jogo de fantasia sombria. Siga estas regras em toda a imagem:
@@ -34,7 +34,7 @@ COMPOSIÇÃO
 
 ## 1. Herói: Couraça de Mercenário (PRONTA)
 
-_Já feita, e passou no teste de encaixe: `tool/art/imported/heroi-couraca.jpg`. Ela é o anexo dos pedidos 2 a 10._
+_Já feita, e passou no teste de encaixe: `tool/art/imported/heroi-couraca.jpg`. Ela é o anexo dos pedidos 2 a 6._
 
 ```text
 HERÓI BASE (sempre o mesmo): homem adulto, careca, sem barba, pele clara, olhos escuros simples, corpo chibi forte, com 36 pixels de altura e cabeça de 17 pixels de largura. Pernas nuas com um calção marrom curto e pés descalços.
@@ -127,73 +127,106 @@ NÃO mude nada além disso: cabeça careca, rosto, calção marrom, pernas, pés
 
 ## 7. Herói: cabelos e elmos
 
-_Anexe a folha da Couraça de Mercenário._
+_**Mande SEM a BASE.** Anexe **duas** imagens, nesta ordem: `gabarito-9.png` e a folha de cabeças que você já fez._
 
 ```text
-Desenhe 9 CABEÇAS soltas do mesmo herói, só a cabeça até o pescoço, em 3/4 viradas para a direita, em grade de 3 colunas por 3 linhas. A cabeça é exatamente a da primeira figura da imagem anexada, no mesmo ângulo e com os mesmos pixels grandes. O rosto é idêntico em todas: pele clara, olhos escuros simples, sem barba, 17 pixels de largura. Só o cabelo muda. Cabelo castanho-escuro.
-1. Careca, sem nada.
-2. Cabelo espetado para trás, volumoso e bagunçado.
-3. O mesmo cabelo espetado, com uma única mecha branca na frente.
+EDITE a primeira imagem anexada. Ela é um gabarito com o mesmo herói repetido 9 vezes, em 3 colunas por 3 linhas. Devolva a mesma imagem, com as mesmas figuras, no mesmo lugar e no mesmo tamanho, fundo branco puro e sem texto.
+
+Vista em cada figura um cabelo ou elmo. Copie os desenhos da SEGUNDA imagem anexada, na mesma ordem, simplificados para os pixels grandes do gabarito:
+
+1. Careca, sem mudança nenhuma.
+2. Cabelo espetado para trás, volumoso.
+3. O mesmo cabelo espetado, com uma mecha branca na frente.
 4. Curto militar.
 5. Longo e solto, até os ombros.
-6. Preso num coque alto de guerreiro, com a ponta caindo para trás.
-7. Capuz de pano vermelho-escuro, com o rosto aparecendo.
-8. Elmo de ferro fechado, com fresta escura para os olhos, detalhe dourado e penacho vermelho. As orelhas NÃO aparecem.
+6. Coque alto de guerreiro, com a ponta caindo para trás.
+7. Capuz vermelho-escuro, com o rosto aparecendo.
+8. Elmo de ferro fechado, com fresta escura, borda dourada e penacho vermelho.
 9. Raspado, com sombra de cabelo e duas cicatrizes.
+
+REGRAS
+- Use exatamente o mesmo tamanho de pixel do gabarito: pixels grandes, quadrados e nítidos. Não aumente a resolução nem coloque detalhes menores que um pixel dele.
+- Contorno escuro de 1 pixel, igual ao do gabarito.
+- Não aumente a cabeça nem o corpo, não aproxime e não recorte.
+- Não mude nada do pescoço para baixo. Nas figuras em que o rosto aparece, os olhos e as sobrancelhas ficam iguais aos do gabarito.
 ```
 
 ## 8. Herói: olhares e barbas
 
-_Anexe a folha da Couraça de Mercenário e a dos cabelos já pronta._
+_**Mande SEM a BASE.** Anexe `gabarito-9.png`._
 
 ```text
-Desenhe 9 CABEÇAS CARECAS soltas do mesmo herói, só a cabeça até o pescoço, em 3/4 viradas para a direita, em grade de 3 colunas por 3 linhas. Formato e tamanho idênticos em todas, 17 pixels de largura.
-Primeiro, 5 olhares, sem barba:
-1. Determinado: olhos abertos, sobrancelhas baixas.
-2. Focado: olhos apertados.
-3. Sereno: olhos quase fechados.
-4. Sobrenatural: olhos inteiros brilhando em branco, sem pupila.
-5. Marcado: um olho fechado, com uma cicatriz vertical por cima.
-Depois, 4 barbas castanho-avermelhadas, com o olhar determinado:
-6. Barba por fazer.
-7. Barba curta e cheia.
-8. Barba longa de veterano, até o peito.
-9. Cavanhaque.
+EDITE a primeira imagem anexada. Ela é um gabarito com o mesmo herói repetido 9 vezes, em 3 colunas por 3 linhas. Devolva a mesma imagem, com as mesmas figuras, no mesmo lugar e no mesmo tamanho, fundo branco puro e sem texto.
+
+Mude só o rosto de cada figura. Todas continuam carecas.
+
+1. Olhar determinado: sem mudança nenhuma.
+2. Olhar focado: olhos apertados.
+3. Olhar sereno: olhos quase fechados.
+4. Olhar sobrenatural: olhos inteiros brancos e brilhantes, sem pupila.
+5. Olhar marcado: um olho fechado, com uma cicatriz vertical por cima.
+6. Barba por fazer, castanha.
+7. Barba curta e cheia, castanha.
+8. Barba longa de veterano, castanha, até o peito.
+9. Cavanhaque castanho.
+
+REGRAS
+- Use exatamente o mesmo tamanho de pixel do gabarito: pixels grandes, quadrados e nítidos. Não aumente a resolução nem coloque detalhes menores que um pixel dele.
+- Contorno escuro de 1 pixel, igual ao do gabarito.
+- Não aumente a cabeça nem o corpo, não aproxime e não recorte.
+- Não mude o formato da cabeça, o corpo nem a roupa. Nas figuras 6 a 9, os olhos ficam iguais aos do gabarito.
 ```
 
-## 9. Herói: pernas e botas
+## 9. Herói: calças e botas
 
-_Anexe a folha da Couraça de Mercenário._
+_**Mande SEM a BASE.** Anexe `gabarito-12.png`._
 
 ```text
-Desenhe 12 PEÇAS DE ROUPA soltas, sem corpo dentro, em grade de 6 colunas por 2 linhas. Cada peça tem o tamanho e a posição exatos para vestir o herói da imagem anexada, parado, em 3/4 virado para a direita. As pernas ficam levemente afastadas, como nele.
-Linha de cima, 6 CALÇAS, da cintura ao tornozelo:
-1. Calça de combate azul-escura, com cinto de fivela dourada e uma bolsinha.
-2. Calça larga de treino, com faixa vermelha amarrada na cintura.
-3. Calça com placas de aço nas coxas e nos joelhos.
+EDITE a primeira imagem anexada. Ela é um gabarito com o mesmo herói repetido 12 vezes, em 6 colunas por 2 linhas. Devolva a mesma imagem, com as mesmas figuras, no mesmo lugar e no mesmo tamanho, fundo branco puro e sem texto.
+
+Na linha de cima, troque o calção por uma calça que cobre as pernas até o tornozelo, com os pés descalços. Na linha de baixo, mantenha o calção e calce as botas.
+
+1. Calça de combate azul-escura, com cinto de fivela dourada.
+2. Calça larga de treino, com faixa vermelha na cintura.
+3. Calça com placas de aço nas coxas.
 4. Calça leve de monge, com ataduras claras nas canelas.
-5. Túnica longa aberta na frente, até o meio da canela, com borda dourada.
+5. Saia de túnica longa, aberta na frente, com borda dourada.
 6. Calça de couro marrom reforçado.
-Linha de baixo, 6 PARES DE BOTAS:
 7. Botas de couro marrom com o cano dobrado.
-8. Botas de ferro articuladas.
-9. Sandálias de tiras de couro, com os dedos aparecendo.
+8. Botas de ferro.
+9. Sandálias de tiras de couro.
 10. Botas escuras, finas e silenciosas.
-11. Botas de guerra com canela de aço e detalhe carmesim.
-12. Botas de couro com placas e bordas douradas.
+11. Botas de guerra de aço com detalhe carmesim.
+12. Botas de couro com placas e borda dourada.
+
+REGRAS
+- Use exatamente o mesmo tamanho de pixel do gabarito: pixels grandes, quadrados e nítidos. Não aumente a resolução nem coloque detalhes menores que um pixel dele.
+- Contorno escuro de 1 pixel, igual ao do gabarito.
+- Não aumente a cabeça nem o corpo, não aproxime e não recorte.
+- As pernas continuam curtas e na mesma posição. Não mude nada da cintura para cima.
 ```
 
 ## 10. Herói: capas e armas nas costas
 
-_Anexe a folha da Couraça de Mercenário._
+_**Mande SEM a BASE.** Anexe `gabarito-6.png`._
 
 ```text
-Desenhe 5 PEÇAS PARA AS COSTAS, soltas, sem corpo, numa única linha. Elas ficam ATRÁS do herói da imagem anexada, que está em 3/4 virado para a direita. Por isso cada capa é mais larga que o corpo, sai dos ombros e cai aberta para a ESQUERDA, até perto dos pés. A arma fica na diagonal, com o cabo aparecendo acima do ombro esquerdo.
-1. Capa carmesim rasgada na ponta e um espadão enorme de cabo dourado.
-2. Capa de viajante marrom, muito rasgada, sem arma.
-3. Manto roxo-escuro com estrelinhas na borda e um cajado de madeira com cristal.
-4. Capa curta e escura, com duas adagas cruzadas.
-5. Manto carmesim nobre com borda dourada e uma espada longa de cabo dourado.
+EDITE a primeira imagem anexada. Ela é um gabarito com o mesmo herói repetido 6 vezes, em 3 colunas por 2 linhas. Devolva a mesma imagem, com as mesmas figuras, no mesmo lugar e no mesmo tamanho, fundo branco puro e sem texto.
+
+Coloque uma peça nas COSTAS de cada figura, atrás do corpo. A capa sai dos ombros e cai aberta para a esquerda, até perto dos pés. A arma fica na diagonal, com o cabo aparecendo acima do ombro esquerdo.
+
+1. Sem nada, sem mudança nenhuma.
+2. Capa carmesim rasgada na ponta e um espadão enorme de cabo dourado.
+3. Capa de viajante marrom, muito rasgada, sem arma.
+4. Manto roxo-escuro com estrelinhas na borda e um cajado de madeira com cristal.
+5. Capa curta e escura, com duas adagas cruzadas.
+6. Manto carmesim nobre com borda dourada e uma espada longa de cabo dourado.
+
+REGRAS
+- Use exatamente o mesmo tamanho de pixel do gabarito: pixels grandes, quadrados e nítidos. Não aumente a resolução nem coloque detalhes menores que um pixel dele.
+- Contorno escuro de 1 pixel, igual ao do gabarito.
+- Não aumente a cabeça nem o corpo, não aproxime e não recorte.
+- A peça só aparece onde o corpo não cobre. Não desenhe nada por cima do herói e não mude o corpo, a cabeça nem a roupa.
 ```
 
 ## 11. Pessoas que lutam

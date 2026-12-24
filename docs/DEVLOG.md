@@ -9,6 +9,9 @@ ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 - Cabeça e pernas ficam no mesmo lugar em todas as poses (no arco e no espadão, a arma cobre uma parte).
   Uma mesma peça de cabelo encaixou nas 9. Cor de pele e de roupa aplicada por código também funcionou.
 - Pedidos 2 a 6 de `docs/design/prompts-de-arte.md` agora são edições desta folha, trocando só a roupa.
+- Primeira folha de cabeças (`heroi-cabecas-1.jpg`): desenho bom, mas com pixel fino demais (cabeça de 36 px,
+  o corpo pede 17). Serve de referência. Os pedidos 7 a 10 agora editam gabaritos (`docs/design/gabaritos/`),
+  com o herói repetido em pixels de 8×8.
 - **Falta:** cabelos, pernas, botas, capas e os outros 5 torsos. Só depois trocar o `HeroPaperDoll`,
   com a aprovação do usuário. O flex tem os olhos fechados; decidir se mantém.
 
