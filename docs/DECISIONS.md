@@ -478,4 +478,8 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     - Ferrhold passou anos demais assim: ao quebrar, o corpo pode não suportar e ele morre. A
       alternativa é mantê-lo na forma de pedra. Completa a #75.
     - No lugar do juramento antigo, o chefe faz um novo com o herói.
-    - A tabela com a consequência de cada um é sugestão (`historia-base.md`, seção 2).
+    - A tabela com a consequência dos cinco foi aprovada por enquanto (`historia-base.md`,
+      seção 2). O usuário quer retomar esses pontos depois.
+79. **Nem todo chefe tem salvação** (regra do usuário): se todos pudessem ser salvos, a
+    história ficaria monótona e previsível. Quais não têm ainda está em aberto; cada ficha
+    nova decide isso de propósito.

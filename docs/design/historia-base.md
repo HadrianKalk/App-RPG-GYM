@@ -74,7 +74,7 @@ e nunca avisou ninguém.
 - As Brasas arrancadas que a Casa do Sal vende, hoje nas pistas do jogo, são do segredo
   antigo e precisam ser revistas junto com ele.
 
-**A consequência de cada um (sugestão, uma por chefe):**
+**A consequência de cada um (aprovada por enquanto; o usuário quer retomar depois):**
 
 | Chefe | Quando o juramento se quebra |
 |---|---|
@@ -86,8 +86,19 @@ e nunca avisou ninguém.
 
 Nem todos morrem, para a quebra não virar sempre a mesma cena.
 
-**Em aberto:** o que cada chefe promete no novo juramento, o que acontece com quem descumpre o juramento sem quebrá-lo assim, e quem no
-mundo conhece a regra.
+**Nem todo chefe tem salvação (regra do usuário).** Se todos pudessem ser salvos, a história
+ficaria monótona e previsível. Cada ficha nova decide isso de propósito, e o jogo não avisa
+antes. Jeitos de não haver salvação (sugestão):
+- Ele não quer. Entende o que fez e escolhe o poder.
+- É tarde. Não sobrou ninguém ali dentro para trazer de volta.
+- Ele finge aceitar, para ganhar tempo.
+- Dá para salvar, mas o preço cai sobre outra pessoa.
+
+Dos cinco, o candidato é **Morgrave**: ele sabe o que faz e gosta. Por enquanto fica como está
+na tabela.
+
+**Em aberto:** o que cada chefe promete no novo juramento, quais não têm salvação, o que
+acontece com quem descumpre o juramento sem quebrá-lo assim, e quem no mundo conhece a regra.
 
 ## 3. O final é do jogador
 Não há um final certo nem um menu para escolhê-lo. Ele é a soma do que o herói fez:
