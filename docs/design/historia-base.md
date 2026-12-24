@@ -51,27 +51,42 @@ e nunca avisou ninguém.
 3. **O herói é o único com Brasa que não vem da Coroa.** Um chefe pode entregar o
    juramento a ele, e a Brasa do herói **anula** a outra.
 4. **Isso não dá poder a ninguém.** A pessoa volta ao normal, sem a força que tinha.
-5. **Antes é preciso entender**, como nas maldições de The Witcher 3: como o juramento foi
+5. **Os anos cobram a conta.** Quem se livra do juramento sofre a consequência do tempo que
+   passou sob ele. É inevitável, e é própria de cada chefe.
+6. **O chefe faz um novo juramento, com o herói**, no lugar do antigo.
+7. **Antes é preciso entender**, como nas maldições de The Witcher 3: como o juramento foi
    feito e por quê. É para isso que serve o estudo.
 
 **Sugestões, a confirmar:**
 - O que entender: as palavras exatas, o motivo e quem saiu ferido.
-- Entender pela metade quebra mal: a pessoa volta, mas com sequelas.
+- Entender pela metade piora a consequência.
 - A quebra pede o Preparo completo, como qualquer confronto.
 - **Aliado** é quem teve o juramento quebrado: volta a ser gente e ajuda com o que sabe.
   **Submetido** continua com o juramento e com o poder, agora a serviço do herói. A escolha
   fica mais difícil, porque o caminho pior é o mais forte.
 
 **O que isso afeta no que já foi combinado:**
-- **Ferrhold** (decisão #75): ele não voltaria a ser homem, e a regra nova devolve a pessoa
-  ao normal. **As duas não combinam; falta o usuário escolher.**
+- **Ferrhold** (decisões #75 e #78): a quebra o devolve, mas o corpo, velho e gasto, pode não
+  suportar. O outro caminho é deixá-lo como está, de pedra.
 - **Brannoc:** no jogo, ele jura de novo diante dos sobreviventes. Pela regra nova isso é
   uma promessa comum, bonita e sem Brasa. Falta a cena em que o herói quebra a antiga.
 - **Morgrave** combina: ele tem Brasa da Coroa, então o que assinam para ele tem força.
 - As Brasas arrancadas que a Casa do Sal vende, hoje nas pistas do jogo, são do segredo
   antigo e precisam ser revistas junto com ele.
 
-**Em aberto:** o que acontece com quem descumpre o juramento sem quebrá-lo assim, e quem no
+**A consequência de cada um (sugestão, uma por chefe):**
+
+| Chefe | Quando o juramento se quebra |
+|---|---|
+| **Brannoc** | Os ferimentos de doze anos que a Brasa segurava voltam. O braço do escudo não levanta mais, e ele nunca mais luta |
+| **Ferrhold** | Volta a ser homem, vê o rosto da filha e morre antes do amanhecer. **Ou** fica de pedra, vivo, com uma porta aberta no muro. O jogador escolhe, sabendo o preço |
+| **Morgrave** | Os anos que tomou dos outros caem sobre ele de uma vez. Fica velho demais para ficar de pé, e quem cuida dele são as pessoas que ele sugou |
+| **Lúdrigo** | Nove anos sem ver o dia chegam juntos. As mãos tremem, e ele nunca mais segura um dado |
+| **Grothmaw** | Nunca mais sente fome. Precisa do sino de Benta para lembrar de comer |
+
+Nem todos morrem, para a quebra não virar sempre a mesma cena.
+
+**Em aberto:** o que cada chefe promete no novo juramento, o que acontece com quem descumpre o juramento sem quebrá-lo assim, e quem no
 mundo conhece a regra.
 
 ## 3. O final é do jogador

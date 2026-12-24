@@ -472,5 +472,10 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     então pode receber o juramento de um chefe e anulá-lo. Isso não dá poder: a pessoa volta
     ao normal. Antes é preciso estudar como e por que ela jurou (inspiração: as maldições de
     The Witcher 3).
-    - **Conflito em aberto com a #75:** Ferrhold voltaria a ser homem?
     - Detalhes e efeitos nas fichas em `historia-base.md`, seção 2. Ainda não está no jogo.
+78. **A quebra tem consequência** (decisão do usuário): todo chefe que se livra do juramento
+    sofre pelos anos que passou sob ele. É inevitável, e definida chefe por chefe.
+    - Ferrhold passou anos demais assim: ao quebrar, o corpo pode não suportar e ele morre. A
+      alternativa é mantê-lo na forma de pedra. Completa a #75.
+    - No lugar do juramento antigo, o chefe faz um novo com o herói.
+    - A tabela com a consequência de cada um é sugestão (`historia-base.md`, seção 2).

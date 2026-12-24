@@ -730,7 +730,8 @@ herói anula a outra, a boca da barriga se fecha, e a cidade volta a sentir fome
 
 **Os três destinos**
 - **Aliado:** volta a ser um homem comum, sem poder nenhum. A fome volta aos poucos, e ele
-  reparte a comida. É o único da Ponte que sabe quanto cada um precisa.
+  reparte a comida. É o único da Ponte que sabe quanto cada um precisa. **A consequência
+  (sugestão):** ele mesmo nunca mais sente fome, e come pelo sino de Benta.
 - **Submetido:** continua com o juramento, e o herói passa a mandar em quem sente fome. Trabalhadores que não param,
   soldados que não reclamam. A Casa do Sal faz uma oferta.
 - **Morto:** a fome da cidade volta inteira numa noite só. Se o herói encheu os celeiros
