@@ -486,3 +486,8 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
 80. **Alda assume o lugar de Ferrhold** (ideia do usuário): se o juramento é quebrado, ele
     morre na frente da filha, e ela passa a cuidar do Recinto como aliada do herói. Os
     detalhes são sugestão (`chefes-da-historia.md`, seção 6). Ainda não está no jogo.
+    - Alda **governa e nunca luta** (decisão do usuário): recusa o poder e governa pelo povo e
+      para o povo.
+81. **Poucos aliados de combate** (regra do usuário): o número de personagens que lutam ao
+    lado do herói é minúsculo. Hoje são Iria e Mirela. Ficha nova não ganha aliado de
+    combate por padrão. Reforça a #70.

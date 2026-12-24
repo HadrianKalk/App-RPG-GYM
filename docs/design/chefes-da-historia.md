@@ -406,10 +406,13 @@ dois usavam na obra. Ele responde. **Não há luta:** a muralha se abre pela mã
 a ser homem e morre na frente da filha (`historia-base.md`, seção 2). Ela fica e passa a
 cuidar do Recinto. O herói perde um e ganha outra: **Alda é a aliada daquele lugar**.
 
+**Ela governa, não luta (decisão do usuário).** Recusa o poder e o que é errado, e governa pelo
+povo e para o povo. Nunca entra em combate.
+
 *Sugestão:*
-- Ela não jura nada e não recebe Brasa. Assume o povo, não a muralha.
+- A Coroa oferece Brasa em troca de um juramento, e ela recusa.
 - A primeira coisa que faz é uma porta. Depois, uma ponte: é o que ela sabe construir.
-- Ajuda com abrigo e com caminho, não na luta. Mirela continua sendo quem luta.
+- Ajuda com abrigo e com caminho. Mirela continua sendo quem luta.
 - Se o jogador deixa Ferrhold de pedra, o aliado é ele, e Alda volta para as pontes dela.
 - Se o herói o matou em combate, ela não assume nada por ele, e Jonas pode erguer outro muro.
 

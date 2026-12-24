@@ -25,7 +25,8 @@ ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
   #75) e criou a regra do juramento (#76). Só documentos. A ficha de Grothmaw está
   escrita como proposta (`chefes-da-historia.md`, seção 11), a aprovar.
 - Direção do usuário para quebrar juramentos (#77), sempre com consequência (#78), e nem
-  todo chefe tem salvação (#79). Alda assume o lugar de Ferrhold (#80). Aprovado por enquanto, só nos documentos. O usuário quer
+  todo chefe tem salvação (#79). Alda assume o lugar de Ferrhold e
+  só governa (#80). Aliado de combate é raro (#81). Aprovado por enquanto, só nos documentos. O usuário quer
   retomar esses pontos antes de mexer nos textos do jogo.
 - Pendências: 14 fichas de chefe (a próxima é Grothmaw), o segredo novo, e a
   classificação de idade nas lojas por causa do jogo de dados.
