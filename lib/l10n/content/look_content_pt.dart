@@ -19,7 +19,7 @@ const Map<String, String> lookContentPt = {
   'look.noemia': 'Mulher de uns quarenta anos, magra, com um xale marrom sobre os ombros. É a única da rua de sapatos limpos.',
   'look.jonas': 'Pedreiro de uns sessenta anos, braços enormes e barriga dura. Falta a ele a ponta de dois dedos da mão esquerda.',
   'look.amparo': 'Senhora baixa e redonda, de cabelo branco num coque frouxo. O avental já foi lavado tantas vezes que perdeu a cor.',
-  'look.mirela': 'Vinte anos, sardenta, pálida de quem nunca viu estrada. O cabelo ruivo vive cheio de pó de pedra.',
+  'look.mirela': 'Vinte anos, cabelo preto preso no alto da cabeça e cheio de pó de pedra. Usa túnica verde e sandálias gastas.',
   'look.alda': 'Vinte e seis anos, ombros largos, cabelo castanho amarrado com um cordão. O pó de pedra chega até os cotovelos.',
   'look.olavo': 'Velho de barba rala e olhos fundos, encolhido num casaco grande demais. Tem lascas de osso presas nas mangas.',
 
@@ -38,7 +38,7 @@ const Map<String, String> lookContentPt = {
   // --- Opponents ------------------------------------------------------------------------
   'look.npc_ash_recruit': 'Rapaz pálido, de cabelo cinza curto e barba por fazer. Usa túnica de treino, sandálias e um manto em farrapos.',
   'look.npc_iron_sentinel': 'Armadura de ferro dos pés à cabeça, com duas fendas acesas no lugar dos olhos. O escudo vermelho cobre metade do corpo.',
-  'look.npc_shadow_duelist': 'Vulto magro de capuz escuro, com couro vermelho sob a capa. De dentro do capuz brilham dois olhos verdes.',
+  'look.npc_shadow_duelist': 'Vulto magro de capuz escuro, com couro marrom sob a capa. De dentro do capuz brilham dois olhos verdes.',
   'look.npc_blood_inquisitor': 'Homem pálido de cavanhaque branco, manto carmesim e botas de ferro. Uma cicatriz fechou um dos olhos; o outro é vermelho.',
   'look.npc_hollow_archmage': 'Um manto roxo de borda dourada, rasgado na barra. Dentro do capuz não há rosto, só um ponto de luz.',
   'look.npc_forge_colossus': 'Um gigante de pedra negra com veios de lava. No meio do peito há uma grelha acesa, como a boca de um forno.',

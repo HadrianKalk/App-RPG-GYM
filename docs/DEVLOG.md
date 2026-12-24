@@ -16,6 +16,9 @@ ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 - Testado com o Gemini em seis situações, três rodadas. Na última, as seis cenas descreveram quem
   aparecia, e quem voltou manteve os traços. Em uma rodada uma resposta veio vazia e o offline contou.
 - 410 testes passando; `flutter analyze` limpo.
+- **Artes novas a caminho:** o usuário recebeu todas as artes em PNG (tamanho original e ampliado) e vai
+  refazê-las em uma IA de imagens. Personagens e ícones hoje são código gerado por `tool/art/forge`;
+  para receber PNG será preciso um importador ou trocar `PixelSprite` por imagem. Nomes = ids do jogo.
 - **Aviso:** mudou o sprite de um inimigo? Mudar também o `look` dele nos dois idiomas.
 
 ## 2026-12-24 — Claude Code — Dias, fome, provisões e moeda

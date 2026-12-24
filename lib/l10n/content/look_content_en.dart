@@ -17,7 +17,7 @@ const Map<String, String> lookContentEn = {
   'look.noemia': 'A thin woman of about forty with a brown shawl over her shoulders. Hers are the only clean shoes in the street.',
   'look.jonas': 'A mason of about sixty, with huge arms and a hard belly. The tips of two fingers are missing from his left hand.',
   'look.amparo': 'A short, round old lady with white hair in a loose bun. Her apron has been washed so often it has lost its colour.',
-  'look.mirela': 'Twenty, freckled, with the pallor of someone who never saw a road. Her red hair is always full of stone dust.',
+  'look.mirela': 'Twenty, black hair tied up on top of her head and full of stone dust. She wears a green tunic and worn sandals.',
   'look.alda': 'Twenty-six, broad shoulders, brown hair tied with a cord. The stone dust goes up to her elbows.',
   'look.olavo': 'An old man with a thin beard and sunken eyes, shrunk inside a coat too big for him. Splinters of bone cling to his sleeves.',
 
@@ -36,7 +36,7 @@ const Map<String, String> lookContentEn = {
   // --- Opponents ------------------------------------------------------------------------
   'look.npc_ash_recruit': 'A pale young man with short grey hair and stubble. He wears a training tunic, sandals and a cloak in tatters.',
   'look.npc_iron_sentinel': 'Iron armour from head to toe, with two glowing slits for eyes. The red shield covers half the body.',
-  'look.npc_shadow_duelist': 'A lean shape in a dark hood, red leather under the cloak. Two green eyes shine from inside the hood.',
+  'look.npc_shadow_duelist': 'A lean shape in a dark hood, brown leather under the cloak. Two green eyes shine from inside the hood.',
   'look.npc_blood_inquisitor': 'A pale man with a white goatee, a crimson mantle and iron boots. A scar closed one of his eyes; the other is red.',
   'look.npc_hollow_archmage': 'A purple robe with a golden hem, torn at the bottom. There is no face inside the hood, only a point of light.',
   'look.npc_forge_colossus': 'A giant of black stone with veins of lava. In the middle of its chest a grate burns like the mouth of an oven.',
