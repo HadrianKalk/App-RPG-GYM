@@ -1,0 +1,29 @@
+{
+  "period": [2.6, 3.1],
+  "colours": 64,
+  "sprites": {
+    "npc_crypt_ghoul": {"box": [0, 20, 222, 189], "holes": [[41, 31]]},
+    "npc_iron_sentinel": {"box": [224, 20, 446, 189], "holes": [[35, 9]]},
+    "npc_hollow_archmage": {"thin": true, "erase": [[20, 44, 40, 45]], "box": [448, 20, 670, 189]},
+    "npc_forge_colossus": {"box": [672, 20, 894, 189], "holes": [[32, 43]]},
+    "boss_satorion": {"box": [896, 20, 1118, 189], "holes": [[40, 32]]},
+    "boss_ryomoth": {"thin": true, "box": [1120, 20, 1342, 189]},
+    "boss_gonnir": {"box": [0, 209, 222, 378], "holes": [[39, 47]]},
+    "boss_netherion": {"box": [224, 209, 446, 378], "shadow": [[47, 0, 52, 57]]},
+    "boss_meruvor": {"thin": true, "box": [448, 209, 670, 378]},
+    "boss_kakarion": {"thin": true, "erase": [[0, 0, 1, 43]], "box": [672, 209, 894, 378], "holes": [[39, 18], [41, 35]]},
+    "boss_toshirion": {"box": [896, 209, 1118, 378], "holes": [[37, 14], [39, 42]]},
+    "boss_aforion": {"thin": true, "box": [1120, 209, 1342, 378], "holes": [[27, 38]]},
+    "boss_vadric": {"box": [0, 398, 222, 567], "holes": [[37, 16], [37, 39]]},
+    "boss_vegor": {"box": [224, 398, 446, 567], "holes": [[21, 41], [23, 41], [25, 42], [42, 43]]},
+    "boss_naruval": {"thin": true, "box": [448, 398, 670, 567], "holes": [[37, 16], [39, 10]]},
+    "boss_sasukar": {"thin": true, "box": [672, 398, 894, 567], "holes": [[33, 25], [34, 42]]},
+    "boss_arthorius": {"thin": true, "box": [896, 398, 1118, 567], "holes": [[27, 42]]},
+    "boss_gerric": {"box": [1120, 398, 1342, 567]},
+    "boss_kaibaron": {"thin": true, "erase": [[0, 0, 1, 52]], "box": [0, 587, 222, 756]},
+    "boss_saurath": {"box": [224, 587, 446, 756], "holes": [[22, 36]]},
+    "boss_erendir": {"box": [448, 587, 670, 756]},
+    "boss_reinor": {"erase": [[0, 0, 1, 58]], "box": [672, 587, 894, 756]},
+    "beast_siegeBoar": {"box": [896, 587, 1118, 756]}
+  }
+}

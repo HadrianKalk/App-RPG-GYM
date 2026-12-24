@@ -108,6 +108,7 @@ assets/music/       trilhas em laço (MP3 gerado por tool/audio/build_music.py, 
 assets/map/         fundo do mapa do mundo (PNG gerado por tool/art/map_sketch.py)
 assets/fonts/       Jersey 10, Inter, Cinzel (+ licenças OFL)
 tool/art/forge/     gerador da arte dos personagens (Python) — ver decisões #54 e #56
+tool/art/imported/  arte do usuário, um PNG por inimigo; entra pelo import_sheet.py (decisão #94)
 test/               motor, repositórios (SQLite em memória), widgets, l10n
 docs/               STATUS, DEVLOG, DECISIONS, design/
 ```

@@ -543,3 +543,8 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     - Vale na primeira vez, na volta depois de muito tempo sem aparecer e para inimigos antes da luta.
     - A narração descreve com as próprias palavras; o cartão garante a descrição se a IA esquecer.
     - A aparência não muda depois de definida. A do elenco fixo e a dos inimigos é escrita pelo jogo.
+94. **Arte dos inimigos vem do usuário** (feita em uma IA de imagens; muda a #54 para as criaturas):
+    - A fonte de verdade é `tool/art/imported/<id>.png`; `creatures.py` só vale para quem não tem PNG.
+    - Um pixel do desenho é um pixel do jogo: nunca encolher nem suavizar. Fundo transparente, pés na
+      última linha, olhando para a direita.
+    - `<id>_attack.png` é opcional. Trocou o desenho, trocar também o `look.<id>`.

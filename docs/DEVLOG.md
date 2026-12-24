@@ -3,6 +3,16 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-24 — Claude Code — Arte nova dos chefes e inimigos
+- 23 desenhos novos do usuário no jogo (decisão #94): 18 chefes, 4 inimigos e o Javali do Cerco.
+- **Importador** `tool/art/forge/import_sheet.py`: descobre a grade de pixels da folha, recorta cada
+  desenho e grava `tool/art/imported/<id>.png`. A folha e o recorte (`chefes-1.webp`/`.json`) ficam junto.
+- `build.py` usa o PNG no lugar do desenho de `creatures.py`. Sem `<id>_attack.png`, o ataque é o mesmo
+  desenho inclinado para a frente (`lunge`). O build agora precisa do Pillow.
+- Descrições físicas (`look.<id>`) reescritas para seguir os desenhos novos, em pt e en.
+- 410 testes passando; `flutter analyze` limpo.
+- **Falta:** poses de ataque; Recruta, Duelista, Inquisidor, Iria e Mirela, que ainda usam as peças do herói.
+
 ## 2026-12-24 — Claude Code — Aparência de quem aparece na história
 - **Regra** (decisão #93): quem aparece pela primeira vez, ou volta depois de 12 cenas
   (`npcReturnScenes`), ganha um cartão com nome e aparência. Inimigos também, antes da luta.
