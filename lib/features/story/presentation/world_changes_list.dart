@@ -98,6 +98,16 @@ class WorldChangesList extends StatelessWidget {
           status == RegionStatus.safe ? good : bad,
           l10n.storyChangeRegion(game.regionName(region), game.regionStatus(status)),
         ),
+      SetbackSuffered(:final setback) => (
+          PixelIcons.hourglass,
+          bad,
+          l10n.storyChangeSetback(game.setbackName(setback)),
+        ),
+      FatigueChanged(:final level, :final isWorse) => (
+          PixelIcons.heart,
+          isWorse ? bad : good,
+          l10n.storyChangeFatigue(game.fatigueName(level)),
+        ),
       WoundTaken(:final attribute) => (
           PixelIcons.flame,
           bad,

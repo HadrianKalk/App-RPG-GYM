@@ -2,6 +2,8 @@ import '../attributes.dart';
 import 'campaign/campaign_catalog.dart';
 import 'campaign/campaign_rules.dart';
 import 'campaign/campaign_state.dart';
+import 'fatigue.dart';
+import 'setbacks.dart';
 import 'world_catalog.dart';
 import 'world_events.dart';
 import 'world_furnaces.dart';
@@ -21,6 +23,12 @@ sealed class WorldChange {
     };
     return [
       ..._campaignChanges(before, after),
+      if (after.recentSetbacks.lastOrNull case final setback?
+          when after.lastSetbackScene > before.lastSetbackScene)
+        SetbackSuffered(setback),
+      if ((FatigueLevel.of(before.fatigue), FatigueLevel.of(after.fatigue))
+          case (final old, final now) when old != now)
+        FatigueChanged(now, isWorse: now.index > old.index),
       for (final c in after.clues)
         if (!before.clues.contains(c)) ClueFound(c),
       for (final id in WorldMap.allFurnaces)
@@ -101,6 +109,20 @@ sealed class WorldChange {
     }
     if (now.book case final fate? when old.book != fate) yield BookDecided(fate);
   }
+}
+
+/// What a failed roll cost.
+final class SetbackSuffered extends WorldChange {
+  const SetbackSuffered(this.setback);
+
+  final StorySetback setback;
+}
+
+final class FatigueChanged extends WorldChange {
+  const FatigueChanged(this.level, {required this.isWorse});
+
+  final FatigueLevel level;
+  final bool isWorse;
 }
 
 /// What became of a boss, for good.

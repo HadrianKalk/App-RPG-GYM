@@ -2635,17 +2635,89 @@ abstract class AppLocalizations {
   /// **'OFFLINE'**
   String get storyModeOfflineBadge;
 
-  /// No description provided for @storyAiFallbackHint.
+  /// No description provided for @storyAiOffline.
   ///
   /// In pt, this message translates to:
-  /// **'IA indisponível ({reason}). Usando Narrador Offline.'**
-  String storyAiFallbackHint(String reason);
+  /// **'A IA não narrou esta cena.'**
+  String get storyAiOffline;
+
+  /// No description provided for @storyAiStillOffline.
+  ///
+  /// In pt, this message translates to:
+  /// **'Tentamos agora e a IA ainda não respondeu.'**
+  String get storyAiStillOffline;
 
   /// No description provided for @storyAiRetryButton.
   ///
   /// In pt, this message translates to:
-  /// **'Tentar IA'**
+  /// **'Voltar para online'**
   String get storyAiRetryButton;
+
+  /// No description provided for @aiFailLimit.
+  ///
+  /// In pt, this message translates to:
+  /// **'A chave chegou ao limite de uso do Google. O limite por minuto volta logo; o do dia, só no dia seguinte.'**
+  String get aiFailLimit;
+
+  /// No description provided for @aiFailKey.
+  ///
+  /// In pt, this message translates to:
+  /// **'O Google recusou a chave. Confira em Configurações.'**
+  String get aiFailKey;
+
+  /// No description provided for @aiFailBusy.
+  ///
+  /// In pt, this message translates to:
+  /// **'O servidor do Google está cheio ou demorou demais.'**
+  String get aiFailBusy;
+
+  /// No description provided for @aiFailNetwork.
+  ///
+  /// In pt, this message translates to:
+  /// **'Parece que falta conexão com a internet.'**
+  String get aiFailNetwork;
+
+  /// No description provided for @aiFailOther.
+  ///
+  /// In pt, this message translates to:
+  /// **'A resposta veio com defeito.'**
+  String get aiFailOther;
+
+  /// No description provided for @fatigueTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cansaço'**
+  String get fatigueTitle;
+
+  /// No description provided for @fatigueNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'{level}: as lutas da história começam com −{health}% de vida, e seu dano cai {power}%'**
+  String fatigueNotice(String level, int health, int power);
+
+  /// No description provided for @fatigueEffect.
+  ///
+  /// In pt, this message translates to:
+  /// **'As lutas da história começam com −{health}% de vida, e seu dano cai {power}%.'**
+  String fatigueEffect(int health, int power);
+
+  /// No description provided for @fatigueHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cada luta cansa, e uma luta difícil cansa mais. O fôlego volta com cenas sem luta, com as horas, descansando na história ou registrando seu sono de verdade no app.'**
+  String get fatigueHelp;
+
+  /// No description provided for @storyChangeSetback.
+  ///
+  /// In pt, this message translates to:
+  /// **'Consequência: {setback}'**
+  String storyChangeSetback(String setback);
+
+  /// No description provided for @storyChangeFatigue.
+  ///
+  /// In pt, this message translates to:
+  /// **'Seu corpo: {level}'**
+  String storyChangeFatigue(String level);
 
   /// No description provided for @navStory.
   ///

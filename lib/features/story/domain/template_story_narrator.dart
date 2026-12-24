@@ -1,6 +1,7 @@
 import '../../../core/game/attributes.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/story.dart';
+import '../../../core/game/world/setbacks.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_engine.dart';
 import '../../../core/game/world/world_map.dart';
@@ -21,6 +22,9 @@ class TemplateStoryNarrator implements StoryNarrator {
   Future<StorySceneResponse> advanceScene(StoryNarrationContext context) async {
     if (context.decision case final decision?) return _tellDecision(context, decision);
     if (context.truth case final truth?) return _tellTruth(context, truth);
+    if (context.isResting) {
+      return _tellTruth(context, GameText(context.languageCode).t('rest.told'));
+    }
     final scene = _advance(context);
     // A roll or a fight comes first; the journey is told with its outcome.
     if (scene.triggerType != StoryTriggerType.narrative) return scene;
@@ -277,29 +281,21 @@ class TemplateStoryNarrator implements StoryNarrator {
       );
     }
 
-    if (result.grade == CheckGrade.disaster) {
-      return StorySceneResponse(
-        narration: pt
-            ? 'FALHA CRÍTICA (1) — A sorte vira as costas e o estrondo ecoa pelas pedras, atraindo um guardião hostil direto para você!'
-            : 'CRITICAL FUMBLE (1) — Fortune turns cold and echoes ring off the stone, drawing a hostile guardian straight to you!',
-        locationName: pt ? 'Fosso das Cinzas' : 'Ashen Pit',
-        triggerType: StoryTriggerType.combatTrigger,
-        combatTrigger: StoryCombatSpec(
-          tier: StoryCombatTier.normal,
-          opponentId: _pickNormalOpponent(context.heroLevel),
-          reason: pt ? 'Consequência da Falha Crítica' : 'Critical Fumble Ambush',
-        ),
-        choices: _defaultChoices(pt),
-      );
-    }
-
+    // The first of the options the engine drew for this failure.
+    final setback = context.setbacks?.options.firstOrNull ?? StorySetback.tooLate;
+    final roll = pt
+        ? 'Falha (${result.total} vs CD ${result.target}): ${check.reason}.'
+        : 'Failed (${result.total} vs DC ${result.target}): ${check.reason}.';
     return StorySceneResponse(
-      narration: pt
-          ? 'Falha (${result.total} vs CD ${result.target}) — O obstáculo resiste ao seu avanço, obrigando um recuo tático para encontrar outra brecha.'
-          : 'Failed (${result.total} vs DC ${result.target}) — The obstacle holds firm, forcing a tactical step back to seek another angle.',
-      locationName: pt ? 'Pátio da Forja' : 'Forge Courtyard',
+      narration: [
+        if (result.grade == CheckGrade.disaster) game.t('setback.disaster') else roll,
+        game.setbackTold(setback),
+      ].join('\n\n'),
+      locationName: game.regionName(context.world.currentRegion),
       triggerType: StoryTriggerType.narrative,
       choices: _defaultChoices(pt),
+      setback: setback,
+      memorySummary: '${check.reason}: ${game.setbackName(setback)}.',
     );
   }
 

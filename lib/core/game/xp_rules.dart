@@ -216,6 +216,37 @@ abstract final class XpRules {
   static const int storyEventOptions = 3;
   static const int storyEventMemory = 5;
 
+  /// Failed rolls: setbacks offered to the narrator, how many of the latest
+  /// ones are not repeated, the chance (in percent) of a fight when the act
+  /// was already violent, and scenes of peace after any fight.
+  static const int setbackOptions = 3;
+  static const int setbackMemory = 3;
+  static const int setbackFightChance = 35;
+  static const int setbackFightChanceDisaster = 75;
+  static const int storyFightRestScenes = 3;
+
+  /// Trust lost with whoever a setback came from, and fatigue of an injury.
+  static const int setbackTrust = 10;
+  static const int setbackTrustDisaster = 20;
+  static const int setbackFatigue = 15;
+  static const int setbackFatigueDisaster = 30;
+
+  /// Fatigue, from 0 to [fatigueMax]: where each level starts, what a fight
+  /// adds (plus up to [fatigueHealthLost] for the health lost in it), and what
+  /// an hour, a scene and a rest take away. See `FatigueLevel`.
+  static const int fatigueMax = 100;
+  static const int fatigueWinded = 20;
+  static const int fatigueTired = 45;
+  static const int fatigueExhausted = 70;
+  static const int fatiguePerFight = 20;
+  static const int fatigueHealthLost = 25;
+  static const int fatiguePerHour = 10;
+  static const int fatiguePerScene = 5;
+  static const int fatigueRest = 50;
+
+  /// Scenes between two rests.
+  static const int storyRestScenes = 4;
+
   /// Scenes between two clues of the Furnace secret. After the longer wait the
   /// clue comes to the hero wherever they are.
   static const int secretMinScenes = 8;

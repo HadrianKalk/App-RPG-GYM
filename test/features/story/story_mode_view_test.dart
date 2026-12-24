@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:app/core/game/attributes.dart';
 import 'package:app/core/game/combat.dart';
 import 'package:app/core/game/hero_profile.dart';
@@ -14,6 +16,7 @@ import 'package:app/data/repositories/providers.dart';
 import 'package:app/data/repositories/story_repository.dart';
 import 'package:app/data/repositories/world_repository.dart';
 import 'package:app/features/arena/presentation/arena_screen.dart';
+import 'package:app/features/story/domain/gemini_story_narrator.dart';
 import 'package:app/features/story/domain/story_narrator.dart';
 import 'package:app/features/story/domain/template_story_narrator.dart';
 import 'package:app/features/story/presentation/story_screen.dart';
@@ -304,7 +307,16 @@ void main() {
       await settle(tester);
       expect(await tester.runAsync(() => db.select(db.storyChapters).get()), hasLength(1));
 
-      // Offline, a disaster starts a fight: it waits for the player to read.
+      // A disaster is not a fight: something else goes wrong.
+      expect(find.byKey(const Key('story_fight_btn')), findsNothing);
+      expect(find.textContaining('Consequência: '), findsOneWidget);
+
+      // A fight the player picks waits for them to read the scene.
+      final attack = find.byKey(const Key('story_choice_choice_ambush'));
+      await tester.ensureVisible(attack);
+      await tester.pump();
+      await tester.tap(attack);
+      await settle(tester);
       final fight = find.byKey(const Key('story_fight_btn'));
       await tester.ensureVisible(fight);
       await tester.pump();
@@ -313,6 +325,82 @@ void main() {
       await tester.tap(fight);
       await settle(tester);
       expect(find.byKey(const Key('combat_stage_widget')), findsOneWidget);
+      await disposeApp(tester, db);
+    },
+  );
+
+  testWidgets(
+    'the player calls the AI back when the narrator goes offline',
+    (tester) async {
+      final db = await seedHeroDb(tester);
+      var isUp = false;
+      final asked = <String>[];
+      final narrator = GeminiStoryNarrator(
+        apiKey: 'key',
+        poster: ({required url, required body, timeout = Duration.zero}) async {
+          asked.add(jsonEncode(body['contents']));
+          if (!isUp) throw Exception('AI HTTP 429: {"error":{"message":"Quota exceeded"}}');
+          return jsonEncode({
+            'candidates': [
+              {
+                'content': {
+                  'parts': [
+                    {'text': jsonEncode({'narration': 'A ponte range.', 'triggerType': 'narrative'})},
+                  ],
+                },
+              },
+            ],
+          });
+        },
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            databaseProvider.overrideWithValue(db),
+            storyNarratorProvider.overrideWithValue(narrator),
+          ],
+          child: const MaterialApp(
+            locale: Locale('pt'),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: StoryScreen(),
+          ),
+        ),
+      );
+      await settle(tester);
+      // The first scene is written by the game: nothing to call back.
+      final notice = find.byKey(const Key('story_ai_fallback_banner'));
+      expect(notice, findsNothing);
+
+      final input = find.byKey(const Key('story_free_input'));
+      await tester.scrollUntilVisible(input, 200, scrollable: find.byType(Scrollable).first);
+      await tester.enterText(input, 'Olho em volta');
+      await tester.ensureVisible(find.byKey(const Key('story_send_action_btn')));
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('story_send_action_btn')));
+      await settle(tester);
+      expect(notice, findsOneWidget);
+      expect(find.textContaining('limite de uso do Google'), findsOneWidget);
+
+      Future<void> retry() async {
+        final button = find.byKey(const Key('story_ai_retry_btn'));
+        await tester.ensureVisible(button);
+        await settle(tester);
+        await tester.tap(button);
+        await settle(tester);
+      }
+
+      await retry();
+      expect(find.textContaining('ainda não respondeu'), findsOneWidget);
+
+      isUp = true;
+      await retry();
+      expect(notice, findsNothing);
+      expect(asked.last, contains('Olho em volta'));
+      expect(
+        tester.widget<Text>(find.byKey(const Key('story_narration_text'))).data,
+        startsWith('A ponte range.'),
+      );
       await disposeApp(tester, db);
     },
   );

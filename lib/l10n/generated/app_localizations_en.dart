@@ -1590,12 +1590,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storyModeOfflineBadge => 'OFFLINE';
 
   @override
-  String storyAiFallbackHint(String reason) {
-    return 'AI unavailable ($reason). Using Offline Narrator.';
+  String get storyAiOffline => 'The AI did not tell this scene.';
+
+  @override
+  String get storyAiStillOffline =>
+      'We just tried and the AI still does not answer.';
+
+  @override
+  String get storyAiRetryButton => 'Go back online';
+
+  @override
+  String get aiFailLimit =>
+      'The key reached Google\'s usage limit. The limit per minute comes back soon; the daily one, only the next day.';
+
+  @override
+  String get aiFailKey => 'Google refused the key. Check it in Settings.';
+
+  @override
+  String get aiFailBusy => 'Google\'s server is full or took too long.';
+
+  @override
+  String get aiFailNetwork => 'There seems to be no internet connection.';
+
+  @override
+  String get aiFailOther => 'The answer came back broken.';
+
+  @override
+  String get fatigueTitle => 'Fatigue';
+
+  @override
+  String fatigueNotice(String level, int health, int power) {
+    return '$level: story fights start with −$health% health, and you deal $power% less damage';
   }
 
   @override
-  String get storyAiRetryButton => 'Retry AI';
+  String fatigueEffect(int health, int power) {
+    return 'Story fights start with −$health% health, and you deal $power% less damage.';
+  }
+
+  @override
+  String get fatigueHelp =>
+      'Every fight tires you, and a hard one tires you more. Your breath comes back with scenes without a fight, with the hours, by resting in the story or by logging your real sleep in the app.';
+
+  @override
+  String storyChangeSetback(String setback) {
+    return 'Consequence: $setback';
+  }
+
+  @override
+  String storyChangeFatigue(String level) {
+    return 'Your body: $level';
+  }
 
   @override
   String get navStory => 'Story';

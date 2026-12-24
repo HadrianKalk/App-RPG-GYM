@@ -1,6 +1,7 @@
 import 'campaign_en.dart';
 import 'foe_content_en.dart';
 import 'place_content_en.dart';
+import 'setback_content_en.dart';
 import 'technique_content_en.dart';
 
 /// Game content texts — English.
@@ -888,4 +889,5 @@ const Map<String, String> gameContentEn = {
   ...placesEn,
   ...foesEn,
   ...techniquesEn,
+  ...setbacksEn,
 };

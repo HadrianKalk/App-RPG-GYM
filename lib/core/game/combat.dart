@@ -711,6 +711,7 @@ final class CombatStats {
     required this.critChance,
     required this.healBonus,
     required this.presenceMultiplier,
+    this.vigor = 1,
   });
 
   factory CombatStats.fromHero({
@@ -771,17 +772,23 @@ final class CombatStats {
   final int healBonus;
   final double presenceMultiplier;
 
+  /// Part of the damage the hero still has the strength to deal.
+  final double vigor;
+
   /// Classic D&D 5e proficiency bonus (`+2` at Lv 1–4 up to `+6` at Lv 17–20).
   int get proficiencyBonus => 2 + ((level - 1) ~/ 4);
 
   /// Same hero with only [factor] of the maximum health.
-  CombatStats withHealthFactor(double factor) => factor == 1
-      ? this
-      : CombatStats(
+  CombatStats withHealthFactor(double factor) => factor == 1 ? this : _copy(health: factor);
+
+  /// Same hero dealing only [vigor] of the damage.
+  CombatStats withVigor(double vigor) => vigor == 1 ? this : _copy(vigor: vigor);
+
+  CombatStats _copy({double health = 1, double? vigor}) => CombatStats(
           level: level,
           characterClass: characterClass,
           scores: scores,
-          maxHp: math.max(1, (maxHp * factor).round()),
+          maxHp: math.max(1, (maxHp * health).round()),
           maxFocus: maxFocus,
           defense: defense,
           initiative: initiative,
@@ -789,6 +796,7 @@ final class CombatStats {
           critChance: critChance,
           healBonus: healBonus,
           presenceMultiplier: presenceMultiplier,
+          vigor: vigor ?? this.vigor,
         );
 
   /// Classic D&D 5e Armor Class (`10 + mod(DEX) + mod(CON)/2`).
@@ -848,7 +856,8 @@ final class CombatStats {
                 XpRules.baseAttributeScore,
           );
     return (10 + level * 2 + primaryAbove * 3 + secondaryAbove * 1.5) *
-        presenceMultiplier;
+        presenceMultiplier *
+        vigor;
   }
 }
 

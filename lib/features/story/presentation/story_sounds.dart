@@ -17,7 +17,7 @@ GameSfx sceneSound(StorySceneResponse scene, List<WorldChange> changes) {
 }
 
 GameSfx? _changeSound(WorldChange change) => switch (change) {
-      WoundTaken() || NpcDied() || PreparationLost() => GameSfx.loss,
+      WoundTaken() || NpcDied() || PreparationLost() || SetbackSuffered() => GameSfx.loss,
       RelicGained() || AllyJoined() || BossSettled() => GameSfx.relic,
       DiscoveryMade() ||
       KeyFound() ||

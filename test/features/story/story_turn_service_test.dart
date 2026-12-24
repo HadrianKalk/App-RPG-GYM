@@ -6,7 +6,10 @@ import 'package:app/core/game/combat.dart';
 import 'package:app/core/game/hero_profile.dart';
 import 'package:app/core/game/story.dart';
 import 'package:app/core/game/world/campaign/campaign_state.dart';
+import 'package:app/core/game/world/aftermath.dart';
+import 'package:app/core/game/world/fatigue.dart';
 import 'package:app/core/game/world/scene_places.dart';
+import 'package:app/core/game/world/setbacks.dart';
 import 'package:app/core/game/world/world_catalog.dart';
 import 'package:app/core/game/world/world_change.dart';
 import 'package:app/core/game/world/world_engine.dart';
@@ -19,6 +22,7 @@ import 'package:app/data/database.dart';
 import 'package:app/data/repositories/story_repository.dart';
 import 'package:app/data/repositories/world_repository.dart';
 import 'package:app/features/story/application/story_turn_service.dart';
+import 'package:app/features/story/domain/story_narrator.dart';
 import 'package:app/features/story/domain/story_opening.dart';
 import 'package:app/features/story/domain/template_story_narrator.dart';
 import 'package:app/features/story/domain/world_lore_prompt.dart';
@@ -437,5 +441,167 @@ void main() {
     ]) {
       expect(grim, contains(name));
     }
+  });
+
+  group('a failed roll', () {
+    Future<StoryTurn> fail({bool risksFight = false}) async {
+      narrator.next = scriptedScene(check: true, risksFight: risksFight);
+      final step = await turns.act(storyHero, text: 'Pergunto quem fez a lista') as StoryCheckNeeded;
+      // Whatever the engine asks, this narrator wants blood.
+      narrator.next = scriptedScene(fight: true);
+      return turns.resolveCheck(step, failedResult, usedInspiration: false);
+    }
+
+    test('is not a fight, even if the narrator says so', () async {
+      final turn = await fail();
+      expect(turn.scene.pendingFight, isNull);
+      expect(narrator.last!.setbacks!.mayFight, isFalse);
+      expect(narrator.last!.setbacks!.options, hasLength(3));
+      final prompt = WorldLorePrompt.buildTurnPrompt(narrator.last!, resultLine: 'x');
+      expect(prompt, contains('### SETBACK'));
+      expect(prompt, contains('NO FIGHT'));
+    });
+
+    test('may be one when the act was violent', () async {
+      await world.update((w) => w.copyWith(sceneCount: 30), now: now);
+      var fights = 0;
+      for (var i = 0; i < 25; i++) {
+        final turn = await fail(risksFight: true);
+        expect(turn.scene.pendingFight != null, narrator.last!.setbacks!.mayFight);
+        if (turn.scene.pendingFight != null) fights++;
+      }
+      expect(fights, inInclusiveRange(1, 24));
+    });
+
+    test('leaves its mark on who was there', () async {
+      await world.update((w) => WorldEngine.meetNpc(w, id: 'mira', name: 'Mira'), now: now);
+      narrator.next = scriptedScene(check: true);
+      final step = await turns.act(storyHero, text: 'Ameaço Mira') as StoryCheckNeeded;
+      narrator.next = scriptedScene(setback: StorySetback.grudge, setbackNpcId: 'mira');
+      final turn = await turns.resolveCheck(step, failedResult, usedInspiration: false);
+      expect(turn.world.npcs['mira']!.trust, isNegative);
+      expect(turn.changes.whereType<SetbackSuffered>().single.setback, StorySetback.grudge);
+    });
+
+    test('offline tells one of the setbacks', () async {
+      turns = StoryTurnService(
+        story: story,
+        world: world,
+        narrator: const TemplateStoryNarrator(),
+        clock: () => now,
+        random: Random(3),
+      );
+      final step = await turns.act(storyHero, text: 'Tento escalar o muro') as StoryCheckNeeded;
+      final turn = await turns.resolveCheck(step, failedResult, usedInspiration: false);
+      expect(turn.scene.pendingFight, isNull);
+      expect(turn.scene.setback, isNotNull);
+      expect(turn.world.recentSetbacks, [turn.scene.setback]);
+    });
+  });
+
+  group('fatigue', () {
+    Future<StoryTurn> brawl() async {
+      const spec = StoryCombatSpec(
+        tier: StoryCombatTier.normal,
+        opponentId: 'npc_ash_recruit',
+        reason: 'briga',
+      );
+      var fight = await turns.startFight(storyHero, spec);
+      while (fight.status == CombatStatus.ongoing) {
+        fight = CombatEngine.executeTurn(fight, CombatAction.basicStrike, forcedD20: 20);
+      }
+      narrator.next = scriptedScene();
+      return await turns.decideFate(
+        storyHero,
+        spec,
+        fight,
+        const FateDecision(VictoryFate.leave),
+      ) as StoryTurn;
+    }
+
+    test('piles up with every fight and weighs on the next one', () async {
+      final first = await brawl();
+      await brawl();
+      final third = await brawl();
+      expect(third.world.fatigue, greaterThan(first.world.fatigue));
+      final fight = await turns.startFight(
+        storyHero,
+        const StoryCombatSpec(tier: StoryCombatTier.normal, opponentId: 'npc_ash_recruit', reason: ''),
+      );
+      expect(fight.heroHp, lessThan(fight.hero.maxHp));
+      expect(fight.hero.vigor, lessThan(1));
+    });
+
+    test('offers a rest, which gives the breath back without a fight', () async {
+      await world.update((w) => FatigueRules.strain(w.copyWith(sceneCount: 9), 80, now: now), now: now);
+      narrator.next = scriptedScene();
+      final turn = await turns.act(storyHero, text: 'Olho em volta') as StoryTurn;
+      final rest = turn.scene.choices.singleWhere((c) => c.id == StoryTurnService.restChoiceId);
+      narrator.next = scriptedScene(fight: true);
+      final rested = await turns.act(storyHero, choice: rest) as StoryTurn;
+      expect(narrator.last!.isResting, isTrue);
+      expect(rested.scene.pendingFight, isNull);
+      expect(rested.world.fatigue, lessThan(30));
+      expect(rested.scene.choices.where((c) => c.id == StoryTurnService.restChoiceId), isEmpty);
+    });
+
+    test('a real night of sleep takes it all away', () async {
+      await world.update((w) => FatigueRules.strain(w, 90, now: now), now: now);
+      now = now.add(const Duration(minutes: 30));
+      expect((await world.load(now: now)).fatigue, 85);
+      await db.into(db.activities).insert(ActivitiesCompanion.insert(
+            id: 'sleep',
+            type: 'sleep:8.0h',
+            attribute: Attribute.constitution,
+            durationMinutes: 45,
+            timestamp: now,
+          ));
+      expect((await world.load(now: now)).fatigue, 0);
+    });
+  });
+
+  group('back online', () {
+    StorySceneResponse offline({StorySetback? setback}) =>
+        scriptedScene(isAi: false, fallbackReason: 'HTTP 429: quota', setback: setback, narration: 'molde');
+
+    test('plays the same action again, from the scene before it', () async {
+      narrator.next = scriptedScene(narration: 'a ponte range');
+      await turns.act(storyHero, text: 'Atravesso');
+      narrator.next = offline();
+      await turns.act(storyHero, text: 'Olho para baixo');
+      // The reason and the action survive reopening the app.
+      final saved = (await turns.resume(storyHero)).scene;
+      expect(saved.fallbackReason, 'HTTP 429: quota');
+      expect(saved.retry, (before: 'a ponte range', action: 'Olho para baixo', result: null));
+
+      final scenes = (await world.load(now: now)).sceneCount;
+      final still = await turns.retryOnline(storyHero) as StoryStillOffline;
+      expect(still.reason, 'HTTP 429: quota');
+      expect((await world.load(now: now)).sceneCount, scenes);
+
+      narrator.next = scriptedScene(narration: 'lá embaixo, água preta');
+      final turn = await turns.retryOnline(storyHero) as StoryTurn;
+      expect(narrator.last!.previousNarration, 'a ponte range');
+      expect(narrator.last!.playerInput, 'Olho para baixo');
+      expect((turn.scene.isAiGenerated, turn.scene.retry), (true, null));
+    });
+
+    test('keeps the roll and what it already cost', () async {
+      narrator.next = scriptedScene(check: true);
+      final step = await turns.act(storyHero, text: 'Ameaço o guarda') as StoryCheckNeeded;
+      narrator.next = offline(setback: StorySetback.injured);
+      final failed = await turns.resolveCheck(step, failedResult, usedInspiration: false);
+      final fatigue = failed.world.fatigue;
+      expect(fatigue, isPositive);
+
+      narrator.next = scriptedScene(fight: true);
+      final turn = await turns.retryOnline(storyHero) as StoryTurn;
+      expect(turn.scene.pendingFight, isNull);
+      expect(turn.world.fatigue, lessThanOrEqualTo(fatigue));
+      expect(
+        WorldLorePrompt.buildTurnPrompt(narrator.last!),
+        allOf(contains('Outcome: failure'), contains('it already happened')),
+      );
+    });
   });
 }

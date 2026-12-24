@@ -460,6 +460,7 @@ abstract final class CampaignRules {
     String bossId,
     CombatStats hero, {
     int availableInspiration = 0,
+    double heroHealth = 1,
     bool isWarned = false,
     math.Random? random,
   }) {
@@ -472,7 +473,8 @@ abstract final class CampaignRules {
       boss: LegendaryBossCatalog.byId(bossId)!,
       factor: boss.factor,
       enemyHealth: 1 - contractsBroken(world, bossId) * XpRules.contractHealth,
-      heroHealth: knows(world, bossId, Discovery.territory) ? 1 : XpRules.unknownTerritoryHealth,
+      heroHealth: heroHealth *
+          (knows(world, bossId, Discovery.territory) ? 1 : XpRules.unknownTerritoryHealth),
       edgeTurns: world.campaign.trained.contains(bossId) ? XpRules.trainedEdgeTurns : 0,
       rollsDie: chapter?.rollsDie ?? false,
       availableInspiration: availableInspiration,

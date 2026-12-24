@@ -14,6 +14,7 @@ import '../../../core/audio/sound_service.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/hero_profile.dart';
 import '../../../core/game/story.dart';
+import '../../../core/game/world/fatigue.dart';
 import '../../../core/game/world/aftermath.dart';
 import '../../../core/game/world/campaign/campaign_state.dart';
 import '../../../core/game/world/scene_places.dart';
@@ -28,6 +29,7 @@ import '../../arena/presentation/d20_roller_widget.dart';
 import '../application/story_turn_service.dart';
 import '../domain/gemini_story_narrator.dart';
 import '../domain/story_narrator.dart';
+import 'ai_failure_text.dart';
 import 'ai_refusal_dialog.dart';
 import 'campaign/boss_sheet.dart';
 import 'campaign/campaign_dialogs.dart';
@@ -81,6 +83,9 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
   bool _loading = false;
   bool _initialized = false;
   String? _sceneSourceFingerprint;
+
+  /// The last try to reach the AI again did not work.
+  bool _isStillOffline = false;
 
   String _narratorFingerprint(StoryNarrator narrator) => switch (narrator) {
         GeminiStoryNarrator g => 'gemini:${g.model}:${g.apiKey.hashCode}',
@@ -151,6 +156,7 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
       _world = turn.world;
       _changes = turn.changes;
       _lastCheck = check;
+      _isStillOffline = false;
       _rollSeed++;
       _loading = false;
     });
@@ -223,6 +229,9 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
   /// Plays a step asked by another group (a journey, a decision).
   Future<void> _playTurn(StorySceneTurn turn) =>
       _busy(() async => _take(await turn(_turns, _hero())));
+
+  /// Asks the AI again for the turn it failed to tell.
+  Future<void> _retryOnline() => _busy(() async => _take(await _turns.retryOnline(_hero())));
 
   /// Goes back to the dice, and tells how the game ended.
   Future<void> _playTable(OpenTable table) => _busy(() async {
@@ -319,6 +328,11 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
         // Nothing happens in the story, and the text stays to be rewritten.
         setState(() => _loading = false);
         await showAiRefusalDialog(context, isCommand: true);
+      case StoryStillOffline(:final reason):
+        setState(() {
+          _scene = _scene?.withFallbackReason(reason ?? '');
+          _isStillOffline = true;
+        });
       case StoryTurn():
         _inputController.clear();
         await _show(step);
@@ -411,45 +425,15 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (!_scene!.isAiGenerated &&
+                            !_scene!.isAuthored &&
                             narrator is GeminiStoryNarrator &&
-                            !_isWaiting(_scene!) &&
-                            _scene!.fallbackReason != null) ...[
-                          PixelFrame(
-                            key: const Key('story_ai_fallback_banner'),
-                            color: AppTheme.darkBlood,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 6,
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    l10n.storyAiFallbackHint(
-                                      _scene!.fallbackReason!,
-                                    ),
-                                    style: const TextStyle(
-                                      color: AppTheme.emberGoldLight,
-                                      fontSize: 11,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                TextButton(
-                                  key: const Key('story_ai_retry_btn'),
-                                  onPressed: () =>
-                                      _loadOpeningScene(refresh: true),
-                                  child: Text(
-                                    l10n.storyAiRetryButton,
-                                    style: const TextStyle(
-                                      color: AppTheme.emberGold,
-                                      fontSize: 11,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                            !_isWaiting(_scene!)) ...[
+                          _OfflineNotice(
+                            reason: _scene!.fallbackReason,
+                            isStillOffline: _isStillOffline,
+                            onRetry: _retryOnline,
                           ),
+                          const SizedBox(height: 8),
                         ],
                         if (_scene!.event != null) ...[
                           const SizedBox(height: 8),
@@ -474,6 +458,20 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
                             height: 1.45,
                           ),
                         ),
+                        if (FatigueLevel.of(_world?.fatigue ?? 0) case final level
+                            when level != FatigueLevel.rested) ...[
+                          const SizedBox(height: 10),
+                          _MapNotice(
+                            key: const Key('story_fatigue_notice'),
+                            icon: PixelIcons.heart,
+                            text: l10n.fatigueNotice(
+                              context.game.fatigueName(level),
+                              level.healthLoss,
+                              level.powerLoss,
+                            ),
+                            onTap: () => widget.onOpenSection(StorySection.marks),
+                          ),
+                        ],
                         if (_world?.trip case final trip?) ...[
                           const SizedBox(height: 10),
                           _MapNotice(
@@ -587,7 +585,58 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
   }
 }
 
-/// Something on the map that concerns this scene; opens the map.
+/// The AI did not tell this scene: says why and lets the player call it back.
+class _OfflineNotice extends StatelessWidget {
+  const _OfflineNotice({
+    required this.reason,
+    required this.isStillOffline,
+    required this.onRetry,
+  });
+
+  final String? reason;
+  final bool isStillOffline;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final note = reason?.trim() ?? '';
+    return PixelFrame(
+      key: const Key('story_ai_fallback_banner'),
+      color: AppTheme.darkBlood,
+      padding: const EdgeInsets.all(10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            [
+              if (isStillOffline) l10n.storyAiStillOffline else l10n.storyAiOffline,
+              if (note.isNotEmpty) aiFailureText(l10n, note),
+            ].join(' '),
+            style: const TextStyle(color: AppTheme.ashWhite, fontSize: 13, height: 1.35),
+          ),
+          if (note.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              note,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: AppTheme.dullSilver, fontSize: 11),
+            ),
+          ],
+          const SizedBox(height: 8),
+          PixelButton(
+            key: const Key('story_ai_retry_btn'),
+            label: l10n.storyAiRetryButton,
+            onPressed: onRetry,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Something outside the text that concerns this scene; opens where it is.
 class _MapNotice extends StatelessWidget {
   const _MapNotice({super.key, required this.icon, required this.text, required this.onTap});
 

@@ -1256,15 +1256,24 @@
   },
   "storyModeAiBadge": "MESTRE IA",
   "storyModeOfflineBadge": "OFFLINE",
-  "storyAiFallbackHint": "IA indisponível ({reason}). Usando Narrador Offline.",
-  "@storyAiFallbackHint": {
-    "placeholders": {
-      "reason": {
-        "type": "String"
-      }
-    }
-  },
-  "storyAiRetryButton": "Tentar IA",
+  "storyAiOffline": "A IA não narrou esta cena.",
+  "storyAiStillOffline": "Tentamos agora e a IA ainda não respondeu.",
+  "storyAiRetryButton": "Voltar para online",
+  "aiFailLimit": "A chave chegou ao limite de uso do Google. O limite por minuto volta logo; o do dia, só no dia seguinte.",
+  "aiFailKey": "O Google recusou a chave. Confira em Configurações.",
+  "aiFailBusy": "O servidor do Google está cheio ou demorou demais.",
+  "aiFailNetwork": "Parece que falta conexão com a internet.",
+  "aiFailOther": "A resposta veio com defeito.",
+  "fatigueTitle": "Cansaço",
+  "fatigueNotice": "{level}: as lutas da história começam com −{health}% de vida, e seu dano cai {power}%",
+  "@fatigueNotice": {"placeholders": {"level": {"type": "String"}, "health": {"type": "int"}, "power": {"type": "int"}}},
+  "fatigueEffect": "As lutas da história começam com −{health}% de vida, e seu dano cai {power}%.",
+  "@fatigueEffect": {"placeholders": {"health": {"type": "int"}, "power": {"type": "int"}}},
+  "fatigueHelp": "Cada luta cansa, e uma luta difícil cansa mais. O fôlego volta com cenas sem luta, com as horas, descansando na história ou registrando seu sono de verdade no app.",
+  "storyChangeSetback": "Consequência: {setback}",
+  "@storyChangeSetback": {"placeholders": {"setback": {"type": "String"}}},
+  "storyChangeFatigue": "Seu corpo: {level}",
+  "@storyChangeFatigue": {"placeholders": {"level": {"type": "String"}}},
   "navStory": "História",
   "storyTitle": "Crônicas da Forja",
   "storyCombatContinue": "Continuar a história",

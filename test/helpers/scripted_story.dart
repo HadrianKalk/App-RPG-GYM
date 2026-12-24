@@ -3,6 +3,7 @@ import 'package:app/core/game/class_resolver.dart';
 import 'package:app/core/game/combat.dart';
 import 'package:app/core/game/hero_profile.dart';
 import 'package:app/core/game/story.dart';
+import 'package:app/core/game/world/setbacks.dart';
 import 'package:app/core/game/world/world_catalog.dart';
 import 'package:app/core/game/world/world_engine.dart';
 import 'package:app/core/game/world/world_events.dart';
@@ -36,6 +37,18 @@ final checkResult = WorldEngine.resolveCheck(
   rolls: const [15],
 );
 
+/// A roll that does not.
+final failedResult = WorldEngine.resolveCheck(
+  hero: CombatStats.fromHero(
+    level: 5,
+    characterClass: CharacterClass.paladin,
+    attributeScores: {for (final a in Attribute.values) a: 12},
+  ),
+  attribute: Attribute.charisma,
+  target: 20,
+  rolls: const [2],
+);
+
 /// A scene of the narrator, with only what a test needs.
 StorySceneResponse scriptedScene({
   WorldProposal world = const WorldProposal(),
@@ -44,27 +57,37 @@ StorySceneResponse scriptedScene({
   bool isAi = true,
   StoryEventKind? event,
   String? leadId,
+  bool risksFight = false,
+  StorySetback? setback,
+  String? setbackNpcId,
+  String? fallbackReason,
+  List<StoryChoiceOption> choices = const [],
+  String narration = 'cena',
 }) =>
     StorySceneResponse(
-      narration: 'cena',
+      narration: narration,
       locationName: 'lugar',
       triggerType: check
           ? StoryTriggerType.skillCheck
           : fight
               ? StoryTriggerType.combatTrigger
               : StoryTriggerType.narrative,
-      choices: const [],
+      choices: choices,
       world: world,
       isAiGenerated: isAi,
       event: event,
       leadId: leadId,
+      setback: setback,
+      setbackNpcId: setbackNpcId,
+      fallbackReason: fallbackReason,
       skillCheck: check
-          ? const StorySkillCheckSpec(
+          ? StorySkillCheckSpec(
               attribute: Attribute.charisma,
               difficulty: StoryCheckDifficulty.medium,
               difficultyClass: 13,
               intent: CheckIntent.intimidate,
               reason: 'risco',
+              risksFight: risksFight,
             )
           : null,
       combatTrigger: fight

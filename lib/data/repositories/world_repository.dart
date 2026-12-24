@@ -6,6 +6,7 @@ import '../../core/game/attributes.dart';
 import '../../core/game/legendary_bosses.dart';
 import '../../core/game/story.dart';
 import '../../core/game/world/campaign/campaign_rules.dart';
+import '../../core/game/world/fatigue.dart';
 import '../../core/game/world/world_engine.dart';
 import '../../core/game/world/world_furnaces.dart';
 import '../../core/game/world/world_state.dart';
@@ -68,6 +69,7 @@ class WorldRepository {
       world = CampaignRules.releaseUnwritten(world);
       world = await _healWounds(world, current);
       world = await _settleFurnaces(world, current);
+      world = await _easeFatigue(world, current);
       world = await _earnPreparation(world, current);
       world = change(world);
       await _write(saved ?? const {}, world, current);
@@ -161,6 +163,17 @@ class WorldRepository {
       trainingDaysByWeek:
           HistoryRepository.daysByWeek(await HistoryRepository(_db).trainingDays()),
     );
+  }
+
+  /// Time gives the breath back, and a real night of sleep all of it.
+  Future<WorldState> _easeFatigue(WorldState world, DateTime now) async {
+    final since = world.fatigueSince;
+    if (since == null) return world;
+    final slept = await (_db.select(_db.activities)
+          ..where((t) => t.timestamp.isBetweenValues(since, now) & t.type.like('sleep:%'))
+          ..limit(1))
+        .get();
+    return FatigueRules.recover(world, now: now, hasSlept: slept.isNotEmpty);
   }
 
   /// Every training day prepares the hero for the boss they chose.

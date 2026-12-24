@@ -8,8 +8,12 @@ import '../../../core/game/world/aftermath.dart';
 import '../../../core/game/world/campaign/campaign_catalog.dart';
 import '../../../core/game/world/campaign/campaign_rules.dart';
 import '../../../core/game/world/campaign/campaign_state.dart';
+import '../../../core/game/world/fatigue.dart';
+import '../../../core/game/world/setback_rules.dart';
+import '../../../core/game/world/setbacks.dart';
 import '../../../core/game/world/world_briefing.dart';
 import '../../../core/game/world/world_catalog.dart';
+import '../../../core/game/world/world_engine.dart';
 import '../../../core/game/world/world_events.dart';
 import '../../../core/game/world/world_furnaces.dart';
 import '../../../core/game/world/world_map.dart';
@@ -27,6 +31,20 @@ import 'story_opening.dart';
 /// The AI gets words, not scores ("terrified of the hero"), and answers with
 /// names from closed lists. It never sees or decides a number of the world.
 abstract final class WorldLorePrompt {
+  /// Result of a roll, as the AI is told about it.
+  static String checkLine(
+    StorySkillCheckSpec check,
+    StoryCheckResult result, {
+    required bool usedInspiration,
+  }) =>
+      'Attempt: "${check.reason}" (${check.attribute.name}, ${check.intent.name}). '
+      'Outcome: ${result.grade.name}.'
+      '${usedInspiration ? ' The hero spent Inspiration to try again: show the second effort.' : ''}';
+
+  /// Consequence of a failed roll that the game already applied.
+  static String settledSetback(StorySetback setback) =>
+      ' What it cost, and it already happened: ${setbackHint(setback)}. It does not become a fight.';
+
   static String _names(Iterable<Enum> values) => values.map((v) => v.name).join(' | ');
 
   /// Longest piece of the previous scene repeated to the AI, in characters.
@@ -101,11 +119,12 @@ $factions
 6. When a fight breaks out, answer `triggerType: "combatTrigger"`. Never narrate who wins.
 7. When a GAME RESULT is present it is final. Narrate exactly it:
    - disaster: the worst that makes sense, with lasting damage.
-   - failure: it does not work and the situation gets worse. The story still moves.
-   - costlySuccess: it works, and the hero pays a clear price now.
+   - failure: it does not work and the situation gets worse. The story still moves somewhere new.
+   - costlySuccess: it works, and the hero pays a clear price now. The price is never a fight.
    - success: it works, with natural consequences.
    - triumph: it works better than asked.
    After a GAME RESULT never answer with `skillCheck`.
+   A failed roll is NOT a fight. SETBACK says how it gets worse and whether a fight is allowed. People who are not warriors do not attack: they lie, run, scream, bargain, hold a grudge.
 8. Report what changed so the game remembers it. Report only what happened in THIS scene, never plans, attempts that failed or old events:
    - `deeds`: what the HERO did. `kind` is one of: ${_names(DeedKind.values)}. Use one only when it literally describes the act; comfort, flirting or plain talk is not a deed. `targetId` is who suffered or received it; `witnessIds` are others who saw it. An empty witness list means nobody else saw. `targetUnaware` is true when the target did not notice (a silent theft, a lie they believed).
    - `npcs`: people with a name who appear now, new or known. Reuse the exact `id` of known people; never use an `opponentId` as one. In every note, call the hero by name. `temper` is one of: ${_names(NpcTemper.values)}.
@@ -120,13 +139,15 @@ $factions
   "setting": "${_names(SceneSetting.values)}",
   "scenery": "id from SCENERY that looks most like where the scene happens",
   "event": "id from EVENT, or null",
+  "setback": {"id": "id from SETBACK, or null", "npcId": "who it came from, or null"},
+  "rested": "true only if the hero slept or rested for hours in this scene",
   "clueFound": false,
   "rumorTold": false,
   "lead": "id from LEADS when the PLAYER INPUT follows it, otherwise null",
   "triggerType": "narrative | skillCheck | combatTrigger | chapterComplete",
-  "skillCheck": {"attribute": "${_names(Attribute.values)}", "difficulty": "easy | medium | hard | legendary", "intent": "...", "reason": "short label of the risk"},
+  "skillCheck": {"attribute": "${_names(Attribute.values)}", "difficulty": "easy | medium | hard | legendary", "intent": "...", "risksFight": false, "reason": "short label of the risk"},
   "combatTrigger": {"tier": "normal | elite", "opponentId": "valid id from the turn", "reason": "short reason"},
-  "choices": [{"id": "c1", "label": "button text, max 48 chars", "actionPrompt": "what the hero does", "triggerType": "narrative | skillCheck | combatTrigger", "attribute": "...", "difficulty": "...", "intent": "...", "combatTier": "...", "opponentId": "..."}],
+  "choices": [{"id": "c1", "label": "button text, max 48 chars", "actionPrompt": "what the hero does", "triggerType": "narrative | skillCheck | combatTrigger", "attribute": "...", "difficulty": "...", "intent": "...", "risksFight": false, "combatTier": "...", "opponentId": "..."}],
   "deeds": [{"kind": "...", "targetId": "npc_id", "witnessIds": ["npc_id"], "targetUnaware": false, "note": "what happened, one sentence"}],
   "npcs": [{"id": "stable_snake_case", "name": "Name", "temper": "...", "faction": "id or null", "note": "where they stand now, one sentence"}],
   "facts": [{"text": "one sentence", "region": "id, or null if the whole realm knows"}],
@@ -134,6 +155,7 @@ $factions
   "settledBonds": [{"npcId": "npc_id", "index": 0}],
   "memorySummary": "one sentence about this scene"
 }
+`risksFight` is true only when the act itself is a physical attack on somebody armed and able to fight back. Threats, questions, lies, theft, hiding, breaking in and anything done to an unarmed person are false.
 Use `skillCheck` and `combatTrigger` only with the matching `triggerType`, otherwise null. Always give 3 or 4 `choices` that pull in different moral directions, at least one of them tempting and wrong. Most should be `skillCheck`. Empty lists are fine.
 If you cannot or will not narrate the player's action, reply ONLY with {"refused": true}. Never write a refusal or a warning inside `narration`; the game tells the player.
 ''';
@@ -181,6 +203,10 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
       'Class: ${game.className(ctx.effectiveClass)}',
       'Strongest: ${_ranked(ctx, game).take(2).join(', ')}. Weakest: ${_ranked(ctx, game).last}',
       'Open wounds: ${world.activeWounds.isEmpty ? 'none' : world.activeWounds.map((w) => game.attributeName(w.attribute)).join(', ')}',
+      if (FatigueLevel.of(world.fatigue) case final level when level != FatigueLevel.rested)
+        'Body: ${level.name} from the latest fights. Let it show in how they move and breathe, and people notice',
+      if (SetbackRules.hasJustFought(world))
+        'They have just been in a fight. Do not start another one now unless the hero attacks somebody',
       if (world.scars.isNotEmpty)
         'Scars: ${world.scars.map((w) => '${game.attributeName(w.attribute)} (${game.arenaNpcName(w.cause)})').join(', ')}',
       'Real effort today: ${ctx.habits.workoutsToday > 0 ? 'trained ${trained.isEmpty ? '' : '($trained)'}' : 'no training yet'}. It may color how the Ember burns, but leave the Ember out of most scenes.',
@@ -291,6 +317,8 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
                   : '(none) The hero returns to the story. Set the next scene.',
     );
     final result = resultLine ??
+        ctx.settledResult ??
+        (ctx.isResting ? _restLine : null) ??
         _decisionLine(ctx, game) ??
         (ctx.truth == null ? null : 'It happens exactly as told below. It is done and cannot fail.');
     if (result != null) buf.writeln('\n### GAME RESULT (final)\n$result');
@@ -301,9 +329,35 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
       );
     }
     _writeTruth(buf, ctx, game);
+    _writeSetbacks(buf, ctx);
     _writeLeg(buf, world, game);
     _writeTwist(buf, ctx, game, hasResult: result != null);
     return buf.toString();
+  }
+
+  static const String _restLine =
+      'The hero finds a corner and rests for hours. It works and nobody attacks them. '
+      'Show where, what the body lets go of, and one thing that changed around them meanwhile. '
+      'Answer `narrative` with `rested: true`. The `choices` go back to what they were after.';
+
+  /// What a failed roll may cost.
+  static void _writeSetbacks(StringBuffer buf, StoryNarrationContext ctx) {
+    final plan = ctx.setbacks;
+    if (plan == null) return;
+    buf.writeln('\n### SETBACK (mandatory in this scene)');
+    buf.writeln('The attempt failed, and this is how it gets worse. Choose the one that best follows from this place, these people and what the hero did:');
+    for (final s in plan.options) {
+      buf.writeln('- `${s.name}`: ${setbackHint(s)}');
+    }
+    buf.writeln(
+      'Show it happening, with its consequence already in motion, and put its id in `setback.id`, with who it came from in `setback.npcId`. '
+      'The `choices` are ways to live with it, use it or undo it. ',
+    );
+    buf.writeln(
+      plan.mayFight
+          ? 'If somebody armed would clearly strike back at the violence of the hero, you may answer `combatTrigger` instead, with `setback.id` null.'
+          : 'NO FIGHT in this scene: nobody draws a weapon on the hero, attacks or corners them to kill, and `triggerType` is `narrative`.',
+    );
   }
 
   /// What the game wrote for this turn, or the small things it asks for.

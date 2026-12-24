@@ -12,7 +12,9 @@ import '../../../core/game/world/aftermath.dart';
 import '../../../core/game/world/campaign/campaign_catalog.dart';
 import '../../../core/game/world/campaign/campaign_rules.dart';
 import '../../../core/game/world/campaign/campaign_state.dart';
+import '../../../core/game/world/fatigue.dart';
 import '../../../core/game/world/scene_places.dart';
+import '../../../core/game/world/setback_rules.dart';
 import '../../../core/game/world/world_briefing.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_change.dart';
@@ -29,6 +31,7 @@ import '../../../l10n/game_text.dart';
 import '../../settings/data/settings_providers.dart';
 import '../domain/story_narrator.dart';
 import '../domain/story_opening.dart';
+import '../domain/world_lore_prompt.dart';
 
 /// The hero as the story sees it. [scores] are the real ones, before wounds.
 final class StoryHero {
@@ -48,15 +51,17 @@ final class StoryHero {
   /// Language the story is told in.
   final String languageCode;
 
-  /// Stats for checks and fights of the story, with open wounds applied and
-  /// without the health given to the Furnaces.
+  /// Stats for checks and fights of the story, with open wounds and fatigue
+  /// applied and without the health given to the Furnaces.
   CombatStats statsIn(WorldState world) => CombatStats.fromHero(
         level: level,
         characterClass: characterClass,
         attributeScores: WorldEngine.woundedScores(world, scores),
-      ).withHealthFactor(
-        FurnaceRules.healthFactor(world) * CampaignRules.healthFactor(world),
-      );
+      )
+          .withHealthFactor(
+            FurnaceRules.healthFactor(world) * CampaignRules.healthFactor(world),
+          )
+          .withVigor(FatigueLevel.of(world.fatigue).power);
 }
 
 /// What came out of a step of the story.
@@ -67,6 +72,13 @@ sealed class StoryStep {
 /// The AI refused the player's command: nothing happened.
 final class StoryRefused extends StoryStep {
   const StoryRefused();
+}
+
+/// The AI still does not answer: the scene stays as it was.
+final class StoryStillOffline extends StoryStep {
+  const StoryStillOffline(this.reason);
+
+  final String? reason;
 }
 
 /// The action needs a roll before anything is told.
@@ -156,19 +168,50 @@ class StoryTurnService {
     return _commit(context, scene.settled(keepFight: true), before: context.world);
   }
 
-  /// The player acts, by typing [text] or picking [choice].
+  /// Id of the choice that lets a tired hero rest.
+  static const String restChoiceId = 'game_rest';
+
+  /// Asks the AI for the turn it failed to tell. What was already settled in it
+  /// stays, and nothing changes while the AI does not answer.
+  Future<StoryStep> retryOnline(StoryHero hero) async {
+    final saved = await world.loadScene();
+    final scene = saved == null ? null : StorySceneResponse.fromSaved(saved);
+    if (scene == null || scene.pendingFight != null) return resume(hero);
+    final retry = scene.retry;
+    if (retry != null && retry.result == null) {
+      return act(hero, text: retry.action, retry: retry);
+    }
+    final context = (await _context(hero, text: retry?.action)).copyWith(
+      previousNarration: retry?.before,
+      settledResult: retry?.result,
+    );
+    final next = await narrator.advanceScene(context);
+    if (!next.isAiGenerated) return StoryStillOffline(next.fallbackReason);
+    return _commit(
+      context,
+      next.settled(keepFight: false),
+      before: context.world,
+      playerAction: retry?.action,
+    );
+  }
+
+  /// The player acts, by typing [text] or picking [choice]. With [retry], the
+  /// same action is played again and only an answer of the AI counts.
   Future<StoryStep> act(
     StoryHero hero, {
     String? text,
     StoryChoiceOption? choice,
+    StoryRetry? retry,
   }) async {
-    final context = await _context(
+    if (choice?.id == restChoiceId) return _rest(hero, choice!);
+    var context = await _context(
       hero,
       text: text,
       choice: choice,
       // Nothing gets in the way of a fight the player asked for.
       hasTwist: choice?.triggerType != StoryTriggerType.combatTrigger,
     );
+    if (retry != null) context = context.copyWith(previousNarration: retry.before);
     final label = choice?.label ?? text ?? '';
 
     if (CampaignCatalog.lead(choice?.leadId) case final lead?
@@ -189,6 +232,7 @@ class StoryTurnService {
           difficulty: difficulty,
           difficultyClass: StoryEngine.computeDifficultyClass(hero.level, difficulty),
           intent: choice.intent,
+          risksFight: choice.risksFight,
           reason: choice.label,
         ),
         label,
@@ -197,6 +241,7 @@ class StoryTurnService {
 
     final scene = await narrator.advanceScene(context);
     if (scene.aiRefused) return const StoryRefused();
+    if (retry != null && !scene.isAiGenerated) return StoryStillOffline(scene.fallbackReason);
     // What the player typed is one of the leads: the game decides the roll.
     if (CampaignCatalog.lead(scene.leadId) case final lead?
         when _isOpen(context.world, lead)) {
@@ -212,6 +257,19 @@ class StoryTurnService {
       );
     }
     return _commit(context, scene, before: context.world, playerAction: label);
+  }
+
+  /// The hero gets their strength back. Nothing gets in the way.
+  Future<StoryTurn> _rest(StoryHero hero, StoryChoiceOption choice) async {
+    final context = await _context(hero, choice: choice, isResting: true);
+    final scene = await narrator.advanceScene(context);
+    return _commit(
+      context,
+      scene.settled(keepFight: false),
+      before: context.world,
+      playerAction: choice.label,
+      prepare: FatigueRules.rest,
+    );
   }
 
   /// The hero leaves for the neighbouring place [to]. The first scene of the
@@ -450,7 +508,7 @@ class StoryTurnService {
   ) {
     final others = [
       for (final c in scene.choices)
-        if (c.leadId == null && c.bossId == null) c,
+        if (c.leadId == null && c.bossId == null && c.id != restChoiceId) c,
     ];
     final c = world.campaign;
     // An event, a fight or a decision comes first.
@@ -489,7 +547,17 @@ class StoryTurnService {
     // Room for what the narrator offers, without a wall of buttons.
     final room = math.max(2, 5 - campaign.length);
     return (
-      scene: scene.withChoices([...campaign, ...others.take(room)]),
+      scene: scene.withChoices([
+        ...campaign,
+        ...others.take(room),
+        if (FatigueRules.canRest(world))
+          StoryChoiceOption(
+            id: restChoiceId,
+            label: game.t('rest.label'),
+            actionPrompt: game.t('rest.action'),
+            triggerType: StoryTriggerType.narrative,
+          ),
+      ]),
       world: CampaignRules.recordOffers(world, leads),
     );
   }
@@ -555,8 +623,22 @@ class StoryTurnService {
     final isSuccess = result.grade.isSuccess;
     if (bossId != null && !isSuccess) return _parleyFailed(step, bossId);
 
+    // A lead has its own way of failing. For anything else the engine draws
+    // what it may cost, and nothing else gets in the way.
+    final setbacks = isSuccess || lead != null
+        ? null
+        : SetbackRules.plan(
+            step.context.world,
+            intent: step.check.intent,
+            grade: result.grade,
+            risksFight: step.check.risksFight,
+            random: _random,
+          );
+
     // What a lead or a boss reveals was written by the game.
     final context = step.context.copyWith(
+      setbacks: setbacks,
+      twist: setbacks == null ? null : noTwist,
       truth: !isSuccess
           ? null
           : lead != null
@@ -574,9 +656,19 @@ class StoryTurnService {
     final cast = lead?.person == null ? null : CastMember.byId(CastMember.idOf(lead!.person!));
     return _commit(
       context,
-      scene.settled(keepFight: lead == null && bossId == null),
+      // A roll only leads to a fight if the act was violent, or if somebody
+      // was already coming for the hero.
+      scene.settled(
+        keepFight: lead == null &&
+            bossId == null &&
+            (setbacks?.mayFight ?? context.twist.events.isNotEmpty),
+      ),
       before: step.context.world,
       playerAction: step.label,
+      grade: result.grade,
+      result: lead != null || bossId != null
+          ? null
+          : WorldLorePrompt.checkLine(step.check, result, usedInspiration: usedInspiration),
       prepare: lead != null
           ? (w) => CampaignRules.resolveLead(
                 w,
@@ -621,16 +713,19 @@ class StoryTurnService {
   }) async {
     final state = await world.load(now: _clock());
     final fighter = hero.statsIn(state);
+    final health = FatigueLevel.of(state.fatigue).health;
     return CampaignCatalog.boss(spec.opponentId) == null
         ? StoryEngine.startStoryCombat(
             hero: fighter,
             spec: spec,
+            heroHealth: health,
             availableInspiration: availableInspiration,
           )
         : CampaignRules.startFight(
             state,
             spec.opponentId,
             fighter,
+            heroHealth: health,
             availableInspiration: availableInspiration,
             isWarned: spec.isWarned,
             random: _random,
@@ -667,7 +762,7 @@ class StoryTurnService {
           now: now,
         );
       }
-      return next;
+      return FatigueRules.afterFight(next, fight, now: now);
     }, now: now);
 
     // The narrator is told about the world the fight left behind.
@@ -712,10 +807,14 @@ class StoryTurnService {
     final action = isWritten
         ? decision.text
         : game.fateAction(decision.fate, game.arenaNpcName(fight.opponent.id));
+    final now = _clock();
+    WorldState tire(WorldState w) => FatigueRules.afterFight(w, fight, now: now);
+    final before = await world.load(now: now);
     final context = await _context(
       hero,
       text: isWritten ? action : null,
       fate: decision,
+      prepare: tire,
     );
     final scene = await narrator.narrateCombatOutcome(
       context: context,
@@ -735,8 +834,9 @@ class StoryTurnService {
                   ? settled.world.withoutDeeds()
                   : settled.world.withDeed(decision.fate.deed!, note: action),
             ),
-      before: context.world,
+      before: before,
       playerAction: action,
+      prepare: tire,
     );
   }
 
@@ -749,6 +849,7 @@ class StoryTurnService {
     FurnaceDecision? decision,
     String? truth,
     bool hasTwist = false,
+    bool isResting = false,
   }) async {
     final now = _clock();
     var state = await world.load(now: now);
@@ -778,6 +879,7 @@ class StoryTurnService {
       decision: decision,
       truth: truth,
       fate: fate,
+      isResting: isResting,
       rumor: rumor,
       offered: CampaignRules.offeredLeads(state),
       intensity: intensity,
@@ -843,13 +945,16 @@ class StoryTurnService {
   }
 
   /// Saves the scene and applies what it changed. Without a [playerAction]
-  /// (opening scenes) it stays out of the Chronicle.
+  /// (opening scenes) it stays out of the Chronicle. [grade] and [result] are
+  /// those of the roll that led here, if any.
   Future<StoryTurn> _commit(
     StoryNarrationContext context,
     StorySceneResponse scene, {
     required WorldState before,
     String? playerAction,
     WorldState Function(WorldState)? prepare,
+    CheckGrade? grade,
+    String? result,
   }) async {
     final now = _clock();
     // Only the AI was told about them; offline they keep waiting.
@@ -883,6 +988,16 @@ class StoryTurnService {
         next = WorldEngine.recordClue(next, clue);
       }
       next = WorldEngine.applyProposal(next, proposal, now: now);
+      if (scene.setback case final setback? when grade != null && scene.pendingFight == null) {
+        next = SetbackRules.apply(
+          next,
+          setback,
+          grade: grade,
+          now: now,
+          npcId: scene.setbackNpcId,
+        );
+      }
+      if (scene.isRested) next = FatigueRules.rest(next);
       if (context.rumor case final rumor? when scene.isRumorTold) {
         next = CampaignRules.hear(next, rumor);
       }
@@ -894,6 +1009,26 @@ class StoryTurnService {
       return offered.world;
     }, now: now);
     final previous = await world.loadScene();
+    // The AI failed: keep what is needed to ask for this turn again.
+    final asked = context.playerInput ?? context.selectedChoice?.actionPrompt;
+    if (scene.fallbackReason != null &&
+        asked != null &&
+        context.truth == null &&
+        context.lead == null &&
+        context.fate == null &&
+        context.decision == null &&
+        !context.isResting) {
+      final last = previous == null ? null : StorySceneResponse.fromSaved(previous);
+      scene = scene.withRetry((
+        // Never from an offline scene, which has little to do with the story.
+        before: last?.retry?.before ?? last?.narration ?? '',
+        action: asked,
+        result: switch (scene.setback) {
+          final setback? when result != null => result + WorldLorePrompt.settledSetback(setback),
+          _ => result,
+        },
+      ));
+    }
     scene = scene.at(_placeOf(context, scene, after, ScenePlace.tryParse(previous?['place'] as String?)));
     await world.saveScene(scene.toSaved(context.arc.weekKey), now: now);
     if (playerAction != null) {

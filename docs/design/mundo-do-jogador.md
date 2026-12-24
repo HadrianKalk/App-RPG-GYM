@@ -126,7 +126,8 @@ conversar sem querer nada não rola, para o dado não virar burocracia.
 | Sucesso | Consegue, com consequência normal |
 | 20 natural | Consegue mais do que pediu |
 
-Falhar nunca trava a história; leva para outro lugar.
+Falhar nunca trava a história; leva para outro lugar. E falhar **não é sinônimo de luta**: a
+consequência sai do catálogo `setbacks.dart` (decisão #89).
 
 ### Quando o herói cai
 Pedido do usuário: cair fora do Hardcore deve custar status. Como fazer sem

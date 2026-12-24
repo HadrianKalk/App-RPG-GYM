@@ -1,3 +1,4 @@
+import '../../../core/game/world/setbacks.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_events.dart';
 
@@ -39,6 +40,25 @@ String eventHint(StoryEventKind kind) => switch (kind) {
       StoryEventKind.officialErrand => 'an official orders the hero to do a dirty job in the name of order',
       StoryEventKind.whisperedPlot => 'people planning a revolt want the hero in, tonight',
       StoryEventKind.hiredBlade => 'a killer paid by those who want the hero dead makes their move',
+    };
+
+/// How a failed roll makes things worse, without a fight.
+String setbackHint(StorySetback setback) => switch (setback) {
+      StorySetback.shutOut => 'the person closes up: ends the talk, leaves, bolts the door, and will not be asked again today',
+      StorySetback.falseTrail => 'the hero gets an answer that sounds right and is a lie. Show it as true to them, with one detail that does not fit',
+      StorySetback.grudge => 'the person takes it as an offence they will not forget, and says so',
+      StorySetback.highPrice => 'it is possible after all, for a price the hero does not want to pay: a favour, a name, something dear',
+      StorySetback.humiliated => 'it fails in front of people. They laugh, or go quiet, and the hero is smaller in their eyes',
+      StorySetback.blackmail => 'somebody saw or understood what the hero was up to, and wants something to keep quiet',
+      StorySetback.alarm => 'a bell, a scream, a dog: people come to see. The hero has moments to leave, hide or explain. Nobody attacks',
+      StorySetback.wrongPerson => 'somebody who had nothing to do with it pays for it, in front of the hero',
+      StorySetback.tooLate => 'it takes too long. Who or what the hero wanted is gone, burned, sold or warned',
+      StorySetback.lostItem => 'something of the hero breaks, falls out of reach or stays behind, and it can be used against them',
+      StorySetback.trapped => 'the way back is gone: a locked door, a fall, a crawlspace. The hero is stuck and has to find a way out',
+      StorySetback.injured => 'the hero gets hurt by the attempt itself: a bad fall, a burn, a torn hand. Nobody did it to them',
+      StorySetback.collateral => 'it goes out of control and the place pays: fire that spreads, a wall, a well, what somebody lives on',
+      StorySetback.detained => 'people with authority take the hero in, too many to argue with: an office, a cell, a wait. The hero is questioned, not beaten',
+      StorySetback.exposed => 'one of the SECRET DEEDS comes out here: somebody says it aloud, and they can prove it',
     };
 
 /// What this person wants and hides.

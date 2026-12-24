@@ -6,6 +6,8 @@ import 'package:app/core/game/exercise_taxonomy.dart';
 import 'package:app/core/game/hero_profile.dart';
 import 'package:app/core/game/legendary_bosses.dart';
 import 'package:app/core/game/quest_generator.dart';
+import 'package:app/core/game/world/fatigue.dart';
+import 'package:app/core/game/world/setbacks.dart';
 import 'package:app/core/game/world/aftermath.dart';
 import 'package:app/core/game/world/campaign/campaign_catalog.dart';
 import 'package:app/core/game/world/campaign/campaign_state.dart';
@@ -133,6 +135,10 @@ void main() {
         'confront.$k',
       for (final k in ['0', '1', '2', 'disaster']) 'leadFail.$k',
       'leadCost',
+      for (final s in StorySetback.values) ...['setback.${s.name}.name', 'setback.${s.name}.told'],
+      'setback.disaster',
+      for (final f in FatigueLevel.values) 'fatigue.${f.name}',
+      for (final k in ['label', 'action', 'told']) 'rest.$k',
       for (final c in SecretClue.values) 'clue.${c.name}',
       for (final o in HeroOrigin.values) 'opening.origin.${o.name}',
       for (final c in StoryOpening.gateChoices) ...['opening.choice.${c.id}.label', 'opening.choice.${c.id}.action'],

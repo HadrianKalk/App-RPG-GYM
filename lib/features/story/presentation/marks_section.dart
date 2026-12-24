@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme.dart';
 import '../../../app/ui/pixel_frame.dart';
 import '../../../app/ui/pixel_tag.dart';
+import '../../../app/ui/segmented_bar.dart';
+import '../../../core/game/world/fatigue.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_engine.dart';
 import '../../../core/game/world/world_state.dart';
@@ -30,6 +32,8 @@ class MarksSection extends StatelessWidget {
             const SizedBox(height: 10),
             for (final axis in MarkAxis.values) _AxisCard(axis: axis, world: world),
             if (hasSecretMark) WorldText(l10n.marksSecretHint, color: AppTheme.dullSilver),
+            WorldSectionTitle(l10n.fatigueTitle),
+            _FatigueCard(world.fatigue),
             WorldSectionTitle(l10n.woundsTitle),
             if (world.wounds.isEmpty)
               WorldText(l10n.woundsNone, color: AppTheme.dullSilver),
@@ -49,6 +53,45 @@ class MarksSection extends StatelessWidget {
           ];
         },
       );
+}
+
+/// How tired the hero is, what it costs in a fight and what brings them back.
+class _FatigueCard extends StatelessWidget {
+  const _FatigueCard(this.fatigue);
+
+  final int fatigue;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final level = FatigueLevel.of(fatigue);
+    final isRested = level == FatigueLevel.rested;
+    return PixelFrame(
+      key: const Key('marks_fatigue'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            context.game.fatigueName(level),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: isRested ? AppTheme.emberGold : AppTheme.dangerRed,
+                ),
+          ),
+          const SizedBox(height: 6),
+          SegmentedBar(
+            value: fatigue / XpRules.fatigueMax,
+            color: isRested ? AppTheme.emberGold : AppTheme.dangerRed,
+          ),
+          const SizedBox(height: 8),
+          if (!isRested) ...[
+            WorldText(l10n.fatigueEffect(level.healthLoss, level.powerLoss)),
+            const SizedBox(height: 4),
+          ],
+          WorldText(l10n.fatigueHelp, color: AppTheme.dullSilver),
+        ],
+      ),
+    );
+  }
 }
 
 /// How much of the real score on [axis] people know about.

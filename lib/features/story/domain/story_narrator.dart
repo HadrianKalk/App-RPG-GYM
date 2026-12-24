@@ -4,6 +4,7 @@ import '../../../core/game/combat.dart';
 import '../../../core/game/hero_profile.dart';
 import '../../../core/game/story.dart';
 import '../../../core/game/world/scene_places.dart';
+import '../../../core/game/world/setbacks.dart';
 import '../../../core/game/world/aftermath.dart';
 import '../../../core/game/world/campaign/campaign_catalog.dart';
 import '../../../core/game/world/world_catalog.dart';
@@ -33,6 +34,9 @@ final class StoryNarrationContext {
     this.parleyWith,
     this.truth,
     this.fate,
+    this.setbacks,
+    this.isResting = false,
+    this.settledResult,
     this.rumor,
     this.offered = const [],
     this.intensity = StoryIntensity.brutal,
@@ -72,6 +76,15 @@ final class StoryNarrationContext {
   /// narrator imagines how the people around take it.
   final FateDecision? fate;
 
+  /// What the roll that just failed may cost. `null` when nothing failed.
+  final SetbackPlan? setbacks;
+
+  /// The hero spends this turn getting their strength back.
+  final bool isResting;
+
+  /// Result of a turn already played offline, told again by the AI.
+  final String? settledResult;
+
   /// Rumour somebody should tell in this scene: a boss id or a beast name.
   final String? rumor;
 
@@ -98,6 +111,8 @@ final class StoryNarrationContext {
     StoryLead? lead,
     String? parleyWith,
     String? truth,
+    SetbackPlan? setbacks,
+    String? settledResult,
     String? previousNarration,
   }) =>
       StoryNarrationContext(
@@ -115,6 +130,9 @@ final class StoryNarrationContext {
         parleyWith: parleyWith ?? this.parleyWith,
         truth: truth ?? this.truth,
         fate: fate,
+        setbacks: setbacks ?? this.setbacks,
+        isResting: isResting,
+        settledResult: settledResult ?? this.settledResult,
         rumor: rumor,
         offered: offered,
         intensity: intensity,
@@ -130,6 +148,10 @@ typedef FurnaceDecision = ({String bossId, FurnaceFate fate, Faction? keeper});
 /// Game content key for one of the fates the hero can choose.
 String furnaceTextKey(String group, FurnaceFate fate, Faction? keeper) =>
     '$group.${keeper?.name ?? fate.name}';
+
+/// Turn told offline because the AI failed, kept to be asked again: the scene
+/// before it, what the hero did and the result already settled, if any.
+typedef StoryRetry = ({String before, String action, String? result});
 
 /// Structured output returned by a [StoryNarrator] for a scene turn.
 final class StorySceneResponse {
@@ -151,6 +173,10 @@ final class StorySceneResponse {
     this.event,
     this.leadId,
     this.isRumorTold = false,
+    this.setback,
+    this.setbackNpcId,
+    this.isRested = false,
+    this.retry,
   });
 
   final String narration;
@@ -176,6 +202,17 @@ final class StorySceneResponse {
 
   /// The rumour asked for is in the narration.
   final bool isRumorTold;
+
+  /// What the failed roll cost, among what the engine offered, and who it
+  /// came from.
+  final StorySetback? setback;
+  final String? setbackNpcId;
+
+  /// The hero slept or rested for hours in this scene.
+  final bool isRested;
+
+  /// How to ask the AI for this turn again, when it failed to tell it.
+  final StoryRetry? retry;
   final String? memorySummary;
 
   /// Fight that must be played before the story goes on.
@@ -187,6 +224,7 @@ final class StorySceneResponse {
   factory StorySceneResponse.fromSaved(Map<String, dynamic> json) {
     T? pick<T extends Enum>(List<T> values, Object? name) => values.asNameMap()[name];
     final fight = json['fight'] as Map<String, dynamic>?;
+    final retry = json['retry'] as Map<String, dynamic>?;
     return StorySceneResponse(
       narration: json['narration'] as String? ?? '',
       locationName: json['locationName'] as String? ?? '',
@@ -204,6 +242,14 @@ final class StorySceneResponse {
             ),
       isAiGenerated: json['isAiGenerated'] == true,
       isAuthored: json['isAuthored'] == true,
+      fallbackReason: json['fallbackReason'] as String?,
+      retry: retry == null
+          ? null
+          : (
+              before: retry['before'] as String,
+              action: retry['action'] as String,
+              result: retry['result'] as String?,
+            ),
       event: StoryEventKind.tryParse(json['event'] as String?),
       choices: [
         for (final c in (json['choices'] as List? ?? const []).cast<Map<String, dynamic>>())
@@ -220,6 +266,7 @@ final class StorySceneResponse {
             opponentId: c['opponentId'] as String?,
             leadId: c['leadId'] as String?,
             bossId: c['bossId'] as String?,
+            risksFight: c['risksFight'] == true,
           ),
       ],
     );
@@ -234,6 +281,9 @@ final class StorySceneResponse {
         'isAiGenerated': isAiGenerated,
         'isAuthored': isAuthored,
         'event': event?.name,
+        'fallbackReason': fallbackReason,
+        if (retry case final retry?)
+          'retry': {'before': retry.before, 'action': retry.action, 'result': retry.result},
         if (pendingFight case final fight?)
           'fight': {
             'tier': fight.tier.name,
@@ -255,6 +305,7 @@ final class StorySceneResponse {
               'opponentId': c.opponentId,
               'leadId': c.leadId,
               'bossId': c.bossId,
+              'risksFight': c.risksFight,
             },
         ],
       };
@@ -306,7 +357,11 @@ final class StorySceneResponse {
   /// Returns a copy in which other things happened to the world.
   StorySceneResponse withWorld(WorldProposal world) => _copy(world: world);
 
+  /// Returns a copy that can be asked to the AI again.
+  StorySceneResponse withRetry(StoryRetry retry) => _copy(retry: retry);
+
   StorySceneResponse _copy({
+    StoryRetry? retry,
     ScenePlace? place,
     WorldProposal? world,
     List<StoryChoiceOption>? choices,
@@ -335,6 +390,10 @@ final class StorySceneResponse {
         event: event,
         leadId: leadId,
         isRumorTold: isRumorTold ?? this.isRumorTold,
+        setback: setback,
+        setbackNpcId: setbackNpcId,
+        isRested: isRested,
+        retry: retry ?? this.retry,
       );
 }
 

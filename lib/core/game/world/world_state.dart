@@ -1,6 +1,7 @@
 import '../attributes.dart';
 import '../xp_rules.dart';
 import 'campaign/campaign_state.dart';
+import 'setbacks.dart';
 import 'world_catalog.dart';
 import 'world_events.dart';
 import 'world_furnaces.dart';
@@ -404,6 +405,12 @@ final class WorldState {
     this.setting = SceneSetting.street,
     this.recentEvents = const [],
     this.lastEventScene = 0,
+    this.recentSetbacks = const [],
+    this.lastSetbackScene = 0,
+    this.lastFightScene = 0,
+    this.fatigue = 0,
+    this.fatigueSince,
+    this.lastRestScene = 0,
     this.clues = const [],
     this.lastClueScene = 0,
     this.known = const {WorldRegion.obsidianGate},
@@ -441,6 +448,19 @@ final class WorldState {
   /// Latest random events, oldest first, and the scene of the last one.
   final List<StoryEventKind> recentEvents;
   final int lastEventScene;
+
+  /// Latest setbacks of failed rolls, oldest first, and the scene of the last.
+  final List<StorySetback> recentSetbacks;
+  final int lastSetbackScene;
+
+  /// Scene of the last fight; 0 before the first.
+  final int lastFightScene;
+
+  /// How worn out the hero is, since when it has been healing, and the scene
+  /// of the last rest. See `FatigueRules`.
+  final int fatigue;
+  final DateTime? fatigueSince;
+  final int lastRestScene;
 
   /// What the hero found out about the Furnaces, and when.
   final List<SecretClue> clues;
@@ -519,6 +539,12 @@ final class WorldState {
     SceneSetting? setting,
     List<StoryEventKind>? recentEvents,
     int? lastEventScene,
+    List<StorySetback>? recentSetbacks,
+    int? lastSetbackScene,
+    int? lastFightScene,
+    int? fatigue,
+    DateTime? Function()? fatigueSince,
+    int? lastRestScene,
     List<SecretClue>? clues,
     int? lastClueScene,
     Set<WorldRegion>? known,
@@ -547,6 +573,12 @@ final class WorldState {
         setting: setting ?? this.setting,
         recentEvents: recentEvents ?? this.recentEvents,
         lastEventScene: lastEventScene ?? this.lastEventScene,
+        recentSetbacks: recentSetbacks ?? this.recentSetbacks,
+        lastSetbackScene: lastSetbackScene ?? this.lastSetbackScene,
+        lastFightScene: lastFightScene ?? this.lastFightScene,
+        fatigue: fatigue ?? this.fatigue,
+        fatigueSince: fatigueSince == null ? this.fatigueSince : fatigueSince(),
+        lastRestScene: lastRestScene ?? this.lastRestScene,
         clues: clues ?? this.clues,
         lastClueScene: lastClueScene ?? this.lastClueScene,
         known: known ?? this.known,
@@ -576,6 +608,12 @@ final class WorldState {
           'setting': setting.name,
           'recentEvents': [for (final e in recentEvents) e.name],
           'lastEventScene': lastEventScene,
+          'recentSetbacks': [for (final s in recentSetbacks) s.name],
+          'lastSetbackScene': lastSetbackScene,
+          'lastFightScene': lastFightScene,
+          'fatigue': fatigue,
+          'fatigueSince': fatigueSince?.toIso8601String(),
+          'lastRestScene': lastRestScene,
           'clues': [for (final c in clues) c.name],
           'lastClueScene': lastClueScene,
           'known': [for (final r in WorldRegion.values) if (known.contains(r)) r.name],
@@ -630,6 +668,12 @@ final class WorldState {
       setting: _enum(SceneSetting.values, core['setting'], SceneSetting.street),
       recentEvents: _enums(StoryEventKind.values, core['recentEvents']),
       lastEventScene: (core['lastEventScene'] as num?)?.toInt() ?? 0,
+      recentSetbacks: _enums(StorySetback.values, core['recentSetbacks']),
+      lastSetbackScene: (core['lastSetbackScene'] as num?)?.toInt() ?? 0,
+      lastFightScene: (core['lastFightScene'] as num?)?.toInt() ?? 0,
+      fatigue: (core['fatigue'] as num?)?.toInt() ?? 0,
+      fatigueSince: DateTime.tryParse(core['fatigueSince'] as String? ?? ''),
+      lastRestScene: (core['lastRestScene'] as num?)?.toInt() ?? 0,
       clues: _enums(SecretClue.values, core['clues']),
       lastClueScene: (core['lastClueScene'] as num?)?.toInt() ?? 0,
       known: core['known'] is List

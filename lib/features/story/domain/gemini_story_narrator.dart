@@ -5,6 +5,7 @@ import '../../../core/game/attributes.dart';
 import '../../../core/game/combat.dart';
 import '../../../core/game/story.dart';
 import '../../../core/game/world/scene_places.dart';
+import '../../../core/game/world/setbacks.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_engine.dart';
 import '../../../core/game/world/world_events.dart';
@@ -88,9 +89,7 @@ class GeminiStoryNarrator implements StoryNarrator {
     required bool usedInspirationReroll,
   }) {
     final resultLine =
-        'Attempt: "${check.reason}" (${check.attribute.name}, ${check.intent.name}). '
-        'Outcome: ${result.grade.name}.'
-        '${usedInspirationReroll ? ' The hero spent Inspiration to try again: show the second effort.' : ''}';
+        WorldLorePrompt.checkLine(check, result, usedInspiration: usedInspirationReroll);
     return _requestWithFallback(
       context: context,
       resultLine: resultLine,
@@ -456,6 +455,7 @@ class GeminiStoryNarrator implements StoryNarrator {
           sc['intent'] as String?,
           CheckIntent.other,
         ),
+        risksFight: sc['risksFight'] == true,
       );
     } else if (trigger == StoryTriggerType.skillCheck) {
       trigger = StoryTriggerType.narrative;
@@ -536,6 +536,7 @@ class GeminiStoryNarrator implements StoryNarrator {
             item['intent'] as String?,
             CheckIntent.other,
           ),
+          risksFight: item['risksFight'] == true,
           combatTier: combatTier == null ? null : _ordinary(combatTier),
           opponentId: optOpp,
         ),
@@ -555,6 +556,8 @@ class GeminiStoryNarrator implements StoryNarrator {
       );
     }
 
+    final told = payload['setback'];
+    final setback = StorySetback.tryParse(told is Map ? told['id']?.toString() : null);
     final event = _parseNullableEnum(StoryEventKind.values, payload['event'] as String?);
     return StorySceneResponse(
       narration: narration,
@@ -570,6 +573,9 @@ class GeminiStoryNarrator implements StoryNarrator {
       isAiGenerated: true,
       // Only what the engine offered in this turn.
       event: context.twist.events.contains(event) ? event : null,
+      setback: context.setbacks?.options.contains(setback) ?? false ? setback : null,
+      setbackNpcId: told is Map ? told['npcId']?.toString() : null,
+      isRested: payload['rested'] == true,
       leadId: context.playerInput == null ? null : payload['lead']?.toString().trim(),
       isRumorTold: payload['rumorTold'] == true,
     );

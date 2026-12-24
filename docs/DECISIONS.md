@@ -517,3 +517,17 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
 88. **Atualização do site é escolha do jogador**: ao abrir, o app busca a versão publicada. Se já
     estiver aberto, mostra um aviso com botão e nunca recarrega sozinho, para não derrubar um
     treino ou uma luta.
+89. **Falhar não é lutar** (pedido do usuário): uma falha piora a situação de outro jeito, tirado de
+    um catálogo (porta fechada, pista falsa, rancor, alarme, culpa em outro…).
+    - Só pode virar luta quando o ato já era um ataque a alguém armado, e nem sempre. Nunca logo
+      depois de outra luta (`storyFightRestScenes`).
+    - O motor escolhe as opções e aplica o efeito (confiança, cansaço, segredo exposto). A IA só
+      escolhe entre elas e narra. Sucesso com preço também nunca é luta.
+90. **Lutas seguidas cansam** (pedido do usuário), na História e contra os chefes dela. Quatro
+    níveis; cada um tira vida inicial e dano.
+    - O fôlego volta com cenas sem luta, com as horas, descansando na história ou registrando sono
+      real, que zera tudo.
+    - Arena, torneios, masmorras e chefe semanal ficam de fora: os dois do meio já têm desgaste próprio.
+91. **A IA que caiu pode ser chamada de volta** (pedido do usuário): a cena offline diz o motivo e
+    tem um botão que pede o mesmo turno de novo. O que o dado decidiu continua valendo, e nada muda
+    enquanto a IA não responder.

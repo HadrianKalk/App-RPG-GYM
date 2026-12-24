@@ -4,6 +4,8 @@ import '../core/game/exercise_taxonomy.dart';
 import '../core/game/hero_appearance.dart';
 import '../core/game/hero_profile.dart';
 import '../core/game/routine.dart';
+import '../core/game/world/fatigue.dart';
+import '../core/game/world/setbacks.dart';
 import '../core/game/world/aftermath.dart';
 import '../core/game/world/campaign/campaign_catalog.dart';
 import '../core/game/world/scene_places.dart';
@@ -145,6 +147,10 @@ class GameText {
   /// What the hero does with who they beat, in their own words.
   String fateAction(VictoryFate fate, String name) =>
       t('fate.${fate.name}.action').replaceAll('{name}', name);
+
+  String setbackName(StorySetback s) => t('setback.${s.name}.name');
+  String setbackTold(StorySetback s) => t('setback.${s.name}.told');
+  String fatigueName(FatigueLevel level) => t('fatigue.${level.name}');
 
   String fateTold(VictoryFate fate) => t('fate.${fate.name}.told');
 

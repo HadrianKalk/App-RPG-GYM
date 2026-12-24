@@ -80,6 +80,7 @@ final class StoryChoiceOption {
     this.opponentId,
     this.leadId,
     this.bossId,
+    this.risksFight = false,
   });
 
   final String id;
@@ -97,6 +98,9 @@ final class StoryChoiceOption {
 
   /// Boss whose sheet this option opens, instead of playing a turn.
   final String? bossId;
+
+  /// The act is violent, so failing it may start a fight.
+  final bool risksFight;
 }
 
 /// Engine-owned parameters for an interactive D20 check inside Story Mode.
@@ -107,6 +111,7 @@ final class StorySkillCheckSpec {
     required this.difficultyClass,
     required this.reason,
     this.intent = CheckIntent.other,
+    this.risksFight = false,
   });
 
   final Attribute attribute;
@@ -116,6 +121,9 @@ final class StorySkillCheckSpec {
 
   /// Lets the hero's Marks help or hinder the roll.
   final CheckIntent intent;
+
+  /// The act is violent, so failing it may start a fight.
+  final bool risksFight;
 }
 
 /// Engine-owned parameters to launch a live 16-bit combat encounter from Story Mode.
@@ -395,11 +403,14 @@ abstract final class StoryEngine {
     required CombatStats hero,
     required StoryCombatSpec spec,
     int availableInspiration = 0,
+    double heroHealth = 1,
   }) {
+    final heroHp = math.max(1, (hero.maxHp * heroHealth).round());
     if (LegendaryBeast.byOpponentId(spec.opponentId) case final beast?) {
       return CombatEngine.start(
         hero: hero,
         opponent: beast.instantiate(hero.level),
+        heroHp: heroHp,
         availableInspiration: availableInspiration,
       );
     }
@@ -421,6 +432,7 @@ abstract final class StoryEngine {
     return CombatEngine.start(
       hero: hero,
       opponent: scaled,
+      heroHp: heroHp,
       availableInspiration: availableInspiration,
     );
   }

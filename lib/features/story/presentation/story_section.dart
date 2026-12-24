@@ -34,7 +34,12 @@ enum StorySection {
 
   /// Group that explains [change] in full.
   static StorySection forChange(WorldChange change) => switch (change) {
-        MarkEarned() || SecretRevealed() || WoundTaken() => marks,
+        MarkEarned() ||
+        SecretRevealed() ||
+        WoundTaken() ||
+        SetbackSuffered() ||
+        FatigueChanged() =>
+          marks,
         NpcMoodChanged() || NpcDied() => people,
         RegionChanged() ||
         ClueFound() ||

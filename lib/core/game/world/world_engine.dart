@@ -5,6 +5,7 @@ import '../combat.dart';
 import '../legendary_bosses.dart';
 import '../xp_rules.dart';
 import 'campaign/campaign_catalog.dart';
+import 'fatigue.dart';
 import 'world_catalog.dart';
 import 'world_events.dart';
 import 'world_furnaces.dart';
@@ -85,7 +86,7 @@ abstract final class WorldEngine {
     SceneSetting? setting,
   }) {
     final scene = world.sceneCount + 1;
-    var next = world.copyWith(sceneCount: scene, setting: setting);
+    var next = FatigueRules.breathe(world).copyWith(sceneCount: scene, setting: setting);
     if (region != null && region != world.currentRegion) {
       return TravelRules.place(next, region);
     }

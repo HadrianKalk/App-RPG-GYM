@@ -3,6 +3,24 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-24 — Claude Code — Falha não é luta, cansaço e volta da IA
+- **Falhas** (decisão #89): catálogo `core/game/world/setbacks.dart` com 15 consequências e regras em
+  `setback_rules.dart`. O motor sorteia três que combinam com a tentativa, a IA escolhe uma. Só vira
+  luta se o próprio ato era um ataque (`risksFight`), nunca logo depois de outra luta. Se a IA
+  desobedecer, a luta é ignorada.
+- **Cansaço** (decisão #90): `core/game/world/fatigue.dart`. Vale nas lutas da História, chefes
+  incluídos. Aviso na Cena, ficha na aba Marcas e a ação "Descansar".
+- **Voltar para online** (decisão #91): cena contada offline guarda o motivo e o que o jogador fez.
+  O botão pede o mesmo turno de novo à IA (`StoryTurnService.retryOnline`); dado e consequência não
+  mudam. Antes o botão sumia ao reabrir o app.
+- Testado com o Gemini de verdade em 8 falhas (interrogar, mentir, invadir, apunhalar): nenhuma
+  virou luta. Sete foram narradas pela IA; em uma a resposta veio vazia e o offline contou.
+- Cansaço medido por simulação (nível 5): contra o Inquisidor, a vitória cai de 81% descansado
+  para 22% em exaustão; os inimigos fracos seguem vencíveis.
+- **Aviso:** a IA gosta demais de "alarme". A memória das 3 últimas consequências evita a
+  repetição seguida; se incomodar, aumentar `setbackMemory` exige mais itens no catálogo.
+- 387 testes passando; `flutter analyze` limpo.
+
 ## 2026-12-24 — Claude Code — O site percebe quando há versão nova
 - **Problema:** logo após publicar, o celular do usuário seguia na versão antiga (sem som e sem
   palco). O GitHub Pages deixa o navegador guardar cada arquivo por 10 minutos.

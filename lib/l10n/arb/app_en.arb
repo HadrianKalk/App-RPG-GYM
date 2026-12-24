@@ -498,15 +498,24 @@
   },
   "storyModeAiBadge": "AI GM",
   "storyModeOfflineBadge": "OFFLINE",
-  "storyAiFallbackHint": "AI unavailable ({reason}). Using Offline Narrator.",
-  "@storyAiFallbackHint": {
-    "placeholders": {
-      "reason": {
-        "type": "String"
-      }
-    }
-  },
-  "storyAiRetryButton": "Retry AI",
+  "storyAiOffline": "The AI did not tell this scene.",
+  "storyAiStillOffline": "We just tried and the AI still does not answer.",
+  "storyAiRetryButton": "Go back online",
+  "aiFailLimit": "The key reached Google's usage limit. The limit per minute comes back soon; the daily one, only the next day.",
+  "aiFailKey": "Google refused the key. Check it in Settings.",
+  "aiFailBusy": "Google's server is full or took too long.",
+  "aiFailNetwork": "There seems to be no internet connection.",
+  "aiFailOther": "The answer came back broken.",
+  "fatigueTitle": "Fatigue",
+  "fatigueNotice": "{level}: story fights start with −{health}% health, and you deal {power}% less damage",
+  "@fatigueNotice": {"placeholders": {"level": {"type": "String"}, "health": {"type": "int"}, "power": {"type": "int"}}},
+  "fatigueEffect": "Story fights start with −{health}% health, and you deal {power}% less damage.",
+  "@fatigueEffect": {"placeholders": {"health": {"type": "int"}, "power": {"type": "int"}}},
+  "fatigueHelp": "Every fight tires you, and a hard one tires you more. Your breath comes back with scenes without a fight, with the hours, by resting in the story or by logging your real sleep in the app.",
+  "storyChangeSetback": "Consequence: {setback}",
+  "@storyChangeSetback": {"placeholders": {"setback": {"type": "String"}}},
+  "storyChangeFatigue": "Your body: {level}",
+  "@storyChangeFatigue": {"placeholders": {"level": {"type": "String"}}},
   "navStory": "Story",
   "storyTitle": "Forge Chronicles",
   "storyCombatContinue": "Continue the story",
