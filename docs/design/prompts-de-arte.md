@@ -4,13 +4,13 @@
 
 ## Como usar
 
-1. Copie a **BASE** e, logo abaixo dela, **um** pedido. Mande os dois juntos, com as imagens indicadas em anexo. Só os pedidos 19, 20 e 21 vão sem a BASE.
-2. Faça na ordem. Aprove a folha 1 antes de seguir: as outras folhas do herói dependem dela.
+1. Copie a **BASE** e, logo abaixo dela, **um** pedido. Mande os dois juntos, com as imagens indicadas em anexo. Só os pedidos 2 a 6 e 19 a 21 vão sem a BASE.
+2. A folha 1 está pronta. Anexe sempre ela nos pedidos 2 a 10, para o corpo não mudar.
 3. Não peça cores diferentes de pele, cabelo ou roupa. O jogo pinta sozinho.
 4. Baixe na maior resolução e mande a imagem original, sem print de tela.
 5. Se algo sair errado, responda com um dos **consertos** no fim, em vez de recomeçar.
 
-## BASE (vai antes dos pedidos 1 a 18 e dos retratos)
+## BASE (vai antes dos pedidos 7 a 18 e dos retratos)
 
 ```text
 Crie uma folha de sprites em PIXEL ART para um jogo de fantasia sombria. Siga estas regras em toda a imagem:
@@ -32,12 +32,12 @@ COMPOSIÇÃO
 - Design original: não copie personagens de jogos, animes, mangás ou filmes.
 ```
 
-## 1. Herói: Couraça de Mercenário
+## 1. Herói: Couraça de Mercenário (PRONTA)
 
-_Anexe a folha do herói que a IA já fez, para ela manter o mesmo corpo._
+_Já feita, e passou no teste de encaixe: `tool/art/imported/heroi-couraca.jpg`. Ela é o anexo dos pedidos 2 a 10._
 
 ```text
-HERÓI BASE (sempre o mesmo): homem adulto, careca, sem barba, pele clara, olhos escuros simples, corpo chibi forte, com 41 pixels de altura e cabeça de 19 pixels de largura. Pernas nuas com um calção marrom curto e pés descalços.
+HERÓI BASE (sempre o mesmo): homem adulto, careca, sem barba, pele clara, olhos escuros simples, corpo chibi forte, com 36 pixels de altura e cabeça de 17 pixels de largura. Pernas nuas com um calção marrom curto e pés descalços.
 
 ROUPA DO TRONCO E DOS BRAÇOS: peitoral de couro marrom reforçado com placas de ferro, ombreiras de ferro com borda dourada, uma tira de couro na diagonal e luvas de couro.
 
@@ -57,125 +57,80 @@ O MAIS IMPORTANTE: entre as 9 poses, só os BRAÇOS e a ARMA mudam. Cabeça, tro
 
 ## 2. Herói: Túnica de Treino
 
-_Anexe a folha do herói que a IA já fez, para ela manter o mesmo corpo._
+_**Mande SEM a BASE.** Anexe a folha da Couraça de Mercenário._
 
 ```text
-HERÓI BASE (sempre o mesmo): homem adulto, careca, sem barba, pele clara, olhos escuros simples, corpo chibi forte, com 41 pixels de altura e cabeça de 19 pixels de largura. Pernas nuas com um calção marrom curto e pés descalços.
+EDITE a imagem anexada. Mantenha as mesmas 9 figuras, na mesma grade, no mesmo lugar e no mesmo tamanho. Troque SOMENTE a roupa do tronco e dos braços (couraça, ombreiras, tira de couro e luvas) por esta:
 
-ROUPA DO TRONCO E DOS BRAÇOS: túnica de pano azul-acinzentado sem mangas, cruzada no peito, com faixa de pano na cintura e ataduras claras nos punhos.
+túnica de pano azul-acinzentado sem mangas, cruzada no peito, com faixa de pano na cintura e ataduras claras nos punhos.
 
-Desenhe o MESMO herói em 9 poses, em grade de 3 colunas por 3 linhas:
-1. Parado, braços soltos ao lado do corpo, mãos vazias.
-2. Comemorando: um braço dobrado mostrando o músculo, mãos vazias.
-3. Atacando com um espadão, seguro com as duas mãos, lâmina apontada para a direita e para cima.
-4. Segurando um cajado de madeira em pé, com o braço esticado para a direita.
-5. Com uma adaga em cada mão, braços abertos.
-6. Puxando a corda de um arco, com a flecha apontada para a direita.
-7. Soco: um braço esticado para a direita, com o punho fechado, sem efeito de luz.
-8. Erguendo uma espada longa de cabo dourado, lâmina para cima, sem brilho em volta.
-9. Defendendo com um escudo vermelho de cruz dourada na frente do corpo.
+A roupa nova é a mesma nas 9 figuras e acompanha a posição dos braços de cada uma.
 
-O MAIS IMPORTANTE: entre as 9 poses, só os BRAÇOS e a ARMA mudam. Cabeça, tronco, pernas e pés ficam idênticos, no mesmo tamanho e na mesma posição, como se fossem copiados. Os pés não saem do lugar.
+NÃO mude nada além disso: cabeça careca, rosto, calção marrom, pernas, pés, poses, armas e escudo ficam idênticos aos da imagem anexada, pixel por pixel. Os pés não saem do lugar.
 ```
 
 ## 3. Herói: Peito Nu e Cicatrizes
 
-_Anexe a folha do herói que a IA já fez, para ela manter o mesmo corpo._
+_**Mande SEM a BASE.** Anexe a folha da Couraça de Mercenário._
 
 ```text
-HERÓI BASE (sempre o mesmo): homem adulto, careca, sem barba, pele clara, olhos escuros simples, corpo chibi forte, com 41 pixels de altura e cabeça de 19 pixels de largura. Pernas nuas com um calção marrom curto e pés descalços.
+EDITE a imagem anexada. Mantenha as mesmas 9 figuras, na mesma grade, no mesmo lugar e no mesmo tamanho. Troque SOMENTE a roupa do tronco e dos braços (couraça, ombreiras, tira de couro e luvas) por esta:
 
-ROUPA DO TRONCO E DOS BRAÇOS: peito nu e forte, com três cicatrizes, uma tira de couro na diagonal e ataduras claras nos braços.
+peito nu e forte, com três cicatrizes, uma tira de couro na diagonal e ataduras claras nos braços.
 
-Desenhe o MESMO herói em 9 poses, em grade de 3 colunas por 3 linhas:
-1. Parado, braços soltos ao lado do corpo, mãos vazias.
-2. Comemorando: um braço dobrado mostrando o músculo, mãos vazias.
-3. Atacando com um espadão, seguro com as duas mãos, lâmina apontada para a direita e para cima.
-4. Segurando um cajado de madeira em pé, com o braço esticado para a direita.
-5. Com uma adaga em cada mão, braços abertos.
-6. Puxando a corda de um arco, com a flecha apontada para a direita.
-7. Soco: um braço esticado para a direita, com o punho fechado, sem efeito de luz.
-8. Erguendo uma espada longa de cabo dourado, lâmina para cima, sem brilho em volta.
-9. Defendendo com um escudo vermelho de cruz dourada na frente do corpo.
+A roupa nova é a mesma nas 9 figuras e acompanha a posição dos braços de cada uma.
 
-O MAIS IMPORTANTE: entre as 9 poses, só os BRAÇOS e a ARMA mudam. Cabeça, tronco, pernas e pés ficam idênticos, no mesmo tamanho e na mesma posição, como se fossem copiados. Os pés não saem do lugar.
+NÃO mude nada além disso: cabeça careca, rosto, calção marrom, pernas, pés, poses, armas e escudo ficam idênticos aos da imagem anexada, pixel por pixel. Os pés não saem do lugar.
 ```
 
 ## 4. Herói: Brigantina Cravejada
 
-_Anexe a folha do herói que a IA já fez, para ela manter o mesmo corpo._
+_**Mande SEM a BASE.** Anexe a folha da Couraça de Mercenário._
 
 ```text
-HERÓI BASE (sempre o mesmo): homem adulto, careca, sem barba, pele clara, olhos escuros simples, corpo chibi forte, com 41 pixels de altura e cabeça de 19 pixels de largura. Pernas nuas com um calção marrom curto e pés descalços.
+EDITE a imagem anexada. Mantenha as mesmas 9 figuras, na mesma grade, no mesmo lugar e no mesmo tamanho. Troque SOMENTE a roupa do tronco e dos braços (couraça, ombreiras, tira de couro e luvas) por esta:
 
-ROUPA DO TRONCO E DOS BRAÇOS: casaco de couro escuro justo, coberto de rebites dourados, com ombros reforçados e gola alta.
+casaco de couro escuro justo, coberto de rebites dourados, com ombros reforçados e gola alta.
 
-Desenhe o MESMO herói em 9 poses, em grade de 3 colunas por 3 linhas:
-1. Parado, braços soltos ao lado do corpo, mãos vazias.
-2. Comemorando: um braço dobrado mostrando o músculo, mãos vazias.
-3. Atacando com um espadão, seguro com as duas mãos, lâmina apontada para a direita e para cima.
-4. Segurando um cajado de madeira em pé, com o braço esticado para a direita.
-5. Com uma adaga em cada mão, braços abertos.
-6. Puxando a corda de um arco, com a flecha apontada para a direita.
-7. Soco: um braço esticado para a direita, com o punho fechado, sem efeito de luz.
-8. Erguendo uma espada longa de cabo dourado, lâmina para cima, sem brilho em volta.
-9. Defendendo com um escudo vermelho de cruz dourada na frente do corpo.
+A roupa nova é a mesma nas 9 figuras e acompanha a posição dos braços de cada uma.
 
-O MAIS IMPORTANTE: entre as 9 poses, só os BRAÇOS e a ARMA mudam. Cabeça, tronco, pernas e pés ficam idênticos, no mesmo tamanho e na mesma posição, como se fossem copiados. Os pés não saem do lugar.
+NÃO mude nada além disso: cabeça careca, rosto, calção marrom, pernas, pés, poses, armas e escudo ficam idênticos aos da imagem anexada, pixel por pixel. Os pés não saem do lugar.
 ```
 
 ## 5. Herói: Manto Runificado
 
-_Anexe a folha do herói que a IA já fez, para ela manter o mesmo corpo._
+_**Mande SEM a BASE.** Anexe a folha da Couraça de Mercenário._
 
 ```text
-HERÓI BASE (sempre o mesmo): homem adulto, careca, sem barba, pele clara, olhos escuros simples, corpo chibi forte, com 41 pixels de altura e cabeça de 19 pixels de largura. Pernas nuas com um calção marrom curto e pés descalços.
+EDITE a imagem anexada. Mantenha as mesmas 9 figuras, na mesma grade, no mesmo lugar e no mesmo tamanho. Troque SOMENTE a roupa do tronco e dos braços (couraça, ombreiras, tira de couro e luvas) por esta:
 
-ROUPA DO TRONCO E DOS BRAÇOS: túnica de mago azul-acinzentada, de mangas largas e gola alta, com bordas douradas e pequenas runas.
+túnica de mago azul-acinzentada, de mangas largas e gola alta, com bordas douradas e pequenas runas.
 
-Desenhe o MESMO herói em 9 poses, em grade de 3 colunas por 3 linhas:
-1. Parado, braços soltos ao lado do corpo, mãos vazias.
-2. Comemorando: um braço dobrado mostrando o músculo, mãos vazias.
-3. Atacando com um espadão, seguro com as duas mãos, lâmina apontada para a direita e para cima.
-4. Segurando um cajado de madeira em pé, com o braço esticado para a direita.
-5. Com uma adaga em cada mão, braços abertos.
-6. Puxando a corda de um arco, com a flecha apontada para a direita.
-7. Soco: um braço esticado para a direita, com o punho fechado, sem efeito de luz.
-8. Erguendo uma espada longa de cabo dourado, lâmina para cima, sem brilho em volta.
-9. Defendendo com um escudo vermelho de cruz dourada na frente do corpo.
+A roupa nova é a mesma nas 9 figuras e acompanha a posição dos braços de cada uma.
 
-O MAIS IMPORTANTE: entre as 9 poses, só os BRAÇOS e a ARMA mudam. Cabeça, tronco, pernas e pés ficam idênticos, no mesmo tamanho e na mesma posição, como se fossem copiados. Os pés não saem do lugar.
+NÃO mude nada além disso: cabeça careca, rosto, calção marrom, pernas, pés, poses, armas e escudo ficam idênticos aos da imagem anexada, pixel por pixel. Os pés não saem do lugar.
 ```
 
 ## 6. Herói: Armadura de Placas Real
 
-_Anexe a folha do herói que a IA já fez, para ela manter o mesmo corpo._
+_**Mande SEM a BASE.** Anexe a folha da Couraça de Mercenário._
 
 ```text
-HERÓI BASE (sempre o mesmo): homem adulto, careca, sem barba, pele clara, olhos escuros simples, corpo chibi forte, com 41 pixels de altura e cabeça de 19 pixels de largura. Pernas nuas com um calção marrom curto e pés descalços.
+EDITE a imagem anexada. Mantenha as mesmas 9 figuras, na mesma grade, no mesmo lugar e no mesmo tamanho. Troque SOMENTE a roupa do tronco e dos braços (couraça, ombreiras, tira de couro e luvas) por esta:
 
-ROUPA DO TRONCO E DOS BRAÇOS: armadura completa de aço polido, ombreiras grandes, bordas douradas e um emblema dourado no peito.
+armadura completa de aço polido, ombreiras grandes, bordas douradas e um emblema dourado no peito.
 
-Desenhe o MESMO herói em 9 poses, em grade de 3 colunas por 3 linhas:
-1. Parado, braços soltos ao lado do corpo, mãos vazias.
-2. Comemorando: um braço dobrado mostrando o músculo, mãos vazias.
-3. Atacando com um espadão, seguro com as duas mãos, lâmina apontada para a direita e para cima.
-4. Segurando um cajado de madeira em pé, com o braço esticado para a direita.
-5. Com uma adaga em cada mão, braços abertos.
-6. Puxando a corda de um arco, com a flecha apontada para a direita.
-7. Soco: um braço esticado para a direita, com o punho fechado, sem efeito de luz.
-8. Erguendo uma espada longa de cabo dourado, lâmina para cima, sem brilho em volta.
-9. Defendendo com um escudo vermelho de cruz dourada na frente do corpo.
+A roupa nova é a mesma nas 9 figuras e acompanha a posição dos braços de cada uma.
 
-O MAIS IMPORTANTE: entre as 9 poses, só os BRAÇOS e a ARMA mudam. Cabeça, tronco, pernas e pés ficam idênticos, no mesmo tamanho e na mesma posição, como se fossem copiados. Os pés não saem do lugar.
+NÃO mude nada além disso: cabeça careca, rosto, calção marrom, pernas, pés, poses, armas e escudo ficam idênticos aos da imagem anexada, pixel por pixel. Os pés não saem do lugar.
 ```
 
 ## 7. Herói: cabelos e elmos
 
-_Anexe a folha da Couraça já pronta._
+_Anexe a folha da Couraça de Mercenário._
 
 ```text
-Desenhe 9 CABEÇAS soltas do mesmo herói, só a cabeça até o pescoço, em 3/4 viradas para a direita, em grade de 3 colunas por 3 linhas. O rosto é idêntico em todas: pele clara, olhos escuros simples, sem barba, 19 pixels de largura. Só o cabelo muda. Cabelo castanho-escuro.
+Desenhe 9 CABEÇAS soltas do mesmo herói, só a cabeça até o pescoço, em 3/4 viradas para a direita, em grade de 3 colunas por 3 linhas. A cabeça é exatamente a da primeira figura da imagem anexada, no mesmo ângulo e com os mesmos pixels grandes. O rosto é idêntico em todas: pele clara, olhos escuros simples, sem barba, 17 pixels de largura. Só o cabelo muda. Cabelo castanho-escuro.
 1. Careca, sem nada.
 2. Cabelo espetado para trás, volumoso e bagunçado.
 3. O mesmo cabelo espetado, com uma única mecha branca na frente.
@@ -189,10 +144,10 @@ Desenhe 9 CABEÇAS soltas do mesmo herói, só a cabeça até o pescoço, em 3/4
 
 ## 8. Herói: olhares e barbas
 
-_Anexe a folha dos cabelos já pronta._
+_Anexe a folha da Couraça de Mercenário e a dos cabelos já pronta._
 
 ```text
-Desenhe 9 CABEÇAS CARECAS soltas do mesmo herói, só a cabeça até o pescoço, em 3/4 viradas para a direita, em grade de 3 colunas por 3 linhas. Formato e tamanho idênticos em todas, 19 pixels de largura.
+Desenhe 9 CABEÇAS CARECAS soltas do mesmo herói, só a cabeça até o pescoço, em 3/4 viradas para a direita, em grade de 3 colunas por 3 linhas. Formato e tamanho idênticos em todas, 17 pixels de largura.
 Primeiro, 5 olhares, sem barba:
 1. Determinado: olhos abertos, sobrancelhas baixas.
 2. Focado: olhos apertados.
@@ -208,7 +163,7 @@ Depois, 4 barbas castanho-avermelhadas, com o olhar determinado:
 
 ## 9. Herói: pernas e botas
 
-_Anexe a folha da Couraça já pronta._
+_Anexe a folha da Couraça de Mercenário._
 
 ```text
 Desenhe 12 PEÇAS DE ROUPA soltas, sem corpo dentro, em grade de 6 colunas por 2 linhas. Cada peça tem o tamanho e a posição exatos para vestir o herói da imagem anexada, parado, em 3/4 virado para a direita. As pernas ficam levemente afastadas, como nele.
@@ -230,7 +185,7 @@ Linha de baixo, 6 PARES DE BOTAS:
 
 ## 10. Herói: capas e armas nas costas
 
-_Anexe a folha da Couraça já pronta._
+_Anexe a folha da Couraça de Mercenário._
 
 ```text
 Desenhe 5 PEÇAS PARA AS COSTAS, soltas, sem corpo, numa única linha. Elas ficam ATRÁS do herói da imagem anexada, que está em 3/4 virado para a direita. Por isso cada capa é mais larga que o corpo, sai dos ombros e cai aberta para a ESQUERDA, até perto dos pés. A arma fica na diagonal, com o cabo aparecendo acima do ombro esquerdo.

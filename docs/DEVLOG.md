@@ -3,6 +3,15 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-24 — Claude Code — Folha base do herói novo (protótipo, ainda fora do jogo)
+- O usuário mandou o herói careca de Couraça nas 9 poses: `tool/art/imported/heroi-couraca.jpg`.
+  Grade de ~10,06 px por pixel (imagem de 2576×1449); herói de 36 px, cabeça de 17 px.
+- Cabeça e pernas ficam no mesmo lugar em todas as poses (no arco e no espadão, a arma cobre uma parte).
+  Uma mesma peça de cabelo encaixou nas 9. Cor de pele e de roupa aplicada por código também funcionou.
+- Pedidos 2 a 6 de `docs/design/prompts-de-arte.md` agora são edições desta folha, trocando só a roupa.
+- **Falta:** cabelos, pernas, botas, capas e os outros 5 torsos. Só depois trocar o `HeroPaperDoll`,
+  com a aprovação do usuário. O flex tem os olhos fechados; decidir se mantém.
+
 ## 2026-12-24 — Claude Code — Arte nova dos chefes e inimigos
 - 23 desenhos novos do usuário no jogo (decisão #94): 18 chefes, 4 inimigos e o Javali do Cerco.
 - **Importador** `tool/art/forge/import_sheet.py`: descobre a grade de pixels da folha, recorta cada
