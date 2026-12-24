@@ -153,6 +153,26 @@ abstract final class PixelIcons {
     '........',
     '........',
   ]);
+  static const coins = PixelIconData('coins', [
+    '..####..',
+    '.#++++#.',
+    '#++##++#',
+    '#++##++#',
+    '#++##++#',
+    '#++##++#',
+    '.#++++#.',
+    '..####..',
+  ]);
+  static const provisions = PixelIconData('provisions', [
+    '...####.',
+    '..#++++#',
+    '..#++++#',
+    '..#++++#',
+    '..#+++#.',
+    '.#####..',
+    '###.....',
+    '.##.....',
+  ]);
   static const hourglass = PixelIconData('hourglass', [
     '########',
     '.#++++#.',

@@ -1616,6 +1616,96 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiFailOther => 'The answer came back broken.';
 
   @override
+  String survivalDay(int day, String period) {
+    return 'Day $day · $period';
+  }
+
+  @override
+  String get survivalTitle => 'Day and bag';
+
+  @override
+  String get survivalDayHelp =>
+      'The day goes by with the scenes. Journeys and long actions take more time. Staying up all night is tiring.';
+
+  @override
+  String get survivalCoins => 'Coins';
+
+  @override
+  String get survivalCoinsHelp =>
+      'You earn them in fights, at work and in the story. You spend them on food, inns and bribes.';
+
+  @override
+  String get survivalProvisions => 'Provisions';
+
+  @override
+  String get survivalProvisionsHelp =>
+      'Each one is a meal, water included. You eat one by yourself before sleeping, if you have any.';
+
+  @override
+  String get survivalHunger => 'Hunger';
+
+  @override
+  String get survivalHungerHelp => 'One meal a day is enough.';
+
+  @override
+  String survivalHungerNotice(String level, int health, int power) {
+    return '$level: story fights start with −$health% health, and you deal $power% less damage';
+  }
+
+  @override
+  String get survivalEat => 'Eat';
+
+  @override
+  String survivalBuy(int price) {
+    return 'Buy food ($price coins)';
+  }
+
+  @override
+  String survivalWork(int pay) {
+    return 'Work (+$pay coins)';
+  }
+
+  @override
+  String get survivalNoShop =>
+      'There is nowhere to buy or work here. Look for a street, a market or a tavern.';
+
+  @override
+  String get survivalWorkHelp =>
+      'Once a day, while there is light. It takes a few hours.';
+
+  @override
+  String storyChangeDay(int day) {
+    return 'Day $day breaks';
+  }
+
+  @override
+  String storyChangeHunger(String level) {
+    return 'Hunger: $level';
+  }
+
+  @override
+  String storyChangeCoins(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'coins',
+      one: 'coin',
+    );
+    return '$amount $_temp0';
+  }
+
+  @override
+  String storyChangeProvisions(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'provisions',
+      one: 'provision',
+    );
+    return '$amount $_temp0';
+  }
+
+  @override
   String get fatigueTitle => 'Fatigue';
 
   @override
@@ -1630,7 +1720,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fatigueHelp =>
-      'Every fight tires you, and a hard one tires you more. Your breath comes back with scenes without a fight, with the hours, by resting in the story or by logging your real sleep in the app.';
+      'Every fight tires you, and a hard one tires you more. Your breath comes back with scenes without a fight, with the hours, by sleeping in the story or by logging your real sleep in the app.';
 
   @override
   String storyChangeSetback(String setback) {

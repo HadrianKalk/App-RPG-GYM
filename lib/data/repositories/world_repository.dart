@@ -168,7 +168,7 @@ class WorldRepository {
   /// Time gives the breath back, and a real night of sleep all of it.
   Future<WorldState> _easeFatigue(WorldState world, DateTime now) async {
     final since = world.fatigueSince;
-    if (since == null) return world;
+    if (since == null) return FatigueRules.recover(world, now: now);
     final slept = await (_db.select(_db.activities)
           ..where((t) => t.timestamp.isBetweenValues(since, now) & t.type.like('sleep:%'))
           ..limit(1))

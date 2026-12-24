@@ -18,6 +18,7 @@ import '../../../core/game/world/fatigue.dart';
 import '../../../core/game/world/aftermath.dart';
 import '../../../core/game/world/campaign/campaign_state.dart';
 import '../../../core/game/world/scene_places.dart';
+import '../../../core/game/world/survival.dart';
 import '../../../core/game/world/world_change.dart';
 import '../../../core/game/world/world_engine.dart';
 import '../../../core/game/world/world_state.dart';
@@ -38,6 +39,7 @@ import 'scene_stage.dart';
 import 'story_scene_controller.dart';
 import 'story_section.dart';
 import 'story_sounds.dart';
+import 'survival_bag.dart';
 import 'victory_fate_dialog.dart';
 import 'world_changes_list.dart';
 import 'world_section_view.dart';
@@ -226,6 +228,22 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
         await _take(await _turns.act(_hero(), text: text, choice: choice));
       });
 
+  /// Opens the bag. Eating and buying take no turn; working does.
+  Future<void> _openBag() => showSurvivalSheet(
+        context,
+        world: _world!,
+        isBusy: _scene == null || _isWaiting(_scene!) || _scene!.event != null,
+        onEat: () => _useBag(_turns.eat),
+        onBuy: () => _useBag(_turns.buyFood),
+        onWork: () => _playTurn((turns, hero) => turns.spend(hero, StoryRoutine.work)),
+      );
+
+  Future<WorldState> _useBag(Future<WorldState> Function() use) async {
+    final next = await use();
+    if (mounted) setState(() => _world = next);
+    return next;
+  }
+
   /// Plays a step asked by another group (a journey, a decision).
   Future<void> _playTurn(StorySceneTurn turn) =>
       _busy(() async => _take(await turn(_turns, _hero())));
@@ -404,6 +422,12 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
               const SizedBox(height: 12),
             ],
 
+            // --- Day, money and food ----------------------------------------
+            if (_world case final world?) ...[
+              SurvivalBar(survival: world.survival, onTap: _loading ? null : _openBag),
+              const SizedBox(height: 12),
+            ],
+
             // --- Latest Story D20 Check -------------------------------------
             if (_lastCheck case final check?) ...[
               D20RollerBanner(
@@ -472,6 +496,16 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
                             onTap: () => widget.onOpenSection(StorySection.marks),
                           ),
                         ],
+                        if (_world?.survival.hungerLevel case final level?
+                            when level != HungerLevel.fed) ...[
+                          const SizedBox(height: 10),
+                          _MapNotice(
+                            key: const Key('story_hunger_notice'),
+                            icon: PixelIcons.provisions,
+                            text: hungerNotice(context, level),
+                            onTap: _openBag,
+                          ),
+                        ],
                         if (_world?.trip case final trip?) ...[
                           const SizedBox(height: 10),
                           _MapNotice(
@@ -498,7 +532,11 @@ class _StoryModeViewState extends ConsumerState<StoryModeView> {
                           WorldChangesList(
                             // The notice above already asks for the decision.
                             changes: [..._changes.where((c) => c is! FurnaceWaiting)],
-                            onTap: (c) => widget.onOpenSection(StorySection.forChange(c)),
+                            onTap: (c) => switch (StorySection.forChange(c)) {
+                              // Days, food and money are explained in the bag.
+                              StorySection.scene => _openBag(),
+                              final section => widget.onOpenSection(section),
+                            },
                           ),
                         ],
                         const SizedBox(height: 14),

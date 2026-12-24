@@ -1,4 +1,4 @@
-/// What failed rolls cost, fatigue and rest.
+/// What failed rolls cost, fatigue, hunger, sleep and work.
 const Map<String, String> setbacksEn = {
   // Name shown under the scene, and how the offline narrator tells it.
   'setback.shutOut.name': 'Shut out',
@@ -38,8 +38,17 @@ const Map<String, String> setbacksEn = {
   'fatigue.winded': 'Winded',
   'fatigue.tired': 'Tired',
   'fatigue.exhausted': 'Exhausted',
+  'hunger.fed': 'Well fed',
+  'hunger.hungry': 'Hungry',
+  'hunger.starving': 'Days without food',
+  'period.morning': 'Morning',
+  'period.afternoon': 'Afternoon',
+  'period.night': 'Night',
 
-  'rest.label': 'Rest until you catch your breath',
-  'rest.action': 'I find a safe corner and rest for a few hours.',
-  'rest.told': 'You find a dry corner with a wall at your back and let your body stop. Sleep comes in pieces. When you open your eyes the light has moved, your hands no longer shake, and somebody has left a piece of bread by your boots.',
+  'sleep.label': 'Sleep until the next day',
+  'sleep.action': 'I find a safe corner and sleep until morning.',
+  'sleep.told': 'You find a dry corner with a wall at your back and let your body stop. Sleep comes in pieces. When you open your eyes the morning is coming in cold through the cracks, your hands no longer shake, and somebody walked past during the night without a sound.',
+  'work.label': 'Work for a few hours',
+  'work.action': 'I look for honest work and do it for a few hours.',
+  'work.told': 'There is always somebody short of a pair of arms. You carry sacks, split wood, mend a wheel that belonged in the fire. Nobody asks your name. At the end a dirty hand counts the coins one by one into your palm, and your body aches in a way that is almost clean.',
 };

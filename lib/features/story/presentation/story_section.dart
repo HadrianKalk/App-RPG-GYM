@@ -40,6 +40,7 @@ enum StorySection {
         SetbackSuffered() ||
         FatigueChanged() =>
           marks,
+        DayBroke() || HungerChanged() || GoodsChanged() => scene,
         NpcMoodChanged() || NpcDied() => people,
         RegionChanged() ||
         ClueFound() ||

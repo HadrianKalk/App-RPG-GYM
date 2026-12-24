@@ -5,6 +5,7 @@ import '../../../core/game/hero_profile.dart';
 import '../../../core/game/story.dart';
 import '../../../core/game/world/scene_places.dart';
 import '../../../core/game/world/setbacks.dart';
+import '../../../core/game/world/survival.dart';
 import '../../../core/game/world/aftermath.dart';
 import '../../../core/game/world/campaign/campaign_catalog.dart';
 import '../../../core/game/world/world_catalog.dart';
@@ -35,7 +36,7 @@ final class StoryNarrationContext {
     this.truth,
     this.fate,
     this.setbacks,
-    this.isResting = false,
+    this.routine,
     this.settledResult,
     this.rumor,
     this.offered = const [],
@@ -79,8 +80,8 @@ final class StoryNarrationContext {
   /// What the roll that just failed may cost. `null` when nothing failed.
   final SetbackPlan? setbacks;
 
-  /// The hero spends this turn getting their strength back.
-  final bool isResting;
+  /// What the hero spends the hours of this turn doing, if they are at peace.
+  final StoryRoutine? routine;
 
   /// Result of a turn already played offline, told again by the AI.
   final String? settledResult;
@@ -131,7 +132,7 @@ final class StoryNarrationContext {
         truth: truth ?? this.truth,
         fate: fate,
         setbacks: setbacks ?? this.setbacks,
-        isResting: isResting,
+        routine: routine,
         settledResult: settledResult ?? this.settledResult,
         rumor: rumor,
         offered: offered,

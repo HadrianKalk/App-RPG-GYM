@@ -10,6 +10,7 @@ import 'package:app/core/game/world/aftermath.dart';
 import 'package:app/core/game/world/fatigue.dart';
 import 'package:app/core/game/world/scene_places.dart';
 import 'package:app/core/game/world/setbacks.dart';
+import 'package:app/core/game/world/survival.dart';
 import 'package:app/core/game/world/world_catalog.dart';
 import 'package:app/core/game/world/world_change.dart';
 import 'package:app/core/game/world/world_engine.dart';
@@ -18,6 +19,7 @@ import 'package:app/core/game/world/world_furnaces.dart';
 import 'package:app/core/game/world/world_proposal.dart';
 import 'package:app/core/game/world/world_state.dart';
 import 'package:app/core/game/world/world_travel.dart';
+import 'package:app/core/game/xp_rules.dart';
 import 'package:app/data/database.dart';
 import 'package:app/data/repositories/story_repository.dart';
 import 'package:app/data/repositories/world_repository.dart';
@@ -524,6 +526,7 @@ void main() {
       await brawl();
       final third = await brawl();
       expect(third.world.fatigue, greaterThan(first.world.fatigue));
+      expect(third.world.survival.coins, XpRules.coinsAtStart + 3 * XpRules.coinsSmall);
       final fight = await turns.startFight(
         storyHero,
         const StoryCombatSpec(tier: StoryCombatTier.normal, opponentId: 'npc_ash_recruit', reason: ''),
@@ -539,7 +542,7 @@ void main() {
       final rest = turn.scene.choices.singleWhere((c) => c.id == StoryTurnService.restChoiceId);
       narrator.next = scriptedScene(fight: true);
       final rested = await turns.act(storyHero, choice: rest) as StoryTurn;
-      expect(narrator.last!.isResting, isTrue);
+      expect(narrator.last!.routine, StoryRoutine.sleep);
       expect(rested.scene.pendingFight, isNull);
       expect(rested.world.fatigue, lessThan(30));
       expect(rested.scene.choices.where((c) => c.id == StoryTurnService.restChoiceId), isEmpty);
@@ -557,6 +560,89 @@ void main() {
             timestamp: now,
           ));
       expect((await world.load(now: now)).fatigue, 0);
+    });
+  });
+
+  group('days, food and money', () {
+    const gain = (kind: GoodsKind.coins, size: GoodsSize.fair, isGain: true);
+
+    test('time goes by with what the hero does, not by opening the app', () async {
+      await turns.resume(storyHero);
+      expect((await world.load(now: now)).survival.scenesInPeriod, 0);
+      narrator.next = scriptedScene();
+      final short = await turns.act(storyHero, text: 'Olho em volta') as StoryTurn;
+      expect(short.world.survival.scenesInPeriod, 1);
+      narrator.next = scriptedScene(world: const WorldProposal(isLong: true));
+      final long = await turns.act(storyHero, text: 'Invado o arquivo') as StoryTurn;
+      expect(long.world.survival.period, DayPeriod.afternoon);
+    });
+
+    test('the narrator says what changed hands and the game says how much', () async {
+      narrator.next = scriptedScene(
+        world: const WorldProposal(goods: [gain], hasEaten: true),
+      );
+      final turn = await turns.act(storyHero, text: 'Ajudo o ferreiro') as StoryTurn;
+      // Nothing was risked for it, so it is only a tip.
+      expect(turn.world.survival.coins, XpRules.coinsAtStart + XpRules.coinsSmall);
+      expect(turn.world.survival.hunger, 0);
+      expect(turn.changes.whereType<GoodsChanged>(), hasLength(1));
+    });
+
+    test('work takes hours and pays what the game says', () async {
+      await world.update((w) => w.copyWith(setting: SceneSetting.market), now: now);
+      narrator.next = scriptedScene(world: const WorldProposal(goods: [gain]));
+      final turn = await turns.spend(storyHero, StoryRoutine.work);
+      expect(narrator.last!.routine, StoryRoutine.work);
+      expect(turn.world.survival.coins, XpRules.coinsAtStart + XpRules.workPay);
+      expect(turn.world.survival.period, DayPeriod.afternoon);
+    });
+
+    test('sleep is offered at night and wakes the hero in the next day', () async {
+      await world.update(
+        (w) => w.copyWith(survival: const Survival(period: DayPeriod.night, hunger: 3)),
+        now: now,
+      );
+      narrator.next = scriptedScene();
+      final night = await turns.act(storyHero, text: 'Olho em volta') as StoryTurn;
+      final sleep = night.scene.choices.singleWhere((c) => c.id == StoryTurnService.restChoiceId);
+      final dawn = await turns.act(storyHero, choice: sleep) as StoryTurn;
+      expect(dawn.world.survival.toJson(), containsPair('day', 2));
+      expect(dawn.world.survival.period, DayPeriod.morning);
+      expect(dawn.world.survival.scenesInPeriod, 0);
+      expect(dawn.world.survival.provisions, XpRules.provisionsAtStart - 1);
+      expect(dawn.scene.choices.where((c) => c.id == StoryTurnService.restChoiceId), isEmpty);
+    });
+
+    test('the narrator telling the night does not make it count twice', () async {
+      await world.update(
+        (w) => w.copyWith(survival: const Survival(period: DayPeriod.night)),
+        now: now,
+      );
+      narrator.next = scriptedScene(isRested: true);
+      expect((await turns.spend(storyHero, StoryRoutine.sleep)).world.survival.day, 2);
+      // Typed by the player, at an hour nobody sleeps: it is only a scene.
+      final again = await turns.act(storyHero, text: 'Durmo de novo') as StoryTurn;
+      expect(again.world.survival.day, 2);
+    });
+
+    test('hunger weighs on the next fight', () async {
+      const spec = StoryCombatSpec(
+        tier: StoryCombatTier.normal,
+        opponentId: 'npc_ash_recruit',
+        reason: 'briga',
+      );
+      await world.update((w) => w.copyWith(survival: const Survival(hunger: 8)), now: now);
+      final fight = await turns.startFight(storyHero, spec);
+      expect(fight.heroHp, lessThan(fight.hero.maxHp));
+      expect(fight.hero.vigor, lessThan(1));
+    });
+
+    test('a turn told again by the AI does not take its time twice', () async {
+      narrator.next = scriptedScene(isAi: false, fallbackReason: 'HTTP 503');
+      await turns.act(storyHero, text: 'Olho em volta');
+      narrator.next = scriptedScene();
+      final turn = await turns.retryOnline(storyHero) as StoryTurn;
+      expect(turn.world.survival.scenesInPeriod, 1);
     });
   });
 

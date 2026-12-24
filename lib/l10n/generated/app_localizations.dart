@@ -2683,6 +2683,120 @@ abstract class AppLocalizations {
   /// **'A resposta veio com defeito.'**
   String get aiFailOther;
 
+  /// No description provided for @survivalDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dia {day} · {period}'**
+  String survivalDay(int day, String period);
+
+  /// No description provided for @survivalTitle.
+  ///
+  /// In pt, this message translates to:
+  /// **'Dia e bolsa'**
+  String get survivalTitle;
+
+  /// No description provided for @survivalDayHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'O dia passa sozinho com as cenas. Viagens e ações demoradas gastam mais tempo. Virar a noite sem dormir cansa.'**
+  String get survivalDayHelp;
+
+  /// No description provided for @survivalCoins.
+  ///
+  /// In pt, this message translates to:
+  /// **'Moedas'**
+  String get survivalCoins;
+
+  /// No description provided for @survivalCoinsHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Você ganha em lutas, trabalhos e na história. Gasta em comida, estalagem e subornos.'**
+  String get survivalCoinsHelp;
+
+  /// No description provided for @survivalProvisions.
+  ///
+  /// In pt, this message translates to:
+  /// **'Provisões'**
+  String get survivalProvisions;
+
+  /// No description provided for @survivalProvisionsHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Cada uma é uma refeição, com água. Você come uma sozinho antes de dormir, se tiver.'**
+  String get survivalProvisionsHelp;
+
+  /// No description provided for @survivalHunger.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fome'**
+  String get survivalHunger;
+
+  /// No description provided for @survivalHungerHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Uma refeição por dia basta.'**
+  String get survivalHungerHelp;
+
+  /// No description provided for @survivalHungerNotice.
+  ///
+  /// In pt, this message translates to:
+  /// **'{level}: as lutas da história começam com −{health}% de vida, e seu dano cai {power}%'**
+  String survivalHungerNotice(String level, int health, int power);
+
+  /// No description provided for @survivalEat.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comer'**
+  String get survivalEat;
+
+  /// No description provided for @survivalBuy.
+  ///
+  /// In pt, this message translates to:
+  /// **'Comprar comida ({price} moedas)'**
+  String survivalBuy(int price);
+
+  /// No description provided for @survivalWork.
+  ///
+  /// In pt, this message translates to:
+  /// **'Trabalhar (+{pay} moedas)'**
+  String survivalWork(int pay);
+
+  /// No description provided for @survivalNoShop.
+  ///
+  /// In pt, this message translates to:
+  /// **'Não há onde comprar ou trabalhar aqui. Procure uma rua, um mercado ou uma taverna.'**
+  String get survivalNoShop;
+
+  /// No description provided for @survivalWorkHelp.
+  ///
+  /// In pt, this message translates to:
+  /// **'Uma vez por dia, enquanto há luz. Leva algumas horas.'**
+  String get survivalWorkHelp;
+
+  /// No description provided for @storyChangeDay.
+  ///
+  /// In pt, this message translates to:
+  /// **'Amanhece o dia {day}'**
+  String storyChangeDay(int day);
+
+  /// No description provided for @storyChangeHunger.
+  ///
+  /// In pt, this message translates to:
+  /// **'Fome: {level}'**
+  String storyChangeHunger(String level);
+
+  /// No description provided for @storyChangeCoins.
+  ///
+  /// In pt, this message translates to:
+  /// **'{amount} {count, plural, one{moeda} other{moedas}}'**
+  String storyChangeCoins(String amount, int count);
+
+  /// No description provided for @storyChangeProvisions.
+  ///
+  /// In pt, this message translates to:
+  /// **'{amount} {count, plural, one{provisão} other{provisões}}'**
+  String storyChangeProvisions(String amount, int count);
+
   /// No description provided for @fatigueTitle.
   ///
   /// In pt, this message translates to:
@@ -2704,7 +2818,7 @@ abstract class AppLocalizations {
   /// No description provided for @fatigueHelp.
   ///
   /// In pt, this message translates to:
-  /// **'Cada luta cansa, e uma luta difícil cansa mais. O fôlego volta com cenas sem luta, com as horas, descansando na história ou registrando seu sono de verdade no app.'**
+  /// **'Cada luta cansa, e uma luta difícil cansa mais. O fôlego volta com cenas sem luta, com as horas, dormindo na história ou registrando seu sono de verdade no app.'**
   String get fatigueHelp;
 
   /// No description provided for @storyChangeSetback.

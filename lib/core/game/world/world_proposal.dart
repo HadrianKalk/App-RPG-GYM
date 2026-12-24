@@ -1,3 +1,4 @@
+import 'survival.dart';
 import 'world_catalog.dart';
 import 'world_events.dart';
 import 'world_state.dart';
@@ -65,6 +66,9 @@ final class WorldProposal {
     this.facts = const [],
     this.bonds = const [],
     this.settledBonds = const [],
+    this.goods = const [],
+    this.isLong = false,
+    this.hasEaten = false,
   });
 
   /// Reads the narrator's JSON, keeping only what is valid and within limits.
@@ -127,6 +131,16 @@ final class WorldProposal {
         final index = j['index'];
         return index is int ? (npcId: npcId(j['npcId']), index: index) : null;
       }),
+      goods: read('goods', maxGoods, (j) {
+        final kind = GoodsKind.values.asNameMap()[_text(j['what'])];
+        final size = GoodsSize.values.asNameMap()[_text(j['size'])];
+        final change = _text(j['change']);
+        return kind == null || size == null || (change != 'gain' && change != 'lose')
+            ? null
+            : (kind: kind, size: size, isGain: change == 'gain');
+      }),
+      isLong: _text(json['time']) == 'long',
+      hasEaten: json['ate'] == true,
     );
   }
 
@@ -136,6 +150,7 @@ final class WorldProposal {
   static const int maxFacts = 2;
   static const int maxBonds = 2;
   static const int maxPlaces = 2;
+  static const int maxGoods = 3;
   static const int maxNoteLength = 160;
 
   /// The same, without judging the hero for it.
@@ -152,6 +167,9 @@ final class WorldProposal {
       facts: told.facts,
       bonds: told.bonds,
       settledBonds: told.settledBonds,
+      goods: told.goods,
+      isLong: told.isLong,
+      hasEaten: told.hasEaten,
       deeds: [
         ProposedDeed(
           kind: kind,
@@ -171,6 +189,9 @@ final class WorldProposal {
         facts: facts,
         bonds: bonds,
         settledBonds: settledBonds,
+        goods: goods,
+        isLong: isLong,
+        hasEaten: hasEaten,
       );
 
   /// Where the hero set off to. The engine checks the road and its length.
@@ -187,6 +208,13 @@ final class WorldProposal {
   final List<ProposedFact> facts;
   final List<ProposedBond> bonds;
   final List<({String npcId, int index})> settledBonds;
+
+  /// Money and food that changed hands.
+  final List<GoodsMove> goods;
+
+  /// The scene took hours.
+  final bool isLong;
+  final bool hasEaten;
 
   /// One spelling per person: "Old Mira" and "old_mira" are the same id.
   static String npcId(Object? raw) => _text(raw, 48)

@@ -144,6 +144,19 @@ apagar treino real (o `xp_ledger` é imutável, e atributo é esforço de verdad
 Os números são ponto de partida e ficam junto das outras constantes de
 balanceamento.
 
+### O dia e a bolsa
+
+O tempo e o corpo do herói cabem em quatro contadores (decisão #92, `survival.dart`):
+
+| O quê | Como muda |
+|---|---|
+| **Dia** (manhã, tarde, noite) | Quatro cenas curtas, uma cena longa ou uma cena de viagem gastam um período |
+| **Fome** | Sobe a cada período. Com fome: −10% de vida e −5% de dano. Dias sem comer: −20% e −15% |
+| **Provisões** | Até 9. Uma é uma refeição; o herói janta antes de dormir, se tiver |
+| **Moedas** | Lutas, um trabalho por dia e a própria história. Uma provisão custa 3 |
+
+Virar a noite sem dormir cansa. Comprar e trabalhar só onde há gente.
+
 ## 6. Um exemplo
 1. *Semana 1.* Um ladrão se rende. O jogador escreve "corto a mão dele". Rola
    Força e passa. Feito: *mutilou um rendido*, com testemunha (a filha do

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:app/app/ui/pixel_button.dart';
 import 'package:app/core/game/attributes.dart';
 import 'package:app/core/game/combat.dart';
 import 'package:app/core/game/hero_profile.dart';
@@ -7,7 +8,9 @@ import 'package:app/core/game/legendary_bosses.dart';
 import 'package:app/core/game/story.dart';
 import 'package:app/core/game/world/world_engine.dart';
 import 'package:app/core/game/world/campaign/campaign_state.dart';
+import 'package:app/core/game/world/survival.dart';
 import 'package:app/core/game/world/world_catalog.dart';
+import 'package:app/core/game/world/world_events.dart';
 import 'package:app/core/game/xp_event.dart';
 import 'package:app/data/database.dart';
 import 'package:app/data/repositories/character_repository.dart';
@@ -262,6 +265,50 @@ void main() {
       await disposeApp(tester, db);
     },
   );
+
+  testWidgets('the bag shows the day and lets the hero eat and buy food', (tester) async {
+    final db = await seedHeroDb(tester);
+    await tester.runAsync(
+      () => WorldRepository(db, StoryRepository(db)).update(
+        (w) => w.copyWith(
+          setting: SceneSetting.market,
+          survival: const Survival(hunger: 5, coins: 3, provisions: 1),
+        ),
+        now: DateTime.now(),
+      ),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db)],
+        child: const MaterialApp(
+          locale: Locale('pt'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: StoryScreen(),
+        ),
+      ),
+    );
+    await settle(tester);
+    expect(find.text('Dia 1 · Manhã'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('story_survival_bar')));
+    await settle(tester);
+    bool isOn(String key) =>
+        tester.widget<PixelButton>(find.byKey(Key(key))).onPressed != null;
+    for (final key in ['survival_eat', 'survival_buy']) {
+      expect(isOn(key), isTrue);
+      await tester.ensureVisible(find.byKey(Key(key)));
+      await tester.tap(find.byKey(Key(key)));
+      await settle(tester);
+      // Not hungry any more, then out of money.
+      expect(isOn(key), isFalse);
+    }
+    final bag = await tester.runAsync(
+      () => WorldRepository(db, StoryRepository(db)).load(now: DateTime.now()),
+    );
+    expect((bag!.survival.hunger, bag.survival.coins, bag.survival.provisions), (0, 0, 1));
+    await disposeApp(tester, db);
+  });
 
   testWidgets(
     'a thrown die cannot be dodged by tapping outside the dialog',

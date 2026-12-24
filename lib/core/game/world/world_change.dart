@@ -4,6 +4,7 @@ import 'campaign/campaign_rules.dart';
 import 'campaign/campaign_state.dart';
 import 'fatigue.dart';
 import 'setbacks.dart';
+import 'survival.dart';
 import 'world_catalog.dart';
 import 'world_events.dart';
 import 'world_furnaces.dart';
@@ -29,6 +30,7 @@ sealed class WorldChange {
       if ((FatigueLevel.of(before.fatigue), FatigueLevel.of(after.fatigue))
           case (final old, final now) when old != now)
         FatigueChanged(now, isWorse: now.index > old.index),
+      ..._survivalChanges(before.survival, after.survival),
       for (final c in after.clues)
         if (!before.clues.contains(c)) ClueFound(c),
       for (final id in WorldMap.allFurnaces)
@@ -63,6 +65,22 @@ sealed class WorldChange {
         else if (n.knownDeedIds.isNotEmpty && n.disposition != NpcDisposition.neutral)
           NpcMoodChanged(n),
     ];
+  }
+
+  static Iterable<WorldChange> _survivalChanges(Survival before, Survival after) sync* {
+    if (after.day > before.day) yield DayBroke(after.day);
+    if (after.hungerLevel != before.hungerLevel) {
+      yield HungerChanged(
+        after.hungerLevel,
+        isWorse: after.hungerLevel.index > before.hungerLevel.index,
+      );
+    }
+    if (after.coins != before.coins) {
+      yield GoodsChanged(GoodsKind.coins, after.coins - before.coins);
+    }
+    if (after.provisions != before.provisions) {
+      yield GoodsChanged(GoodsKind.provisions, after.provisions - before.provisions);
+    }
   }
 
   static Iterable<WorldChange> _campaignChanges(WorldState before, WorldState after) sync* {
@@ -123,6 +141,27 @@ final class FatigueChanged extends WorldChange {
 
   final FatigueLevel level;
   final bool isWorse;
+}
+
+final class DayBroke extends WorldChange {
+  const DayBroke(this.day);
+
+  final int day;
+}
+
+final class HungerChanged extends WorldChange {
+  const HungerChanged(this.level, {required this.isWorse});
+
+  final HungerLevel level;
+  final bool isWorse;
+}
+
+/// The hero has [amount] more, or less, of something.
+final class GoodsChanged extends WorldChange {
+  const GoodsChanged(this.kind, this.amount);
+
+  final GoodsKind kind;
+  final int amount;
 }
 
 /// What became of a boss, for good.

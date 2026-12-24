@@ -247,6 +247,34 @@ abstract final class XpRules {
   /// Scenes between two rests.
   static const int storyRestScenes = 4;
 
+  /// Days: short scenes that add up to a period of the day (morning,
+  /// afternoon, night), and the fatigue of a night without sleep.
+  static const int scenesPerPeriod = 4;
+  static const int fatigueSleepless = 20;
+
+  /// Hunger, in periods since the last meal. A supper a day keeps it away.
+  static const int hungerHungry = 4;
+  static const int hungerStarving = 7;
+  static const int hungerMax = 12;
+
+  /// Hunger from which the hero eats before sleeping.
+  static const int hungerSupper = 2;
+
+  /// Bag and purse: what a hero starts with, what fits, and how much each size
+  /// of `GoodsSize` is worth.
+  static const int coinsAtStart = 10;
+  static const int coinsMax = 999;
+  static const int provisionsAtStart = 3;
+  static const int provisionsMax = 9;
+  static const int provisionPrice = 3;
+  static const int workPay = 6;
+  static const int coinsSmall = 3;
+  static const int coinsFair = 8;
+  static const int coinsLarge = 20;
+  static const int provisionsSmall = 1;
+  static const int provisionsFair = 2;
+  static const int provisionsLarge = 4;
+
   /// Scenes between two clues of the Furnace secret. After the longer wait the
   /// clue comes to the hero wherever they are.
   static const int secretMinScenes = 8;

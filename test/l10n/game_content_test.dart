@@ -8,6 +8,7 @@ import 'package:app/core/game/legendary_bosses.dart';
 import 'package:app/core/game/quest_generator.dart';
 import 'package:app/core/game/world/fatigue.dart';
 import 'package:app/core/game/world/setbacks.dart';
+import 'package:app/core/game/world/survival.dart';
 import 'package:app/core/game/world/aftermath.dart';
 import 'package:app/core/game/world/campaign/campaign_catalog.dart';
 import 'package:app/core/game/world/campaign/campaign_state.dart';
@@ -138,7 +139,10 @@ void main() {
       for (final s in StorySetback.values) ...['setback.${s.name}.name', 'setback.${s.name}.told'],
       'setback.disaster',
       for (final f in FatigueLevel.values) 'fatigue.${f.name}',
-      for (final k in ['label', 'action', 'told']) 'rest.$k',
+      for (final h in HungerLevel.values) 'hunger.${h.name}',
+      for (final p in DayPeriod.values) 'period.${p.name}',
+      for (final r in StoryRoutine.values)
+        for (final k in ['label', 'action', 'told']) '${r.name}.$k',
       for (final c in SecretClue.values) 'clue.${c.name}',
       for (final o in HeroOrigin.values) 'opening.origin.${o.name}',
       for (final c in StoryOpening.gateChoices) ...['opening.choice.${c.id}.label', 'opening.choice.${c.id}.action'],

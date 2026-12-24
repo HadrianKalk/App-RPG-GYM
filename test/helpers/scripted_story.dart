@@ -58,6 +58,7 @@ StorySceneResponse scriptedScene({
   StoryEventKind? event,
   String? leadId,
   bool risksFight = false,
+  bool isRested = false,
   StorySetback? setback,
   String? setbackNpcId,
   String? fallbackReason,
@@ -78,6 +79,7 @@ StorySceneResponse scriptedScene({
       event: event,
       leadId: leadId,
       setback: setback,
+      isRested: isRested,
       setbackNpcId: setbackNpcId,
       fallbackReason: fallbackReason,
       skillCheck: check

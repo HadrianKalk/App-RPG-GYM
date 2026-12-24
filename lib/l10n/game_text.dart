@@ -6,6 +6,7 @@ import '../core/game/hero_profile.dart';
 import '../core/game/routine.dart';
 import '../core/game/world/fatigue.dart';
 import '../core/game/world/setbacks.dart';
+import '../core/game/world/survival.dart';
 import '../core/game/world/aftermath.dart';
 import '../core/game/world/campaign/campaign_catalog.dart';
 import '../core/game/world/scene_places.dart';
@@ -151,6 +152,8 @@ class GameText {
   String setbackName(StorySetback s) => t('setback.${s.name}.name');
   String setbackTold(StorySetback s) => t('setback.${s.name}.told');
   String fatigueName(FatigueLevel level) => t('fatigue.${level.name}');
+  String hungerName(HungerLevel level) => t('hunger.${level.name}');
+  String periodName(DayPeriod period) => t('period.${period.name}');
 
   String fateTold(VictoryFate fate) => t('fate.${fate.name}.told');
 

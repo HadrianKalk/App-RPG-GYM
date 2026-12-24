@@ -2,6 +2,7 @@ import '../attributes.dart';
 import '../xp_rules.dart';
 import 'campaign/campaign_state.dart';
 import 'setbacks.dart';
+import 'survival.dart';
 import 'world_catalog.dart';
 import 'world_events.dart';
 import 'world_furnaces.dart';
@@ -411,6 +412,7 @@ final class WorldState {
     this.fatigue = 0,
     this.fatigueSince,
     this.lastRestScene = 0,
+    this.survival = const Survival(),
     this.clues = const [],
     this.lastClueScene = 0,
     this.known = const {WorldRegion.obsidianGate},
@@ -461,6 +463,9 @@ final class WorldState {
   final int fatigue;
   final DateTime? fatigueSince;
   final int lastRestScene;
+
+  /// Day, hunger, provisions and money.
+  final Survival survival;
 
   /// What the hero found out about the Furnaces, and when.
   final List<SecretClue> clues;
@@ -545,6 +550,7 @@ final class WorldState {
     int? fatigue,
     DateTime? Function()? fatigueSince,
     int? lastRestScene,
+    Survival? survival,
     List<SecretClue>? clues,
     int? lastClueScene,
     Set<WorldRegion>? known,
@@ -579,6 +585,7 @@ final class WorldState {
         fatigue: fatigue ?? this.fatigue,
         fatigueSince: fatigueSince == null ? this.fatigueSince : fatigueSince(),
         lastRestScene: lastRestScene ?? this.lastRestScene,
+        survival: survival ?? this.survival,
         clues: clues ?? this.clues,
         lastClueScene: lastClueScene ?? this.lastClueScene,
         known: known ?? this.known,
@@ -614,6 +621,7 @@ final class WorldState {
           'fatigue': fatigue,
           'fatigueSince': fatigueSince?.toIso8601String(),
           'lastRestScene': lastRestScene,
+          'survival': survival.toJson(),
           'clues': [for (final c in clues) c.name],
           'lastClueScene': lastClueScene,
           'known': [for (final r in WorldRegion.values) if (known.contains(r)) r.name],
@@ -674,6 +682,7 @@ final class WorldState {
       fatigue: (core['fatigue'] as num?)?.toInt() ?? 0,
       fatigueSince: DateTime.tryParse(core['fatigueSince'] as String? ?? ''),
       lastRestScene: (core['lastRestScene'] as num?)?.toInt() ?? 0,
+      survival: Survival.fromJson(core['survival']),
       clues: _enums(SecretClue.values, core['clues']),
       lastClueScene: (core['lastClueScene'] as num?)?.toInt() ?? 0,
       known: core['known'] is List

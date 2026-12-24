@@ -88,7 +88,7 @@ lib/core/game/      motor de jogo (Dart puro, só ids — sem textos)
 lib/core/game/combat_turn.dart, enemy_moves.dart, enemy_repertoires.dart, class_skills.dart
                     combate: turno, tipos de golpe, golpes por inimigo, técnicas (#85)
 lib/core/game/world/ mundo do jogador: Marcas, pessoas, regiões, Feridas (#58),
-                    mapa, viagens e Fornalhas (#64, #66)
+                    mapa, viagens e Fornalhas (#64, #66), dias, fome e bolsa (#92)
 lib/core/game/world/campaign/ chefes da história: Preparo, estudo, Travas, destinos (#74)
 lib/core/audio/     efeitos sintetizados, música e o tocador de cada plataforma
 lib/core/update/    aviso de versão nova no site (com web/index.html, #88)

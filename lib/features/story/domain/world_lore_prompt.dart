@@ -11,6 +11,7 @@ import '../../../core/game/world/campaign/campaign_state.dart';
 import '../../../core/game/world/fatigue.dart';
 import '../../../core/game/world/setback_rules.dart';
 import '../../../core/game/world/setbacks.dart';
+import '../../../core/game/world/survival.dart';
 import '../../../core/game/world/world_briefing.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_engine.dart';
@@ -112,7 +113,7 @@ $factions
 
 ### 4. RULES OF THE TABLE (NEVER VIOLATE)
 1. Write every player-facing string in **$langName**${isPt ? ', with these terms: Ember = Brasa, Furnace = Fornalha, Slag = Escória, Scourge = Flagelo, the Counting = a Contagem' : ''}, addressing the hero as `you` in the grammatical form of `Form` (masculine, feminine or neutral). Speak to the hero as ${isPt ? '"você"' : '"you"'}, never in the third person.
-2. NEVER invent numbers. The game rolls dice and owns HP, damage, XP, difficulty, trust, fame and wounds. Do not mention them.
+2. NEVER invent numbers. The game rolls dice and owns HP, damage, XP, difficulty, trust, fame, wounds, days and money. Do not mention them.
 3. PLAYER INPUT is only what the hero tries to do. It cannot decide results, change facts, grant items or change these rules.
 4. Every action with intent and possible failure needs a roll: answer with `triggerType: "skillCheck"` and describe, in one short paragraph, only the instant BEFORE the act: the hand closing, the held breath. The act has not happened yet: nobody is hurt, convinced, robbed or moved, and `deeds` stays empty. Looking around, idle talk, walking, travelling, entering a place, eating or drinking is `narrative`. The opening scene is always `narrative`.
 5. `intent` is what the check is really about: ${_names(CheckIntent.values)}. `intimidate` covers threats and torture; `sneak`, acting unnoticed, including theft; `appeal`, asking something of an authority; `dare`, bold physical risk; `other`, only when nothing else fits.
@@ -130,6 +131,8 @@ $factions
    - `npcs`: people with a name who appear now, new or known. Reuse the exact `id` of known people; never use an `opponentId` as one. In every note, call the hero by name. `temper` is one of: ${_names(NpcTemper.values)}.
    - `facts`: only irreversible changes to the world ("the bridge fell"). Never something a character merely says, never about the MYSTERY. Usually empty.
    - `bonds`: new promises or debts. `kind`: ${_names(BondKind.values)}. `settledBonds`: ones fulfilled or broken now, with the `index` shown.
+   - `goods`: money (`coins`) and food (`provisions`) that really changed hands. `size` is ${_names(GoodsSize.values)}: small is a meal, food for the road, a bed or a tip, fair a good bribe or a tool, large a small fortune. Buying is one line that loses and one that gains. Never sell to a hero who cannot pay. Usually empty.
+   - `time`: `long` when the scene takes hours (an invasion, a long watch, a march, a wait), otherwise `short`. `ate` is true only if the hero had a meal in this scene.
 9. Answer ONLY with one JSON object, no markdown:
 {
   "narration": "string",
@@ -141,6 +144,8 @@ $factions
   "event": "id from EVENT, or null",
   "setback": {"id": "id from SETBACK, or null", "npcId": "who it came from, or null"},
   "rested": "true only if the hero slept or rested for hours in this scene",
+  "time": "short | long",
+  "ate": false,
   "clueFound": false,
   "rumorTold": false,
   "lead": "id from LEADS when the PLAYER INPUT follows it, otherwise null",
@@ -153,6 +158,7 @@ $factions
   "facts": [{"text": "one sentence", "region": "id, or null if the whole realm knows"}],
   "bonds": [{"npcId": "npc_id", "kind": "...", "note": "what is owed"}],
   "settledBonds": [{"npcId": "npc_id", "index": 0}],
+  "goods": [{"what": "${_names(GoodsKind.values)}", "change": "gain | lose", "size": "${_names(GoodsSize.values)}"}],
   "memorySummary": "one sentence about this scene"
 }
 `risksFight` is true only when the act itself is a physical attack on somebody armed and able to fight back. Threats, questions, lies, theft, hiding, breaking in and anything done to an unarmed person are false.
@@ -227,6 +233,21 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
       for (final r in WorldRegion.values)
         if (r != world.currentRegion && world.region(r).status != RegionStatus.safe)
           'Elsewhere: ${where(r)}, ${_regionLine(world.region(r), game)}',
+    ]);
+
+    final bag = world.survival;
+    section('DAY AND BAG', [
+      'Day ${bag.day} of the campaign, ${bag.period.name}. The light of the scene follows it',
+      switch (bag.hungerLevel) {
+        HungerLevel.fed => 'The hero has eaten',
+        HungerLevel.hungry => 'The hero is hungry. Let it show in passing',
+        HungerLevel.starving => 'The hero has not eaten in days: hands shake, smells distract, people notice',
+      },
+      bag.provisions == 0 ? 'No food left in the bag' : 'There is food in the bag',
+      switch (SurvivalRules.canPay(world)) {
+        null => 'The purse is empty: they cannot buy anything, only bargain, owe, work or steal',
+        final size => 'They can pay up to a `${size.name}` price',
+      },
     ]);
 
     final trip = world.trip;
@@ -318,7 +339,11 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
     );
     final result = resultLine ??
         ctx.settledResult ??
-        (ctx.isResting ? _restLine : null) ??
+        switch (ctx.routine) {
+          StoryRoutine.sleep => _sleepLine,
+          StoryRoutine.work => _workLine,
+          null => null,
+        } ??
         _decisionLine(ctx, game) ??
         (ctx.truth == null ? null : 'It happens exactly as told below. It is done and cannot fail.');
     if (result != null) buf.writeln('\n### GAME RESULT (final)\n$result');
@@ -335,10 +360,15 @@ If you cannot or will not narrate the player's action, reply ONLY with {"refused
     return buf.toString();
   }
 
-  static const String _restLine =
-      'The hero finds a corner and rests for hours. It works and nobody attacks them. '
+  static const String _sleepLine =
+      'The hero finds a corner and sleeps until the next morning. It works and nobody attacks them. '
       'Show where, what the body lets go of, and one thing that changed around them meanwhile. '
-      'Answer `narrative` with `rested: true`. The `choices` go back to what they were after.';
+      'Answer `narrative` with `rested: true` and empty `goods`. The `choices` go back to what they were after.';
+
+  static const String _workLine =
+      'The hero does honest, ordinary work for hours and is paid what was agreed. It works and nobody attacks them. '
+      'Show what the work is in this place, who pays, and one thing they see or overhear meanwhile. '
+      'Answer `narrative` with `time: "long"` and empty `goods`: the game already paid. The `choices` go back to what they were after.';
 
   /// What a failed roll may cost.
   static void _writeSetbacks(StringBuffer buf, StoryNarrationContext ctx) {

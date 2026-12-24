@@ -1,4 +1,4 @@
-/// What failed rolls cost, fatigue and rest.
+/// What failed rolls cost, fatigue, hunger, sleep and work.
 const Map<String, String> setbacksPt = {
   // Name shown under the scene, and how the offline narrator tells it.
   'setback.shutOut.name': 'Porta fechada',
@@ -38,8 +38,17 @@ const Map<String, String> setbacksPt = {
   'fatigue.winded': 'Ofegante',
   'fatigue.tired': 'Com cansaço',
   'fatigue.exhausted': 'Em exaustão',
+  'hunger.fed': 'De barriga cheia',
+  'hunger.hungry': 'Com fome',
+  'hunger.starving': 'Dias sem comer',
+  'period.morning': 'Manhã',
+  'period.afternoon': 'Tarde',
+  'period.night': 'Noite',
 
-  'rest.label': 'Descansar até recuperar o fôlego',
-  'rest.action': 'Procuro um canto seguro e descanso por algumas horas.',
-  'rest.told': 'Você acha um canto seco, com uma parede nas costas, e deixa o corpo parar. O sono vem aos pedaços. Quando você abre os olhos, a luz mudou de lugar, as mãos não tremem mais, e alguém deixou um pedaço de pão perto das suas botas.',
+  'sleep.label': 'Dormir até o dia seguinte',
+  'sleep.action': 'Procuro um canto seguro e durmo até de manhã.',
+  'sleep.told': 'Você acha um canto seco, com uma parede nas costas, e deixa o corpo parar. O sono vem aos pedaços. Quando você abre os olhos, a manhã entra fria pelas frestas, as mãos não tremem mais, e alguém passou por ali durante a noite sem fazer barulho.',
+  'work.label': 'Trabalhar por algumas horas',
+  'work.action': 'Procuro um serviço honesto e trabalho por algumas horas.',
+  'work.told': 'Tem sempre alguém precisando de braço. Você carrega sacos, racha lenha, conserta uma roda que devia ter ido para o fogo. Ninguém pergunta seu nome. No fim, uma mão suja conta as moedas uma por uma na sua palma, e o corpo dói de um jeito quase limpo.',
 };

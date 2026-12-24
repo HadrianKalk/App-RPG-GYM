@@ -48,7 +48,9 @@ abstract final class FatigueRules {
   /// logged in the app after it ([hasSlept]) takes everything away.
   static WorldState recover(WorldState world, {required DateTime now, bool hasSlept = false}) {
     final since = world.fatigueSince;
-    if (world.fatigue == 0 || since == null) return world;
+    if (world.fatigue == 0) return world;
+    // Tired without a fight, by staying up: it starts to heal now.
+    if (since == null) return world.copyWith(fatigueSince: () => now);
     const minutesPerPoint = 60 ~/ XpRules.fatiguePerHour;
     final points = hasSlept ? world.fatigue : now.difference(since).inMinutes ~/ minutesPerPoint;
     if (points <= 0) return world;
@@ -65,16 +67,14 @@ abstract final class FatigueRules {
       ? world
       : world.copyWith(fatigue: math.max(0, world.fatigue - XpRules.fatiguePerScene));
 
-  /// The story offers a rest to whoever needs one, not twice in a row.
+  /// Whoever is worn out may rest at any hour, not twice in a row.
   static bool canRest(WorldState world) =>
       FatigueLevel.of(world.fatigue) != FatigueLevel.rested &&
       (world.lastRestScene == 0 ||
           world.sceneCount - world.lastRestScene >= XpRules.storyRestScenes);
 
-  static WorldState rest(WorldState world) => canRest(world)
-      ? world.copyWith(
-          fatigue: math.max(0, world.fatigue - XpRules.fatigueRest),
-          lastRestScene: math.max(1, world.sceneCount),
-        )
-      : world;
+  static WorldState rest(WorldState world) => world.copyWith(
+        fatigue: math.max(0, world.fatigue - XpRules.fatigueRest),
+        lastRestScene: math.max(1, world.sceneCount),
+      );
 }

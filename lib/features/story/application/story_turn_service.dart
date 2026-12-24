@@ -15,6 +15,7 @@ import '../../../core/game/world/campaign/campaign_state.dart';
 import '../../../core/game/world/fatigue.dart';
 import '../../../core/game/world/scene_places.dart';
 import '../../../core/game/world/setback_rules.dart';
+import '../../../core/game/world/survival.dart';
 import '../../../core/game/world/world_briefing.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_change.dart';
@@ -51,8 +52,8 @@ final class StoryHero {
   /// Language the story is told in.
   final String languageCode;
 
-  /// Stats for checks and fights of the story, with open wounds and fatigue
-  /// applied and without the health given to the Furnaces.
+  /// Stats for checks and fights of the story, with open wounds, fatigue and
+  /// hunger applied and without the health given to the Furnaces.
   CombatStats statsIn(WorldState world) => CombatStats.fromHero(
         level: level,
         characterClass: characterClass,
@@ -61,7 +62,7 @@ final class StoryHero {
           .withHealthFactor(
             FurnaceRules.healthFactor(world) * CampaignRules.healthFactor(world),
           )
-          .withVigor(FatigueLevel.of(world.fatigue).power);
+          .withVigor(SurvivalRules.strength(world).power);
 }
 
 /// What came out of a step of the story.
@@ -168,8 +169,13 @@ class StoryTurnService {
     return _commit(context, scene.settled(keepFight: true), before: context.world);
   }
 
-  /// Id of the choice that lets a tired hero rest.
+  /// Id of the choice that ends the day.
   static const String restChoiceId = 'game_rest';
+
+  /// Eats from the bag. It takes no turn, like [buyFood].
+  Future<WorldState> eat() => world.update(SurvivalRules.eat, now: _clock());
+
+  Future<WorldState> buyFood() => world.update(SurvivalRules.buy, now: _clock());
 
   /// Asks the AI for the turn it failed to tell. What was already settled in it
   /// stays, and nothing changes while the AI does not answer.
@@ -192,6 +198,7 @@ class StoryTurnService {
       next.settled(keepFight: false),
       before: context.world,
       playerAction: retry?.action,
+      isRetry: true,
     );
   }
 
@@ -203,7 +210,7 @@ class StoryTurnService {
     StoryChoiceOption? choice,
     StoryRetry? retry,
   }) async {
-    if (choice?.id == restChoiceId) return _rest(hero, choice!);
+    if (choice?.id == restChoiceId) return spend(hero, StoryRoutine.sleep);
     var context = await _context(
       hero,
       text: text,
@@ -256,19 +263,26 @@ class StoryTurnService {
         lead: scene.narration,
       );
     }
-    return _commit(context, scene, before: context.world, playerAction: label);
+    return _commit(
+      context,
+      scene,
+      before: context.world,
+      playerAction: label,
+      isRetry: retry != null,
+    );
   }
 
-  /// The hero gets their strength back. Nothing gets in the way.
-  Future<StoryTurn> _rest(StoryHero hero, StoryChoiceOption choice) async {
-    final context = await _context(hero, choice: choice, isResting: true);
+  /// The hero spends hours on [routine]. Nothing gets in the way.
+  Future<StoryTurn> spend(StoryHero hero, StoryRoutine routine) async {
+    final game = GameText(hero.languageCode);
+    final context = await _context(hero, text: game.t('${routine.name}.action'), routine: routine);
     final scene = await narrator.advanceScene(context);
     return _commit(
       context,
       scene.settled(keepFight: false),
       before: context.world,
-      playerAction: choice.label,
-      prepare: FatigueRules.rest,
+      playerAction: game.t('${routine.name}.label'),
+      prepare: (w) => SurvivalRules.spend(w, routine),
     );
   }
 
@@ -550,11 +564,11 @@ class StoryTurnService {
       scene: scene.withChoices([
         ...campaign,
         ...others.take(room),
-        if (FatigueRules.canRest(world))
+        if (SurvivalRules.canSleep(world))
           StoryChoiceOption(
             id: restChoiceId,
-            label: game.t('rest.label'),
-            actionPrompt: game.t('rest.action'),
+            label: game.t('sleep.label'),
+            actionPrompt: game.t('sleep.action'),
             triggerType: StoryTriggerType.narrative,
           ),
       ]),
@@ -713,7 +727,7 @@ class StoryTurnService {
   }) async {
     final state = await world.load(now: _clock());
     final fighter = hero.statsIn(state);
-    final health = FatigueLevel.of(state.fatigue).health;
+    final health = SurvivalRules.strength(state).health;
     return CampaignCatalog.boss(spec.opponentId) == null
         ? StoryEngine.startStoryCombat(
             hero: fighter,
@@ -762,7 +776,11 @@ class StoryTurnService {
           now: now,
         );
       }
-      return FatigueRules.afterFight(next, fight, now: now);
+      return SurvivalRules.loot(
+        FatigueRules.afterFight(next, fight, now: now),
+        fight,
+        spec.tier,
+      );
     }, now: now);
 
     // The narrator is told about the world the fight left behind.
@@ -791,6 +809,7 @@ class StoryTurnService {
       scene.settled(keepFight: false),
       before: before,
       playerAction: spec.reason,
+      isAfterFight: true,
     );
   }
 
@@ -808,13 +827,14 @@ class StoryTurnService {
         ? decision.text
         : game.fateAction(decision.fate, game.arenaNpcName(fight.opponent.id));
     final now = _clock();
-    WorldState tire(WorldState w) => FatigueRules.afterFight(w, fight, now: now);
+    WorldState settle(WorldState w) =>
+        SurvivalRules.loot(FatigueRules.afterFight(w, fight, now: now), fight, spec.tier);
     final before = await world.load(now: now);
     final context = await _context(
       hero,
       text: isWritten ? action : null,
       fate: decision,
-      prepare: tire,
+      prepare: settle,
     );
     final scene = await narrator.narrateCombatOutcome(
       context: context,
@@ -836,7 +856,8 @@ class StoryTurnService {
             ),
       before: before,
       playerAction: action,
-      prepare: tire,
+      prepare: settle,
+      isAfterFight: true,
     );
   }
 
@@ -849,7 +870,7 @@ class StoryTurnService {
     FurnaceDecision? decision,
     String? truth,
     bool hasTwist = false,
-    bool isResting = false,
+    StoryRoutine? routine,
   }) async {
     final now = _clock();
     var state = await world.load(now: now);
@@ -879,7 +900,7 @@ class StoryTurnService {
       decision: decision,
       truth: truth,
       fate: fate,
-      isResting: isResting,
+      routine: routine,
       rumor: rumor,
       offered: CampaignRules.offeredLeads(state),
       intensity: intensity,
@@ -944,9 +965,23 @@ class StoryTurnService {
     );
   }
 
+  /// What the hours of [scene] do to the hero: a meal, a night of sleep or
+  /// just time going by. A turn told again already took its time.
+  static WorldState _passTime(
+    WorldState world,
+    StorySceneResponse scene, {
+    required bool isLong,
+    required bool isCounted,
+  }) {
+    final next = scene.world.hasEaten ? SurvivalRules.dine(world) : world;
+    if (scene.isRested && SurvivalRules.canSleep(next)) return SurvivalRules.sleep(next);
+    return isLong || isCounted ? SurvivalRules.pass(next, isLong: isLong) : next;
+  }
+
   /// Saves the scene and applies what it changed. Without a [playerAction]
   /// (opening scenes) it stays out of the Chronicle. [grade] and [result] are
-  /// those of the roll that led here, if any.
+  /// those of the roll that led here, if any. [isRetry] tells again a turn
+  /// that was already played offline.
   Future<StoryTurn> _commit(
     StoryNarrationContext context,
     StorySceneResponse scene, {
@@ -955,6 +990,8 @@ class StoryTurnService {
     WorldState Function(WorldState)? prepare,
     CheckGrade? grade,
     String? result,
+    bool isRetry = false,
+    bool isAfterFight = false,
   }) async {
     final now = _clock();
     // Only the AI was told about them; offline they keep waiting.
@@ -997,7 +1034,23 @@ class StoryTurnService {
           npcId: scene.setbackNpcId,
         );
       }
-      if (scene.isRested) next = FatigueRules.rest(next);
+      // The hours of a routine, and what it gave, were settled before.
+      if (context.routine != StoryRoutine.sleep) {
+        next = _passTime(
+          next,
+          scene,
+          isLong: context.routine != null || scene.world.isLong,
+          isCounted: playerAction != null && !isRetry,
+        );
+      }
+      if (context.routine == null) {
+        next = SurvivalRules.exchange(
+          next,
+          scene.world.goods,
+          canGain: !isAfterFight && (grade?.isSuccess ?? true),
+          isRolled: grade != null,
+        );
+      }
       if (context.rumor case final rumor? when scene.isRumorTold) {
         next = CampaignRules.hear(next, rumor);
       }
@@ -1017,7 +1070,7 @@ class StoryTurnService {
         context.lead == null &&
         context.fate == null &&
         context.decision == null &&
-        !context.isResting) {
+        context.routine == null) {
       final last = previous == null ? null : StorySceneResponse.fromSaved(previous);
       scene = scene.withRetry((
         // Never from an offline scene, which has little to do with the story.

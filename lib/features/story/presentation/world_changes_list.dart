@@ -5,6 +5,7 @@ import '../../../app/ui/pixel_icon.dart';
 import '../../../core/game/world/campaign/campaign_catalog.dart';
 import '../../../core/game/world/campaign/campaign_rules.dart';
 import '../../../core/game/world/campaign/campaign_state.dart';
+import '../../../core/game/world/survival.dart';
 import '../../../core/game/world/world_catalog.dart';
 import '../../../core/game/world/world_change.dart';
 import '../../../core/game/world/world_events.dart';
@@ -107,6 +108,20 @@ class WorldChangesList extends StatelessWidget {
           PixelIcons.heart,
           isWorse ? bad : good,
           l10n.storyChangeFatigue(game.fatigueName(level)),
+        ),
+      DayBroke(:final day) => (PixelIcons.hourglass, good, l10n.storyChangeDay(day)),
+      HungerChanged(:final level, :final isWorse) => (
+          PixelIcons.provisions,
+          isWorse ? bad : good,
+          l10n.storyChangeHunger(game.hungerName(level)),
+        ),
+      GoodsChanged(:final kind, :final amount) => (
+          kind == GoodsKind.coins ? PixelIcons.coins : PixelIcons.provisions,
+          amount > 0 ? good : bad,
+          (kind == GoodsKind.coins ? l10n.storyChangeCoins : l10n.storyChangeProvisions)(
+            '${amount > 0 ? '+' : '−'}${amount.abs()}',
+            amount.abs(),
+          ),
         ),
       WoundTaken(:final attribute) => (
           PixelIcons.flame,

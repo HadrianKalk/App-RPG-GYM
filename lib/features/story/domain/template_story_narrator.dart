@@ -22,8 +22,8 @@ class TemplateStoryNarrator implements StoryNarrator {
   Future<StorySceneResponse> advanceScene(StoryNarrationContext context) async {
     if (context.decision case final decision?) return _tellDecision(context, decision);
     if (context.truth case final truth?) return _tellTruth(context, truth);
-    if (context.isResting) {
-      return _tellTruth(context, GameText(context.languageCode).t('rest.told'));
+    if (context.routine case final routine?) {
+      return _tellTruth(context, GameText(context.languageCode).t('${routine.name}.told'));
     }
     final scene = _advance(context);
     // A roll or a fight comes first; the journey is told with its outcome.

@@ -3,6 +3,21 @@
 _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
+## 2026-12-24 — Claude Code — Dias, fome, provisões e moeda
+- **Regras** (decisão #92) em `core/game/world/survival.dart`, constantes em `xp_rules.dart`, salvas no
+  registro do mundo (sem migração). Manhã, tarde e noite: quatro cenas curtas ou uma longa gastam um
+  período; cada cena de viagem também. Virar a noite cansa. Uma refeição por dia basta.
+- **Bolsa:** dois contadores, moedas e provisões. Comer e comprar não gastam cena; trabalhar gasta.
+  Quem vence uma luta da História ganha moedas (feras dão comida).
+- **IA:** responde `time`, `ate` e `goods` só com o tamanho (`small`/`fair`/`large`); o motor diz o número.
+  Falha não rende nada e, sem dado, o ganho é sempre pequeno. Testado com o Gemini em 9 cenas:
+  não vendeu a quem não tinha dinheiro, cobrou o suborno e contou a vigia longa.
+- "Descansar" virou "Dormir até o dia seguinte": à noite, ou a qualquer hora com o corpo cansado.
+  `isResting` virou `routine` (`StoryRoutine.sleep`/`work`), para caber outras rotinas depois.
+- **Tela:** barra do dia sob o palco e ficha "Dia e bolsa" (`survival_bag.dart`).
+- 405 testes passando; `flutter analyze` limpo.
+- **Aviso:** campanhas antigas começam no dia 1 com 10 moedas e 3 provisões.
+
 ## 2026-12-24 — Claude Code — Falha não é luta, cansaço e volta da IA
 - **Falhas** (decisão #89): catálogo `core/game/world/setbacks.dart` com 15 consequências e regras em
   `setback_rules.dart`. O motor sorteia três que combinam com a tentativa, a IA escolhe uma. Só vira

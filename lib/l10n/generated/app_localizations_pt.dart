@@ -1620,6 +1620,96 @@ class AppLocalizationsPt extends AppLocalizations {
   String get aiFailOther => 'A resposta veio com defeito.';
 
   @override
+  String survivalDay(int day, String period) {
+    return 'Dia $day · $period';
+  }
+
+  @override
+  String get survivalTitle => 'Dia e bolsa';
+
+  @override
+  String get survivalDayHelp =>
+      'O dia passa sozinho com as cenas. Viagens e ações demoradas gastam mais tempo. Virar a noite sem dormir cansa.';
+
+  @override
+  String get survivalCoins => 'Moedas';
+
+  @override
+  String get survivalCoinsHelp =>
+      'Você ganha em lutas, trabalhos e na história. Gasta em comida, estalagem e subornos.';
+
+  @override
+  String get survivalProvisions => 'Provisões';
+
+  @override
+  String get survivalProvisionsHelp =>
+      'Cada uma é uma refeição, com água. Você come uma sozinho antes de dormir, se tiver.';
+
+  @override
+  String get survivalHunger => 'Fome';
+
+  @override
+  String get survivalHungerHelp => 'Uma refeição por dia basta.';
+
+  @override
+  String survivalHungerNotice(String level, int health, int power) {
+    return '$level: as lutas da história começam com −$health% de vida, e seu dano cai $power%';
+  }
+
+  @override
+  String get survivalEat => 'Comer';
+
+  @override
+  String survivalBuy(int price) {
+    return 'Comprar comida ($price moedas)';
+  }
+
+  @override
+  String survivalWork(int pay) {
+    return 'Trabalhar (+$pay moedas)';
+  }
+
+  @override
+  String get survivalNoShop =>
+      'Não há onde comprar ou trabalhar aqui. Procure uma rua, um mercado ou uma taverna.';
+
+  @override
+  String get survivalWorkHelp =>
+      'Uma vez por dia, enquanto há luz. Leva algumas horas.';
+
+  @override
+  String storyChangeDay(int day) {
+    return 'Amanhece o dia $day';
+  }
+
+  @override
+  String storyChangeHunger(String level) {
+    return 'Fome: $level';
+  }
+
+  @override
+  String storyChangeCoins(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'moedas',
+      one: 'moeda',
+    );
+    return '$amount $_temp0';
+  }
+
+  @override
+  String storyChangeProvisions(String amount, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'provisões',
+      one: 'provisão',
+    );
+    return '$amount $_temp0';
+  }
+
+  @override
   String get fatigueTitle => 'Cansaço';
 
   @override
@@ -1634,7 +1724,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get fatigueHelp =>
-      'Cada luta cansa, e uma luta difícil cansa mais. O fôlego volta com cenas sem luta, com as horas, descansando na história ou registrando seu sono de verdade no app.';
+      'Cada luta cansa, e uma luta difícil cansa mais. O fôlego volta com cenas sem luta, com as horas, dormindo na história ou registrando seu sono de verdade no app.';
 
   @override
   String storyChangeSetback(String setback) {

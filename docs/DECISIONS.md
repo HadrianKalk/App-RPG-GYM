@@ -525,9 +525,16 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
       escolhe entre elas e narra. Sucesso com preço também nunca é luta.
 90. **Lutas seguidas cansam** (pedido do usuário), na História e contra os chefes dela. Quatro
     níveis; cada um tira vida inicial e dano.
-    - O fôlego volta com cenas sem luta, com as horas, descansando na história ou registrando sono
+    - O fôlego volta com cenas sem luta, com as horas, dormindo na história ou registrando sono
       real, que zera tudo.
     - Arena, torneios, masmorras e chefe semanal ficam de fora: os dois do meio já têm desgaste próprio.
 91. **A IA que caiu pode ser chamada de volta** (pedido do usuário): a cena offline diz o motivo e
     tem um botão que pede o mesmo turno de novo. O que o dado decidiu continua valendo, e nada muda
     enquanto a IA não responder.
+92. **Dias, fome, provisões e uma moeda só** (ideia do usuário, "bem simples"): contadores leves, sem
+    inventário de itens e sem lojas.
+    - O dia passa sozinho com as cenas; dormir é o jeito de fechá-lo. Sede não existe à parte: a
+      provisão já inclui água.
+    - Fome é uma penalidade leve nas lutas da História. Nunca mata nem trava o jogador.
+    - A IA diz o que mudou de mãos e o tamanho (pequeno, médio, grande). O valor é do motor.
+    - Comida e sono reais do app não mexem na fome do herói; o sono real continua zerando o cansaço.
