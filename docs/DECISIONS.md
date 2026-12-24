@@ -467,3 +467,10 @@ numeradas. Se uma decisão for substituída, marque como **Substituída por #N**
     ela raciona o fogo.
     A aplicação aos outros chefes é sugestão, e os limites da regra estão em aberto
     (`historia-base.md`, seção 2). Ainda não está no jogo nem no texto que a IA recebe.
+77. **Quebra do juramento** (direção do usuário): juramento só tem força diante de quem tem
+    Brasa, e a Coroa divide a dela com poucos. O herói é o único com Brasa que não vem dela,
+    então pode receber o juramento de um chefe e anulá-lo. Isso não dá poder: a pessoa volta
+    ao normal. Antes é preciso estudar como e por que ela jurou (inspiração: as maldições de
+    The Witcher 3).
+    - **Conflito em aberto com a #75:** Ferrhold voltaria a ser homem?
+    - Detalhes e efeitos nas fichas em `historia-base.md`, seção 2. Ainda não está no jogo.

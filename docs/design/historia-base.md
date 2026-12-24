@@ -43,8 +43,36 @@ fogo e prende quem o recebe. O herói a assusta porque tem Brasa sem ter jurado 
 **Candidato a novo segredo (sugestão):** a Coroa sabe o que o juramento faz com as pessoas
 e nunca avisou ninguém.
 
-**Em aberto:** o que acontece com quem quebra o juramento, se dá para jurar de novo
-(Brannoc já faz isso quando vira aliado) e quem no mundo conhece a regra.
+### Quebrar um juramento (direção do usuário)
+1. **Juramento só tem força diante de quem tem Brasa.** Jurar para uma pessoa comum é só
+   uma promessa. Por isso ninguém se livra do seu jurando para o primeiro que passar.
+2. **A Coroa divide a Brasa dela com poucos.** Os chefes foram atrás dela por poder e
+   influência, e pagaram com o juramento.
+3. **O herói é o único com Brasa que não vem da Coroa.** Um chefe pode entregar o
+   juramento a ele, e a Brasa do herói **anula** a outra.
+4. **Isso não dá poder a ninguém.** A pessoa volta ao normal, sem a força que tinha.
+5. **Antes é preciso entender**, como nas maldições de The Witcher 3: como o juramento foi
+   feito e por quê. É para isso que serve o estudo.
+
+**Sugestões, a confirmar:**
+- O que entender: as palavras exatas, o motivo e quem saiu ferido.
+- Entender pela metade quebra mal: a pessoa volta, mas com sequelas.
+- A quebra pede o Preparo completo, como qualquer confronto.
+- **Aliado** é quem teve o juramento quebrado: volta a ser gente e ajuda com o que sabe.
+  **Submetido** continua com o juramento e com o poder, agora a serviço do herói. A escolha
+  fica mais difícil, porque o caminho pior é o mais forte.
+
+**O que isso afeta no que já foi combinado:**
+- **Ferrhold** (decisão #75): ele não voltaria a ser homem, e a regra nova devolve a pessoa
+  ao normal. **As duas não combinam; falta o usuário escolher.**
+- **Brannoc:** no jogo, ele jura de novo diante dos sobreviventes. Pela regra nova isso é
+  uma promessa comum, bonita e sem Brasa. Falta a cena em que o herói quebra a antiga.
+- **Morgrave** combina: ele tem Brasa da Coroa, então o que assinam para ele tem força.
+- As Brasas arrancadas que a Casa do Sal vende, hoje nas pistas do jogo, são do segredo
+  antigo e precisam ser revistas junto com ele.
+
+**Em aberto:** o que acontece com quem descumpre o juramento sem quebrá-lo assim, e quem no
+mundo conhece a regra.
 
 ## 3. O final é do jogador
 Não há um final certo nem um menu para escolhê-lo. Ele é a soma do que o herói fez:

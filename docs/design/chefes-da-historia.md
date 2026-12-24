@@ -671,7 +671,8 @@ O protótipo está em `quarto-prototipo.gif`, desenhado por `tool/art/room_sketc
 está no app. **Falta o usuário aprovar.**
 
 ## 11. Ficha 5: Grothmaw, o Glutão Colossal
-> **Proposta, falta o usuário aprovar.** Primeira ficha escrita a partir da regra do
+> **Proposta.** O usuário gostou da história e mudou a quebra do juramento. Falta aprovar
+> esta versão. Primeira ficha escrita a partir da regra do
 > juramento (`historia-base.md`, seção 2). Nada disto está no jogo.
 
 **Força:** ★★ · **Trava:** não · **Sigilo:** Falado · **Atributo:** Constituição ·
@@ -719,15 +720,18 @@ turno em que ele vai comer derruba o prato. Os números saem de simulação ao i
 
 **O caminho sem luta: a ceia.** Com o Motivo e o Preparo completos, o herói enche a mesa de
 gente. Cada um come por vontade, sem sentir fome, e alguém empurra um prato para ele. Há
-anos levam comida até ele, e ninguém o convidava para comer junto. A cidade toma a própria
-fome de volta. Ele jura de novo, diante deles: *"Só como quando houver mais alguém na mesa."*
+anos levam comida até ele, e ninguém o convidava para comer junto. A ceia não quebra o
+juramento: ela o convence a largá-lo. **Quem quebra é o herói**, dizendo as palavras que
+Grothmaw jurou, por que jurou e quem morreu por isso. Ele entrega o juramento, a Brasa do
+herói anula a outra, a boca da barriga se fecha, e a cidade volta a sentir fome
+(`historia-base.md`, seção 2).
 
 **Sem aliado, sem fera e sem Trava.** Benta não luta. O que ajuda é o que o herói preparou.
 
 **Os três destinos**
-- **Aliado:** a segunda boca se cala, mas não some. A fome volta aos poucos, e ele reparte a
-  comida. É o único da Ponte que sabe quanto cada um precisa.
-- **Submetido:** o herói passa a mandar em quem sente fome. Trabalhadores que não param,
+- **Aliado:** volta a ser um homem comum, sem poder nenhum. A fome volta aos poucos, e ele
+  reparte a comida. É o único da Ponte que sabe quanto cada um precisa.
+- **Submetido:** continua com o juramento, e o herói passa a mandar em quem sente fome. Trabalhadores que não param,
   soldados que não reclamam. A Casa do Sal faz uma oferta.
 - **Morto:** a fome da cidade volta inteira numa noite só. Se o herói encheu os celeiros
   antes, com Benta, é uma noite dura. Se não, o mercado é saqueado até o amanhecer.
