@@ -319,7 +319,7 @@ Desenhe os MESMOS 6 personagens indicados abaixo, que estão na imagem anexada, 
 
 ## 16. Ataques dos chefes: terceira linha, menos o lobo, que será refeito
 
-_Anexe só um recorte da terceira linha, menos o lobo, que será refeito da folha dos chefes._
+_Anexe só um recorte da terceira linha da folha dos chefes._
 
 ```text
 Desenhe os MESMOS 5 personagens indicados abaixo, que estão na imagem anexada, agora ATACANDO para a direita. Grade de 3 colunas por 2 linhas. Rosto, roupa, cores, tamanho e proporções idênticos aos da imagem. Só a pose muda, e os pés ficam na mesma altura.
@@ -360,16 +360,18 @@ Desenhe 27 ÍCONES quadrados, em grade de 7 colunas por 4 linhas (a última linh
 _**Mande SEM a BASE.** Um pedido para cada grupo de 4. Anexe os 4 arquivos `_0.png` do grupo, da pasta `ampliado` (a lista dos grupos está no fim)._
 
 ```text
-Redesenhe os CENÁRIOS das 4 imagens anexadas, na mesma ordem, em grade de 2 colunas por 2 linhas, separados por uma faixa branca. Mantenha em cada um o mesmo lugar, a mesma hora do dia, os mesmos objetos principais e as mesmas cores, com muito mais detalhe e atmosfera.
+Redesenhe em PIXEL ART os CENÁRIOS das 4 imagens anexadas, para um jogo de fantasia sombria. Mantenha a ordem dos anexos, em grade de 2 colunas por 2 linhas, separados por uma faixa branca. Em cada um, conserve o mesmo lugar, a mesma hora do dia, os mesmos objetos principais e as mesmas cores, com muito mais detalhe e atmosfera.
 
-Aqui as regras de personagem não valem. Para cenários:
-- Cada um tem proporção 12 por 5 (240 por 100 pixels) e preenche o seu retângulo inteiro.
+- Pixels quadrados e nítidos, todos do mesmo tamanho na imagem inteira. Sem desfoque e sem degradê liso.
+- Cada cenário tem proporção 12 por 5 (240 por 100 pixels) e preenche o seu retângulo inteiro.
 - Visto de lado, como o palco de um jogo de luta.
 - Os 20% de baixo são chão plano e livre: é onde o herói pisa.
 - Meio da cena mais limpo; os objetos altos ficam nos lados.
-- Sem contorno preto e com menos contraste que os personagens, para eles se destacarem na frente.
+- Sem contorno preto e com menos contraste que um personagem, para o herói se destacar na frente.
 - Fogo, velas e janelas acesas iluminam em laranja o que está em volta.
-- SEM pessoas, sem criaturas, sem texto.
+- Clima sombrio e medieval: pedra, ferro, madeira gasta, neblina, brasa.
+- SEM pessoas, sem criaturas, sem texto e sem molduras.
+- Imagem horizontal 16:9, na maior resolução possível.
 ```
 
 ## 20. Mapa do mundo
