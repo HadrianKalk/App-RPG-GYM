@@ -67,7 +67,7 @@ _Atualize este arquivo sempre que o estado ou os próximos passos mudarem._
   dá para chamar a IA de volta quando ela cai (#91).
 - A História tem dias (manhã, tarde, noite), fome, provisões e moedas (decisão #92).
 - Quem aparece na História é descrito fisicamente, na narração e em um cartão (decisão #93).
-- Chefes e inimigos usam a arte do usuário, importada de folhas (decisão #94).
+- Chefes e inimigos usam a arte do usuário, importada de folhas (decisão #94). O resto está sendo refeito com `docs/design/prompts-de-arte.md`.
 - 410 testes passando; `flutter analyze` limpo.
 
 ## Fechamento da Fase 1 (concluído)

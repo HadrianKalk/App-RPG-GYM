@@ -11,6 +11,8 @@ ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
   desenho inclinado para a frente (`lunge`). O build agora precisa do Pillow.
 - Descrições físicas (`look.<id>`) reescritas para seguir os desenhos novos, em pt e en.
 - 410 testes passando; `flutter analyze` limpo.
+- **Pedidos para a IA de imagens** em `docs/design/prompts-de-arte.md`: herói (6 torsos × 9 poses e peças),
+  ataques, feras, ícones, cenários, mapa e retratos. A ordem das figuras de cada folha é a ordem para importar.
 - **Falta:** poses de ataque; Recruta, Duelista, Inquisidor, Iria e Mirela, que ainda usam as peças do herói.
 
 ## 2026-12-24 — Claude Code — Aparência de quem aparece na história
