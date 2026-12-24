@@ -4,15 +4,19 @@ _Entradas mais recentes no topo. Todo agente (e humano) registra aqui o que fez
 ao fim de cada sessão. Formato definido em `AGENTS.md` §0._
 
 ## 2026-12-24 — Claude Code — Folha base do herói novo (protótipo, ainda fora do jogo)
-- O usuário mandou o herói careca de Couraça nas 9 poses: `tool/art/imported/heroi-couraca.jpg`.
+- O usuário mandou o herói careca de Couraça nas 9 poses: `tool/art/imported/heroi/couraca.jpg`.
   Grade de ~10,06 px por pixel (imagem de 2576×1449); herói de 36 px, cabeça de 17 px.
 - Cabeça e pernas ficam no mesmo lugar em todas as poses (no arco e no espadão, a arma cobre uma parte).
   Uma mesma peça de cabelo encaixou nas 9. Cor de pele e de roupa aplicada por código também funcionou.
 - Pedidos 2 a 6 de `docs/design/prompts-de-arte.md` agora são edições desta folha, trocando só a roupa.
-- Primeira folha de cabeças (`heroi-cabecas-1.jpg`): desenho bom, mas com pixel fino demais (cabeça de 36 px,
+- Primeira folha de cabeças (`heroi/cabecas-referencia.jpg`): desenho bom, mas com pixel fino demais (cabeça de 36 px,
   o corpo pede 17). Serve de referência. Os pedidos 7 a 10 agora editam gabaritos (`docs/design/gabaritos/`),
   com o herói repetido em pixels de 8×8.
-- **Falta:** cabelos, pernas, botas, capas e os outros 5 torsos. Só depois trocar o `HeroPaperDoll`,
+- Com o gabarito, a IA acertou lugar e tamanho (`heroi/cabecas.webp`). `tool/art/forge/import_hero.py` compara
+  a folha com o herói careca e grava só a peça, um pixel por bloco (`heroi/hair_*.png`; magenta = esconder o corpo).
+  Os 8 cabelos/elmos encaixam nas 9 poses, com a arma na frente, e aceitam cor por código.
+  Uso para as próximas: `import_hero.py <folha> <colunas>x<linhas> <nomes>` (`-` pula a figura sem mudança).
+- **Falta:** olhares, barbas, pernas, botas, capas e os outros 5 torsos. Só depois trocar o `HeroPaperDoll`,
   com a aprovação do usuário. O flex tem os olhos fechados; decidir se mantém.
 
 ## 2026-12-24 — Claude Code — Arte nova dos chefes e inimigos

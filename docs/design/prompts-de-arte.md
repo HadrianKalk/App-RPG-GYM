@@ -34,7 +34,7 @@ COMPOSIÇÃO
 
 ## 1. Herói: Couraça de Mercenário (PRONTA)
 
-_Já feita, e passou no teste de encaixe: `tool/art/imported/heroi-couraca.jpg`. Ela é o anexo dos pedidos 2 a 6._
+_Já feita, e passou no teste de encaixe: `tool/art/imported/heroi/couraca.jpg`. Ela é o anexo dos pedidos 2 a 6._
 
 ```text
 HERÓI BASE (sempre o mesmo): homem adulto, careca, sem barba, pele clara, olhos escuros simples, corpo chibi forte, com 36 pixels de altura e cabeça de 17 pixels de largura. Pernas nuas com um calção marrom curto e pés descalços.
